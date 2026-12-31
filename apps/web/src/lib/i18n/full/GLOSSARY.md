@@ -2351,7 +2351,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Explain alert` | 解读告警 | §5 P-16 `Explain`=解读 + 官方 `alert`=告警（§2）；`aria-label` 四字（§1.2.5） | `apps/web/src/components/alerts/ExplainDrawer.tsx:336` |
 | `Idle` | 空闲 | §5 P-21 `Idle`=空闲（状态徽标首态） | `apps/web/src/components/alerts/ExplainDrawer.tsx:577` |
 | `Streaming` | 流式输出中 | §5 P-21 `Streaming`=流式输出中（令牌级流式进行态） | `apps/web/src/components/alerts/ExplainDrawer.tsx:579` |
-| `Done` | 已完成 | §5 P-21 `Done`=已完成（沿用 `zhFull.ts:1685` 的「已完成」结果态） | `apps/web/src/components/alerts/ExplainDrawer.tsx:580` |
+| `Done` | 已完成 | §5 P-21 `Done`=已完成（沿用 `zhFull.ts:1684` 的「已完成」结果态） | `apps/web/src/components/alerts/ExplainDrawer.tsx:580` |
 | `Structured one-shot endpoint (richer context, no token streaming)` | 结构化一次性接口（上下文更丰富，不做令牌级流式输出） | 括号全角（§1.2.8）；one-shot=一次性；token streaming=令牌级流式输出；`title` 提示串 | `apps/web/src/components/alerts/ExplainDrawer.tsx:621` |
 | `Structured` | 结构化 | §5 P-21 `Structured`=结构化（来源徽标的一态） | `apps/web/src/components/alerts/ExplainDrawer.tsx:623` |
 | `NDJSON streaming fallback (structured endpoint unavailable)` | NDJSON 流式回退（结构化接口不可用） | `NDJSON` 是格式名原样（§1.2.1）；fallback=回退；unavailable=不可用（§1.4 句式） | `apps/web/src/components/alerts/ExplainDrawer.tsx:630` |
@@ -2458,10 +2458,10 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Failed to submit override` | 无法提交改判 | §1.4 无法X；override=改判（§5 P-22）；`:627` 的 toast 兜底（后端有 message 时直接用后端原文，§6.11） | `apps/web/src/components/alerts/AlertDetailView.tsx:627` |
 | `Failed to apply re-disposition` | 无法应用重新处置 | §1.4 无法X；re-disposition=重新处置（§5 P-22）；`:655` | `apps/web/src/components/alerts/AlertDetailView.tsx:655` |
 | `The server returned a different alert.` | 服务器返回了另一条告警。 | `:945` 的写回校验（PATCH 后返回的 `id` 与当前告警不一致）；server=服务器；alert=告警 | `apps/web/src/components/alerts/AlertDetailView.tsx:945` |
-| `Please try again.` | 请重试。 | 建议句；`zhFull.ts:2036`/`:2037` 的「请重试」同句式；`:1043` 与上句成对 | `apps/web/src/components/alerts/AlertDetailView.tsx:1043` |
+| `Please try again.` | 请重试。 | 建议句；`zhFull.ts:2034`/`:2035` 的「请重试」同句式；`:1043` 与上句成对 | `apps/web/src/components/alerts/AlertDetailView.tsx:1043` |
 | `Checking current status…` | 正在检查当前状态… | §1.4 进行态；`:1132` 的 `statusPhase === 'checking'` 分支（写前先读，见 `:982` 注释）；`…` 原样 | `apps/web/src/components/alerts/AlertDetailView.tsx:1132` |
 | `Saving status…` | 正在保存状态… | 同上，`:1132` 的 `awaitingPrevious` 分支；status=状态 | `apps/web/src/components/alerts/AlertDetailView.tsx:1132` |
-| `Could not verify the current status` | 无法核实当前状态 | §1.4 无法X；verify=核实（`zhFull.ts:2315` 同键同译）；`:1138` 的失败提示 | `apps/web/src/components/alerts/AlertDetailView.tsx:1138` |
+| `Could not verify the current status` | 无法核实当前状态 | §1.4 无法X；verify=核实（`zhFull.ts:2313` 同键同译）；`:1138` 的失败提示 | `apps/web/src/components/alerts/AlertDetailView.tsx:1138` |
 | `Could not save alert status` | 无法保存告警状态 | §1.4 无法X；alert status=告警状态（§3.4）；`：{failure.message}` 用全角冒号接后端原文（§1.2.8，偏差 D4） | `apps/web/src/components/alerts/AlertDetailView.tsx:1138` |
 | `Retry status update` | 重试状态更新 | 按钮；retry=重试（`zhFull.ts:775` 的 `Try again`=再试一次 同词族）；status update=状态更新；`:1145` | `apps/web/src/components/alerts/AlertDetailView.tsx:1145` |
 | `Alert status` | 告警状态 | §3.4 首轮表逐字一致；`:1120` 的 `aria-label`（下拉框可见文案是状态枚举原值，§6.4） | `apps/web/src/components/alerts/AlertDetailView.tsx:1120` |
@@ -2850,7 +2850,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `No sources connected` | 尚无已连接的数据源 | `:944` 的 `emptyTitle`；§1.2 取「尚无…」；与 `No sources connected` 的可感知面只有这一处 | `apps/web/src/components/dashboard/DashboardView.tsx:944` |
 | `Connect a data source and its event volume appears here.` | 连接数据源后，其事件量就会显示在这里。 | `:945` 的 `emptyDescription`；event volume=事件量（§3.5a 的 `{count} events`=事件 同族） | `apps/web/src/components/dashboard/DashboardView.tsx:945` |
 | `Go to connectors` | 前往连接器 | `:951` 的 CTA；go to=前往（§3.6 动词面）；connectors=连接器 | `apps/web/src/components/dashboard/DashboardView.tsx:951` |
-| `SOC Performance` | SOC 绩效 | `:989` 的区块 `h2`；**§5 P-25 ②** 定版；`SOC Performance Metrics`=SOC 绩效指标（`zhFull.ts:2521`）的短形 | `apps/web/src/components/dashboard/DashboardView.tsx:989` |
+| `SOC Performance` | SOC 绩效 | `:989` 的区块 `h2`；**§5 P-25 ②** 定版；`SOC Performance Metrics`=SOC 绩效指标（`zhFull.ts:2519`）的短形 | `apps/web/src/components/dashboard/DashboardView.tsx:989` |
 | `Outcome metrics, agent calibration, and technique coverage. Auto-computed every 30s.` | 结果指标、智能体校准与技术覆盖。每 30 秒自动计算一次。 | `:991` 的说明句；outcome metrics=结果指标、calibration=校准（`zhFull.ts` 的 `Calibration`）、agent=智能体（§2）；`30s` 归并成「每 30 秒」（§6.10）；两句断句照原文（§1.2.9） | `apps/web/src/components/dashboard/DashboardView.tsx:991` |
 | `Dashboard metrics unavailable` | 仪表板指标不可用 | `:1005` 的错误态标题；§1.4「不可用」模板；与 `Could not load this panel` 分层（那是单面板失败） | `apps/web/src/components/dashboard/DashboardView.tsx:1005` |
 | `Panels below are blank rather than showing placeholder figures. Retrying every 4s.` | 下方面板为空白，而不是显示占位数字。每 4 秒重试一次。 | `:1010` 的错误态说明；blank 取「空白」、`placeholder figures` 取「占位数字」（与 `:347` 同词）；`4s` 归并成「每 4 秒」（§6.10） | `apps/web/src/components/dashboard/DashboardView.tsx:1010` |
@@ -3164,9 +3164,9 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `You do not have permission to send a Teams test notification.` | 您没有发送 Teams 测试通知的权限。 | 403 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:113` |
 | `Could not send the test notification.` | 无法发送测试通知。 | §1.4 错误句模板 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:114` |
 
-### 3.7 agentic（119 条）
+### 3.7 agentic（250 条）
 
-本区自 B6a 起建，只覆盖 `apps/web/src/components/agentic/` 的**非测试组件**：该目录共 12 个非测试组件（另有 11 个测试文件不在任何批次范围），B6a 接线并登记其中 6 个（本节），其余 6 个（`AgenticActorsView.tsx`、`AttackerViewPanel.tsx`、`AuthSweepPanel.tsx`、`ContainmentPanel.tsx`、`ExecutiveBriefing.tsx`、`ExposedSecretsPanel.tsx`）顺延 B6b——不在本节登记，也不计入未覆盖。
+本区自 B6a 起建，只覆盖 `apps/web/src/components/agentic/` 的**非测试组件**：该目录共 12 个非测试组件（另有 11 个测试文件不在任何批次范围），B6a 接线并登记其中 6 个（本节），`ContainmentPanel.tsx`、`AttackerViewPanel.tsx`、`AuthSweepPanel.tsx` 已由 B6b 覆盖（见 §3.7b），`AgenticActorsView.tsx`、`ExecutiveBriefing.tsx`、`ExposedSecretsPanel.tsx` 顺延 B6c——不在本节登记，也不计入未覆盖。
 
 #### 3.7a 批次 B6a：agentic 智能体区六组件（119 条，2026-12-31）
 
@@ -3231,15 +3231,15 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Weighing the evidence…` | 正在权衡证据… | 加载态 | `apps/web/src/components/agentic/AgentVerdict.tsx:43` |
 | `What would change this` | 什么能改变这一判定 | h4 | `apps/web/src/components/agentic/AgentVerdict.tsx:71` |
 | `Yes, an AI agent` | 是，AI 智能体 | `ANSWER.ai_agent.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:8` |
-| `Your own authorised test` | 你自己的授权测试 | `ANSWER.authorised_test.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:12` |
+| `Your own authorised test` | 您自己的授权测试 | `ANSWER.authorised_test.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:12` |
 | `AI service with no login by default` | 默认无需登录的 AI 服务 | `FACTOR_LABEL.ai_service_unauthenticated_by_default` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:18` |
 | `Agent-reachable exposure` | 智能体可达的暴露面 | aria-label | `apps/web/src/components/agentic/AgentExposurePanel.tsx:92` |
-| `An attack agent sweeps your whole external surface in minutes and spends its time where a service answers without a login, takes a guessed password, or carries a vulnerability that is already being exploited. Each internet-facing asset is scored by that, and every point shows its reason.` | 攻击智能体能在几分钟内扫遍你的整个对外表面，并把时间花在这些地方：某个服务无需登录就会应答、接受猜出来的口令，或带有已被实际利用的漏洞。每一项互联网暴露资产都据此评分，每一点得分都会给出理由。 | 面板导语（整段一句键） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:95` |
+| `An attack agent sweeps your whole external surface in minutes and spends its time where a service answers without a login, takes a guessed password, or carries a vulnerability that is already being exploited. Each internet-facing asset is scored by that, and every point shows its reason.` | 攻击智能体能在几分钟内扫遍您的整个对外表面，并把时间花在这些地方：某个服务无需登录就会应答、接受猜出来的口令，或带有已被实际利用的漏洞。每一项互联网暴露资产都据此评分，每一点得分都会给出理由。 | 面板导语（整段一句键） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:95` |
 | `Could not read the exposure score: {detail}` | 无法读取暴露评分：{detail} | 错误态 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:99` |
 | `EPSS 0.5 or more` | EPSS 0.5 及以上 | `FACTOR_LABEL.likely_exploitation`；EPSS 不译 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:25` |
 | `No vulnerability findings are loaded, so these scores cover what each asset answers on and nothing about what it runs. Connect a vulnerability scanner to score exploited findings.` | 尚未加载任何漏洞发现，因此这些评分只覆盖每项资产对外应答的内容，完全不涉及它实际运行的组件。接入漏洞扫描器后即可对已被利用的漏洞计分。 | 无漏洞数据提示 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:127` |
 | `Open attack surface discovery` | 打开攻击面发现 | 链接（`/easm`） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:107` |
-| `What an agent gets from reaching you` | 智能体触达你这里能得到什么 | h2 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:93` |
+| `What an agent gets from reaching you` | 智能体触达您这里能得到什么 | h2 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:93` |
 | `Why {value} scores {score}` | {value} 为什么得 {score} 分 | aria-label（原为模板串） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:54` |
 | `answered without a login (swept)` | 无需登录即可应答（已扫到） | `FACTOR_LABEL.confirmed_no_auth` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:27` |
 | `asset criticality` | 资产重要性 | `FACTOR_LABEL.asset_criticality` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:26` |
@@ -3262,7 +3262,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Back to AI attack agents` | 返回 AI 攻击智能体 | 链接 | `apps/web/src/components/agentic/TrainingLab.tsx:218` |
 | `Containment scenario` | 遏制场景 | `parts.scenario` + Choice legend | `apps/web/src/components/agentic/TrainingLab.tsx:55` |
 | `Deciding evidence` | 决定性证据 | `parts.evidence` | `apps/web/src/components/agentic/TrainingLab.tsx:57` |
-| `Drills on what an AI attack agent looks like and what to do about it. The scenarios are synthetic and say so; to replay your own closed incidents, use` | 演练 AI 攻击智能体是什么样、以及该如何应对。场景均为合成数据，并在界面上注明；若要复演你自己已关闭的事件，请使用 | 富文本片段（后接 `<Link>training mode</Link>`，见 §10.5） | `apps/web/src/components/agentic/TrainingLab.tsx:212` |
+| `Drills on what an AI attack agent looks like and what to do about it. The scenarios are synthetic and say so; to replay your own closed incidents, use` | 演练 AI 攻击智能体是什么样、以及该如何应对。场景均为合成数据，并在界面上注明；若要复演您自己已关闭的事件，请使用 | 富文本片段（后接 `<Link>training mode</Link>`，见 §10.5） | `apps/web/src/components/agentic/TrainingLab.tsx:212` |
 | `Evidence (tick what decided it)` | 证据（勾选起决定作用的项） | legend | `apps/web/src/components/agentic/TrainingLab.tsx:126` |
 | `First action` | 首个动作 | `parts.action` + legend | `apps/web/src/components/agentic/TrainingLab.tsx:56` |
 | `Is it an AI agent?` | 这是 AI 智能体吗？ | `parts.verdict` + legend | `apps/web/src/components/agentic/TrainingLab.tsx:54` |
@@ -3273,17 +3273,17 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `The drill could not be loaded.` | 无法加载演练。 | 错误态 | `apps/web/src/components/agentic/TrainingLab.tsx:102` |
 | `The lab could not be loaded.` | 无法加载实验室。 | 错误态 | `apps/web/src/components/agentic/TrainingLab.tsx:223` |
 | `Training scenario: synthetic data, written to teach.` | 训练场景：合成数据，为教学而写。 | P-12 演示声明 | `apps/web/src/components/agentic/TrainingLab.tsx:120` |
-| `Your answers could not be scored: {detail}` | 无法为你的答案评分：{detail} | 错误态 | `apps/web/src/components/agentic/TrainingLab.tsx:188` |
-| `Your result` | 你的结果 | aria-label | `apps/web/src/components/agentic/TrainingLab.tsx:63` |
+| `Your answers could not be scored: {detail}` | 无法为您的答案评分：{detail} | 错误态 | `apps/web/src/components/agentic/TrainingLab.tsx:188` |
+| `Your result` | 您的结果 | aria-label | `apps/web/src/components/agentic/TrainingLab.tsx:63` |
 | `best {score}/100` | 最佳 {score}/100 | 历史最佳 | `apps/web/src/components/agentic/TrainingLab.tsx:254` |
 | `no answer` | 未作答 | 未作答回退（`show()`） | `apps/web/src/components/agentic/TrainingLab.tsx:60` |
 | `not tried` | 未尝试 | 未尝试 | `apps/web/src/components/agentic/TrainingLab.tsx:255` |
 | `nothing` | 无 | 空数组回退（`show()`） | `apps/web/src/components/agentic/TrainingLab.tsx:60` |
 | `the answer could not be scored` | 该答案无法评分 | 无 Error 时的兜底 | `apps/web/src/components/agentic/TrainingLab.tsx:112` |
 | `training mode` | 训练模式 | 链接（`/training`） | `apps/web/src/components/agentic/TrainingLab.tsx:214` |
-| `{part}: {points}/{total} (you said {given}; the answer is {expected})` | {part}：{points}/{total}（你答 {given}；正确答案是 {expected}） | 分项结果整句 | `apps/web/src/components/agentic/TrainingLab.tsx:75` |
+| `{part}: {points}/{total} (you said {given}; the answer is {expected})` | {part}：{points}/{total}（您答 {given}；正确答案是 {expected}） | 分项结果整句 | `apps/web/src/components/agentic/TrainingLab.tsx:75` |
 | `API endpoints nobody declared` | 无人申报的 API 端点 | h2 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:212` |
-| `An agent finds the endpoints a team forgot by asking for them thousands of times a minute. These are the API endpoints your request logs saw in the last week, compared with the endpoints you say you serve. Undeclared ones, and ones an AI agent asked for, come first.` | 智能体每分钟请求成千上万次，正是这样找出团队早已忘记的端点。以下是你的请求日志在过去一周里看到的 API 端点，并与你声称自己提供的端点作对比。未申报的、以及曾被 AI 智能体请求过的排在前面。 | 面板导语 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:214` |
+| `An agent finds the endpoints a team forgot by asking for them thousands of times a minute. These are the API endpoints your request logs saw in the last week, compared with the endpoints you say you serve. Undeclared ones, and ones an AI agent asked for, come first.` | 智能体每分钟请求成千上万次，正是这样找出团队早已忘记的端点。以下是您的请求日志在过去一周里看到的 API 端点，并与您声称自己提供的端点作对比。未申报的、以及曾被 AI 智能体请求过的排在前面。 | 面板导语 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:214` |
 | `Close {prefix} at the edge for 24 h` | 在边缘封禁 {prefix} 24 小时 | 边缘封禁按钮；`24 h` 含时长量词（见附录注） | `apps/web/src/components/agentic/ShadowApisPanel.tsx:93` |
 | `Closing…` | 正在封禁… | 进行态（B6b 复用同句） | `apps/web/src/components/agentic/ShadowApisPanel.tsx:92` |
 | `Could not read shadow APIs: {detail}` | 无法读取影子 API：{detail} | 错误态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:218` |
@@ -3302,7 +3302,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Request URLs reached the lake, but none were API-shaped or sensitive paths.` | 请求 URL 已进入数据湖，但没有一条形如 API 或属于敏感路径。 | 空态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:248` |
 | `Shadow APIs` | 影子 API | aria-label | `apps/web/src/components/agentic/ShadowApisPanel.tsx:211` |
 | `That is not JSON. Paste the OpenAPI document as JSON.` | 这不是 JSON。请把 OpenAPI 文档以 JSON 粘贴。 | 导入校验 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:126` |
-| `Your API inventory is empty, so every endpoint reads as undeclared. Import your OpenAPI documents below, or declare an endpoint from its row.` | 你的 API 清单为空，因此每个端点都会显示为未申报。请在下方导入 OpenAPI 文档，或在对应行上申报该端点。 | 空台账提示 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:243` |
+| `Your API inventory is empty, so every endpoint reads as undeclared. Import your OpenAPI documents below, or declare an endpoint from its row.` | 您的 API 清单为空，因此每个端点都会显示为未申报。请在下方导入 OpenAPI 文档，或在对应行上申报该端点。 | 空台账提示 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:243` |
 | `declared` | 已申报 | 端点状态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:54` |
 | `undeclared` | 未申报 | 端点状态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:54` |
 | `{added} added, {already} already declared, on {hosts}.` | 新增 {added} 个，{already} 个此前已申报，位于 {hosts}。 | 导入结果 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:134` |
@@ -3324,6 +3324,169 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 
 > 分账：本表 119 行 = 主表 `b6a_entries.tsv` 118 行 + 追加表 `b6a_addendum.tsv` 1 行（`internet-facing`，`map_values()` 盲区补登；附录 A 中该行归位在 `AgentExposurePanel.tsx` 小节，见 3.7a 口径要点）。
 
+#### 3.7b 批次 B6b：agentic 攻击面与 AuthSweep 三面板（131 条，2026-12-31）
+
+本批整文件接线三个组件：`ContainmentPanel.tsx`（98 条）、`AttackerViewPanel.tsx`（18 条）、`AuthSweepPanel.tsx`（15 条），登记 **131** 条（`answers without a login` 记在 `AttackerViewPanel.tsx`，`AuthSweepPanel.tsx` 同样渲染它）。
+
+事实链（`b6b_verify.py` 逐 `t2` 调用点口径，落库后以 `--post-landing` 复跑，原始输出 `s2_verify_prelanding.txt`、`s4_post_landing.txt`）：实测 wired **154 处** = **151 个去重键**（本批新增 **131** + 复用已登记 **20**）+ 3 处跨调用重复（`Off`、`h` 各重复 1 次，`answers without a login` 跨两文件 1 次）。`UNCOVERED = 0`、`STALE-TSV = 0`、`PLACEHOLDER-BAD = 0`；`EXEMPT` 与 `PASS_THROUGH` 均为空（`b6b_mapscan.py`：三文件的映射表逐值核到三态，`MISSING = 0`、`UNCLASSIFIED = 0`）。落库后 `b6b_post_landing.py` 复核 131 行在 enFull/zhFull 双侧齐全、译文漂移 0、covered = 151。
+
+计数算式：
+
+```
+131 = 98（ContainmentPanel）+ 18（AttackerViewPanel）+ 15（AuthSweepPanel）
+151 = 131（新）+ 20（复用已登记）；154 处 = 151 + 3（跨调用重复）
+37 = 131 条里含占位符的模板键；94 = 纯静态键
+落库：enFull 2470 → 2601（+131）；zhFull 2470 → 2601（+131）
+```
+
+口径要点（与下文各行一一对应）：
+
+- **两处 ctx 调用：一条新增、一条复用。** `never||expiry`（`ContainmentPanel.tsx` 的 `t2('never', undefined, 'expiry')`）是**新增** ctx 键——词表里只有大写 `Never||expiry`（`DelegationsPanel.tsx` 的过期列），键按字面匹配，两者不是一条；中文同取「永不过期」，§4.1 已补登。`Name||object` 是**复用**（`ContainmentPanel.tsx` 的测试名称输入框），沿用「名称」。
+- **三对复数键成对落库，中文同值属预期。** `{contained} of {runs} live run contained`／`… live runs contained`、`{live} scenario live · …`／`{live} scenarios live · …`、`Baseline taken: {count} item. …`／`… items. …`——保留双臂是为了英文侧的三目选择不被破坏，中文无单复数故同译；harness 的 `PAIRS` 断言两臂都 wired 且都在表。
+- **`{view}` 等 API 原值是数据面原值，保留并登记 polish 候选。** `{view}: {value}.` 的 `{view}` 取值是 `no auth`／`exposure`／`shadow api`，中文行渲染成「{view} 视图：{value}。」，与 §3.7a `Edge rule {state}.` 同一 EXEMPT 口径；`{view}` 的英文形态是否中文化（而非在组件里加映射）登记为后续 polish 候选。
+- **`Require approval`=需要审批，审批分钟数族沿用 §3.3 审批口径。** `Require approval`=需要审批、`Approval waits`=审批等待、`Approval minutes for {label}`={label} 的审批等待分钟数、`Escalation minutes for {label}`={label} 的升级分钟数、`Block release minutes for {label}`={label} 的封禁解除分钟数——与 §3.3 的 `Actions awaiting approval`=待审批动作、`waiting for approval`=等待审批 同词根，minute 一律「分钟」（时长量词口径见 §3.7a）。
+- **`Edge rules` 一族由字符串拼接改整句键（结构性修复记录）。** 原组件把「前缀 + 状态词 + 句点」拼成一句，接线时改成整句模板键（`{state}` 由 `rule.state.replace(/_/g, ' ')` 传入），中文才能按语序落成「边缘规则状态：{state}。」；同族还有 `Not removed: {detail}`／`Not closed: {detail}` 的冒号句式、`{state}, until {when}` 与 `{state}: {detail}` 两条（后者补一个中文词根「详情」，否则纯标点模板会被门禁 [7] 判成未翻译）。
+- **`sweep` 按 §5 P-15 取狩猎侧「扫描」**（`Missing-login sweep`=缺登录扫描、`Run the sweep`=运行扫描）；`block` 分封禁动作与边缘封堵两面（与 §3.7a 「在边缘封禁 {prefix}」同动词族）；`probe`=探测与「扫描」分根，见 §5 P-26。
+- **B6a 九条第二人称归一化（统一为「您」）。** 本批不引入新的第二人称（`An agent re-reads your surface…` 译为「智能体持续重读对外表面……」、`until you turn it on` 译为「在开启前」）；B6a 遗留的 9 条第二人称原形已按 §1.1 一次性归一为「您」，`zhFull.ts` 现无第二人称原形，本表 §3.7a 侧与 `b6a_entries.tsv` 同批同步。
+- **顺带修正 §5 散文与 §3.x 表行的 zhFull 行号 15 处（11 行）。** refcheck 扩层（[2] 层升到 P-18..P-26）与整文件扫描暴露的 HEAD 既存漂移，逐条以「旧 ref 恰命中 1 行 + 目标行含字面量」锚定替换，并用写出该引用的提交复核原义（`7b9eef6bc`、`f31a70333`、`ecf14ddb7`、`80f1e1734`），涉及 §3.4c／§3.4d／§3.5c 表行与 §5 P-20／P-21／P-22 散文。
+- **PowerShell 重定向的编码坑（备注）**：`check_i18n_full.py` 等脚本的 stdout 在 PowerShell 5.1 下用 `>`／`Tee-Object` 落盘默认是 UTF-16 LE，事后按文本比对会读成乱码；本批复跑一律显式 `Out-File -Encoding utf8`。
+
+下表 131 行按落库顺序逐键生成（脚本 `s2_section.py`）：来源列取组件里该键字面量所在的行号（ctx 键按 base 句定位），并逐行断言「来源行含键字面量、`enFull.ts` 仍是身份行（ctx 键右侧=原句 `never`）、`zhFull.ts` 值等于 TSV 值」，与 `b6b_refcheck.py` 的 [1c] 层同一口径。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Preview` | 预览 | 预览｜§3.3 preview 语义面 | `apps/web/src/components/agentic/ContainmentPanel.tsx:18` |
+| `Nothing runs.` | 不执行任何操作。 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:23` |
+| `The plan is attached to the alert; nothing is touched.` | 方案只附到告警上，不触碰任何对象。 | 整句；词根 告警（§2 alert=告警） | `apps/web/src/components/agentic/ContainmentPanel.tsx:24` |
+| `The chosen actions run, behind the approval if one is required.` | 所选动作会执行；若需要审批，则在审批之后执行。 | 整句；词根 审批（§3.3 审批口径） | `apps/web/src/components/agentic/ContainmentPanel.tsx:25` |
+| `edited after signing; stands nothing down` | 签名后被编辑；不会停止任何遏制 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:208` |
+| `scheduled` | 已排期 | 直译；无先例词根，未立 §5 条目 | `apps/web/src/components/agentic/ContainmentPanel.tsx:209` |
+| `ended` | 已结束 | 直译；无先例词根，未立 §5 条目 | `apps/web/src/components/agentic/ContainmentPanel.tsx:213` |
+| `ended early` | 提前结束 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:216` |
+| `Ahead of the attacker` | 快于攻击者 | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/ContainmentPanel.tsx:415` |
+| `Behind the attacker` | 慢于攻击者 | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/ContainmentPanel.tsx:416` |
+| `Ran, touched nothing` | 已执行，未触及任何对象 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:417` |
+| `Pace not measured` | 节奏未实测 | 整句；词根 实测（§3.7a not measured=未实测） | `apps/web/src/components/agentic/ContainmentPanel.tsx:418` |
+| `in place` | 已就位 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:497` |
+| `waiting for an analyst` | 等待分析员 | 整句；词根 分析员（§3.3 另一位分析员批准） | `apps/web/src/components/agentic/ContainmentPanel.tsx:498` |
+| `previewed only` | 仅预览 | 整句；词根 预览（§3.3 preview 语义面） | `apps/web/src/components/agentic/ContainmentPanel.tsx:499` |
+| `not placed` | 未放置 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:500` |
+| `being removed` | 正在移除 | 整句；词根 移除（§3.3 移除） | `apps/web/src/components/agentic/ContainmentPanel.tsx:501` |
+| `removed` | 已移除 | 移除｜§3.3 移除 | `apps/web/src/components/agentic/ContainmentPanel.tsx:502` |
+| `removal waiting for an analyst` | 移除等待分析员 | 整句；词根 分析员（§3.3 另一位分析员批准） | `apps/web/src/components/agentic/ContainmentPanel.tsx:503` |
+| `removal failed` | 移除失败 | 整句；词根 移除（§3.3 移除） | `apps/web/src/components/agentic/ContainmentPanel.tsx:504` |
+| `Mode` | 模式 | 模式｜§3.7a Training mode=训练模式 同根 | `apps/web/src/components/agentic/ContainmentPanel.tsx:88` |
+| `Actions for {label}` | {label} 的动作 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:108` |
+| `Require approval` | 需要审批 | 整句；词根 需要审批（§3.3 审批口径） | `apps/web/src/components/agentic/ContainmentPanel.tsx:126` |
+| `Approval waits` | 审批等待 | 整句；词根 审批等待（§3.3 Actions awaiting approval=待审批动作；waiting for approval=等待审批） | `apps/web/src/components/agentic/ContainmentPanel.tsx:129` |
+| `Escalate to admins after` | 升级给管理员前等待 | 整句；词根 升级给管理员（§3.4 Escalate=升级；admin=管理员（§3.1b）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:146` |
+| `Release blocks after` | 封禁解除前等待 | 解除｜**§5 P-26**（封禁的解除，刻意不取「释放」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:165` |
+| `Approval minutes for {label}` | {label} 的审批等待分钟数 | 整句；词根 审批分钟数（§3.3 审批 + min=分钟（§3.7a 时长量词）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:141` |
+| `Escalation minutes for {label}` | {label} 的升级分钟数 | 整句；词根 升级分钟数（§3.4 Escalate=升级） | `apps/web/src/components/agentic/ContainmentPanel.tsx:159` |
+| `Block release minutes for {label}` | {label} 的封禁解除分钟数 | 解除｜**§5 P-26**（封禁的解除，刻意不取「释放」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:177` |
+| `Not saved: {detail}` | 未保存：{detail} | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:197` |
+| `Authorised tests` | 授权测试 | 整句；词根 授权测试（§3.7a Your own authorised test=您自己的授权测试） | `apps/web/src/components/agentic/ContainmentPanel.tsx:337` |
+| `A red-team or purple-team run looks like the intrusion it rehearses. Register its networks, targets and window, and containment stands down for alerts inside that scope. The scope is signed when it is registered; a test edited afterwards stands nothing down.` | 红队或紫队的演练看起来与它所演练的入侵无异。登记其网络、目标与时间窗后，该范围内的告警将停止遏制。范围在登记时即签名；此后被编辑过的测试不会停止任何遏制。 | 红队／紫队｜**§5 P-26**（演练语境，不取「红蓝对抗」的「蓝队」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:339` |
+| `Tests could not be loaded: {detail}` | 无法加载测试：{detail} | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:343` |
+| `{tester} · {sources} → {targets} · {starts} to {ends}` | {tester} · {sources} → {targets} · {starts} 至 {ends} | 整句；词根 目标（§3.4 目标） | `apps/web/src/components/agentic/ContainmentPanel.tsx:351` |
+| `End now` | 立即结束 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:364` |
+| `No tests registered.` | 尚未登记任何测试。 | 整句；词根 测试（§3.7a 授权测试） | `apps/web/src/components/agentic/ContainmentPanel.tsx:371` |
+| `Not ended: {detail}` | 未结束：{detail} | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:375` |
+| `Register an authorised test` | 登记授权测试 | 整句；词根 授权测试（§3.7a 授权测试） | `apps/web/src/components/agentic/ContainmentPanel.tsx:270` |
+| `Tester` | 测试人 | 测试人｜授权测试表单字段 | `apps/web/src/components/agentic/ContainmentPanel.tsx:277` |
+| `Source networks, e.g. 192.0.2.0/24` | 源网络，例如 192.0.2.0/24 | 整句；词根 源网络（授权测试表单字段，直译词根） | `apps/web/src/components/agentic/ContainmentPanel.tsx:280` |
+| `Targets, e.g. web-*, staging.example.com` | 目标，例如 web-*、staging.example.com | 整句；词根 目标（§3.4 目标） | `apps/web/src/components/agentic/ContainmentPanel.tsx:287` |
+| `Test name` | 测试名称 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:276` |
+| `Source networks` | 源网络 | 整句；词根 源网络（授权测试表单字段，直译词根） | `apps/web/src/components/agentic/ContainmentPanel.tsx:281` |
+| `Target patterns` | 目标模式 | 整句；词根 目标（§3.4 目标） | `apps/web/src/components/agentic/ContainmentPanel.tsx:288` |
+| `Starts` | 开始时间 | 直译；无先例词根，未立 §5 条目 | `apps/web/src/components/agentic/ContainmentPanel.tsx:293` |
+| `Ends` | 结束时间 | 直译；无先例词根，未立 §5 条目 | `apps/web/src/components/agentic/ContainmentPanel.tsx:297` |
+| `Registering…` | 正在登记… | 直译；无先例词根，未立 §5 条目 | `apps/web/src/components/agentic/ContainmentPanel.tsx:306` |
+| `Register test` | 登记测试 | 整句；词根 测试（§3.7a 授权测试） | `apps/web/src/components/agentic/ContainmentPanel.tsx:306` |
+| `Not registered: {detail}` | 未登记：{detail} | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:310` |
+| `Block on {target} releases {when}` | {target} 的封禁将于 {when} 解除 | 解除｜**§5 P-26**（封禁的解除，刻意不取「释放」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:394` |
+| `Block on {target} released` | {target} 的封禁已解除 | 解除｜**§5 P-26**（封禁的解除，刻意不取「释放」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:399` |
+| `Release of {target} waits for an analyst` | {target} 的解除等待分析员 | 解除｜**§5 P-26**（封禁的解除，刻意不取「释放」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:401` |
+| `Release of {target} previewed only` | {target} 的解除仅预览 | 解除｜**§5 P-26**（封禁的解除，刻意不取「释放」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:403` |
+| `Release of {target} failed: {detail}` | {target} 的解除失败：{detail} | 解除｜**§5 P-26**（封禁的解除，刻意不取「释放」） | `apps/web/src/components/agentic/ContainmentPanel.tsx:405` |
+| `no detail` | 无详情 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:407` |
+| `Block on {target} must be removed by hand` | {target} 的封禁需手工移除 | 整句；词根 封禁（§3.7a Close … at the edge=在边缘封禁…；封禁动作面） | `apps/web/src/components/agentic/ContainmentPanel.tsx:410` |
+| `Faster than the attacker?` | 比攻击者更快吗？ | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/ContainmentPanel.tsx:437` |
+| `Containment speed could not be loaded: {detail}` | 无法加载遏制速度：{detail} | 整句；词根 遏制（§5 P-23 containment=遏制（Contained=已遏制同根）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:429` |
+| `Containment speed` | 遏制速度 | 整句；词根 遏制（§5 P-23 containment=遏制（Contained=已遏制同根）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:436` |
+| `No live containment has run in {days} days. Each live run is set against the attacker's own pace: the time it takes to move from one stage of its attack story to the next.` | 最近 {days} 天没有执行过实际遏制。每次实际运行都对照攻击者自身的节奏衡量：即它从攻击经过的一个阶段推进到下一个阶段所需的时间。 | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/ContainmentPanel.tsx:441` |
+| `{contained} of {runs} live run contained` | {runs} 次实际运行中有 {contained} 次已遏制 | 整句；词根 已遏制（§3.7a Contained=已遏制） | `apps/web/src/components/agentic/ContainmentPanel.tsx:448` |
+| `{contained} of {runs} live runs contained` | {runs} 次实际运行中有 {contained} 次已遏制 | 整句；词根 已遏制（§3.7a Contained=已遏制） | `apps/web/src/components/agentic/ContainmentPanel.tsx:448` |
+| `median {duration} from activity to contained` | 从活动到遏制的中位时长 {duration} | 整句；词根 已遏制（§3.7a Contained=已遏制） | `apps/web/src/components/agentic/ContainmentPanel.tsx:453` |
+| `{ahead} of {measured} ahead of the attacker's pace` | {measured} 次中有 {ahead} 次快于攻击者节奏 | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/ContainmentPanel.tsx:458` |
+| `attacker's pace not measured yet` | 攻击者节奏尚未实测 | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/ContainmentPanel.tsx:459` |
+| `Contained in` | 遏制用时 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:465` |
+| `Attacker per stage` | 攻击者每阶段 | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/ContainmentPanel.tsx:466` |
+| `not contained` | 未遏制 | 整句；词根 已遏制（§3.7a Contained=已遏制） | `apps/web/src/components/agentic/ContainmentPanel.tsx:475` |
+| `Edge rules` | 边缘规则 | 整句；词根 边缘规则（§3.7a Edge rule=边缘规则） | `apps/web/src/components/agentic/ContainmentPanel.tsx:610` |
+| `At the edge` | 在边缘 | 整句；词根 边缘（§3.7a 边缘（在边缘封禁 {prefix}）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:611` |
+| `Client fingerprint blocks (from an agent above) and virtual patches that close a path being exploited on one host until a fix ships. Both are Cloudflare custom rules, placed through the same approvals as any response action, and removed by the rule the edge returned.` | 客户端指纹封禁（由上游智能体下发）与虚拟补丁，用于在修复发布前封堵某台主机上正被利用的路径。两者都是 Cloudflare 自定义规则，与任何响应动作一样经同一套审批落地，并按边缘返回的规则移除。 | 虚拟补丁｜**§5 P-26 定版**（WAF 行业通用叫法，与 edge=边缘 同组） | `apps/web/src/components/agentic/ContainmentPanel.tsx:613` |
+| `Edge rules could not be loaded: {detail}` | 无法加载边缘规则：{detail} | 整句；词根 边缘规则（§3.7a Edge rule=边缘规则） | `apps/web/src/components/agentic/ContainmentPanel.tsx:617` |
+| `Fingerprint` | 指纹 | 指纹｜**§5 P-26 定版**；先例 GL:575 的 `fingerprint`=指纹 | `apps/web/src/components/agentic/ContainmentPanel.tsx:623` |
+| `Virtual patch` | 虚拟补丁 | 虚拟补丁｜**§5 P-26 定版**（WAF 行业通用叫法，与 edge=边缘 同组） | `apps/web/src/components/agentic/ContainmentPanel.tsx:623` |
+| `{state}, until {when}` | {state}，直到 {when} | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:629` |
+| `{state}: {detail}` | {state}，详情：{detail} | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:627` |
+| `Nothing placed at the edge.` | 边缘上尚未放置任何规则。 | 整句；词根 边缘（§3.7a 边缘（在边缘封禁 {prefix}）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:644` |
+| `Not removed: {detail}` | 未移除：{detail} | 整句；词根 移除（§3.3 移除） | `apps/web/src/components/agentic/ContainmentPanel.tsx:648` |
+| `Close a path at the edge` | 在边缘封堵路径 | 整句；词根 边缘（§3.7a 边缘（在边缘封禁 {prefix}）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:548` |
+| `Host, e.g. shop.example.com` | 主机，例如 shop.example.com | 整句；词根 主机（§3.3 Host=主机） | `apps/web/src/components/agentic/ContainmentPanel.tsx:554` |
+| `Path, e.g. /api/upload` | 路径，例如 /api/upload | 整句；词根 路径（§3.7a 导入路径/敏感路径 同根） | `apps/web/src/components/agentic/ContainmentPanel.tsx:555` |
+| `Methods (all when empty)` | 方法（留空表示全部） | 整句；词根 方法（HTTP methods，直译词根） | `apps/web/src/components/agentic/ContainmentPanel.tsx:558` |
+| `Why` | 理由 | 理由｜自由文本字段，取「理由」与 Reason=原因 分开 | `apps/web/src/components/agentic/ContainmentPanel.tsx:563` |
+| `Path` | 路径 | 路径｜§3.7a 导入路径/敏感路径 同根 | `apps/web/src/components/agentic/ContainmentPanel.tsx:555` |
+| `Methods` | 方法 | 方法｜HTTP methods，直译词根 | `apps/web/src/components/agentic/ContainmentPanel.tsx:559` |
+| `Hours` | 小时数 | 小时数｜§3.7a h=小时（时长量词） | `apps/web/src/components/agentic/ContainmentPanel.tsx:570` |
+| `Remove after` | 移除前等待 | 整句；词根 移除（§3.3 Remove=移除） | `apps/web/src/components/agentic/ContainmentPanel.tsx:565` |
+| `(empty: until removed)` | （留空：直到手动移除） | 整句；词根 移除（§3.3 移除） | `apps/web/src/components/agentic/ContainmentPanel.tsx:574` |
+| `Close this path` | 封堵此路径 | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:582` |
+| `Not closed: {detail}` | 未封堵：{detail} | 整句直译 | `apps/web/src/components/agentic/ContainmentPanel.tsx:586` |
+| `{live} scenario live · {preview} in preview · {off} off` | {live} 个场景在线 · {preview} 个处于预览 · {off} 个关闭 | 整句；词根 预览（§3.3 preview 语义面） | `apps/web/src/components/agentic/ContainmentPanel.tsx:663` |
+| `{live} scenarios live · {preview} in preview · {off} off` | {live} 个场景在线 · {preview} 个处于预览 · {off} 个关闭 | 整句；词根 预览（§3.3 preview 语义面） | `apps/web/src/components/agentic/ContainmentPanel.tsx:663` |
+| `Containment` | 遏制 | 遏制｜§5 P-23 containment=遏制（Contained=已遏制同根） | `apps/web/src/components/agentic/ContainmentPanel.tsx:682` |
+| `Containment at machine speed` | 机器速度的遏制 | 整句；词根 机器速度的遏制（§3.7a machine speed=机器速度；containment=遏制（§5 P-23）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:683` |
+| `An agent reaches its next stage in minutes. Each scenario below is off until you turn it on, runs only the actions you tick, and needs the deployment's alert-triggered playbooks switched on as well.` | 智能体几分钟内就能推进到下一阶段。下列每个场景在开启前均处于关闭状态，只运行已勾选的动作，并且还需要该部署中由告警触发的剧本一并开启。 | 整句；词根 剧本（§2 playbook=剧本） | `apps/web/src/components/agentic/ContainmentPanel.tsx:685` |
+| `Containment settings could not be loaded: {detail}` | 无法加载遏制设置：{detail} | 整句；词根 遏制（§5 P-23 containment=遏制（Contained=已遏制同根）） | `apps/web/src/components/agentic/ContainmentPanel.tsx:689` |
+| `Loading containment settings…` | 正在加载遏制设置… | 整句；词根 遏制（§5 P-23 containment=遏制） | `apps/web/src/components/agentic/ContainmentPanel.tsx:694` |
+| `answers without a login` | 无需登录即可应答 | 整句；词根 登录（§3.7a 无需登录） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:8` |
+| `high exposure` | 高暴露 | 整句；词根 暴露（§3.7a 暴露面/互联网暴露） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:9` |
+| `undeclared endpoint` | 未申报端点 | 整句；词根 端点（§3.7a API 端点） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:10` |
+| `Attacker's-eye view` | 攻击者视角 | 攻击者｜**§5 P-26**（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:72` |
+| `Interval in hours` | 间隔小时数 | 整句；词根 间隔（§5 P-23 interval=轮询间隔 同根） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:92` |
+| `Latest snapshot` | 最近一次快照 | 整句；词根 快照（§3.4 快照） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:130` |
+| `What an agent would find, re-read on a schedule` | 智能体将会发现什么，按计划重读 | 重读｜**§5 P-26**（按计划重读同一批对外表面） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:73` |
+| `An agent re-reads your surface continuously, so a service that starts answering without a login is found the day it appears. This re-reads the same surface (high exposure, services open without a login, undeclared endpoints an agent asked for) and raises an alert for each thing that was not there last time. It reads; it never attacks.` | 智能体持续重读对外表面，因此某项服务一旦开始无需登录即可应答，当天就会被发现。此功能重读同一批对外表面（高暴露、无需登录即开放的服务、智能体请求过的未申报端点），并对每一项上次不存在的对象上报告警。它只读取，从不发起攻击。 | 重读｜**§5 P-26**（按计划重读同一批对外表面） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:75` |
+| `On` | 开启 | 开启｜与 Off=关闭 成对（§3.3） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:84` |
+| `every` | 每 | 每｜间隔句的频度词 | `apps/web/src/components/agentic/AttackerViewPanel.tsx:86` |
+| `Turn on` | 开启 | 整句；词根 开启（与 Turn off=关闭 成对） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:99` |
+| `Take a snapshot now` | 立即取一次快照 | 整句；词根 快照（§3.4 快照） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:102` |
+| `Baseline taken: {count} item. Changes from here raise alerts.` | 基线已建立：{count} 项。此后发生变化都会上报告警。 | 整句；词根 基线（§3.4 no baseline=无基线） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:111` |
+| `Baseline taken: {count} items. Changes from here raise alerts.` | 基线已建立：{count} 项。此后发生变化都会上报告警。 | 整句；词根 基线（§3.4 no baseline=无基线） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:112` |
+| `{added} new (an alert each), {gone} gone, {items} in all.` | 新增 {added} 项（各报一条告警），消失 {gone} 项，共计 {items} 项。 | 整句；词根 告警（§2 alert=告警） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:115` |
+| `{view}: {value}.` | {view} 视图：{value}。 | 整句直译 | `apps/web/src/components/agentic/AttackerViewPanel.tsx:122` |
+| `No snapshot yet. The first one is the baseline and raises nothing.` | 尚无快照。第一次快照即为基线，不会上报任何内容。 | 整句；词根 快照（§3.4 快照） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:127` |
+| `The latest snapshot found nothing an agent would reach first.` | 最近一次快照没有发现智能体会优先触达的内容。 | 整句；词根 快照（§3.4 快照） | `apps/web/src/components/agentic/AttackerViewPanel.tsx:139` |
+| `asks for a login` | 要求登录 | 整句；词根 登录（§3.7a 无需登录） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:9` |
+| `did not answer` | 未应答 | 整句直译 | `apps/web/src/components/agentic/AuthSweepPanel.tsx:10` |
+| `answered as something else` | 以其他身份应答 | 整句直译 | `apps/web/src/components/agentic/AuthSweepPanel.tsx:11` |
+| `not probed` | 未探测 | 探测｜**§5 P-26**（与 §5 P-15 的 sweep=扫描 分根） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:12` |
+| `Missing-login sweep` | 缺登录扫描 | 整句；词根 扫描（§5 P-15 狩猎侧 sweep=扫描） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:68` |
+| `Services that answer without a login` | 无需登录即可应答的服务 | 整句；词根 登录（§3.7a 无需登录） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:69` |
+| `For each port discovery found open where a service with no login by default listens ({services}), the sweep asks one read-only question without a credential. It never tries a password and never probes a private address.` | 对资产发现中每个已被确认开放、且由默认无需登录的服务所监听的端口（{services}），扫描都会在不携带凭据的情况下提出一个只读问题。它从不尝试口令，也从不探测私网地址。 | 探测｜**§5 P-26**（与 §5 P-15 的 sweep=扫描 分根） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:72` |
+| `Active probing is off for this deployment, so the scores above use what usually listens on each port. An operator turns it on with AISOC_EASM_ACTIVE_SCAN_ENABLED.` | 此部署未启用主动探测，因此上述评分采用的是各端口通常监听的服务。运维人员可用 AISOC_EASM_ACTIVE_SCAN_ENABLED 开启。 | 整句；词根 端口（§3.7a 端口 同根） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:78` |
+| `Asking…` | 正在询问… | 直译；无先例词根，未立 §5 条目 | `apps/web/src/components/agentic/AuthSweepPanel.tsx:89` |
+| `Run the sweep` | 运行扫描 | 整句；词根 扫描（§5 P-15 狩猎侧 sweep=扫描） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:89` |
+| `Nothing to ask: discovery has recorded no open port that one of these services listens on.` | 没有可询问的对象：资产发现未记录到这些服务所监听的任何开放端口。 | 整句；词根 资产发现（§3.7a Open attack surface discovery=打开攻击面发现） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:51` |
+| `{checked} checked, {open} answered without a login.` | 已检查 {checked} 个，其中 {open} 个无需登录即可应答。 | 整句；词根 登录（§3.7a 无需登录） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:52` |
+| `{count} more were over the limit.` | 另有 {count} 个超出上限。 | 整句直译 | `apps/web/src/components/agentic/AuthSweepPanel.tsx:54` |
+| `The sweep did not run: {detail}` | 扫描未运行：{detail} | 整句；词根 扫描（§5 P-15 狩猎侧 sweep=扫描） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:100` |
+| `No sweep has run for this tenant yet.` | 此租户尚未运行过扫描。 | 整句；词根 租户（§2 tenant=租户） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:120` |
+| `never\|\|expiry` | 永不过期 | ctx 键：base=`never`；§4.1 补登，值与 `Never\|\|expiry` 同 | `apps/web/src/components/agentic/ContainmentPanel.tsx:153` |
+
 ---
 
 ## 4. ctx 登记区
@@ -3331,7 +3494,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 `ctx` 只在**同一个英文句子在不同表面确实语义不同、且没有通用译法能消解**时使用（`index.ts:47-74`）。
 登记表是白名单：不在表里的 ctx 不放行（门禁只校验格式是小写 kebab，语义要靠这张表）。
 
-### 4.1 现有登记（6 条）
+### 4.1 现有登记（7 条）
 
 **`Open||case` → 未结**
 
@@ -3379,6 +3542,13 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - SCIM 凭据表的最近使用列：`apps/web/src/components/settings/ScimTokensPanel.tsx:283`
 - 理由：`last_used_at` 为空说的是「这个凭据从未被使用过」，取「永不过期」在这里读不通（时间列不描述到期）。
   两条同形同字、语义面不同，按 §4.2 四条判据成立；裸 `Never` 不登记，避免通用条目压过两个专面。
+
+**`never||expiry` → 永不过期**
+
+- 封禁面板的过期列（无到期日）：`apps/web/src/components/agentic/ContainmentPanel.tsx:153`
+- 理由：与 `Never||expiry` 是**同一个语义面、同一个中文**，但键按字面匹配——组件传的是小写
+  `t2('never', undefined, 'expiry')`，与大写的 `Never||expiry` 不是一条键，大写条目不能代偿；
+  故单独立一条同值 ctx，仍取「永不过期」（与 §3.7b 首条口径要点同源）。
 
 登记时以「同一英文、同一语义面」为准，不按文件数堆条目：本期裸 `Open` 实际只有列头一处渲染，
 与之同屏的是 `Open Cases`；两条合起来才算「一个语义面」。
@@ -3709,7 +3879,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - **`principal`=主体**。关联实体分组的一组（`InvestigationRail.tsx:72` 的 `principal: { label: 'Principals' }`、`:565`）。
   沿用 §3.1 既有 `principals`=主体（`zhFull.ts:158` 的「…预配主体的 Bearer 凭据」），与 `tenant`=租户、`user`=用户 分层。
 - **`narrative`=叙事**。`InvestigationRail.tsx:548` 的 `SectionHeader title={t2('Narrative')}`；正文是后端 `build_narrative`
-  产出的 markdown-light 段落（`:541` 注释）。沿用 §3.3b 既有 `attack story`=攻击叙事（`zhFull.ts:1844` 的
+  产出的 markdown-light 段落（`:541` 注释）。沿用 §3.3b 既有 `attack story`=攻击叙事（`zhFull.ts:1842` 的
   `Not placed in an attack story`=未归入攻击叙事）的「叙事」；与 §3.4 `Attack story`=攻击经过 分属两个面
   （后者是 ATT&CK 阶段链，前者是自然语言正文）。
 - **`BAND`=档位**。实体队列的列头全大写形态（`EntityRiskQueue.tsx:789`）。§3.2 已用「档位」指徽章分级
@@ -3725,7 +3895,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 
 两条口径注（均对照 `zhFull.ts` 既有条目，本批**未改** TSV）：
 
-- **`window`：裸键=时间窗，带限定语的搭配=…窗口。** `zhFull.ts:1725` 的裸键 `window`=时间窗 是一个时长标签；
+- **`window`：裸键=时间窗，带限定语的搭配=…窗口。** `zhFull.ts:1724` 的裸键 `window`=时间窗 是一个时长标签；
   本批涉及 `window` 的五处都带限定语（`decay window`、`risk window`、`Alerts (window)`），按行业惯例取「衰减窗口」，
   五处目录取字统一为「窗口」。两者是不同键、不同面；若将来同一句里并存，按 §4.1 走 ctx。
 - **`Source`=来源 与 `Source address`=源地址 是两个面。** `zhFull.ts:372` 的 `Source`=来源 指告警／事件的来源系统；
@@ -3748,7 +3918,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
   因此不取「待机」；两字（§1.2.5）。同表 `loading`→`Loading…`=加载中…、`error`→`Error`=错误 是已登记键，本批复用。
 - **`Streaming`=流式输出中**（`:579`）。令牌级流式进行中的状态。与同屏 `Generating explanation…`=正在生成解读…
   分成两面：前者说「数据怎么来」，后者说「内容还在生成」；不写「流式中」（截断后不成词）。
-- **`Done`=已完成**（`:580`）。状态机终态，句式沿用 `zhFull.ts:1685` 的 `Investigation complete`=调查已完成
+- **`Done`=已完成**（`:580`）。状态机终态，句式沿用 `zhFull.ts:1684` 的 `Investigation complete`=调查已完成
   （结果态取「已完成」，与 `Loading…`=加载中… 成对）。
 - **`Structured`=结构化**（`:623` 徽标，说明串在 `:621`）。指结构化一次性接口返回的解读，与流式回退互为两态；
   `structured payload` 在源码注释里就是这么叫的。不写「结构型」。
@@ -3780,7 +3950,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 但这三个小写键早已被 §3.3b 的 `SEVERITY_LABEL`（`apps/web/src/components/cases/CaseWorkspace.tsx:235-240`）
 占用为**严重级别**（`zhFull.ts:1762-1764`：高危 / 中危 / 低危）。`t2` 是精确匹配、一键一值，把 `high` 改成「高」
 会同时把案件侧五档严重级别改成「高 / 中 / 低」，属于跨区改词，本批不做。
-因此徽标改用 P-07 已定版的三个大写键（`zhFull.ts:2066`/`:2069`/`:2067`：高 / 中 / 低），
+因此徽标改用 P-07 已定版的三个大写键（`zhFull.ts:2064`/`:2067`/`:2065`：高 / 中 / 低），
 在组件里落成一张显式映射表（`ExplainDrawer.tsx:846-850`，三个取值各一次字面量调用，未知名回退原值）。
 **大写徽标键 = 置信度，小写枚举键 = 严重级别；两份值不同、键也不同。**
 
@@ -3820,7 +3990,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
   与 `Was the AI right?`=AI 判断对了吗？（`:680`）同一语气；`score`=评分 沿用 §3.4 `Risk score`=风险评分 的词根。
   **本批改判**：§3.4 首轮表该行原取名词短语「评分依据」（依据栏写的是「中文取名词短语更贴按钮语境」），
   但接线后它渲染成段落小标题、不是按钮，PM 定版取逐字问句；首轮表该行已按本条目同步修订。
-- **`score {n}/100`=评分 {n}/100**（`:288`）。`/100` 按 §6.10 原样，与 `zhFull.ts:2159` 的
+- **`score {n}/100`=评分 {n}/100**（`:288`）。`/100` 按 §6.10 原样，与 `zhFull.ts:2157` 的
   `confidence {value}/100`=置信度 {value}/100 同构；`{n}` 在调用处已 `Math.round`，词条不碰数字格式化（§1.2.3）。
 - **`Detection Confidence`=检测置信度**（`:279` 的 `Section title`）。§3.4 首轮表已有该行（`zhFull.ts` 无键，
   意味着它一直是预留行），本批按首轮表逐字登记；`Detection rule`=检测规则 同词根。
@@ -3830,7 +4000,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
   `zhFull.ts:1379`。**六个键不复用**：大写键是徽标，本组是标签串，值也不同（高 vs 高置信度）。
 - **`evidence chain`=证据链**（`:329` 的 `Investigation Ledger evidence chain`、`:339` 的 `Loading evidence chain…`、
   `:344` 的空态句）。§5 P-08 只定 `ledger`=台账（`zhFull.ts:1641`），`evidence chain` 无先例；
-  `Evidence`=证据（`zhFull.ts:2020`）+ `Chain`=链（`zhFull.ts:2024` 的「不是一条链」），合成行业固定叫法「证据链」。
+  `Evidence`=证据（`zhFull.ts:2018`）+ `Chain`=链（`zhFull.ts:2022` 的「不是一条链」），合成行业固定叫法「证据链」。
 - **`Source Ref`=来源引用**（`:1252` 的 `Field` 标签，取 `alert.sourceRef`）。`Source`=来源（`zhFull.ts:372`）；
   `ref` 是外部系统的事件号（如 `CS-2024-789012`），是**引用**不是地址，所以不取「来源地址」——
   §5 P-20 已把 `Source address`=源地址 留给 IP 面。
@@ -3849,7 +4019,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - **`all`=全部**（`:780` 的选区操作）。沿用 `zhFull.ts:979` 的 `All`=全部，与同排 `none`=无 成对；两字（§1.2.5）。
 - **`before trying again.`=再重试。**（`:489`）。句内片段：与同一行 JSX 里的 `Check cases`=查看案件 链接拼成整句
   `Could not confirm whether a case was created. Check cases before trying again.`；`Try again`=再试一次
-  （`zhFull.ts:775`）、`Please try again.`=请重试（`zhFull.ts:2036`）已有先例，但本句前面已有「查看案件」这个动作，
+  （`zhFull.ts:775`）、`Please try again.`=请重试（`zhFull.ts:2034`）已有先例，但本句前面已有「查看案件」这个动作，
   中文不再重复「请」。
 
 以上 18 条全部落进 B4d 的 85 条词条里，逐条出处见 §3.4d。
@@ -3913,6 +4083,22 @@ B5d 批次接线 `apps/web/src/components/dashboard/DashboardView.tsx`（42 条�
 - **`Open||dashboard`=未结（第 7 条，hotfix 补登，不在 B5d 的 42 条内）**（`FunnelKpiBar.tsx:305` 的 Analyst Queue 瓦片 `unit`，B5c 面）。dashboard 场景的 open cases 计数面取「未结」，与 `Open||case`=未结 **同值异 ctx**：`case` 是列头数量口径、`dashboard` 是仪表板 KPI 注脚，同一个「未结」在两个面各挂自己的 ctx，裸 `Open` 两条都不兜底。这也是 ctx-only 政策的一次执行案例：B5d 落库时混入的裸 `Open`/`open` 两条被 `t2.test.ts` 的负向用例（`never renders the context suffix`）拦下，本 hotfix 删裸条目并为这一处补挂 ctx（记录见 §3.5c 末「B5d-hotfix」、登记见 §4.1）。
 
 6 条全部落进 B5d 的 42 条里（不另立词条），逐条出处与行号见 §3.5c。
+
+### P-26 agentic 攻击面新词根（8 条，2026-12-31）
+
+**定版（2026-12-31）：`Fingerprint`=指纹；`Virtual patch`=虚拟补丁；`attacker`=攻击者；`red-team`=红队；`purple-team`=紫队；`re-read`=重读；`probe`=探测；`release`=解除。**
+
+B6b 批次整文件接线 agentic 攻击面与 AuthSweep 三个组件（131 条，见 §3.7b）。这 131 条的全部词形在 HEAD 的 `GLOSSARY.md` 与 `enFull.ts` 里做过一次全量词根扫描（`s3_p26_rootscan.py`：131 键 → 236 个词形，其中 55 个查不到先例），只有下列 8 组需要定版；行号是接线后的实际行号。
+
+- **`Fingerprint`=指纹**（`ContainmentPanel.tsx:623` 的 `r.kind === 'fingerprint' ? t2('Fingerprint') : t2('Virtual patch')`）。词本身有先例——`GL:575` 的 MFA 句 `the fingerprint or face unlock built into this device`=「本设备内置的指纹、面容解锁」；本处是设备/客户端指纹的**安全义项**（同页 `:613` 的 `Client fingerprint blocks`=客户端指纹封禁），不是生物特征义，两处取同一个「指纹」，不另造词。
+- **`Virtual patch`=虚拟补丁**（同上 `:623`；句面 `ContainmentPanel.tsx:613`）。WAF／边缘封堵的行业通用叫法，与 §3.7a 的 `edge`=边缘（`GL:3198` 已列）同组。`patch` 在既有语料里只命中过一处 HTTP 方法 `PATCH`（`GL:2460` 的写回校验说明），那是协议动词、不是「补丁」的译法先例，故名词面在本条新定版。
+- **`attacker`=攻击者**（`ContainmentPanel.tsx:415` 的 `ahead: 'Ahead of the attacker'`=快于攻击者、`:416` 的 `'Behind the attacker'`=慢于攻击者、`:466` 的 `'Attacker per stage'`=攻击者每阶段、`:437` 的 `Faster than the attacker?`=比攻击者更快吗？；`AttackerViewPanel.tsx:72` 的 `Attacker's-eye view`=攻击者视角）。与 `agent`=智能体、`us`=我方（`GL:3222`）分层：这里的攻击者是**被衡量或被模拟的对手**；不取「对手」（会把评测对象读成竞品），不取「黑客」（语体与法律色彩都不合）。
+- **`red-team`=红队、`purple-team`=紫队**（`ContainmentPanel.tsx:339` 的 `A red-team or purple-team run looks like the intrusion it rehearses.`=「红队或紫队的演练看起来与它所演练的入侵无异。」）。**刻意不取「红蓝对抗」的「蓝队」**：这句话里没有蓝队这个角色，写「蓝队」会凭空引入一个不在场的实体；两种演练也共用同一条句子，故两个词根成对定版。
+- **`re-read`=重读**（`AttackerViewPanel.tsx:73` 的 `What an agent would find, re-read on a schedule`=「智能体将会发现什么，按计划重读」、`:75` 的 `An agent re-reads your surface continuously`=「智能体持续重读对外表面」）。语义是「同一批对外表面按计划再看一遍」；不取「重新扫描」——「扫描」已由 §5 P-15 的 `sweep` 占位（见下两条），而三者在本批同屏（`Missing-login sweep`=缺登录扫描、`Run the sweep`=运行扫描）。
+- **`probe`=探测**（`AuthSweepPanel.tsx:12` 的 `refused_target: { label: 'not probed' }`=未探测、`:78` 的 `Active probing is off for this deployment`=「此部署未启用主动探测」、`:72` 的 `It never tries a password and never probes a private address.`=「它从不尝试口令，也从不探测私网地址。」）。**与 §5 P-15 的 `sweep`=扫描 分根**：`sweep` 是整轮作业（`Missing-login sweep`=缺登录扫描），`probe` 是对单个端口的一次点查；同一句里两者同时出现（`the sweep asks one read-only question`），混用会让「运行扫描」与「探测一个端口」读成同一层动作。
+- **`release`=解除**（`ContainmentPanel.tsx:165` 的 `Release blocks after`=封禁解除前等待、`:177` 的 `Block release minutes for {label}`={label} 的封禁解除分钟数、`:394` 的 `Block on {target} releases {when}`={target} 的封禁将于 {when} 解除、`:399` 的 `Block on {target} released`={target} 的封禁已解除、`:401`／`:403`／`:405` 的 `Release of {target} …`）。**刻意不取「释放」**：这里解除的对象是**封禁**，取「释放」会读成释放进程、内存或人员；与 `containment`=遏制（`GL:1517`）同屏，动词面统一取「解除」。
+
+经全量扫描（`s3_p26_rootscan.py`：131 键 236 词）无其他需定版新词根；其余非定版词形为屈折形、专名与随句词，不立条目。逐词归属见 `s3_p26_attrib.py`：55 个无先例词形里，上述 8 组覆盖 15 个（`virtual`／`patches`、`attacker`／`attacker's`／`attacker's-eye`／`attacks`、`red-team`、`purple-team`、`re-read`／`re-reads`、`probed`／`probes`、`release`／`released`／`releases`），余 40 个随句落库。
 
 ## 6. 反例与禁区
 

@@ -11,6 +11,7 @@ import {
   type ContainmentRun,
   type EdgeRule,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 const MODES: { value: ContainmentMode; label: string }[] = [
   { value: 'off', label: 'Off' },
@@ -74,6 +75,7 @@ function PolicyRow({
     }
   }
 
+  const t2 = useT2();
   const id = `containment-${policy.scenario}`;
   return (
     <li className="space-y-2 rounded-lg border border-surface-border bg-surface-card p-3" aria-label={policy.label}>
@@ -83,7 +85,7 @@ function PolicyRow({
           <p className="text-xs text-fg-muted">{policy.why}</p>
         </div>
         <label className="text-xs text-fg-muted" htmlFor={`${id}-mode`}>
-          Mode{' '}
+          {t2('Mode')}{' '}
           <select
             id={`${id}-mode`}
             value={mode}
@@ -95,15 +97,15 @@ function PolicyRow({
           >
             {MODES.map((m) => (
               <option key={m.value} value={m.value}>
-                {m.label}
+                {t2(m.label)}
               </option>
             ))}
           </select>
         </label>
       </div>
-      <p className="text-xs text-fg-muted">{MODE_HELP[mode]}</p>
+      <p className="text-xs text-fg-muted">{t2(MODE_HELP[mode])}</p>
       <fieldset className="flex flex-wrap gap-3">
-        <legend className="sr-only">Actions for {policy.label}</legend>
+        <legend className="sr-only">{t2('Actions for {label}', { label: policy.label })}</legend>
         {policy.allowed_actions.map((action) => (
           <label key={action} className="flex items-center gap-1 text-xs text-fg-primary">
             <input type="checkbox" checked={actions.includes(action)} onChange={() => toggle(action)} />
@@ -121,10 +123,10 @@ function PolicyRow({
               setApproval(e.target.checked);
             }}
           />
-          Require approval
+          {t2('Require approval')}
         </label>
         <label>
-          Approval waits{' '}
+          {t2('Approval waits')}{' '}
           <input
             type="number"
             min={1}
@@ -136,45 +138,45 @@ function PolicyRow({
               setMinutes(Number(e.target.value));
             }}
             className="w-16 rounded border border-surface-border bg-surface-card px-1 text-fg-primary"
-            aria-label={`Approval minutes for ${policy.label}`}
+            aria-label={t2('Approval minutes for {label}', { label: policy.label })}
           />{' '}
-          min
+          {t2('min')}
         </label>
         <label>
-          Escalate to admins after{' '}
+          {t2('Escalate to admins after')}{' '}
           <input
             type="number"
             min={1}
             max={1439}
             value={escalate}
             disabled={!approval}
-            placeholder="never"
+            placeholder={t2('never', undefined, 'expiry')}
             onChange={(e) => {
               setSaved(false);
               setEscalate(e.target.value);
             }}
             className="w-16 rounded border border-surface-border bg-surface-card px-1 text-fg-primary"
-            aria-label={`Escalation minutes for ${policy.label}`}
+            aria-label={t2('Escalation minutes for {label}', { label: policy.label })}
           />{' '}
-          min
+          {t2('min')}
         </label>
         {policy.allowed_actions.includes('block_ip') ? (
           <label>
-            Release blocks after{' '}
+            {t2('Release blocks after')}{' '}
             <input
               type="number"
               min={5}
               max={43200}
               value={expires}
-              placeholder="never"
+              placeholder={t2('never', undefined, 'expiry')}
               onChange={(e) => {
                 setSaved(false);
                 setExpires(e.target.value);
               }}
               className="w-20 rounded border border-surface-border bg-surface-card px-1 text-fg-primary"
-              aria-label={`Block release minutes for ${policy.label}`}
+              aria-label={t2('Block release minutes for {label}', { label: policy.label })}
             />{' '}
-            min
+            {t2('min')}
           </label>
         ) : null}
         <button
@@ -183,16 +185,16 @@ function PolicyRow({
           disabled={busy}
           className="rounded border border-surface-border px-2.5 py-1 text-sm text-fg-primary disabled:opacity-60"
         >
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? t2('Saving…') : t2('Save')}
         </button>
         {saved ? (
           <span role="status" className="text-xs text-fg-muted">
-            Saved.
+            {t2('Saved.')}
           </span>
         ) : null}
         {failure ? (
           <span role="alert" className="text-xs text-red-300">
-            Not saved: {failure}
+            {t2('Not saved: {detail}', { detail: failure })}
           </span>
         ) : null}
       </div>
@@ -200,18 +202,18 @@ function PolicyRow({
   );
 }
 
-function stateLabel(test: AuthorisedTest): string {
+function stateLabel(test: AuthorisedTest, t2: ReturnType<typeof useT2>): string {
   switch (test.state) {
     case 'signature_invalid':
-      return 'edited after signing; stands nothing down';
+      return t2('edited after signing; stands nothing down');
     case 'scheduled':
-      return 'scheduled';
+      return t2('scheduled');
     case 'active':
-      return 'active';
+      return t2('active');
     case 'ended':
-      return 'ended';
+      return t2('ended');
     case 'revoked':
-      return 'ended early';
+      return t2('ended early');
   }
 }
 
@@ -221,6 +223,7 @@ function localInput(date: Date): string {
 }
 
 function RegisterTest({ onRegistered }: { onRegistered: () => void }) {
+  const t2 = useT2();
   const now = new Date();
   const [name, setName] = useState('');
   const [tester, setTester] = useState('');
@@ -264,35 +267,35 @@ function RegisterTest({ onRegistered }: { onRegistered: () => void }) {
   return (
     <form
       className="grid gap-2 sm:grid-cols-2"
-      aria-label="Register an authorised test"
+      aria-label={t2('Register an authorised test')}
       onSubmit={(e) => {
         e.preventDefault();
         void register();
       }}
     >
-      <input className={field} placeholder="Name" aria-label="Test name" value={name} onChange={(e) => setName(e.target.value)} />
-      <input className={field} placeholder="Tester" aria-label="Tester" value={tester} onChange={(e) => setTester(e.target.value)} />
+      <input className={field} placeholder={t2('Name', undefined, 'object')} aria-label={t2('Test name')} value={name} onChange={(e) => setName(e.target.value)} />
+      <input className={field} placeholder={t2('Tester')} aria-label={t2('Tester')} value={tester} onChange={(e) => setTester(e.target.value)} />
       <input
         className={field}
-        placeholder="Source networks, e.g. 192.0.2.0/24"
-        aria-label="Source networks"
+        placeholder={t2('Source networks, e.g. 192.0.2.0/24')}
+        aria-label={t2('Source networks')}
         value={networks}
         onChange={(e) => setNetworks(e.target.value)}
       />
       <input
         className={field}
-        placeholder="Targets, e.g. web-*, staging.example.com"
-        aria-label="Target patterns"
+        placeholder={t2('Targets, e.g. web-*, staging.example.com')}
+        aria-label={t2('Target patterns')}
         value={targets}
         onChange={(e) => setTargets(e.target.value)}
       />
       <label className="text-xs text-fg-muted">
-        Starts{' '}
-        <input className={field} type="datetime-local" aria-label="Starts" value={starts} onChange={(e) => setStarts(e.target.value)} />
+        {t2('Starts')}{' '}
+        <input className={field} type="datetime-local" aria-label={t2('Starts')} value={starts} onChange={(e) => setStarts(e.target.value)} />
       </label>
       <label className="text-xs text-fg-muted">
-        Ends{' '}
-        <input className={field} type="datetime-local" aria-label="Ends" value={ends} onChange={(e) => setEnds(e.target.value)} />
+        {t2('Ends')}{' '}
+        <input className={field} type="datetime-local" aria-label={t2('Ends')} value={ends} onChange={(e) => setEnds(e.target.value)} />
       </label>
       <div className="flex items-center gap-3 sm:col-span-2">
         <button
@@ -300,11 +303,11 @@ function RegisterTest({ onRegistered }: { onRegistered: () => void }) {
           disabled={busy || !name || !tester || !networks || !targets}
           className="rounded border border-surface-border px-2.5 py-1 text-sm text-fg-primary disabled:opacity-60"
         >
-          {busy ? 'Registering…' : 'Register test'}
+          {busy ? t2('Registering…') : t2('Register test')}
         </button>
         {failure ? (
           <span role="alert" className="text-xs text-red-300">
-            Not registered: {failure}
+            {t2('Not registered: {detail}', { detail: failure })}
           </span>
         ) : null}
       </div>
@@ -313,6 +316,7 @@ function RegisterTest({ onRegistered }: { onRegistered: () => void }) {
 }
 
 function AuthorisedTests() {
+  const t2 = useT2();
   const { data, error, mutate } = useSWR('agentic-authorised-tests', () => agenticApi.authorisedTests(), {
     shouldRetryOnError: false,
   });
@@ -330,15 +334,13 @@ function AuthorisedTests() {
 
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">Authorised tests</h3>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t2('Authorised tests')}</h3>
       <p className="text-xs text-fg-muted">
-        A red-team or purple-team run looks like the intrusion it rehearses. Register its networks, targets and window, and
-        containment stands down for alerts inside that scope. The scope is signed when it is registered; a test edited
-        afterwards stands nothing down.
+        {t2('A red-team or purple-team run looks like the intrusion it rehearses. Register its networks, targets and window, and containment stands down for alerts inside that scope. The scope is signed when it is registered; a test edited afterwards stands nothing down.')}
       </p>
       {error ? (
         <p role="alert" className="text-sm text-red-300">
-          Tests could not be loaded: {errorText(error)}
+          {t2('Tests could not be loaded: {detail}', { detail: errorText(error) })}
         </p>
       ) : data && data.tests.length > 0 ? (
         <ul className="space-y-1 text-sm">
@@ -346,26 +348,31 @@ function AuthorisedTests() {
             <li key={t.id} className="flex flex-wrap items-center gap-2 border-t border-surface-border pt-1">
               <span className="text-fg-primary">{t.name}</span>
               <span className="text-xs text-fg-muted">
-                {t.tester} · {t.source_networks.join(', ')} → {t.target_patterns.join(', ')} ·{' '}
-                {new Date(t.starts_at).toLocaleString()} to {new Date(t.ends_at).toLocaleString()}
+                {t2('{tester} · {sources} → {targets} · {starts} to {ends}', {
+                  tester: t.tester,
+                  sources: t.source_networks.join(', '),
+                  targets: t.target_patterns.join(', '),
+                  starts: new Date(t.starts_at).toLocaleString(),
+                  ends: new Date(t.ends_at).toLocaleString(),
+                })}
               </span>
               <span className={`text-xs ${t.state === 'signature_invalid' ? 'text-red-300' : 'text-fg-muted'}`}>
-                {stateLabel(t)}
+                {stateLabel(t, t2)}
               </span>
               {t.state === 'active' || t.state === 'scheduled' ? (
                 <button type="button" onClick={() => end(t)} className="text-xs underline text-fg-primary">
-                  End now
+                  {t2('End now')}
                 </button>
               ) : null}
             </li>
           ))}
         </ul>
       ) : data ? (
-        <p className="text-sm text-fg-muted">No tests registered.</p>
+        <p className="text-sm text-fg-muted">{t2('No tests registered.')}</p>
       ) : null}
       {failure ? (
         <p role="alert" className="text-xs text-red-300">
-          Not ended: {failure}
+          {t2('Not ended: {detail}', { detail: failure })}
         </p>
       ) : null}
       <RegisterTest onRegistered={() => void mutate()} />
@@ -373,28 +380,34 @@ function AuthorisedTests() {
   );
 }
 
-function duration(seconds: number | null): string {
-  if (seconds === null) return 'not measured';
-  if (seconds < 120) return `${Math.round(seconds)} s`;
-  if (seconds < 7200) return `${Math.round(seconds / 60)} min`;
-  return `${(seconds / 3600).toFixed(1)} h`;
+function duration(seconds: number | null, t2: ReturnType<typeof useT2>): string {
+  if (seconds === null) return t2('not measured');
+  if (seconds < 120) return `${Math.round(seconds)} ${t2('s')}`;
+  if (seconds < 7200) return `${Math.round(seconds / 60)} ${t2('min')}`;
+  return `${(seconds / 3600).toFixed(1)} ${t2('h')}`;
 }
 
-function blockState(b: ContainmentRun['block_expiries'][number]): string {
+function blockState(b: ContainmentRun['block_expiries'][number], t2: ReturnType<typeof useT2>): string {
   switch (b.state) {
     case 'pending':
     case 'releasing':
-      return `Block on ${b.target} releases ${new Date(b.expires_at).toLocaleString()}`;
+      return t2('Block on {target} releases {when}', {
+        target: b.target,
+        when: new Date(b.expires_at).toLocaleString(),
+      });
     case 'released':
-      return `Block on ${b.target} released`;
+      return t2('Block on {target} released', { target: b.target });
     case 'held':
-      return `Release of ${b.target} waits for an analyst`;
+      return t2('Release of {target} waits for an analyst', { target: b.target });
     case 'previewed':
-      return `Release of ${b.target} previewed only`;
+      return t2('Release of {target} previewed only', { target: b.target });
     case 'failed':
-      return `Release of ${b.target} failed: ${b.detail ?? 'no detail'}`;
+      return t2('Release of {target} failed: {detail}', {
+        target: b.target,
+        detail: b.detail ?? t2('no detail'),
+      });
     case 'unsupported':
-      return `Block on ${b.target} must be removed by hand`;
+      return t2('Block on {target} must be removed by hand', { target: b.target });
   }
 }
 
@@ -406,53 +419,67 @@ const VERDICT: Record<ContainmentRun['verdict'], string> = {
 };
 
 function Tempo() {
+  const t2 = useT2();
   const { data, error } = useSWR('agentic-containment-tempo', () => agenticApi.containmentTempo(30), {
     shouldRetryOnError: false,
   });
   if (error) {
     return (
       <p role="alert" className="text-sm text-red-300">
-        Containment speed could not be loaded: {errorText(error)}
+        {t2('Containment speed could not be loaded: {detail}', { detail: errorText(error) })}
       </p>
     );
   }
   if (!data) return null;
   const t = data.totals;
   return (
-    <div className="space-y-2" aria-label="Containment speed">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">Faster than the attacker?</h3>
+    <div className="space-y-2" aria-label={t2('Containment speed')}>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t2('Faster than the attacker?')}</h3>
       {t.runs === 0 ? (
         <p className="text-sm text-fg-muted">
-          No live containment has run in {data.window_days} days. Each live run is set against the attacker&apos;s own
-          pace: the time it takes to move from one stage of its attack story to the next.
+          {t2(
+            "No live containment has run in {days} days. Each live run is set against the attacker's own pace: the time it takes to move from one stage of its attack story to the next.",
+            { days: data.window_days },
+          )}
         </p>
       ) : (
         <>
           <p className="text-sm text-fg-primary">
-            {t.contained} of {t.runs} live run{t.runs === 1 ? '' : 's'} contained · median {duration(t.median_time_to_contain_seconds)}{' '}
-            from activity to contained ·{' '}
-            {t.measured > 0 ? `${t.ahead} of ${t.measured} ahead of the attacker's pace` : "attacker's pace not measured yet"}
+            {t2(t.runs === 1 ? '{contained} of {runs} live run contained' : '{contained} of {runs} live runs contained', {
+              contained: t.contained,
+              runs: t.runs,
+            })}{' '}
+            ·{' '}
+            {t2('median {duration} from activity to contained', {
+              duration: duration(t.median_time_to_contain_seconds, t2),
+            })}{' '}
+            ·{' '}
+            {t.measured > 0
+              ? t2("{ahead} of {measured} ahead of the attacker's pace", { ahead: t.ahead, measured: t.measured })
+              : t2("attacker's pace not measured yet")}
           </p>
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-fg-muted">
               <tr>
-                <th className="py-1 pr-3 font-normal">Alert</th>
-                <th className="py-1 pr-3 font-normal">Contained in</th>
-                <th className="py-1 pr-3 font-normal">Attacker per stage</th>
-                <th className="py-1 font-normal">Result</th>
+                <th className="py-1 pr-3 font-normal">{t2('Alert')}</th>
+                <th className="py-1 pr-3 font-normal">{t2('Contained in')}</th>
+                <th className="py-1 pr-3 font-normal">{t2('Attacker per stage')}</th>
+                <th className="py-1 font-normal">{t2('Result')}</th>
               </tr>
             </thead>
             <tbody>
               {data.runs.slice(0, 20).map((r) => (
                 <tr key={r.id} className="border-t border-surface-border">
                   <td className="py-1 pr-3 text-fg-primary">{r.alert_title ?? r.alert_id}</td>
-                  <td className="py-1 pr-3 text-fg-primary">{r.contained ? duration(r.time_to_contain_seconds) : 'not contained'}</td>
-                  <td className="py-1 pr-3 text-fg-primary">{duration(r.attacker_stage_seconds)}</td>
+                  <td className="py-1 pr-3 text-fg-primary">
+                    {r.contained ? duration(r.time_to_contain_seconds, t2) : t2('not contained')}
+                  </td>
+                  <td className="py-1 pr-3 text-fg-primary">{duration(r.attacker_stage_seconds, t2)}</td>
                   <td className={`py-1 text-xs ${r.verdict === 'behind' ? 'text-red-300' : 'text-fg-muted'}`}>
-                    {VERDICT[r.verdict]}
+                    {t2(VERDICT[r.verdict])}
                     {r.block_expiries.map((b) => (
                       <span key={`${b.vendor_id}:${b.target}`} className="block">
-                        {blockState(b)}
+                        {blockState(b, t2)}
                       </span>
                     ))}
                   </td>
@@ -478,6 +505,7 @@ const EDGE_STATE: Record<EdgeRule['state'], string> = {
 };
 
 function ClosePath({ onPlaced }: { onPlaced: () => void }) {
+  const t2 = useT2();
   const [host, setHost] = useState('');
   const [path, setPath] = useState('');
   const [methods, setMethods] = useState('');
@@ -517,26 +545,33 @@ function ClosePath({ onPlaced }: { onPlaced: () => void }) {
   return (
     <form
       className="grid gap-2 sm:grid-cols-2"
-      aria-label="Close a path at the edge"
+      aria-label={t2('Close a path at the edge')}
       onSubmit={(e) => {
         e.preventDefault();
         void place();
       }}
     >
-      <input className={field} placeholder="Host, e.g. shop.example.com" aria-label="Host" value={host} onChange={(e) => setHost(e.target.value)} />
-      <input className={field} placeholder="Path, e.g. /api/upload" aria-label="Path" value={path} onChange={(e) => setPath(e.target.value)} />
+      <input className={field} placeholder={t2('Host, e.g. shop.example.com')} aria-label={t2('Host')} value={host} onChange={(e) => setHost(e.target.value)} />
+      <input className={field} placeholder={t2('Path, e.g. /api/upload')} aria-label={t2('Path')} value={path} onChange={(e) => setPath(e.target.value)} />
       <input
         className={field}
-        placeholder="Methods (all when empty)"
-        aria-label="Methods"
+        placeholder={t2('Methods (all when empty)')}
+        aria-label={t2('Methods')}
         value={methods}
         onChange={(e) => setMethods(e.target.value)}
       />
-      <input className={field} placeholder="Why" aria-label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <input className={field} placeholder={t2('Why')} aria-label={t2('Reason')} value={reason} onChange={(e) => setReason(e.target.value)} />
       <label className="text-xs text-fg-muted">
-        Remove after{' '}
-        <input className={`${field} w-16`} type="number" min={1} aria-label="Hours" value={hours} onChange={(e) => setHours(e.target.value)} /> h
-        (empty: until removed)
+        {t2('Remove after')}{' '}
+        <input
+          className={`${field} w-16`}
+          type="number"
+          min={1}
+          aria-label={t2('Hours')}
+          value={hours}
+          onChange={(e) => setHours(e.target.value)}
+        />{' '}
+        {t2('h')} {t2('(empty: until removed)')}
       </label>
       <div className="flex items-center gap-3">
         <button
@@ -544,11 +579,11 @@ function ClosePath({ onPlaced }: { onPlaced: () => void }) {
           disabled={busy || !host || !path || !reason}
           className="rounded border border-surface-border px-2.5 py-1 text-sm text-fg-primary disabled:opacity-60"
         >
-          {busy ? 'Closing…' : 'Close this path'}
+          {busy ? t2('Closing…') : t2('Close this path')}
         </button>
         {failure ? (
           <span role="alert" className="text-xs text-red-300">
-            Not closed: {failure}
+            {t2('Not closed: {detail}', { detail: failure })}
           </span>
         ) : null}
       </div>
@@ -557,6 +592,7 @@ function ClosePath({ onPlaced }: { onPlaced: () => void }) {
 }
 
 function EdgeRules() {
+  const t2 = useT2();
   const { data, error, mutate } = useSWR('agentic-edge-rules', () => agenticApi.edgeRules(), { shouldRetryOnError: false });
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -571,42 +607,45 @@ function EdgeRules() {
   }
 
   return (
-    <div className="space-y-2" aria-label="Edge rules">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">At the edge</h3>
+    <div className="space-y-2" aria-label={t2('Edge rules')}>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t2('At the edge')}</h3>
       <p className="text-xs text-fg-muted">
-        Client fingerprint blocks (from an agent above) and virtual patches that close a path being exploited on one host
-        until a fix ships. Both are Cloudflare custom rules, placed through the same approvals as any response action, and
-        removed by the rule the edge returned.
+        {t2('Client fingerprint blocks (from an agent above) and virtual patches that close a path being exploited on one host until a fix ships. Both are Cloudflare custom rules, placed through the same approvals as any response action, and removed by the rule the edge returned.')}
       </p>
       {error ? (
         <p role="alert" className="text-sm text-red-300">
-          Edge rules could not be loaded: {errorText(error)}
+          {t2('Edge rules could not be loaded: {detail}', { detail: errorText(error) })}
         </p>
       ) : data && data.rules.length > 0 ? (
         <ul className="space-y-1 text-sm">
           {data.rules.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-2 border-t border-surface-border pt-1">
-              <span className="text-fg-primary">{r.kind === 'fingerprint' ? 'Fingerprint' : 'Virtual patch'}</span>
+              <span className="text-fg-primary">{r.kind === 'fingerprint' ? t2('Fingerprint') : t2('Virtual patch')}</span>
               <span className="font-mono text-xs text-fg-muted">{r.target}</span>
               <span className={`text-xs ${r.state === 'failed' || r.state === 'removal_failed' ? 'text-red-300' : 'text-fg-muted'}`}>
-                {EDGE_STATE[r.state]}
-                {r.state === 'active' && r.expires_at ? `, until ${new Date(r.expires_at).toLocaleString()}` : ''}
-                {r.detail && (r.state === 'failed' || r.state === 'removal_failed') ? `: ${r.detail}` : ''}
+                {r.detail && (r.state === 'failed' || r.state === 'removal_failed')
+                  ? t2('{state}: {detail}', { state: t2(EDGE_STATE[r.state]), detail: r.detail })
+                  : r.state === 'active' && r.expires_at
+                    ? t2('{state}, until {when}', {
+                        state: t2(EDGE_STATE[r.state]),
+                        when: new Date(r.expires_at).toLocaleString(),
+                      })
+                    : t2(EDGE_STATE[r.state])}
               </span>
               {r.removable && (r.state === 'active' || r.state === 'removal_held' || r.state === 'removal_failed') ? (
                 <button type="button" onClick={() => remove(r)} className="text-xs underline text-fg-primary">
-                  Remove
+                  {t2('Remove')}
                 </button>
               ) : null}
             </li>
           ))}
         </ul>
       ) : data ? (
-        <p className="text-sm text-fg-muted">Nothing placed at the edge.</p>
+        <p className="text-sm text-fg-muted">{t2('Nothing placed at the edge.')}</p>
       ) : null}
       {failure ? (
         <p role="alert" className="text-xs text-red-300">
-          Not removed: {failure}
+          {t2('Not removed: {detail}', { detail: failure })}
         </p>
       ) : null}
       <ClosePath onPlaced={() => void mutate()} />
@@ -615,12 +654,17 @@ function EdgeRules() {
 }
 
 export function ContainmentPolicyList({ data, onSaved }: { data: ContainmentPolicies; onSaved: () => void }) {
+  const t2 = useT2();
   const live = data.scenarios.filter((s) => s.mode === 'live').length;
   const preview = data.scenarios.filter((s) => s.mode === 'preview').length;
   return (
     <div className="space-y-2">
       <p className="text-sm text-fg-primary">
-        {live} scenario{live === 1 ? '' : 's'} live · {preview} in preview · {data.scenarios.length - live - preview} off
+        {t2(live === 1 ? '{live} scenario live · {preview} in preview · {off} off' : '{live} scenarios live · {preview} in preview · {off} off', {
+          live,
+          preview,
+          off: data.scenarios.length - live - preview,
+        })}
       </p>
       <ul className="space-y-2">
         {data.scenarios.map((s) => (
@@ -632,22 +676,22 @@ export function ContainmentPolicyList({ data, onSaved }: { data: ContainmentPoli
 }
 
 export function ContainmentPanel() {
+  const t2 = useT2();
   const { data, error, mutate } = useSWR('agentic-containment', () => agenticApi.containment(), { shouldRetryOnError: false });
   return (
-    <section aria-label="Containment" className="space-y-3">
-      <h2 className="text-sm font-medium text-fg-primary">Containment at machine speed</h2>
+    <section aria-label={t2('Containment')} className="space-y-3">
+      <h2 className="text-sm font-medium text-fg-primary">{t2('Containment at machine speed')}</h2>
       <p className="text-xs text-fg-muted">
-        An agent reaches its next stage in minutes. Each scenario below is off until you turn it on, runs only the actions you
-        tick, and needs the deployment&apos;s alert-triggered playbooks switched on as well.
+        {t2("An agent reaches its next stage in minutes. Each scenario below is off until you turn it on, runs only the actions you tick, and needs the deployment's alert-triggered playbooks switched on as well.")}
       </p>
       {error ? (
         <p role="alert" className="text-sm text-red-300">
-          Containment settings could not be loaded: {errorText(error)}
+          {t2('Containment settings could not be loaded: {detail}', { detail: errorText(error) })}
         </p>
       ) : data ? (
         <ContainmentPolicyList data={data} onSaved={() => void mutate()} />
       ) : (
-        <p className="text-sm text-fg-muted">Loading containment settings…</p>
+        <p className="text-sm text-fg-muted">{t2('Loading containment settings…')}</p>
       )}
       <Tempo />
       <EdgeRules />

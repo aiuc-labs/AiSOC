@@ -5512,6 +5512,270 @@ export const enFull = {
   // rendered by :61 t2(FACTOR_LABEL[r.factor]); scan_en/map_values missed it
   // (value has no space and does not start uppercase) — see §3.7 3.7a.
   'internet-facing': 'internet-facing',
+
+  // ── batch B6b: the remaining agentic panels (2027-01-01)
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:18
+  'Preview': 'Preview',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:23
+  'Nothing runs.': 'Nothing runs.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:24
+  'The plan is attached to the alert; nothing is touched.': 'The plan is attached to the alert; nothing is touched.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:25
+  'The chosen actions run, behind the approval if one is required.': 'The chosen actions run, behind the approval if one is required.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:208
+  'edited after signing; stands nothing down': 'edited after signing; stands nothing down',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:209
+  'scheduled': 'scheduled',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:213
+  'ended': 'ended',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:216
+  'ended early': 'ended early',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:415
+  'Ahead of the attacker': 'Ahead of the attacker',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:416
+  'Behind the attacker': 'Behind the attacker',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:417
+  'Ran, touched nothing': 'Ran, touched nothing',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:418
+  'Pace not measured': 'Pace not measured',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:497
+  'in place': 'in place',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:498
+  'waiting for an analyst': 'waiting for an analyst',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:499
+  'previewed only': 'previewed only',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:500
+  'not placed': 'not placed',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:501
+  'being removed': 'being removed',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:502
+  'removed': 'removed',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:503
+  'removal waiting for an analyst': 'removal waiting for an analyst',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:504
+  'removal failed': 'removal failed',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:88
+  'Mode': 'Mode',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:108
+  'Actions for {label}': 'Actions for {label}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:126
+  'Require approval': 'Require approval',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:129
+  'Approval waits': 'Approval waits',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:146
+  'Escalate to admins after': 'Escalate to admins after',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:165
+  'Release blocks after': 'Release blocks after',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:141
+  'Approval minutes for {label}': 'Approval minutes for {label}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:159
+  'Escalation minutes for {label}': 'Escalation minutes for {label}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:177
+  'Block release minutes for {label}': 'Block release minutes for {label}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:197
+  'Not saved: {detail}': 'Not saved: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:337
+  'Authorised tests': 'Authorised tests',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:339
+  'A red-team or purple-team run looks like the intrusion it rehearses. Register its networks, targets and window, and containment stands down for alerts inside that scope. The scope is signed when it is registered; a test edited afterwards stands nothing down.': 'A red-team or purple-team run looks like the intrusion it rehearses. Register its networks, targets and window, and containment stands down for alerts inside that scope. The scope is signed when it is registered; a test edited afterwards stands nothing down.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:343
+  'Tests could not be loaded: {detail}': 'Tests could not be loaded: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:351
+  '{tester} · {sources} → {targets} · {starts} to {ends}': '{tester} · {sources} → {targets} · {starts} to {ends}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:364
+  'End now': 'End now',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:371
+  'No tests registered.': 'No tests registered.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:375
+  'Not ended: {detail}': 'Not ended: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:270
+  'Register an authorised test': 'Register an authorised test',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:277
+  'Tester': 'Tester',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:280
+  'Source networks, e.g. 192.0.2.0/24': 'Source networks, e.g. 192.0.2.0/24',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:287
+  'Targets, e.g. web-*, staging.example.com': 'Targets, e.g. web-*, staging.example.com',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:276
+  'Test name': 'Test name',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:281
+  'Source networks': 'Source networks',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:288
+  'Target patterns': 'Target patterns',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:293
+  'Starts': 'Starts',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:297
+  'Ends': 'Ends',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:306
+  'Registering…': 'Registering…',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:306
+  'Register test': 'Register test',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:310
+  'Not registered: {detail}': 'Not registered: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:394
+  'Block on {target} releases {when}': 'Block on {target} releases {when}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:399
+  'Block on {target} released': 'Block on {target} released',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:401
+  'Release of {target} waits for an analyst': 'Release of {target} waits for an analyst',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:403
+  'Release of {target} previewed only': 'Release of {target} previewed only',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:405
+  'Release of {target} failed: {detail}': 'Release of {target} failed: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:407
+  'no detail': 'no detail',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:410
+  'Block on {target} must be removed by hand': 'Block on {target} must be removed by hand',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:437
+  'Faster than the attacker?': 'Faster than the attacker?',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:429
+  'Containment speed could not be loaded: {detail}': 'Containment speed could not be loaded: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:436
+  'Containment speed': 'Containment speed',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:441
+  "No live containment has run in {days} days. Each live run is set against the attacker's own pace: the time it takes to move from one stage of its attack story to the next.": "No live containment has run in {days} days. Each live run is set against the attacker's own pace: the time it takes to move from one stage of its attack story to the next.",
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:448
+  '{contained} of {runs} live run contained': '{contained} of {runs} live run contained',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:448
+  '{contained} of {runs} live runs contained': '{contained} of {runs} live runs contained',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:453
+  'median {duration} from activity to contained': 'median {duration} from activity to contained',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:458
+  "{ahead} of {measured} ahead of the attacker's pace": "{ahead} of {measured} ahead of the attacker's pace",
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:459
+  "attacker's pace not measured yet": "attacker's pace not measured yet",
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:465
+  'Contained in': 'Contained in',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:466
+  'Attacker per stage': 'Attacker per stage',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:475
+  'not contained': 'not contained',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:610
+  'Edge rules': 'Edge rules',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:611
+  'At the edge': 'At the edge',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:613
+  'Client fingerprint blocks (from an agent above) and virtual patches that close a path being exploited on one host until a fix ships. Both are Cloudflare custom rules, placed through the same approvals as any response action, and removed by the rule the edge returned.': 'Client fingerprint blocks (from an agent above) and virtual patches that close a path being exploited on one host until a fix ships. Both are Cloudflare custom rules, placed through the same approvals as any response action, and removed by the rule the edge returned.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:617
+  'Edge rules could not be loaded: {detail}': 'Edge rules could not be loaded: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:623
+  'Fingerprint': 'Fingerprint',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:623
+  'Virtual patch': 'Virtual patch',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:629
+  '{state}, until {when}': '{state}, until {when}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:627
+  '{state}: {detail}': '{state}: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:644
+  'Nothing placed at the edge.': 'Nothing placed at the edge.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:648
+  'Not removed: {detail}': 'Not removed: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:548
+  'Close a path at the edge': 'Close a path at the edge',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:554
+  'Host, e.g. shop.example.com': 'Host, e.g. shop.example.com',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:555
+  'Path, e.g. /api/upload': 'Path, e.g. /api/upload',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:558
+  'Methods (all when empty)': 'Methods (all when empty)',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:563
+  'Why': 'Why',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:555
+  'Path': 'Path',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:559
+  'Methods': 'Methods',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:570
+  'Hours': 'Hours',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:565
+  'Remove after': 'Remove after',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:574
+  '(empty: until removed)': '(empty: until removed)',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:582
+  'Close this path': 'Close this path',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:586
+  'Not closed: {detail}': 'Not closed: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:663
+  '{live} scenario live · {preview} in preview · {off} off': '{live} scenario live · {preview} in preview · {off} off',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:663
+  '{live} scenarios live · {preview} in preview · {off} off': '{live} scenarios live · {preview} in preview · {off} off',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:682
+  'Containment': 'Containment',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:683
+  'Containment at machine speed': 'Containment at machine speed',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:685
+  "An agent reaches its next stage in minutes. Each scenario below is off until you turn it on, runs only the actions you tick, and needs the deployment's alert-triggered playbooks switched on as well.": "An agent reaches its next stage in minutes. Each scenario below is off until you turn it on, runs only the actions you tick, and needs the deployment's alert-triggered playbooks switched on as well.",
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:689
+  'Containment settings could not be loaded: {detail}': 'Containment settings could not be loaded: {detail}',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:694
+  'Loading containment settings…': 'Loading containment settings…',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:8
+  'answers without a login': 'answers without a login',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:9
+  'high exposure': 'high exposure',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:10
+  'undeclared endpoint': 'undeclared endpoint',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:72
+  "Attacker's-eye view": "Attacker's-eye view",
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:92
+  'Interval in hours': 'Interval in hours',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:130
+  'Latest snapshot': 'Latest snapshot',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:73
+  'What an agent would find, re-read on a schedule': 'What an agent would find, re-read on a schedule',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:75
+  'An agent re-reads your surface continuously, so a service that starts answering without a login is found the day it appears. This re-reads the same surface (high exposure, services open without a login, undeclared endpoints an agent asked for) and raises an alert for each thing that was not there last time. It reads; it never attacks.': 'An agent re-reads your surface continuously, so a service that starts answering without a login is found the day it appears. This re-reads the same surface (high exposure, services open without a login, undeclared endpoints an agent asked for) and raises an alert for each thing that was not there last time. It reads; it never attacks.',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:84
+  'On': 'On',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:86
+  'every': 'every',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:99
+  'Turn on': 'Turn on',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:102
+  'Take a snapshot now': 'Take a snapshot now',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:111
+  'Baseline taken: {count} item. Changes from here raise alerts.': 'Baseline taken: {count} item. Changes from here raise alerts.',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:112
+  'Baseline taken: {count} items. Changes from here raise alerts.': 'Baseline taken: {count} items. Changes from here raise alerts.',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:115
+  '{added} new (an alert each), {gone} gone, {items} in all.': '{added} new (an alert each), {gone} gone, {items} in all.',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:122
+  '{view}: {value}.': '{view}: {value}.',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:127
+  'No snapshot yet. The first one is the baseline and raises nothing.': 'No snapshot yet. The first one is the baseline and raises nothing.',
+  // source: apps/web/src/components/agentic/AttackerViewPanel.tsx:139
+  'The latest snapshot found nothing an agent would reach first.': 'The latest snapshot found nothing an agent would reach first.',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:9
+  'asks for a login': 'asks for a login',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:10
+  'did not answer': 'did not answer',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:11
+  'answered as something else': 'answered as something else',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:12
+  'not probed': 'not probed',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:68
+  'Missing-login sweep': 'Missing-login sweep',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:69
+  'Services that answer without a login': 'Services that answer without a login',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:72
+  'For each port discovery found open where a service with no login by default listens ({services}), the sweep asks one read-only question without a credential. It never tries a password and never probes a private address.': 'For each port discovery found open where a service with no login by default listens ({services}), the sweep asks one read-only question without a credential. It never tries a password and never probes a private address.',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:78
+  'Active probing is off for this deployment, so the scores above use what usually listens on each port. An operator turns it on with AISOC_EASM_ACTIVE_SCAN_ENABLED.': 'Active probing is off for this deployment, so the scores above use what usually listens on each port. An operator turns it on with AISOC_EASM_ACTIVE_SCAN_ENABLED.',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:89
+  'Asking…': 'Asking…',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:89
+  'Run the sweep': 'Run the sweep',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:51
+  'Nothing to ask: discovery has recorded no open port that one of these services listens on.': 'Nothing to ask: discovery has recorded no open port that one of these services listens on.',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:52
+  '{checked} checked, {open} answered without a login.': '{checked} checked, {open} answered without a login.',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:54
+  '{count} more were over the limit.': '{count} more were over the limit.',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:100
+  'The sweep did not run: {detail}': 'The sweep did not run: {detail}',
+  // source: apps/web/src/components/agentic/AuthSweepPanel.tsx:120
+  'No sweep has run for this tenant yet.': 'No sweep has run for this tenant yet.',
+  // source: apps/web/src/components/agentic/ContainmentPanel.tsx:153 (ctx=expiry)
+  'never||expiry': 'never',
 } as const;
 
 export type EnFull = typeof enFull;
