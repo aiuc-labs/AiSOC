@@ -4577,6 +4577,178 @@ export const enFull = {
   'Generated {ts}': 'Generated {ts}',
   // source: apps/web/src/components/alerts/ExplainDrawer.tsx:745
   'Key evidence': 'Key evidence',
+
+  // ── batch B4d: the alert detail view (2026-12-31)
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:51
+  'High Confidence': 'High Confidence',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:57
+  'Medium Confidence': 'Medium Confidence',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:63
+  'Low Confidence': 'Low Confidence',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:54
+  'Multiple corroborating signals; low risk of false positive.': 'Multiple corroborating signals; low risk of false positive.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:60
+  'Mixed signals; review supporting evidence before action.': 'Mixed signals; review supporting evidence before action.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:66
+  'Weak or partial signal; likely needs analyst validation.': 'Weak or partial signal; likely needs analyst validation.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:194
+  'malicious': 'malicious',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:279
+  'Detection Confidence': 'Detection Confidence',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:288
+  'score {n}/100': 'score {n}/100',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:299
+  'Why this score': 'Why this score',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:329
+  'Investigation Ledger evidence chain': 'Investigation Ledger evidence chain',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:334
+  'Open full ledger →': 'Open full ledger →',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:339
+  'Loading evidence chain…': 'Loading evidence chain…',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:344
+  'Evidence chain not yet available for this alert.': 'Evidence chain not yet available for this alert.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:350
+  'No ledger events recorded yet — start an investigation to populate the chain.': 'No ledger events recorded yet — start an investigation to populate the chain.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:479
+  'Investigation requested.': 'Investigation requested.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:480
+  'Case created. Could not confirm whether the investigation started. Check the ledger before starting another run.': 'Case created. Could not confirm whether the investigation started. Check the ledger before starting another run.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:481
+  'Open {label} ledger': 'Open {label} ledger',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:488
+  'Could not confirm whether a case was created.': 'Could not confirm whether a case was created.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:489
+  'Check cases': 'Check cases',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:489
+  'before trying again.': 'before trying again.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:499
+  "Promotes this alert to a case and runs the agent against it. Every prompt, tool call and piece of cited evidence is written to that case's ledger, where the run can be replayed step by step. You'll be taken to the case when it starts.": "Promotes this alert to a case and runs the agent against it. Every prompt, tool call and piece of cited evidence is written to that case's ledger, where the run can be replayed step by step. You'll be taken to the case when it starts.",
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:516
+  'Starting investigation...': 'Starting investigation...',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:519
+  'Start AI investigation': 'Start AI investigation',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:549
+  'True Positive': 'True Positive',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:550
+  'Real threat — the AI got it right or under-called it': 'Real threat — the AI got it right or under-called it',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:556
+  'Not a threat — the AI over-called it': 'Not a threat — the AI over-called it',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:562
+  'Expected behaviour — suppress for the same signature in future': 'Expected behaviour — suppress for the same signature in future',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:567
+  'Escalate': 'Escalate',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:568
+  'Needs human follow-up beyond what the agent can do': 'Needs human follow-up beyond what the agent can do',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:680
+  'Was the AI right?': 'Was the AI right?',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:683
+  'Your correction is written to institutional memory and re-grades similar past alerts.': 'Your correction is written to institutional memory and re-grades similar past alerts.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:688
+  'current ·': 'current ·',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:728
+  'Reason (optional, surfaced in institutional memory)': 'Reason (optional, surfaced in institutional memory)',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:733
+  'e.g. matches our weekly vuln-scanner sweep — known benign': 'e.g. matches our weekly vuln-scanner sweep — known benign',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:750
+  'Recording…': 'Recording…',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:750
+  'Record correction': 'Record correction',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:755
+  'memory key': 'memory key',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:765
+  '{count} past alert matches this signature': '{count} past alert matches this signature',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:766
+  '{count} past alerts match this signature': '{count} past alerts match this signature',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:769
+  'Apply “{verdict}” to everything still selected.': 'Apply “{verdict}” to everything still selected.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:780
+  'all': 'all',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:825
+  'was': 'was',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:862
+  'Re-disposition {count} alert': 'Re-disposition {count} alert',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:863
+  'Re-disposition {count} alerts': 'Re-disposition {count} alerts',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:620
+  'Recorded — {count} similar past alerts found': 'Recorded — {count} similar past alerts found',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:623
+  'Recorded — institutional memory updated': 'Recorded — institutional memory updated',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:646
+  'Re-dispositioned {count} past alert': 'Re-dispositioned {count} past alert',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:647
+  'Re-dispositioned {count} past alerts': 'Re-dispositioned {count} past alerts',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:627
+  'Failed to submit override': 'Failed to submit override',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:655
+  'Failed to apply re-disposition': 'Failed to apply re-disposition',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:945
+  'The server returned a different alert.': 'The server returned a different alert.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1043
+  'Please try again.': 'Please try again.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1132
+  'Checking current status…': 'Checking current status…',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1132
+  'Saving status…': 'Saving status…',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1138
+  'Could not verify the current status': 'Could not verify the current status',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1138
+  'Could not save alert status': 'Could not save alert status',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1145
+  'Retry status update': 'Retry status update',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1120
+  'Alert status': 'Alert status',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1059
+  'Alert not found': 'Alert not found',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1059
+  'Couldn’t load the alert': 'Couldn’t load the alert',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1060
+  'This alert is no longer available.': 'This alert is no longer available.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1060
+  'Retry to load this alert again.': 'Retry to load this alert again.',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1063
+  'Back to alerts': 'Back to alerts',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1071
+  'Loading alert...': 'Loading alert...',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1111
+  'Risk Score:': 'Risk Score:',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:910
+  'Create Case': 'Create Case',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:903
+  'raw': 'raw',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1233
+  'Ask AiSOC about this alert': 'Ask AiSOC about this alert',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1252
+  'Source Ref': 'Source Ref',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1280
+  'Tactic: {tactic}': 'Tactic: {tactic}',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1290
+  'Indicators of Compromise': 'Indicators of Compromise',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1302
+  'AI Investigation': 'AI Investigation',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1306
+  'Verdict & feedback': 'Verdict & feedback',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1310
+  'AI agent?': 'AI agent?',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1318
+  'Event Timeline': 'Event Timeline',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1321
+  'Alert Created': 'Alert Created',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1321
+  'Alert ingested from {source}': 'Alert ingested from {source}',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1322
+  'Status Updated': 'Status Updated',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1322
+  'Status changed to {status}': 'Status changed to {status}',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1342
+  'Raw Event Data': 'Raw Event Data',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1346
+  'Copy raw event data': 'Copy raw event data',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:1358
+  'Find this event in the source console': 'Find this event in the source console',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:163
+  'Raw event data copied': 'Raw event data copied',
+  // source: apps/web/src/components/alerts/AlertDetailView.tsx:165
+  'Could not copy raw event data. Select and copy the JSON manually.': 'Could not copy raw event data. Select and copy the JSON manually.',
 } as const;
 
 export type EnFull = typeof enFull;

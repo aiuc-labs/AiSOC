@@ -2025,37 +2025,37 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Export failed` | 导出失败 | §1.4 错误句 | `apps/web/src/components/cases/InvestigationLedger.tsx:285` |
 | `Couldn't load explanation: {reason}` | 无法加载解读：{reason} | §1.4 错误句（无法加载X）；explanation=解读（§5 P-16） | `apps/web/src/components/cases/InvestigationLedger.tsx:780` |
 
-### 3.4 alerts（287 条）
+### 3.4 alerts（372 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
-| `Critical` | 严重 | 官方已定版：`severity.critical` | `apps/web/src/components/alerts/AlertDetailView.tsx:33` |
-| `High` | 高危 | 官方已定版：`severity.high` | `apps/web/src/components/alerts/AlertDetailView.tsx:34` |
-| `Medium` | 中危 | 官方已定版：`severity.medium` | `apps/web/src/components/alerts/AlertDetailView.tsx:35` |
-| `Low` | 低危 | 官方已定版：`severity.low` | `apps/web/src/components/alerts/AlertDetailView.tsx:36` |
-| `Info` | 信息 | 官方已定版：`severity.info` | `apps/web/src/components/alerts/AlertDetailView.tsx:37` |
+| `Critical` | 严重 | 官方已定版：`severity.critical` | `apps/web/src/components/alerts/AlertDetailView.tsx:34` |
+| `High` | 高危 | 官方已定版：`severity.high` | `apps/web/src/components/alerts/AlertDetailView.tsx:35` |
+| `Medium` | 中危 | 官方已定版：`severity.medium` | `apps/web/src/components/alerts/AlertDetailView.tsx:36` |
+| `Low` | 低危 | 官方已定版：`severity.low` | `apps/web/src/components/alerts/AlertDetailView.tsx:37` |
+| `Info` | 信息 | 官方已定版：`severity.info` | `apps/web/src/components/alerts/AlertDetailView.tsx:38` |
 | `Critical only` | 仅严重 | 官方 `msspFilter.critical` = 「严重告警」的筛选句式 | `apps/web/src/components/settings/SettingsView.tsx:1414` |
 | `High and above` | 高危及以上 | 直译兜底（阈值句式统一「X 及以上」） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:85` |
 | `Medium and above` | 中危及以上 | 同上 | `apps/web/src/components/settings/SettingsView.tsx:1416` |
 | `Low and above` | 低危及以上 | 同上 | `apps/web/src/components/settings/SettingsView.tsx:1417` |
 | `All severities` | 全部严重级别 | 官方 `alerts.severity` = 「严重级别」 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:88` |
-| `High Confidence` | 高置信度 | 行业惯例（本页三档：高／中／低置信度） | `apps/web/src/components/alerts/AlertDetailView.tsx:50` |
-| `Detection Confidence` | 检测置信度 | 同上 | `apps/web/src/components/alerts/AlertDetailView.tsx:275` |
+| `High Confidence` | 高置信度 | 行业惯例（本页三档：高／中／低置信度），§5 P-22 | `apps/web/src/components/alerts/AlertDetailView.tsx:51` |
+| `Detection Confidence` | 检测置信度 | 同上 | `apps/web/src/components/alerts/AlertDetailView.tsx:279` |
 | `Bulk triage` | 批量研判 | 官方 untriaged=未研判 的词根 | `apps/web/src/components/alerts/BulkTriageBar.tsx:111` |
 | `Automated triage` | 自动研判 | 同上 | `apps/web/src/components/alerts/InvestigationRail.tsx:412` |
 | `Set severity` | 设置严重级别 | 官方 `alerts.severity` = 「严重级别」 | `apps/web/src/components/alerts/BulkTriageBar.tsx:138` |
 | `Set status` | 设置状态 | 官方 `alerts.status` = 「状态」 | `apps/web/src/components/alerts/BulkTriageBar.tsx:121` |
-| `Assignee` | 负责人 | 官方已定版：`alerts.assignee` = 「负责人」 | `apps/web/src/components/alerts/AlertDetailView.tsx:1243` |
+| `Assignee` | 负责人 | 官方已定版：`alerts.assignee` = 「负责人」 | `apps/web/src/components/alerts/AlertDetailView.tsx:1254` |
 | `Unassigned` | 未分配 | 直译兜底（与本页 `Assignee` 成对） | `apps/web/src/components/cases/AnalystWorkload.tsx:99` |
 | `Entities` | 实体 | 行业惯例（entity=实体，与 tenant、user 都不同层） | `apps/web/src/components/alerts/AlertsView.tsx:652` |
 | `Entity type` | 实体类型 | 同上 | `apps/web/src/components/alerts/EntityAlertFilter.tsx:54` |
-| `Indicators of Compromise` | 入侵指标 | 行业惯例（IOC 的通行中文是「入侵指标」，不是「妥协指标」） | `apps/web/src/components/alerts/AlertDetailView.tsx:1279` |
+| `Indicators of Compromise` | 入侵指标 | 行业惯例（IOC 的通行中文是「入侵指标」，不是「妥协指标」），§5 P-22 | `apps/web/src/components/alerts/AlertDetailView.tsx:1290` |
 | `Indicators` | 指标 | 同上（短形式） | `apps/web/src/components/cases/SharedCaseView.tsx:134` |
 | `Detection rule` | 检测规则 | 官方已定版：`nav.detectionRules` | `apps/web/src/components/alerts/ExplainDrawer.tsx:819` |
 | `Recommended actions` | 建议处置动作 | 行业惯例（recommended 在响应语境是「建议处置」，与 `Suggested` 分开译） | `apps/web/src/components/alerts/InvestigationRail.tsx:926` |
 | `Suggested actions` | 建议动作 | 直译兜底（同上，两词不同面） | `apps/web/src/components/alerts/ExplainDrawer.tsx:951` |
 | `Next steps` | 后续步骤 | 直译兜底 | `apps/web/src/components/alerts/ExplainDrawer.tsx:764` |
-| `Raw Event Data` | 原始事件数据 | 直译兜底（与 `Raw events` 同词根） | `apps/web/src/components/alerts/AlertDetailView.tsx:1331` |
+| `Raw Event Data` | 原始事件数据 | 直译兜底（与 `Raw events` 同词根） | `apps/web/src/components/alerts/AlertDetailView.tsx:1342` |
 | `Attack story` | 攻击经过 | 行业惯例（story 在本页是叙事时间线，不写「故事」） | `apps/web/src/components/alerts/AttackStory.tsx:195` |
 | `Key evidence` | 关键证据 | 直译兜底 | `apps/web/src/components/alerts/ExplainDrawer.tsx:730` |
 | `What happened` | 发生了什么 | 直译兜底（口语化提问保留，不压成「经过」） | `apps/web/src/components/alerts/ExplainDrawer.tsx:652` |
@@ -2064,8 +2064,8 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Expected activity` | 预期活动 | 官方已定版：`nav.expectedActivity` = 「预期活动」 | `apps/web/src/components/alerts/InvestigationRail.tsx:869` |
 | `Matched via` | 匹配方式 | 直译兜底 | `apps/web/src/components/alerts/ExplainDrawer.tsx:876` |
 | `Historical false-positive rate` | 历史误报率 | 误报率（§3.2）+ historical | `apps/web/src/components/alerts/ExplainDrawer.tsx:904` |
-| `Why this score` | 评分依据 | 直译兜底（英文是问句，中文取名词短语更贴按钮语境） | `apps/web/src/components/alerts/AlertDetailView.tsx:295` |
-| `Alert status` | 告警状态 | 官方 alert=告警 | `apps/web/src/components/alerts/AlertDetailView.tsx:1109` |
+| `Why this score` | 为何是这个评分 | §5 P-22 定版：逐字问句（接线后是段落小标题，不是按钮，原「名词短语」依据随之作废） | `apps/web/src/components/alerts/AlertDetailView.tsx:299` |
+| `Alert status` | 告警状态 | 官方 alert=告警 | `apps/web/src/components/alerts/AlertDetailView.tsx:1120` |
 | `Unresolved` | 未解决 | 官方 `mssp.openAlertsTitle` = 「未处理告警」的邻近概念；本页指 status 不是 resolved/closed | `apps/web/src/components/alerts/AlertsView.tsx:796` |
 | `No alerts match these filters` | 没有告警符合这些筛选条件 | 官方 `mssp.noMatch` 句式 | `apps/web/src/components/alerts/AlertsView.tsx:1091` |
 
@@ -2386,6 +2386,111 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Summary is a deterministic template.` | 摘要为确定性模板。 | 上条的无 reason 变体（D2） | `apps/web/src/components/alerts/ExplainDrawer.tsx:1083` |
 | `Generated {ts}` | 生成于 {ts} | generated=生成；中文补出介词「于」；`{ts}` 是调用处已用 `toLocaleString` 格式化好的串（§1.2.3 不让词条碰数字格式化） | `apps/web/src/components/alerts/ExplainDrawer.tsx:1089` |
 | `Key evidence` | 关键证据 | §3.4 首轮表既有行 `Key evidence`=关键证据（逐字一致） | `apps/web/src/components/alerts/ExplainDrawer.tsx:745` |
+#### 3.4d 批次 B4d：告警详情视图（85 条，2026-12-31）
+
+本批接线 `components/alerts/AlertDetailView.tsx` 单文件，合计登记 85 条。B4a/B4b/B4c 三批都按原计划把它留到最后（`ExplainDrawer.tsx` 先单独成 B4c），本批是 alerts 区的收口批次。
+
+事实链（`b4d_verify.py` 逐 `t2` 调用点口径，落库前运行）：实测 wired **111** = 本批新增 **85** + 复用已登记 **26**（`Agent investigation`、`Alerts`、`Applying…`、`Assignee`、`Benign`、`Created`、`Critical`、`Description`、`Details`、`Explain`、`False Positive`、`High`、`Info`、`Investigating`、`Low`、`Medium`、`New`、`Resolved`、`Source`、`Tags`、`Tenant`、`Triaged`、`Unassigned`、`none`、`overview`、`timeline`）；`UNCOVERED = 0`、`STALE-TSV = 0`、`TSV-NOT-IN-SOURCE = 0`。另 **3 条按禁区豁免**（`MITRE ATT&CK`、`full_log`、`Raw event data not available for this alert.`），不计入 wired，只在泄漏扫描里作为豁免项出现。
+
+§3.4 标题计数沿用 §3.3a 起的「批次累计新增」记账法：287 + 85 = **372**。85 条全新；26 条复用与 3 条豁免不计入。
+
+口径要点（与下文各行一一对应）：
+
+- **表外词先补表**：本批遇到的 18 个词根全部先在 §5 P-22 定版（`institutional memory`=组织记忆、`memory key`=记忆键、`re-disposition`=重新处置、`override`=改判、`Why this score`=为何是这个评分、`score {n}/100`=评分 {n}/100、`Detection Confidence`=检测置信度、`High`/`Medium`/`Low Confidence`=高/中/低置信度、`evidence chain`=证据链、`Source Ref`=来源引用、`Indicators of Compromise`=入侵指标、`raw`=原始数据、`current ·`=当前 ·、`was`=原为、`all`=全部、`before trying again.`=再重试），再据此校准 TSV。
+- **`Why this score` 是改判**：§3.4 首轮表原取「评分依据」，接线后这一行是置信度分项列表的段落小标题（`:299`），不是按钮，PM 定版取逐字问句「为何是这个评分」；首轮表该行已按 P-22 同步修订，依据栏原话（「中文取名词短语更贴按钮语境」）作废。
+- **§3.4 首轮表本文件 12 行的来源列已按接线后行号刷新**：接线使该文件移位（+109/−98 行），严重级别五行 33-37→34-38、`High Confidence` :50→:51、`Detection Confidence` :275→:279、`Assignee` :1243→:1254、`Indicators of Compromise` :1279→:1290、`Raw Event Data` :1331→:1342、`Why this score` :295→:299、`Alert status` :1109→:1120；逐条用「该行必须含该字面量」复核，mismatch=0。
+- **偏差 D1-D7**（批次卡 §5 全表）：D1 `Raw Event Data` PM 简报误记为「已注册可复用」（`zhFull` 只有 `Raw events`=原始事件，键不同），实为新增；D2 `Applying…` 已注册（`正在应用…`），由新增转复用；D3 接线点 111 ＞ 简报预算 104，多出 8 条全部来自扫描器四类盲区（对象映射 `label`/`description`、反引号模板串、JSX 内联散文、非首行属性），仍在 150 上限内；D4 `:1138` 失败提示的半角冒号改全角 `：`（§1.2.8）；D5 `:1111` `{t2('Risk Score:')} <span>` 之间的半角空格保留，防中文标签与数字粘连；D6 `copyRawEvent` 增第二参（`(json, t2)`），模块级函数才能接词表且保持 `t2(` 形态可被静态识别；D7 三处原有 `{' '}` 在包 `t2()` 后保留（`:489`、`:688`、`:825`），否则无译文时的英文回退会与后续节点粘字。
+- **上送后端的 3 处文案不译**（§6.11 证据原文/接口载荷）：`Investigation — {title}`（`:430`）、`Opened from alert: {title}`（`:431`）、`Opened from the alert detail view by an analyst.`（`:460`）。它们是写进案件的标题与描述，会原样回显在案件列表与台账里；翻译它们等于让后端存中文、与英文界面不一致。
+- **未翻译的字段值**（§6.4/§6.2）：`Alert ingested from {source}` 的 `{source}`（连接器名）、`Tactic: {tactic}` 的 `{tactic}`（ATT&CK 战术名）、`Open {label} ledger` 的 `{label}`、`score {n}/100` 的 `{n}`。`Status changed to {status}` 的 `{status}` 是 `alert.status` 枚举原值，会渲染成「状态已变更为 new」——而同屏下拉框的可见选项走 `t2(STATUS_CONFIG[..].label)` 是中文，**两者不一致**（登记为遗留，见批次卡 §5/§7：修正需把 `{status}` 改成 `t2(STATUS_CONFIG[alert.status].label)`，属接线内改动，未获批准前不动）。
+- **禁区未包**（§6 逐条）：`MITRE ATT&CK`（§6.2）、`full_log` 与 `Raw event data not available for this alert.`（§6.11，整块 JSON 载荷随原文显示）、`MOCK_ALERT` 的演示标题与 `confidenceRationale[].label`（§6.9，扫描器把它们误扩张成 key，差集见批次卡 §1）、`CrowdStrike`（§6.8）、`date-fns` 格式串 `'MMM d, yyyy HH:mm:ss'`/`'MMM d, HH:mm'`（§1.2.3，属格式化层改造，见批次卡 §7 遗留）、`·`/`→`/`/100`/`—`（§6.10）。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `High Confidence` | 高置信度 | §5 P-22 三档标签之一；`CONFIDENCE_CONFIG.high.label`，在 `:219` 徽标与 `:285` 分项标题两处渲染；`Confidence`=置信度（`zhFull.ts:1379`） | `apps/web/src/components/alerts/AlertDetailView.tsx:51` |
+| `Medium Confidence` | 中置信度 | §5 P-22 同组；`:219`/`:285`；与 P-07 的三个大写徽标键（`HIGH`/`MED`/`LOW`=高/中/低）是两个键、两份值 | `apps/web/src/components/alerts/AlertDetailView.tsx:57` |
+| `Low Confidence` | 低置信度 | §5 P-22 同组；`:219`/`:285` | `apps/web/src/components/alerts/AlertDetailView.tsx:63` |
+| `Multiple corroborating signals; low risk of false positive.` | 多个信号相互印证；误报风险低。 | `CONFIDENCE_CONFIG.high.description`（`:54`），在 `:216` 作徽标 `title` 提示；corroborating=相互印证（§3.4a `Corroboration across sources`=跨来源的相互印证）；false positive=误报（§3.4）；分号照原文（§1.2.8） | `apps/web/src/components/alerts/AlertDetailView.tsx:54` |
+| `Mixed signals; review supporting evidence before action.` | 信号混杂；采取动作前请先复核佐证。 | `CONFIDENCE_CONFIG.medium.description`（`:60`）；supporting evidence 取「佐证」（复核佐证 = review the evidence that supports the call；`zhFull.ts` 无「支撑」先例，不新造「支撑证据」）；review=复核 | `apps/web/src/components/alerts/AlertDetailView.tsx:60` |
+| `Weak or partial signal; likely needs analyst validation.` | 信号薄弱或不完整；大概率需要分析师验证。 | `CONFIDENCE_CONFIG.low.description`（`:66`）；analyst=分析师（`zhFull.ts:189` 的 `e.g. SOC Analyst`=例如：SOC 分析师）；validation=验证 | `apps/web/src/components/alerts/AlertDetailView.tsx:66` |
+| `malicious` | 恶意 | `:194` 的 IOC 行小写标签（`:194` 在 `malicious &&` 为真时渲染，值来自 `ioc.malicious`）；同词根见 `zhFull.ts:807` 的 `Recall on malicious`=恶意样本召回率 | `apps/web/src/components/alerts/AlertDetailView.tsx:194` |
+| `Detection Confidence` | 检测置信度 | §5 P-22；§3.4 首轮表已有该行（从未落库），本批按首轮表逐字登记；`:279` 的 `Section title` | `apps/web/src/components/alerts/AlertDetailView.tsx:279` |
+| `score {n}/100` | 评分 {n}/100 | §5 P-22；`/100` 按 §6.10 原样（不折成百分比）；`{n}` 在调用处已 `Math.round`（`:288`），词条不碰数字（§1.2.3） | `apps/web/src/components/alerts/AlertDetailView.tsx:288` |
+| `Why this score` | 为何是这个评分 | §5 P-22（本批改判：§3.4 首轮表原取名词短语「评分依据」，接线后它是段落小标题不是按钮，首轮表已同步修订）；`score`=评分（§3.4 `Risk score`=风险评分） | `apps/web/src/components/alerts/AlertDetailView.tsx:299` |
+| `Investigation Ledger evidence chain` | 调查台账证据链 | §5 P-08 `ledger`=台账；investigation=调查；evidence chain=证据链（§5 P-22）；`:329` 分区标题 | `apps/web/src/components/alerts/AlertDetailView.tsx:329` |
+| `Open full ledger →` | 打开完整台账 → | open=打开（§3.1 `Open the audit log`=打开审计日志）；full ledger=完整台账（P-08）；箭头 `→` 原样（§6.10）；`:334` 的链接 | `apps/web/src/components/alerts/AlertDetailView.tsx:334` |
+| `Loading evidence chain…` | 正在加载证据链… | §1.4 进行态「正在X…」；evidence chain=证据链；`…` 原样（§1.2.8） | `apps/web/src/components/alerts/AlertDetailView.tsx:339` |
+| `Evidence chain not yet available for this alert.` | 该告警尚无可用证据链。 | §1.4 空态「尚无」；unavailable=不可用；`this alert`=该告警；`:344` 的 SWR 错误态 | `apps/web/src/components/alerts/AlertDetailView.tsx:344` |
+| `No ledger events recorded yet — start an investigation to populate the chain.` | 尚未记录任何台账事件——启动一次调查即可填充证据链。 | §1.4「尚未…」；破折号「——」（§1.2.9）；populate=填充；`:350` 的空列表态 | `apps/web/src/components/alerts/AlertDetailView.tsx:350` |
+| `Investigation requested.` | 已请求调查。 | `:479` 的待确认态；被动改主动「已请求调查」；investigation=调查 | `apps/web/src/components/alerts/AlertDetailView.tsx:479` |
+| `Case created. Could not confirm whether the investigation started. Check the ledger before starting another run.` | 案件已创建，但无法确认调查是否已启动。请在启动新一轮调查前先查看台账。 | `:480` 的「案件建成但启动未确认」态（成因见 `:439` 注释：缺响应不能证明插入被回滚）；case=案件（§2）、ledger=台账（P-08）；前三句是「结果 + 无法确认 + 建议」，中文用「但」把前两句连成一句转折 | `apps/web/src/components/alerts/AlertDetailView.tsx:480` |
+| `Open {label} ledger` | 打开 {label} 台账 | `{label}` 是案件号或 id（`:457-458`），后端原值（§6.4）；台账 P-08；按钮句式（§1.2.5） | `apps/web/src/components/alerts/AlertDetailView.tsx:481` |
+| `Could not confirm whether a case was created.` | 无法确认是否已创建案件。 | §1.4 无法X；case=案件（§2）；`:488` 的失败提示 | `apps/web/src/components/alerts/AlertDetailView.tsx:488` |
+| `Check cases` | 查看案件 | `Check`=查看（§3.6 动词面）；case=案件；四字按钮（§1.2.5）；与 `before trying again.` 拼成一句 | `apps/web/src/components/alerts/AlertDetailView.tsx:489` |
+| `before trying again.` | 再重试。 | §5 P-22；`:489` 的句内片段，与同行的 `Check cases` 链接拼成 `Could not confirm … Check cases before trying again.` | `apps/web/src/components/alerts/AlertDetailView.tsx:489` |
+| `Promotes this alert to a case and runs the agent against it. Every prompt, tool call and piece of cited evidence is written to that case's ledger, where the run can be replayed step by step. You'll be taken to the case when it starts.` | 把此告警提升为案件，并针对它运行智能体。每一次提示、每次工具调用与每一条被引用的证据都会写入该案件的台账，可逐步回放整轮调查。调查一启动就会带您进入该案件。 | `:499` 的按钮 `title`；promote=提升（§3.2 `Promoted`=已提升）、agent=智能体（§2）、ledger=台账（P-08）；`that case's` 的所有格不加「的」（§5 P-18 detection’s 口径）；replay=回放、step by step=逐步 | `apps/web/src/components/alerts/AlertDetailView.tsx:499` |
+| `Starting investigation...` | 正在启动调查… | §1.4 进行态；英文三点省略号统一成 `…`（`zhFull.ts` 既有 `Loading …` 系列同做法，§1.2.8）；`:516` 的提交中态 | `apps/web/src/components/alerts/AlertDetailView.tsx:516` |
+| `Start AI investigation` | 启动 AI 调查 | `AI` 保留原文（§1.2.1）；investigation=调查；`:519` 主按钮 | `apps/web/src/components/alerts/AlertDetailView.tsx:519` |
+| `True Positive` | 真阳性 | §5 P-03 定版「真阳性」（逐字）；`:549` 的 `VERDICT_OPTIONS.label` | `apps/web/src/components/alerts/AlertDetailView.tsx:549` |
+| `Real threat — the AI got it right or under-called it` | 真实威胁——AI 判断正确或判断不足 | `:550` 的取值说明；`Real threat`=真实威胁（与下条 `Not a threat`=并非威胁 成对）；under-call=判断不足；破折号「——」（§1.2.9） | `apps/web/src/components/alerts/AlertDetailView.tsx:550` |
+| `Not a threat — the AI over-called it` | 并非威胁——AI 判断过度 | `:556`；over-call=判断过度；与上条是同一个 `verdict` 的正反两面 | `apps/web/src/components/alerts/AlertDetailView.tsx:556` |
+| `Expected behaviour — suppress for the same signature in future` | 预期行为——后续对相同特征予以抑制 | `:562`；expected=预期（§3.4 `Expected activity`=预期活动）、behaviour=行为、signature=特征；suppress=抑制（§1.4 静默语义，与 `Benign`=正常行为 区分：一个是处置动作、一个是判定值） | `apps/web/src/components/alerts/AlertDetailView.tsx:562` |
+| `Escalate` | 升级 | §5 P-03「升级」（逐字）；`:567` 的第四个取值 | `apps/web/src/components/alerts/AlertDetailView.tsx:567` |
+| `Needs human follow-up beyond what the agent can do` | 需要智能体能力之外的人工跟进 | `:568`；human follow-up=人工跟进；agent=智能体（§2）；`beyond what …` 处理成「…能力之外的」 | `apps/web/src/components/alerts/AlertDetailView.tsx:568` |
+| `Was the AI right?` | AI 判断对了吗？ | `:680` 的面板首句，问句照译；全角问号（§1.2.8）；`AI` 保留原文 | `apps/web/src/components/alerts/AlertDetailView.tsx:680` |
+| `Your correction is written to institutional memory and re-grades similar past alerts.` | 您的更正会写入组织记忆，并重新评估类似的历史告警。 | §5 P-22 组织记忆；被动改主动（「您的更正会写入…」）；re-grade=重新评估（§2 `untriaged`=未研判 的判定词根）；`:683` | `apps/web/src/components/alerts/AlertDetailView.tsx:683` |
+| `current ·` | 当前 · | §5 P-22；`:688` 与 `none`=无（`:788`）成对的选区状态词；后面紧跟 `t2(VERDICT_LABEL[…])` 的判定值，中文只给「当前」+ 间隔号；`·` 原样（§6.10） | `apps/web/src/components/alerts/AlertDetailView.tsx:688` |
+| `Reason (optional, surfaced in institutional memory)` | 原因（可选，会显示在组织记忆里） | §5 P-22 组织记忆；括号全角（§1.2.8）；surfaced=会显示（不写「浮出」）；`:728` 的输入框标签 | `apps/web/src/components/alerts/AlertDetailView.tsx:728` |
+| `e.g. matches our weekly vuln-scanner sweep — known benign` | 例如：与我们每周的漏洞扫描结果一致——已知为正常行为 | `:733` 的 `placeholder`；`e.g.`→「例如：」；vuln-scanner sweep=漏洞扫描（sweep 在噪声侧才是 §5 P-15 的「清扫」，这里指例行扫描动作）；benign=正常行为（§5 P-03）；破折号「——」 | `apps/web/src/components/alerts/AlertDetailView.tsx:733` |
+| `Recording…` | 正在记录… | §1.4 进行态；`:750` 的三元（提交中 vs 常态）；`…` 原样 | `apps/web/src/components/alerts/AlertDetailView.tsx:750` |
+| `Record correction` | 记录更正 | 按钮常态；record=记录、correction=更正（`:528` 注释「clicks the corrected verdict」）；四字（§1.2.5） | `apps/web/src/components/alerts/AlertDetailView.tsx:750` |
+| `memory key` | 记忆键 | §5 P-22 记忆键；`:755` 的等宽小字 `memory key · {memoryKey}`；键名是 category + connector + primary technique 的粗签名（`:533-535`） | `apps/web/src/components/alerts/AlertDetailView.tsx:755` |
+| `{count} past alert matches this signature` | {count} 条历史告警符合此特征 | 单数形态；§1.3 单复数两键、中文同串；past alert=历史告警；signature=特征；量词「条」（§2）；`{count}` 由 `candidates.length` 传入（`:765`） | `apps/web/src/components/alerts/AlertDetailView.tsx:765` |
+| `{count} past alerts match this signature` | {count} 条历史告警符合此特征 | 上条的复数双生；中文同串（§1.3） | `apps/web/src/components/alerts/AlertDetailView.tsx:766` |
+| `Apply “{verdict}” to everything still selected.` | 对仍处于选中状态的告警应用“{verdict}”。 | `{verdict}` 是 `t2(VERDICT_LABEL[verdict])` 的**中文**结果（`:770`），引号内渲染成「误报」而不是枚举值；全角引号 “”（§1.2.7）；still selected=仍处于选中状态 | `apps/web/src/components/alerts/AlertDetailView.tsx:769` |
+| `all` | 全部 | §5 P-22；`:780` 的选区操作，与同排 `none`=无（`zhFull.ts:1339`）成对；沿用 `All`=全部（`zhFull.ts:979`） | `apps/web/src/components/alerts/AlertDetailView.tsx:780` |
+| `was` | 原为 | §5 P-22「原为」；`:825` 的历史判定前缀，与紧跟的 P-03 判定值连读成「原为 误报」 | `apps/web/src/components/alerts/AlertDetailView.tsx:825` |
+| `Re-disposition {count} alert` | 重新处置 {count} 条告警 | 单数；§5 P-22 重新处置（P-02 `Disposition`=处置结论 的动词面）；量词「条」（§2）；`:862` 的按钮 | `apps/web/src/components/alerts/AlertDetailView.tsx:862` |
+| `Re-disposition {count} alerts` | 重新处置 {count} 条告警 | 上条的复数双生；中文同串（§1.3） | `apps/web/src/components/alerts/AlertDetailView.tsx:863` |
+| `Recorded — {count} similar past alerts found` | 已记录——发现 {count} 条类似的历史告警 | `:620` 的落库成功 toast；recorded=已记录；`found` 被动改主动；破折号「——」；`{count}` 是后端返回的候选数 | `apps/web/src/components/alerts/AlertDetailView.tsx:620` |
+| `Recorded — institutional memory updated` | 已记录——组织记忆已更新 | `:623`；§5 P-22 组织记忆；updated=已更新（`Status Updated`=状态已更新 同一时态口径） | `apps/web/src/components/alerts/AlertDetailView.tsx:623` |
+| `Re-dispositioned {count} past alert` | 已重新处置 {count} 条历史告警 | 结果态；§5 P-22「已重新处置」；`:646` | `apps/web/src/components/alerts/AlertDetailView.tsx:646` |
+| `Re-dispositioned {count} past alerts` | 已重新处置 {count} 条历史告警 | 上条的复数双生；中文同串（§1.3） | `apps/web/src/components/alerts/AlertDetailView.tsx:647` |
+| `Failed to submit override` | 无法提交改判 | §1.4 无法X；override=改判（§5 P-22）；`:627` 的 toast 兜底（后端有 message 时直接用后端原文，§6.11） | `apps/web/src/components/alerts/AlertDetailView.tsx:627` |
+| `Failed to apply re-disposition` | 无法应用重新处置 | §1.4 无法X；re-disposition=重新处置（§5 P-22）；`:655` | `apps/web/src/components/alerts/AlertDetailView.tsx:655` |
+| `The server returned a different alert.` | 服务器返回了另一条告警。 | `:945` 的写回校验（PATCH 后返回的 `id` 与当前告警不一致）；server=服务器；alert=告警 | `apps/web/src/components/alerts/AlertDetailView.tsx:945` |
+| `Please try again.` | 请重试。 | 建议句；`zhFull.ts:2036`/`:2037` 的「请重试」同句式；`:1043` 与上句成对 | `apps/web/src/components/alerts/AlertDetailView.tsx:1043` |
+| `Checking current status…` | 正在检查当前状态… | §1.4 进行态；`:1132` 的 `statusPhase === 'checking'` 分支（写前先读，见 `:982` 注释）；`…` 原样 | `apps/web/src/components/alerts/AlertDetailView.tsx:1132` |
+| `Saving status…` | 正在保存状态… | 同上，`:1132` 的 `awaitingPrevious` 分支；status=状态 | `apps/web/src/components/alerts/AlertDetailView.tsx:1132` |
+| `Could not verify the current status` | 无法核实当前状态 | §1.4 无法X；verify=核实（`zhFull.ts:2315` 同键同译）；`:1138` 的失败提示 | `apps/web/src/components/alerts/AlertDetailView.tsx:1138` |
+| `Could not save alert status` | 无法保存告警状态 | §1.4 无法X；alert status=告警状态（§3.4）；`：{failure.message}` 用全角冒号接后端原文（§1.2.8，偏差 D4） | `apps/web/src/components/alerts/AlertDetailView.tsx:1138` |
+| `Retry status update` | 重试状态更新 | 按钮；retry=重试（`zhFull.ts:775` 的 `Try again`=再试一次 同词族）；status update=状态更新；`:1145` | `apps/web/src/components/alerts/AlertDetailView.tsx:1145` |
+| `Alert status` | 告警状态 | §3.4 首轮表逐字一致；`:1120` 的 `aria-label`（下拉框可见文案是状态枚举原值，§6.4） | `apps/web/src/components/alerts/AlertDetailView.tsx:1120` |
+| `Alert not found` | 未找到告警 | `:1059` 的 404 分支；not found=未找到；alert=告警 | `apps/web/src/components/alerts/AlertDetailView.tsx:1059` |
+| `Couldn’t load the alert` | 无法加载此告警 | §1.4 无法加载X；弯引号 `’` 逐字保留（§1.3 key 照抄，不做 ASCII 归正）；`:1059` | `apps/web/src/components/alerts/AlertDetailView.tsx:1059` |
+| `This alert is no longer available.` | 此告警已不可用。 | `:1060` 的空态说明；no longer available=已不可用；与上句是标题 + 说明两句 | `apps/web/src/components/alerts/AlertDetailView.tsx:1060` |
+| `Retry to load this alert again.` | 请重试以重新加载此告警。 | 建议句；retry=重试、重新加载；`:1060` 的重试链接说明 | `apps/web/src/components/alerts/AlertDetailView.tsx:1060` |
+| `Back to alerts` | 返回告警列表 | 返回导航；alerts=告警列表（`zhFull.ts` 的 `Alerts`=告警 列表位）；`:1063` | `apps/web/src/components/alerts/AlertDetailView.tsx:1063` |
+| `Loading alert...` | 正在加载告警… | §1.4 进行态；英文三点省略号统一成 `…`（同上 `Starting investigation...`）；`:1071` | `apps/web/src/components/alerts/AlertDetailView.tsx:1071` |
+| `Risk Score:` | 风险评分： | §3.4 `Risk score`=风险评分；冒号全角（§1.2.8）；`:1111` 冒号后保留半角空格再接数字（偏差 D5：`{t2('Risk Score:')} <span>`，空格是 JSX 文本节点，删掉会跟数字粘成「风险评分：95」以外的不一致排版） | `apps/web/src/components/alerts/AlertDetailView.tsx:1111` |
+| `Create Case` | 创建案件 | 按钮；case=案件（§2）；`:910` | `apps/web/src/components/alerts/AlertDetailView.tsx:910` |
+| `raw` | 原始数据 | §5 P-22（页签值：`:1190` 的三元数组、`:1201` 的 `t2(tab)`）；与 `Raw events`=原始事件（`zhFull.ts:549`）、`Raw Event Data`=原始事件数据 三者同根不同层 | `apps/web/src/components/alerts/AlertDetailView.tsx:903` |
+| `Ask AiSOC about this alert` | 向 AiSOC 询问此告警 | `AiSOC` 产品名原样（§6.8）；ask … about=向…询问；`:1233` 的 Copilot 入口 | `apps/web/src/components/alerts/AlertDetailView.tsx:1233` |
+| `Source Ref` | 来源引用 | §5 P-22 来源引用；`:1252` 的 `Field` 标签（值是 `alert.sourceRef`，外部事件号，不译，§6.4） | `apps/web/src/components/alerts/AlertDetailView.tsx:1252` |
+| `Tactic: {tactic}` | 战术：{tactic} | §3.4 `Tactics: {tactics}`=战术：{tactics} 的单数形（两键同译）；冒号全角（§1.2.8）；`{tactic}` 是 ATT&CK 战术名原值（§6.2，如 `Execution`） | `apps/web/src/components/alerts/AlertDetailView.tsx:1280` |
+| `Indicators of Compromise` | 入侵指标 | §3.4 首轮表逐字一致（行业标准译名，§5 P-22）；`:1290` 的 `Section title` | `apps/web/src/components/alerts/AlertDetailView.tsx:1290` |
+| `AI Investigation` | AI 调查 | `AI` 保留原文（§1.2.1）；investigation=调查；`:1302` 的右栏分区标题 | `apps/web/src/components/alerts/AlertDetailView.tsx:1302` |
+| `Verdict & feedback` | 研判结论与反馈 | §5 P-02 `Verdict`=研判结论；feedback=反馈；`&`→「与」；`:1306` | `apps/web/src/components/alerts/AlertDetailView.tsx:1306` |
+| `AI agent?` | AI 智能体？ | §2 `agent`=智能体；`AI` 与中文之间留半角空格（§1.2.6）；全角问号；`:1310` 的分区标题 | `apps/web/src/components/alerts/AlertDetailView.tsx:1310` |
+| `Event Timeline` | 事件时间线 | event=事件、timeline=时间线（`zhFull.ts:1652` 的 `timeline`=时间线）；`:1318` | `apps/web/src/components/alerts/AlertDetailView.tsx:1318` |
+| `Alert Created` | 告警已创建 | `:1321` 的时间线事件名；完成态用「已」，与 `Status Updated`=状态已更新 成对；alert=告警 | `apps/web/src/components/alerts/AlertDetailView.tsx:1321` |
+| `Alert ingested from {source}` | 告警接入自 {source} | `:1321`；ingest=接入（连接器把告警收进来）；`{source}` 是 `alert.source` 的连接器名原值（§6.8/§6.9，如 `CrowdStrike`） | `apps/web/src/components/alerts/AlertDetailView.tsx:1321` |
+| `Status Updated` | 状态已更新 | `:1322` 的时间线事件名；完成态「已更新」 | `apps/web/src/components/alerts/AlertDetailView.tsx:1322` |
+| `Status changed to {status}` | 状态已变更为 {status} | `:1322`；`{status}` 是 `alert.status` 的**枚举原值**（`new`/`triaged`/`investigating`/`resolved`/`false_positive`），按 §6.4 字段值口径不译（同 §5 P-19：等哪个值真要在中文界面改叫法时再定词） | `apps/web/src/components/alerts/AlertDetailView.tsx:1322` |
+| `Raw Event Data` | 原始事件数据 | §3.4 首轮表逐字一致；本批实为**新增**而非复用（偏差 D1：`zhFull` 只有 `Raw events`=原始事件，键不同不能复用）；`:1342` 的 `Section title` | `apps/web/src/components/alerts/AlertDetailView.tsx:1342` |
+| `Copy raw event data` | 复制原始事件数据 | copy=复制；`:1346` 的 `aria-label` 与 `:1347` 的 `title` 同键同译（两处一个 key） | `apps/web/src/components/alerts/AlertDetailView.tsx:1346` |
+| `Find this event in the source console` | 在源控制台中找到此事件 | `:1358` 的 `full_log` 外链说明；source console=源控制台（厂商自己的控制台，不写「来源控制台」）；`full_log` 字段名本身原样（§6.11） | `apps/web/src/components/alerts/AlertDetailView.tsx:1358` |
+| `Raw event data copied` | 已复制原始事件数据 | `:163` 的 toast 成功态；copied 完成态取「已复制」；raw event data=原始事件数据 | `apps/web/src/components/alerts/AlertDetailView.tsx:163` |
+| `Could not copy raw event data. Select and copy the JSON manually.` | 无法复制原始事件数据。请手动选中并复制 JSON。 | §1.4 无法X + 建议句；`JSON` 保留原文（§1.2.1）；`:165` 的 toast 失败态（`copyRawEvent` 的第二参 `t2`，偏差 D6） | `apps/web/src/components/alerts/AlertDetailView.tsx:165` |
 ### 3.5 dashboard（26 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
@@ -3189,6 +3294,68 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 `Tactics: {tactics}`=战术：{tactics}（`:726`）。
 
 以上 15 条全部落进 B4c 的 43 条词条里，逐条出处见 §3.4c。
+
+### P-22 告警详情视图的表外词（18 条）
+
+**定版（2026-12-31）：`institutional memory`=组织记忆；`memory key`=记忆键；`re-disposition`=重新处置；
+`override`=改判；`Why this score`=为何是这个评分；`score {n}/100`=评分 {n}/100；`Detection Confidence`=检测置信度；
+`High Confidence`=高置信度；`Medium Confidence`=中置信度；`Low Confidence`=低置信度；`evidence chain`=证据链；
+`Source Ref`=来源引用；`Indicators of Compromise`=入侵指标；`raw`（页签）=原始数据；`current ·`=当前 ·；
+`was`=原为；`all`=全部；`before trying again.`=再重试。**
+
+18 条是 B4d 批次（`apps/web/src/components/alerts/AlertDetailView.tsx` 单文件，85 条词条）遇到的表外词，在 `zhFull.ts`
+与 §3 表里都没有逐字先例（只有词根同源的邻条）；其中 `Detection Confidence` 与 `Indicators of Compromise` 两条 §3.4
+首轮表已有行但从未落库，本批按首轮表逐字登记。逐条依据链如下，行号是接线后的最终行号。
+
+- **`institutional memory`=组织记忆**（`:623` 的 `Recorded — institutional memory updated`、`:683` 的说明句、
+  `:728` 的 `Reason (optional, surfaced in institutional memory)`）。后端表叫 `aisoc_institutional_memory`（`:531`），
+  学到的对象是**租户整体**而不是某个分析师，中文取「组织记忆」。备选「机构记忆」词义偏窄（机构≈机关单位），
+  PM 定版取「组织记忆」。`memory` 在 `zhFull.ts` 里没有先例，故连带定下下一条。
+- **`memory key`=记忆键**（`:755`，等宽小字 `memory key · {memoryKey}`）。它是这条更正写进记忆时的**键名**
+  （category + connector + primary MITRE technique 的粗签名，见 `:533-535` 注释），不是凭证，所以取「键」；
+  凭证面的 `key` 一律是「密钥」（`zhFull.ts:155`/`:348` 的 `API keys`=API 密钥、`API key`=API 密钥）。
+- **`re-disposition`=重新处置 / `Re-dispositioned`=已重新处置**（`:646`/`:647`、`:655`、`:862`/`:863`）。
+  §5 P-02 定 `Disposition`=处置结论，动词面取「处置」；`re-`=重新。四个 key（单数/复数 × 进行/结果）共用两个中文串（§1.3）。
+- **`override`=改判**（`:529` 注释「The override:」、`:627` 的 `Failed to submit override`）。这个动作是
+  「把 AI 的判定改成分析师的判定」（`:528` 的原话是 clicks the corrected verdict），不是「覆盖配置」那类技术义。
+  它与 §5 P-02 的 `Verdict`=研判结论 / `Disposition`=处置结论 在同一工作面（判定→处置），中文取「改判」，两字（§1.2.5）。
+- **`Why this score`=为何是这个评分**（`:299`，置信度分项列表上方的小标题）。英文是问句，中文照问句译，
+  与 `Was the AI right?`=AI 判断对了吗？（`:680`）同一语气；`score`=评分 沿用 §3.4 `Risk score`=风险评分 的词根。
+  **本批改判**：§3.4 首轮表该行原取名词短语「评分依据」（依据栏写的是「中文取名词短语更贴按钮语境」），
+  但接线后它渲染成段落小标题、不是按钮，PM 定版取逐字问句；首轮表该行已按本条目同步修订。
+- **`score {n}/100`=评分 {n}/100**（`:288`）。`/100` 按 §6.10 原样，与 `zhFull.ts:2159` 的
+  `confidence {value}/100`=置信度 {value}/100 同构；`{n}` 在调用处已 `Math.round`，词条不碰数字格式化（§1.2.3）。
+- **`Detection Confidence`=检测置信度**（`:279` 的 `Section title`）。§3.4 首轮表已有该行（`zhFull.ts` 无键，
+  意味着它一直是预留行），本批按首轮表逐字登记；`Detection rule`=检测规则 同词根。
+- **`High Confidence`=高置信度 / `Medium Confidence`=中置信度 / `Low Confidence`=低置信度**
+  （`:51`/`:57`/`:63` 的 `CONFIDENCE_CONFIG[label].label`，在 `:219` 与 `:285` 两处渲染）。§5 P-07 只定徽标
+  `HIGH`/`MED`/`LOW`=高/中/低（三个大写键），本组是带 `Confidence` 的完整标签，`Confidence`=置信度 沿用
+  `zhFull.ts:1379`。**六个键不复用**：大写键是徽标，本组是标签串，值也不同（高 vs 高置信度）。
+- **`evidence chain`=证据链**（`:329` 的 `Investigation Ledger evidence chain`、`:339` 的 `Loading evidence chain…`、
+  `:344` 的空态句）。§5 P-08 只定 `ledger`=台账（`zhFull.ts:1641`），`evidence chain` 无先例；
+  `Evidence`=证据（`zhFull.ts:2020`）+ `Chain`=链（`zhFull.ts:2024` 的「不是一条链」），合成行业固定叫法「证据链」。
+- **`Source Ref`=来源引用**（`:1252` 的 `Field` 标签，取 `alert.sourceRef`）。`Source`=来源（`zhFull.ts:372`）；
+  `ref` 是外部系统的事件号（如 `CS-2024-789012`），是**引用**不是地址，所以不取「来源地址」——
+  §5 P-20 已把 `Source address`=源地址 留给 IP 面。
+- **`Indicators of Compromise`=入侵指标**（`:1290` 的 `Section title`）。§3.4 首轮表已有该行
+  （「IOC 的通行中文是‘入侵指标’，不是‘妥协指标’」），本批按首轮表逐字登记；§1.2.4 的简体大陆叫法。
+  `IOC` 本身按 §1.2.1 保留原文，不参与本键。
+- **`raw`（页签）=原始数据**（`:1190` 的 `(['overview', 'timeline', 'raw'] as const)`、`:1201` 的 `t2(tab)`）。
+  `Raw events`=原始事件（`zhFull.ts:549`）是**列表页**的集合名，本处是这个页签里的**载荷本身**，取「原始数据」；
+  同文件的 `Raw Event Data`=原始事件数据 是面板标题（`:1342`）。三者同根不同层，不能互相顶替。
+  页签另两值 `overview`=概览（`zhFull.ts:1638`）、`timeline`=时间线（`zhFull.ts:1652`）是既有词条，本批复用。
+- **`current ·`=当前 ·**（`:688`）。它与 `none`=无（`:788` 的既有词条，`zhFull.ts:1339`）是同一对选区操作词
+  （全选/清空旁边的当前状态），后面紧跟 `t2(VERDICT_LABEL[…])` 的判定值，所以中文只给「当前」+ 间隔号，不补名词；
+  `·` 原样（§6.10）。`current`=当前 有先例（`zhFull.ts:778` 的 `Current posture`=当前态势）。
+- **`was`=原为**（`:825`）。历史判定前缀，与紧跟的 P-03 判定值连读成「原为 误报」：不取「曾是」（书面语过重），
+  也不取「原本是」（多一字且不成词）。
+- **`all`=全部**（`:780` 的选区操作）。沿用 `zhFull.ts:979` 的 `All`=全部，与同排 `none`=无 成对；两字（§1.2.5）。
+- **`before trying again.`=再重试。**（`:489`）。句内片段：与同一行 JSX 里的 `Check cases`=查看案件 链接拼成整句
+  `Could not confirm whether a case was created. Check cases before trying again.`；`Try again`=再试一次
+  （`zhFull.ts:775`）、`Please try again.`=请重试（`zhFull.ts:2036`）已有先例，但本句前面已有「查看案件」这个动作，
+  中文不再重复「请」。
+
+以上 18 条全部落进 B4d 的 85 条词条里，逐条出处见 §3.4d。
 
 ---
 
