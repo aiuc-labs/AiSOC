@@ -5268,6 +5268,250 @@ export const enFull = {
   //   ctx-only, so the count reading carries its own label rather than a
   //   bare entry: 「未结」, the value of `Open||case`.
   'Open||dashboard': 'Open',
+
+  // ── batch B6a: the first six agentic panels (2026-12-31)
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:44
+  'Attack timeline': 'Attack timeline',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:9
+  'Contained, and it did nothing after': 'Contained, and it did nothing after',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:10
+  'Contained, but it kept acting': 'Contained, but it kept acting',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:70
+  'Decoys are not deployed here, so decoy touches cannot be shown.': 'Decoys are not deployed here, so decoy touches cannot be shown.',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:31
+  'Loading the timeline…': 'Loading the timeline…',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:11
+  'Not contained': 'Not contained',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:46
+  'The agent and our response, on one clock': 'The agent and our response, on one clock',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:37
+  'The timeline could not be loaded.': 'The timeline could not be loaded.',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:36
+  'The timeline could not be loaded: {detail}.': 'The timeline could not be loaded: {detail}.',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:78
+  'agent': 'agent',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:53
+  'first contained {duration} after it first acted, by which point it had reached {stage}': 'first contained {duration} after it first acted, by which point it had reached {stage}',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:17
+  'h': 'h',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:61
+  'it reached {stage} and nothing contained it': 'it reached {stage} and nothing contained it',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:66
+  'machine speed': 'machine speed',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:16
+  'min': 'min',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:55
+  'no named stage': 'no named stage',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:15
+  's': 's',
+  // source: apps/web/src/components/agentic/AgentTimeline.tsx:78
+  'us': 'us',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:10
+  'A machine, not shown to reason': 'A machine, not shown to reason',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:68
+  'Against': 'Against',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:11
+  'Cannot tell': 'Cannot tell',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:67
+  'For': 'For',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:32
+  'Is this an AI agent?': 'Is this an AI agent?',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:9
+  'Probably an AI agent': 'Probably an AI agent',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:51
+  'The verdict could not be loaded.': 'The verdict could not be loaded.',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:50
+  'The verdict could not be loaded: {detail}.': 'The verdict could not be loaded: {detail}.',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:43
+  'Weighing the evidence…': 'Weighing the evidence…',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:71
+  'What would change this': 'What would change this',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:8
+  'Yes, an AI agent': 'Yes, an AI agent',
+  // source: apps/web/src/components/agentic/AgentVerdict.tsx:12
+  'Your own authorised test': 'Your own authorised test',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:18
+  'AI service with no login by default': 'AI service with no login by default',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:92
+  'Agent-reachable exposure': 'Agent-reachable exposure',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:95
+  'An attack agent sweeps your whole external surface in minutes and spends its time where a service answers without a login, takes a guessed password, or carries a vulnerability that is already being exploited. Each internet-facing asset is scored by that, and every point shows its reason.': 'An attack agent sweeps your whole external surface in minutes and spends its time where a service answers without a login, takes a guessed password, or carries a vulnerability that is already being exploited. Each internet-facing asset is scored by that, and every point shows its reason.',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:99
+  'Could not read the exposure score: {detail}': 'Could not read the exposure score: {detail}',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:25
+  'EPSS 0.5 or more': 'EPSS 0.5 or more',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:127
+  'No vulnerability findings are loaded, so these scores cover what each asset answers on and nothing about what it runs. Connect a vulnerability scanner to score exploited findings.': 'No vulnerability findings are loaded, so these scores cover what each asset answers on and nothing about what it runs. Connect a vulnerability scanner to score exploited findings.',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:107
+  'Open attack surface discovery': 'Open attack surface discovery',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:93
+  'What an agent gets from reaching you': 'What an agent gets from reaching you',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:54
+  'Why {value} scores {score}': 'Why {value} scores {score}',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:27
+  'answered without a login (swept)': 'answered without a login (swept)',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:26
+  'asset criticality': 'asset criticality',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:24
+  'critical CVSS': 'critical CVSS',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:21
+  'database listener': 'database listener',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:23
+  'exploited vulnerability': 'exploited vulnerability',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:49
+  'not in the asset inventory': 'not in the asset inventory',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:20
+  'remote access': 'remote access',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:19
+  'service with no login by default': 'service with no login by default',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:22
+  'web or API': 'web or API',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:119
+  '{count} critical': '{count} critical',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:120
+  '{count} high': '{count} high',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:115
+  '{count} internet-facing asset': '{count} internet-facing asset',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:115
+  '{count} internet-facing assets': '{count} internet-facing assets',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:122
+  '{count} low': '{count} low',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:123
+  '{count} matched to the asset inventory': '{count} matched to the asset inventory',
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:121
+  '{count} medium': '{count} medium',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:209
+  'AI attack agents: training lab': 'AI attack agents: training lab',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:233
+  'All drills': 'All drills',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:218
+  'Back to AI attack agents': 'Back to AI attack agents',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:55
+  'Containment scenario': 'Containment scenario',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:57
+  'Deciding evidence': 'Deciding evidence',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:212
+  'Drills on what an AI attack agent looks like and what to do about it. The scenarios are synthetic and say so; to replay your own closed incidents, use': 'Drills on what an AI attack agent looks like and what to do about it. The scenarios are synthetic and say so; to replay your own closed incidents, use',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:126
+  'Evidence (tick what decided it)': 'Evidence (tick what decided it)',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:56
+  'First action': 'First action',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:54
+  'Is it an AI agent?': 'Is it an AI agent?',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:103
+  'Loading the drill…': 'Loading the drill…',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:225
+  'Loading the lab…': 'Loading the lab…',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:67
+  'Score: {score} / 100': 'Score: {score} / 100',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:183
+  'Submit answers': 'Submit answers',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:102
+  'The drill could not be loaded.': 'The drill could not be loaded.',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:223
+  'The lab could not be loaded.': 'The lab could not be loaded.',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:120
+  'Training scenario: synthetic data, written to teach.': 'Training scenario: synthetic data, written to teach.',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:188
+  'Your answers could not be scored: {detail}': 'Your answers could not be scored: {detail}',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:63
+  'Your result': 'Your result',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:254
+  'best {score}/100': 'best {score}/100',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:60
+  'no answer': 'no answer',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:255
+  'not tried': 'not tried',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:60
+  'nothing': 'nothing',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:112
+  'the answer could not be scored': 'the answer could not be scored',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:214
+  'training mode': 'training mode',
+  // source: apps/web/src/components/agentic/TrainingLab.tsx:75
+  '{part}: {points}/{total} (you said {given}; the answer is {expected})': '{part}: {points}/{total} (you said {given}; the answer is {expected})',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:212
+  'API endpoints nobody declared': 'API endpoints nobody declared',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:214
+  'An agent finds the endpoints a team forgot by asking for them thousands of times a minute. These are the API endpoints your request logs saw in the last week, compared with the endpoints you say you serve. Undeclared ones, and ones an AI agent asked for, come first.': 'An agent finds the endpoints a team forgot by asking for them thousands of times a minute. These are the API endpoints your request logs saw in the last week, compared with the endpoints you say you serve. Undeclared ones, and ones an AI agent asked for, come first.',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:93
+  'Close {prefix} at the edge for 24 h': 'Close {prefix} at the edge for 24 h',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:92
+  'Closing…': 'Closing…',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:218
+  'Could not read shadow APIs: {detail}': 'Could not read shadow APIs: {detail}',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:82
+  'Declaring…': 'Declaring…',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:42
+  'Edge rule {state}.': 'Edge rule {state}.',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:170
+  'Host for the document': 'Host for the document',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:169
+  'Host, when the document names none': 'Host, when the document names none',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:153
+  'Import an OpenAPI document': 'Import an OpenAPI document',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:179
+  'Import paths': 'Import paths',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:179
+  'Importing…': 'Importing…',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:82
+  'It is ours: declare it': 'It is ours: declare it',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:103
+  'Not done: {detail}': 'Not done: {detail}',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:224
+  'Not measured: {detail}': 'Not measured: {detail}',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:162
+  'OpenAPI document': 'OpenAPI document',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:161
+  'Paste an OpenAPI 3 or Swagger 2 document (JSON)': 'Paste an OpenAPI 3 or Swagger 2 document (JSON)',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:248
+  'Request URLs reached the lake, but none were API-shaped or sensitive paths.': 'Request URLs reached the lake, but none were API-shaped or sensitive paths.',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:211
+  'Shadow APIs': 'Shadow APIs',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:126
+  'That is not JSON. Paste the OpenAPI document as JSON.': 'That is not JSON. Paste the OpenAPI document as JSON.',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:243
+  'Your API inventory is empty, so every endpoint reads as undeclared. Import your OpenAPI documents below, or declare an endpoint from its row.': 'Your API inventory is empty, so every endpoint reads as undeclared. Import your OpenAPI documents below, or declare an endpoint from its row.',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:54
+  'declared': 'declared',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:54
+  'undeclared': 'undeclared',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:134
+  '{added} added, {already} already declared, on {hosts}.': '{added} added, {already} already declared, on {hosts}.',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:238
+  '{count} asked for by an AI agent': '{count} asked for by an AI agent',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:70
+  '{count} refused': '{count} refused',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:63
+  '{count} request from an AI agent': '{count} request from an AI agent',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:69
+  '{count} requests': '{count} requests',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:63
+  '{count} requests from an AI agent': '{count} requests from an AI agent',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:239
+  '{count} sensitive': '{count} sensitive',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:71
+  '{count}+ sources': '{count}+ sources',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:232
+  '{shadow} of {total} endpoint undeclared': '{shadow} of {total} endpoint undeclared',
+  // source: apps/web/src/components/agentic/ShadowApisPanel.tsx:233
+  '{shadow} of {total} endpoints undeclared': '{shadow} of {total} endpoints undeclared',
+  // source: apps/web/src/components/agentic/ReadinessPanel.tsx:27
+  'Measuring readiness…': 'Measuring readiness…',
+  // source: apps/web/src/components/agentic/ReadinessPanel.tsx:61
+  'Next: {step}': 'Next: {step}',
+  // source: apps/web/src/components/agentic/ReadinessPanel.tsx:30
+  'Readiness against AI attack agents': 'Readiness against AI attack agents',
+  // source: apps/web/src/components/agentic/ReadinessPanel.tsx:26
+  'Readiness could not be measured.': 'Readiness could not be measured.',
+  // source: apps/web/src/components/agentic/ReadinessPanel.tsx:40
+  '{stage}, over {measured} of {total} dimensions measured': '{stage}, over {measured} of {total} dimensions measured',
+
+  // ── addendum B6a-b: internet-facing (closing unit B, 2026-12-31)
+  // source: apps/web/src/components/agentic/AgentExposurePanel.tsx:17 — FACTOR_LABEL.internet_facing,
+  // rendered by :61 t2(FACTOR_LABEL[r.factor]); scan_en/map_values missed it
+  // (value has no space and does not start uppercase) — see §3.7 3.7a.
+  'internet-facing': 'internet-facing',
 } as const;
 
 export type EnFull = typeof enFull;

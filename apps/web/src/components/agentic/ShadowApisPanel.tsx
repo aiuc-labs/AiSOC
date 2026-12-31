@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { agenticApi, type ShadowApi, type ShadowApis } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
 function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: () => void }) {
+  const t2 = useT2();
   const [busy, setBusy] = useState<'declare' | 'close' | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -37,7 +39,7 @@ function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: 
         reason: `Undeclared endpoint ${endpoint.path_template}${endpoint.agent_hits ? ', asked for by an AI agent' : ''}`,
         expires_minutes: 24 * 60,
       });
-      setResult(`Edge rule ${rule.state.replace(/_/g, ' ')}.`);
+      setResult(t2('Edge rule {state}.', { state: rule.state.replace(/_/g, ' ') }));
     } catch (e) {
       setFailure(errorText(e));
     } finally {
@@ -49,7 +51,7 @@ function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: 
     <li className="space-y-1 border-t border-surface-border pt-1">
       <div className="flex flex-wrap items-center gap-2">
         <span className={endpoint.documented ? 'text-xs text-fg-muted' : 'text-xs text-amber-300'}>
-          {endpoint.documented ? 'declared' : 'undeclared'}
+          {endpoint.documented ? t2('declared') : t2('undeclared')}
         </span>
         <span className="font-mono text-fg-primary">
           {endpoint.host}
@@ -58,11 +60,15 @@ function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: 
         {endpoint.sensitive ? <span className="text-xs text-red-300">{endpoint.sensitive}</span> : null}
         {endpoint.agent_hits > 0 ? (
           <span className="text-xs text-red-300">
-            {endpoint.agent_hits} request{endpoint.agent_hits === 1 ? '' : 's'} from an AI agent
+            {t2(endpoint.agent_hits === 1 ? '{count} request from an AI agent' : '{count} requests from an AI agent', {
+              count: endpoint.agent_hits,
+            })}
           </span>
         ) : null}
         <span className="text-xs text-fg-muted">
-          {endpoint.hits} requests · {endpoint.refused} refused · {endpoint.sources_at_least}+ sources
+          {t2('{count} requests', { count: endpoint.hits })} ·{' '}
+          {t2('{count} refused', { count: endpoint.refused })} ·{' '}
+          {t2('{count}+ sources', { count: endpoint.sources_at_least })}
         </span>
       </div>
       {endpoint.documented ? null : (
@@ -73,7 +79,7 @@ function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: 
             onClick={() => void declare()}
             className="rounded border border-surface-border px-2 py-0.5 text-xs text-fg-primary disabled:opacity-60"
           >
-            {busy === 'declare' ? 'Declaring…' : 'It is ours: declare it'}
+            {busy === 'declare' ? t2('Declaring…') : t2('It is ours: declare it')}
           </button>
           {endpoint.edge_prefix ? (
             <button
@@ -82,7 +88,9 @@ function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: 
               onClick={() => void close()}
               className="rounded border border-surface-border px-2 py-0.5 text-xs text-fg-primary disabled:opacity-60"
             >
-              {busy === 'close' ? 'Closing…' : `Close ${endpoint.edge_prefix} at the edge for 24 h`}
+              {busy === 'close'
+                ? t2('Closing…')
+                : t2('Close {prefix} at the edge for 24 h', { prefix: endpoint.edge_prefix })}
             </button>
           ) : null}
           {result ? (
@@ -92,7 +100,7 @@ function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: 
           ) : null}
           {failure ? (
             <span role="alert" className="text-xs text-red-300">
-              Not done: {failure}
+              {t2('Not done: {detail}', { detail: failure })}
             </span>
           ) : null}
         </div>
@@ -102,6 +110,7 @@ function EndpointRow({ endpoint, onChanged }: { endpoint: ShadowApi; onChanged: 
 }
 
 function ImportOpenApi({ onImported }: { onImported: () => void }) {
+  const t2 = useT2();
   const [doc, setDoc] = useState('');
   const [host, setHost] = useState('');
   const [busy, setBusy] = useState(false);
@@ -114,13 +123,20 @@ function ImportOpenApi({ onImported }: { onImported: () => void }) {
     try {
       spec = JSON.parse(doc) as Record<string, unknown>;
     } catch {
-      setMessage({ ok: false, text: 'That is not JSON. Paste the OpenAPI document as JSON.' });
+      setMessage({ ok: false, text: t2('That is not JSON. Paste the OpenAPI document as JSON.') });
       setBusy(false);
       return;
     }
     try {
       const r = await agenticApi.importOpenApi(spec, host.trim() || null);
-      setMessage({ ok: true, text: `${r.added} added, ${r.already_present} already declared, on ${r.hosts.join(', ')}.` });
+      setMessage({
+        ok: true,
+        text: t2('{added} added, {already} already declared, on {hosts}.', {
+          added: r.added,
+          already: r.already_present,
+          hosts: r.hosts.join(', '),
+        }),
+      });
       setDoc('');
       onImported();
     } catch (e) {
@@ -134,7 +150,7 @@ function ImportOpenApi({ onImported }: { onImported: () => void }) {
   return (
     <form
       className="space-y-1"
-      aria-label="Import an OpenAPI document"
+      aria-label={t2('Import an OpenAPI document')}
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -142,16 +158,16 @@ function ImportOpenApi({ onImported }: { onImported: () => void }) {
     >
       <textarea
         className={`${field} h-20 w-full font-mono text-xs`}
-        placeholder="Paste an OpenAPI 3 or Swagger 2 document (JSON)"
-        aria-label="OpenAPI document"
+        placeholder={t2('Paste an OpenAPI 3 or Swagger 2 document (JSON)')}
+        aria-label={t2('OpenAPI document')}
         value={doc}
         onChange={(e) => setDoc(e.target.value)}
       />
       <div className="flex flex-wrap items-center gap-2">
         <input
           className={field}
-          placeholder="Host, when the document names none"
-          aria-label="Host for the document"
+          placeholder={t2('Host, when the document names none')}
+          aria-label={t2('Host for the document')}
           value={host}
           onChange={(e) => setHost(e.target.value)}
         />
@@ -160,7 +176,7 @@ function ImportOpenApi({ onImported }: { onImported: () => void }) {
           disabled={busy || !doc.trim()}
           className="rounded border border-surface-border px-2.5 py-1 text-sm text-fg-primary disabled:opacity-60"
         >
-          {busy ? 'Importing…' : 'Import paths'}
+          {busy ? t2('Importing…') : t2('Import paths')}
         </button>
         {message ? (
           <span role={message.ok ? 'status' : 'alert'} className={message.ok ? 'text-xs text-fg-muted' : 'text-xs text-red-300'}>
@@ -173,6 +189,7 @@ function ImportOpenApi({ onImported }: { onImported: () => void }) {
 }
 
 export function ShadowApisPanel() {
+  const t2 = useT2();
   const [data, setData] = useState<ShadowApis | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -191,40 +208,44 @@ export function ShadowApisPanel() {
   }, [load]);
 
   return (
-    <section aria-label="Shadow APIs" className="space-y-2">
-      <h2 className="text-sm font-medium text-fg-primary">API endpoints nobody declared</h2>
+    <section aria-label={t2('Shadow APIs')} className="space-y-2">
+      <h2 className="text-sm font-medium text-fg-primary">{t2('API endpoints nobody declared')}</h2>
       <p className="text-xs text-fg-muted">
-        An agent finds the endpoints a team forgot by asking for them thousands of times a minute. These are the API
-        endpoints your request logs saw in the last week, compared with the endpoints you say you serve. Undeclared ones,
-        and ones an AI agent asked for, come first.
+        {t2('An agent finds the endpoints a team forgot by asking for them thousands of times a minute. These are the API endpoints your request logs saw in the last week, compared with the endpoints you say you serve. Undeclared ones, and ones an AI agent asked for, come first.')}
       </p>
       {failure ? (
         <p role="alert" className="text-sm text-red-300">
-          Could not read shadow APIs: {failure}
+          {t2('Could not read shadow APIs: {detail}', { detail: failure })}
         </p>
       ) : null}
-      {!data && !failure ? <p className="text-sm text-fg-muted">Reading…</p> : null}
+      {!data && !failure ? <p className="text-sm text-fg-muted">{t2('Reading…')}</p> : null}
       {data && data.status === 'not_measured' ? (
         <p role="alert" className="text-sm text-amber-300">
-          Not measured: {data.reason}
+          {t2('Not measured: {detail}', { detail: data.reason })}
         </p>
       ) : null}
       {data && data.status === 'measured' && data.totals ? (
         <>
           <p className="text-sm text-fg-primary">
-            {data.totals.shadow} of {data.totals.api_endpoints} endpoint{data.totals.api_endpoints === 1 ? '' : 's'}{' '}
-            undeclared · <span className="text-red-300">{data.totals.shadow_hit_by_agents} asked for by an AI agent</span> ·{' '}
-            {data.totals.sensitive} sensitive
+            {t2(
+              data.totals.api_endpoints === 1
+                ? '{shadow} of {total} endpoint undeclared'
+                : '{shadow} of {total} endpoints undeclared',
+              { shadow: data.totals.shadow, total: data.totals.api_endpoints },
+            )}{' '}
+            ·{' '}
+            <span className="text-red-300">
+              {t2('{count} asked for by an AI agent', { count: data.totals.shadow_hit_by_agents })}
+            </span> · {t2('{count} sensitive', { count: data.totals.sensitive })}
           </p>
           {data.inventory_size === 0 ? (
             <p className="text-xs text-amber-300">
-              Your API inventory is empty, so every endpoint reads as undeclared. Import your OpenAPI documents below, or
-              declare an endpoint from its row.
+              {t2('Your API inventory is empty, so every endpoint reads as undeclared. Import your OpenAPI documents below, or declare an endpoint from its row.')}
             </p>
           ) : null}
           {data.endpoints.length === 0 ? (
             <p className="text-sm text-fg-muted">
-              Request URLs reached the lake, but none were API-shaped or sensitive paths.
+              {t2('Request URLs reached the lake, but none were API-shaped or sensitive paths.')}
             </p>
           ) : (
             <ul className="space-y-1 text-sm">

@@ -3,17 +3,18 @@
 import Link from 'next/link';
 import useSWR from 'swr';
 import { agenticApi, type AgenticTimeline } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
-const VERDICT: Record<AgenticTimeline['summary']['verdict'], { text: string; style: string }> = {
-  contained: { text: 'Contained, and it did nothing after', style: 'text-emerald-300' },
-  contained_but_kept_acting: { text: 'Contained, but it kept acting', style: 'text-amber-300' },
-  not_contained: { text: 'Not contained', style: 'text-red-300' },
+const VERDICT: Record<AgenticTimeline['summary']['verdict'], { label: string; style: string }> = {
+  contained: { label: 'Contained, and it did nothing after', style: 'text-emerald-300' },
+  contained_but_kept_acting: { label: 'Contained, but it kept acting', style: 'text-amber-300' },
+  not_contained: { label: 'Not contained', style: 'text-red-300' },
 };
 
-function duration(seconds: number): string {
-  if (seconds < 120) return `${seconds} s`;
-  if (seconds < 7200) return `${Math.round(seconds / 60)} min`;
-  return `${(seconds / 3600).toFixed(1)} h`;
+function duration(seconds: number, t2: (sentence: string) => string): string {
+  if (seconds < 120) return `${seconds} ${t2('s')}`;
+  if (seconds < 7200) return `${Math.round(seconds / 60)} ${t2('min')}`;
+  return `${(seconds / 3600).toFixed(1)} ${t2('h')}`;
 }
 
 function clock(iso: string): string {
@@ -22,43 +23,59 @@ function clock(iso: string): string {
 }
 
 export function AgentTimeline({ actorKey, hours }: { actorKey: string; hours: number }) {
+  const t2 = useT2();
   const span = Math.max(hours, 72);
   const { data, error, isLoading } = useSWR(['agentic-timeline', actorKey, span], () => agenticApi.timeline(actorKey, span), {
     shouldRetryOnError: false,
   });
-  if (isLoading) return <p className="text-sm text-fg-muted">Loading the timeline…</p>;
+  if (isLoading) return <p className="text-sm text-fg-muted">{t2('Loading the timeline…')}</p>;
   if (error || !data) {
     return (
       <p role="alert" className="text-sm text-fg-muted">
-        The timeline could not be loaded{error instanceof Error ? `: ${error.message}` : ''}.
+        {error instanceof Error
+          ? t2('The timeline could not be loaded: {detail}.', { detail: error.message })
+          : t2('The timeline could not be loaded.')}
       </p>
     );
   }
   const s = data.summary;
   const verdict = VERDICT[s.verdict];
   return (
-    <section aria-label="Attack timeline" className="space-y-2">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">The agent and our response, on one clock</h3>
+    <section aria-label={t2('Attack timeline')} className="space-y-2">
+      <h3 className="text-xs font-medium uppercase tracking-wide text-fg-muted">
+        {t2('The agent and our response, on one clock')}
+      </h3>
       <p className="text-sm">
-        <span className={verdict.style}>{verdict.text}</span>
+        <span className={verdict.style}>{t2(verdict.label)}</span>
         {s.time_to_contain_seconds !== null ? (
           <span className="text-fg-primary">
-            {' '}
-            · first contained {duration(s.time_to_contain_seconds)} after it first acted, by which point it had reached{' '}
-            {s.stage_reached_before_containment ?? 'no named stage'}
+            {' · '}
+            {t2('first contained {duration} after it first acted, by which point it had reached {stage}', {
+              duration: duration(s.time_to_contain_seconds, t2),
+              stage: s.stage_reached_before_containment ?? t2('no named stage'),
+            })}
           </span>
         ) : (
-          <span className="text-fg-primary"> · it reached {s.furthest_stage ?? 'no named stage'} and nothing contained it</span>
+          <span className="text-fg-primary">
+            {' · '}
+            {t2('it reached {stage} and nothing contained it', {
+              stage: s.furthest_stage ?? t2('no named stage'),
+            })}
+          </span>
         )}
-        {s.machine_speed ? <span className="ml-2 text-xs text-red-200">machine speed</span> : null}
+        {s.machine_speed ? <span className="ml-2 text-xs text-red-200">{t2('machine speed')}</span> : null}
       </p>
-      {s.decoys_read ? null : <p className="text-xs text-fg-muted">Decoys are not deployed here, so decoy touches cannot be shown.</p>}
+      {s.decoys_read ? null : (
+        <p className="text-xs text-fg-muted">
+          {t2('Decoys are not deployed here, so decoy touches cannot be shown.')}
+        </p>
+      )}
       <ol className="space-y-1 text-sm">
         {data.entries.map((e, i) => (
           <li key={`${e.at}-${i}`} className={`grid grid-cols-[10rem_1fr] gap-2 ${e.side === 'defender' ? 'pl-6' : ''}`}>
             <span className="font-mono text-xs text-fg-muted">{clock(e.at)}</span>
             <span className={e.side === 'defender' ? 'text-emerald-200' : 'text-fg-primary'}>
-              <span className="mr-2 text-xs uppercase text-fg-muted">{e.side === 'defender' ? 'us' : 'agent'}</span>
+              <span className="mr-2 text-xs uppercase text-fg-muted">{e.side === 'defender' ? t2('us') : t2('agent')}</span>
               {e.alert_id && e.kind === 'alert' ? (
                 <Link href={`/alerts/${e.alert_id}`} className="hover:underline">
                   {e.title}

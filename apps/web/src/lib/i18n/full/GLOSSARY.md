@@ -3164,6 +3164,166 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `You do not have permission to send a Teams test notification.` | 您没有发送 Teams 测试通知的权限。 | 403 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:113` |
 | `Could not send the test notification.` | 无法发送测试通知。 | §1.4 错误句模板 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:114` |
 
+### 3.7 agentic（119 条）
+
+本区自 B6a 起建，只覆盖 `apps/web/src/components/agentic/` 的**非测试组件**：该目录共 12 个非测试组件（另有 11 个测试文件不在任何批次范围），B6a 接线并登记其中 6 个（本节），其余 6 个（`AgenticActorsView.tsx`、`AttackerViewPanel.tsx`、`AuthSweepPanel.tsx`、`ContainmentPanel.tsx`、`ExecutiveBriefing.tsx`、`ExposedSecretsPanel.tsx`）顺延 B6b——不在本节登记，也不计入未覆盖。
+
+#### 3.7a 批次 B6a：agentic 智能体区六组件（119 条，2026-12-31）
+
+本批整文件接线六个组件：`AgentTimeline.tsx`（18 条）、`AgentVerdict.tsx`（12 条，复用 1）、`AgentExposurePanel.tsx`（25 条，复用 1，追加 1）、`TrainingLab.tsx`（25 条）、`ShadowApisPanel.tsx`（33 条，复用 1）、`ReadinessPanel.tsx`（5 条，复用 1），登记 **119** 条（主表 118 + 追加 1）。
+
+事实链（`b6a_verify.py` 逐 `t2` 调用点口径，落库后以 `--post-landing` 复跑，原始输出 `s2_verify_postlanding.txt`）：实测 wired **123 处** = **122 个去重键**（本批新增 **119** + 复用已登记 **3**：`Reading…`、`not measured`、`{confidence} confidence`）+ **1 处跨文件重复**（`Reading…` 在 `AgentExposurePanel.tsx` 与 `ShadowApisPanel.tsx` 各一次）。`UNCOVERED = 0`、`STALE-TSV = 0`、`PLACEHOLDER-BAD = 0`（34 个模板键 + 追加表 1 条非模板键，逐调用点核对 `values` 对象与键内占位符集合相等）；`EXEMPT` 与 `PASS_THROUGH` 均为空。落库后 `b6a_post_landing.py` 复核 119 行在 enFull/zhFull 双侧齐全、译文漂移 0、en 侧逐条仍是身份行（`s3_post_landing.txt`）。
+
+返工记录：首轮按句拆分的形态经 PM 裁决**全部返工为整句模板键**（`b6a_inventory.md` §10.6 逐条列出原句还原依据）；返工期 12 条「未落库态」的 vitest 红在落库后逐条转绿（`s5_4_vitest_verbose.txt`），测试文件一字未改。
+
+计数算式：
+
+```
+119 = 18 + 12 + 25 + 25 + 33 + 5 = 118（主表）+ 1（追加 internet-facing）
+模板键 34（TSV 内）+ 静态 85 = 119；另有复用的 {confidence} confidence 是第 35 个模板键
+35 = 34（表内模板键）+ 1（复用键），不重复计入
+122 = 119 + 3；123 处 = 122 + 1（Reading… 跨文件）
+落库：enFull 2351 → 2469（+118）→ 2470（+1）；zhFull 同数同序
+```
+
+口径要点（与下文各行一一对应）：
+
+- **`AgentVerdict` 的 verdict 与 §5 P-03 的 Verdict 分根**：组件里的 `verdict` 是「这是不是 AI 智能体」的判定（`ai_agent`／`likely_ai_agent`／`automated`／`inconclusive`／`authorised_test`），与 §5 P-03 的案件研判结论（True Positive／False Positive／Benign／Escalate）不是同一个词面，中文各自独立、禁止互相借用（沿用 §5 P-02 的三词边界）。
+- **`t2('s')`／`t2('min')`／`t2('h')` 只作时长量词**（附录 A 注）：`duration()` 的单位后缀，渲染形如 `45 s`／`6 min`／`1.5 h`。`h` 不得用作 host／high／hour-window 等缩写，`s` 不得作复数后缀或秒以外含义，`min` 不得作 minimum；需要新语义时另立整句键。
+- **`TrainingLab.tsx:212` 的富文本导语是唯一特殊形态**（PM 裁决②）：`Drills on what an AI attack agent looks like…` 这句是「片段键 + `<Link>` 节点」的结构——占位符插不进 React 节点，所以保留片段键（收尾停在 `, use`）+ 两个链接键（`training mode`、`Back to AI attack agents`），句末的 `.` 与空格留在 JSX 里，中文按英文语序落。拆句改结构超出本批范围，登记为后续 polish 候选。
+- **`Edge rule {state}.` 的 `{state}` 是 API 原值**（`rule.state.replace(/_/g, ' ')`，如 `pending`／`active`）：中文行渲染成「边缘规则状态：{state}。」，与英文行同等程度地保留 API 值——沿用 `b6a_inventory.md` §5 的 EXEMPT 口径，不另立规则状态映射。
+- **`internet-facing` 是收尾单 B 补登的（含一条教训）**：`AgentExposurePanel.tsx:17` 的 `FACTOR_LABEL.internet_facing`，经 `:61` 的 `t2(FACTOR_LABEL[r.factor])` 渲染，中文「互联网暴露」。它同时暴露了一个盲区：`scan_en.py` 与 harness 的 `map_values()` 都按「值含空格或首字母大写」筛映射值，这条两个条件都不满足，于是从附录 A、TSV 与 `keys=` 计数里**一起漏掉**——同批其余 10 条 `FACTOR_LABEL` 值因为含空格而都在。处置：harness 增加 `WHOLE_MAP`（显式声明「这张表的每个值都是键」的映射表），并新增 `b6a_mapscan.py` 把六个文件里**每一张**对象／数组映射表逐值核到三态之一（已注册 REG／本批 TSV／`DEREF` 覆盖），未登记即失败（`s2_mapscan.txt`：文本值 23 个全部命中，`UNCLASSIFIED = 0`、`MISSING = 0`）。教训：**一个映射值会不会成为键，不能由它的形状推断**。
+- **三对复数键成对落库，中文同值属预期**（PM 裁决④）：`{count} internet-facing asset(s)`、`{count} request(s) from an AI agent`、`{shadow} of {total} endpoint(s) undeclared`——保留双臂是为了英文侧的三目选择不被破坏，中文无单复数故同译；harness 的 `PAIRS` 断言两臂都 wired 且都在表。
+- **占位符沿用先例**：本批共 19 个占位符名，其中 8 个在落库前的 2351 条里已有先例（`{count}`、`{detail}`、`{expected}`、`{hosts}`、`{score}`、`{state}`、`{total}`、`{value}`），11 个是本批首见（`{added}`、`{already}`、`{duration}`、`{given}`、`{measured}`、`{part}`、`{points}`、`{prefix}`、`{shadow}`、`{stage}`、`{step}`）；全部是 `{小写单词}` 形态，`check_i18n_full.py` 的 [4] 校验通过、未新增豁免。
+- **表外词由既有定版承接**：本批未新增 §5 决策条目；`verdict` 自身走上一条，其余词根（agent=智能体、exposure=暴露、containment=遏制、asset inventory=资产台账、edge=边缘、OpenAPI=原样）均取自 §2／§5 既有条目或 `zhFull.ts` 先例。
+- **§5 散文的 zhFull 行号修正（S-A）**：本批顺带修正 §5 散文 9 处（10 条引用）`zhFull.ts` 行号——B5d hotfix 删行后未复跑 refcheck 的遗留，逐条锚定验证 mismatch=0（2026-12-31）。
+
+下表 119 行按落库顺序（主表 118 行在前、追加 1 行在末）逐键生成：依据列按**键**取附录 A 的「词根/说明」列（该附录的 NEW 键集合与 TSV 双向比对一致，不按行序对齐——`internet-facing` 在附录里归位到 `AgentExposurePanel.tsx` 小节），来源列取 `enFull.ts` 已落库的 `// source:` 注释行号；生成脚本逐行断言「该行含该键字面量、en 为身份、zh 等于 TSV 值」，与 `b6a_refcheck.py` 的 [§3.7] 层同一口径。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Attack timeline` | 攻击时间线 | aria-label，h3 同句 | `apps/web/src/components/agentic/AgentTimeline.tsx:44` |
+| `Contained, and it did nothing after` | 已遏制，之后没有任何动作 | `VERDICT.contained.label` | `apps/web/src/components/agentic/AgentTimeline.tsx:9` |
+| `Contained, but it kept acting` | 已遏制，但它仍在活动 | `VERDICT.contained_but_kept_acting.label` | `apps/web/src/components/agentic/AgentTimeline.tsx:10` |
+| `Decoys are not deployed here, so decoy touches cannot be shown.` | 此处未部署诱饵，因此无法显示诱饵触碰。 | 空态说明 | `apps/web/src/components/agentic/AgentTimeline.tsx:70` |
+| `Loading the timeline…` | 正在加载时间线… | 加载态 | `apps/web/src/components/agentic/AgentTimeline.tsx:31` |
+| `Not contained` | 未遏制 | `VERDICT.not_contained.label` | `apps/web/src/components/agentic/AgentTimeline.tsx:11` |
+| `The agent and our response, on one clock` | 智能体与我们的响应，同一条时间轴 | h3 | `apps/web/src/components/agentic/AgentTimeline.tsx:46` |
+| `The timeline could not be loaded.` | 无法加载时间线。 | 错误态（无 message） | `apps/web/src/components/agentic/AgentTimeline.tsx:37` |
+| `The timeline could not be loaded: {detail}.` | 无法加载时间线：{detail}。 | 错误态（带 message） | `apps/web/src/components/agentic/AgentTimeline.tsx:36` |
+| `agent` | 智能体 | 行动方标签 = 智能体 | `apps/web/src/components/agentic/AgentTimeline.tsx:78` |
+| `first contained {duration} after it first acted, by which point it had reached {stage}` | 在它首次行动后 {duration} 完成首次遏制，彼时它已到达 {stage} | 处置时点整句 | `apps/web/src/components/agentic/AgentTimeline.tsx:53` |
+| `h` | 小时 | **时长量词（小时）**，见附录注 | `apps/web/src/components/agentic/AgentTimeline.tsx:17` |
+| `it reached {stage} and nothing contained it` | 它已到达 {stage}，而没有任何环节将其遏制 | 未处置整句 | `apps/web/src/components/agentic/AgentTimeline.tsx:61` |
+| `machine speed` | 机器速度 | 速度徽标 | `apps/web/src/components/agentic/AgentTimeline.tsx:66` |
+| `min` | 分钟 | **时长量词（分钟）**，见附录注 | `apps/web/src/components/agentic/AgentTimeline.tsx:16` |
+| `no named stage` | 未命名阶段 | 阶段缺失回退 | `apps/web/src/components/agentic/AgentTimeline.tsx:55` |
+| `s` | 秒 | **时长量词（秒）**，见附录注 | `apps/web/src/components/agentic/AgentTimeline.tsx:15` |
+| `us` | 我方 | 我方（对侧 agent = 智能体） | `apps/web/src/components/agentic/AgentTimeline.tsx:78` |
+| `A machine, not shown to reason` | 一台机器，未显现推理行为 | `ANSWER.automated.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:10` |
+| `Against` | 反证 | 反证小节 | `apps/web/src/components/agentic/AgentVerdict.tsx:68` |
+| `Cannot tell` | 无法判断 | `ANSWER.inconclusive.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:11` |
+| `For` | 支持 | 支持小节 | `apps/web/src/components/agentic/AgentVerdict.tsx:67` |
+| `Is this an AI agent?` | 这是 AI 智能体吗？ | aria-label + h3（两处同键） | `apps/web/src/components/agentic/AgentVerdict.tsx:32` |
+| `Probably an AI agent` | 很可能是 AI 智能体 | `ANSWER.likely_ai_agent.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:9` |
+| `The verdict could not be loaded.` | 无法加载判定。 | 错误态（无 message） | `apps/web/src/components/agentic/AgentVerdict.tsx:51` |
+| `The verdict could not be loaded: {detail}.` | 无法加载判定：{detail}。 | 错误态（带 message） | `apps/web/src/components/agentic/AgentVerdict.tsx:50` |
+| `Weighing the evidence…` | 正在权衡证据… | 加载态 | `apps/web/src/components/agentic/AgentVerdict.tsx:43` |
+| `What would change this` | 什么能改变这一判定 | h4 | `apps/web/src/components/agentic/AgentVerdict.tsx:71` |
+| `Yes, an AI agent` | 是，AI 智能体 | `ANSWER.ai_agent.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:8` |
+| `Your own authorised test` | 你自己的授权测试 | `ANSWER.authorised_test.label` | `apps/web/src/components/agentic/AgentVerdict.tsx:12` |
+| `AI service with no login by default` | 默认无需登录的 AI 服务 | `FACTOR_LABEL.ai_service_unauthenticated_by_default` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:18` |
+| `Agent-reachable exposure` | 智能体可达的暴露面 | aria-label | `apps/web/src/components/agentic/AgentExposurePanel.tsx:92` |
+| `An attack agent sweeps your whole external surface in minutes and spends its time where a service answers without a login, takes a guessed password, or carries a vulnerability that is already being exploited. Each internet-facing asset is scored by that, and every point shows its reason.` | 攻击智能体能在几分钟内扫遍你的整个对外表面，并把时间花在这些地方：某个服务无需登录就会应答、接受猜出来的口令，或带有已被实际利用的漏洞。每一项互联网暴露资产都据此评分，每一点得分都会给出理由。 | 面板导语（整段一句键） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:95` |
+| `Could not read the exposure score: {detail}` | 无法读取暴露评分：{detail} | 错误态 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:99` |
+| `EPSS 0.5 or more` | EPSS 0.5 及以上 | `FACTOR_LABEL.likely_exploitation`；EPSS 不译 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:25` |
+| `No vulnerability findings are loaded, so these scores cover what each asset answers on and nothing about what it runs. Connect a vulnerability scanner to score exploited findings.` | 尚未加载任何漏洞发现，因此这些评分只覆盖每项资产对外应答的内容，完全不涉及它实际运行的组件。接入漏洞扫描器后即可对已被利用的漏洞计分。 | 无漏洞数据提示 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:127` |
+| `Open attack surface discovery` | 打开攻击面发现 | 链接（`/easm`） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:107` |
+| `What an agent gets from reaching you` | 智能体触达你这里能得到什么 | h2 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:93` |
+| `Why {value} scores {score}` | {value} 为什么得 {score} 分 | aria-label（原为模板串） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:54` |
+| `answered without a login (swept)` | 无需登录即可应答（已扫到） | `FACTOR_LABEL.confirmed_no_auth` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:27` |
+| `asset criticality` | 资产重要性 | `FACTOR_LABEL.asset_criticality` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:26` |
+| `critical CVSS` | CVSS 达严重级 | `FACTOR_LABEL.critical_cvss`；CVSS 不译 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:24` |
+| `database listener` | 数据库监听端口 | `FACTOR_LABEL.database_listener` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:21` |
+| `exploited vulnerability` | 已被利用的漏洞 | `FACTOR_LABEL.exploited_vulnerability` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:23` |
+| `not in the asset inventory` | 不在资产清单中 | 资产未匹配 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:49` |
+| `remote access` | 远程访问 | `FACTOR_LABEL.remote_access` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:20` |
+| `service with no login by default` | 默认无需登录的服务 | `FACTOR_LABEL.service_unauthenticated_by_default` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:19` |
+| `web or API` | Web 或 API | `FACTOR_LABEL.web_or_api` | `apps/web/src/components/agentic/AgentExposurePanel.tsx:22` |
+| `{count} critical` | {count} 个严重 | P-07：严重 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:119` |
+| `{count} high` | {count} 个高危 | P-07：高 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:120` |
+| `{count} internet-facing asset` | {count} 个互联网暴露资产 | 单数臂 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:115` |
+| `{count} internet-facing assets` | {count} 个互联网暴露资产 | 复数臂（成对提交） | `apps/web/src/components/agentic/AgentExposurePanel.tsx:115` |
+| `{count} low` | {count} 个低危 | P-07：低 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:122` |
+| `{count} matched to the asset inventory` | {count} 个已匹配到资产清单 | 匹配计数 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:123` |
+| `{count} medium` | {count} 个中危 | P-07：中 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:121` |
+| `AI attack agents: training lab` | AI 攻击智能体：训练实验室 | h1 | `apps/web/src/components/agentic/TrainingLab.tsx:209` |
+| `All drills` | 全部演练 | 返回列表 | `apps/web/src/components/agentic/TrainingLab.tsx:233` |
+| `Back to AI attack agents` | 返回 AI 攻击智能体 | 链接 | `apps/web/src/components/agentic/TrainingLab.tsx:218` |
+| `Containment scenario` | 遏制场景 | `parts.scenario` + Choice legend | `apps/web/src/components/agentic/TrainingLab.tsx:55` |
+| `Deciding evidence` | 决定性证据 | `parts.evidence` | `apps/web/src/components/agentic/TrainingLab.tsx:57` |
+| `Drills on what an AI attack agent looks like and what to do about it. The scenarios are synthetic and say so; to replay your own closed incidents, use` | 演练 AI 攻击智能体是什么样、以及该如何应对。场景均为合成数据，并在界面上注明；若要复演你自己已关闭的事件，请使用 | 富文本片段（后接 `<Link>training mode</Link>`，见 §10.5） | `apps/web/src/components/agentic/TrainingLab.tsx:212` |
+| `Evidence (tick what decided it)` | 证据（勾选起决定作用的项） | legend | `apps/web/src/components/agentic/TrainingLab.tsx:126` |
+| `First action` | 首个动作 | `parts.action` + legend | `apps/web/src/components/agentic/TrainingLab.tsx:56` |
+| `Is it an AI agent?` | 这是 AI 智能体吗？ | `parts.verdict` + legend | `apps/web/src/components/agentic/TrainingLab.tsx:54` |
+| `Loading the drill…` | 正在加载演练… | 加载态 | `apps/web/src/components/agentic/TrainingLab.tsx:103` |
+| `Loading the lab…` | 正在加载实验室… | 加载态 | `apps/web/src/components/agentic/TrainingLab.tsx:225` |
+| `Score: {score} / 100` | 得分：{score} / 100 | 总分；`/100` 保留 | `apps/web/src/components/agentic/TrainingLab.tsx:67` |
+| `Submit answers` | 提交答案 | 提交按钮 | `apps/web/src/components/agentic/TrainingLab.tsx:183` |
+| `The drill could not be loaded.` | 无法加载演练。 | 错误态 | `apps/web/src/components/agentic/TrainingLab.tsx:102` |
+| `The lab could not be loaded.` | 无法加载实验室。 | 错误态 | `apps/web/src/components/agentic/TrainingLab.tsx:223` |
+| `Training scenario: synthetic data, written to teach.` | 训练场景：合成数据，为教学而写。 | P-12 演示声明 | `apps/web/src/components/agentic/TrainingLab.tsx:120` |
+| `Your answers could not be scored: {detail}` | 无法为你的答案评分：{detail} | 错误态 | `apps/web/src/components/agentic/TrainingLab.tsx:188` |
+| `Your result` | 你的结果 | aria-label | `apps/web/src/components/agentic/TrainingLab.tsx:63` |
+| `best {score}/100` | 最佳 {score}/100 | 历史最佳 | `apps/web/src/components/agentic/TrainingLab.tsx:254` |
+| `no answer` | 未作答 | 未作答回退（`show()`） | `apps/web/src/components/agentic/TrainingLab.tsx:60` |
+| `not tried` | 未尝试 | 未尝试 | `apps/web/src/components/agentic/TrainingLab.tsx:255` |
+| `nothing` | 无 | 空数组回退（`show()`） | `apps/web/src/components/agentic/TrainingLab.tsx:60` |
+| `the answer could not be scored` | 该答案无法评分 | 无 Error 时的兜底 | `apps/web/src/components/agentic/TrainingLab.tsx:112` |
+| `training mode` | 训练模式 | 链接（`/training`） | `apps/web/src/components/agentic/TrainingLab.tsx:214` |
+| `{part}: {points}/{total} (you said {given}; the answer is {expected})` | {part}：{points}/{total}（你答 {given}；正确答案是 {expected}） | 分项结果整句 | `apps/web/src/components/agentic/TrainingLab.tsx:75` |
+| `API endpoints nobody declared` | 无人申报的 API 端点 | h2 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:212` |
+| `An agent finds the endpoints a team forgot by asking for them thousands of times a minute. These are the API endpoints your request logs saw in the last week, compared with the endpoints you say you serve. Undeclared ones, and ones an AI agent asked for, come first.` | 智能体每分钟请求成千上万次，正是这样找出团队早已忘记的端点。以下是你的请求日志在过去一周里看到的 API 端点，并与你声称自己提供的端点作对比。未申报的、以及曾被 AI 智能体请求过的排在前面。 | 面板导语 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:214` |
+| `Close {prefix} at the edge for 24 h` | 在边缘封禁 {prefix} 24 小时 | 边缘封禁按钮；`24 h` 含时长量词（见附录注） | `apps/web/src/components/agentic/ShadowApisPanel.tsx:93` |
+| `Closing…` | 正在封禁… | 进行态（B6b 复用同句） | `apps/web/src/components/agentic/ShadowApisPanel.tsx:92` |
+| `Could not read shadow APIs: {detail}` | 无法读取影子 API：{detail} | 错误态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:218` |
+| `Declaring…` | 正在申报… | 进行态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:82` |
+| `Edge rule {state}.` | 边缘规则状态：{state}。 | 规则落地结果 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:42` |
+| `Host for the document` | 文档所属主机 | input aria-label | `apps/web/src/components/agentic/ShadowApisPanel.tsx:170` |
+| `Host, when the document names none` | 主机，文档未指明时使用 | input placeholder | `apps/web/src/components/agentic/ShadowApisPanel.tsx:169` |
+| `Import an OpenAPI document` | 导入 OpenAPI 文档 | form aria-label | `apps/web/src/components/agentic/ShadowApisPanel.tsx:153` |
+| `Import paths` | 导入路径 | 按钮 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:179` |
+| `Importing…` | 正在导入… | 进行态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:179` |
+| `It is ours: declare it` | 这是我们自己的：申报它 | 按钮 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:82` |
+| `Not done: {detail}` | 未执行：{detail} | 声明失败 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:103` |
+| `Not measured: {detail}` | 未实测：{detail} | 未测量态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:224` |
+| `OpenAPI document` | OpenAPI 文档 | textarea aria-label | `apps/web/src/components/agentic/ShadowApisPanel.tsx:162` |
+| `Paste an OpenAPI 3 or Swagger 2 document (JSON)` | 粘贴 OpenAPI 3 或 Swagger 2 文档（JSON） | textarea placeholder | `apps/web/src/components/agentic/ShadowApisPanel.tsx:161` |
+| `Request URLs reached the lake, but none were API-shaped or sensitive paths.` | 请求 URL 已进入数据湖，但没有一条形如 API 或属于敏感路径。 | 空态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:248` |
+| `Shadow APIs` | 影子 API | aria-label | `apps/web/src/components/agentic/ShadowApisPanel.tsx:211` |
+| `That is not JSON. Paste the OpenAPI document as JSON.` | 这不是 JSON。请把 OpenAPI 文档以 JSON 粘贴。 | 导入校验 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:126` |
+| `Your API inventory is empty, so every endpoint reads as undeclared. Import your OpenAPI documents below, or declare an endpoint from its row.` | 你的 API 清单为空，因此每个端点都会显示为未申报。请在下方导入 OpenAPI 文档，或在对应行上申报该端点。 | 空台账提示 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:243` |
+| `declared` | 已申报 | 端点状态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:54` |
+| `undeclared` | 未申报 | 端点状态 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:54` |
+| `{added} added, {already} already declared, on {hosts}.` | 新增 {added} 个，{already} 个此前已申报，位于 {hosts}。 | 导入结果 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:134` |
+| `{count} asked for by an AI agent` | {count} 个曾被 AI 智能体请求 | 智能体命中计数 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:238` |
+| `{count} refused` | {count} 次被拒绝 | 拒绝计数 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:70` |
+| `{count} request from an AI agent` | {count} 次来自 AI 智能体的请求 | 单数臂 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:63` |
+| `{count} requests` | {count} 次请求 | 总请求计数 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:69` |
+| `{count} requests from an AI agent` | {count} 次来自 AI 智能体的请求 | 复数臂（成对提交） | `apps/web/src/components/agentic/ShadowApisPanel.tsx:63` |
+| `{count} sensitive` | {count} 个敏感 | 敏感计数 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:239` |
+| `{count}+ sources` | {count}+ 个来源 | `+` 表"至少"，属键体 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:71` |
+| `{shadow} of {total} endpoint undeclared` | {total} 个端点中有 {shadow} 个未申报 | 单数臂 | `apps/web/src/components/agentic/ShadowApisPanel.tsx:232` |
+| `{shadow} of {total} endpoints undeclared` | {total} 个端点中有 {shadow} 个未申报 | 复数臂（成对提交） | `apps/web/src/components/agentic/ShadowApisPanel.tsx:233` |
+| `Measuring readiness…` | 正在评估就绪度… | 加载态 | `apps/web/src/components/agentic/ReadinessPanel.tsx:27` |
+| `Next: {step}` | 下一步：{step} | 下一步 | `apps/web/src/components/agentic/ReadinessPanel.tsx:61` |
+| `Readiness against AI attack agents` | 针对 AI 攻击智能体的就绪度 | aria-label + h2 | `apps/web/src/components/agentic/ReadinessPanel.tsx:30` |
+| `Readiness could not be measured.` | 无法评估就绪度。 | 错误态 | `apps/web/src/components/agentic/ReadinessPanel.tsx:26` |
+| `{stage}, over {measured} of {total} dimensions measured` | {stage}，{total} 个维度中已测量 {measured} 个 | 就绪度摘要整句 | `apps/web/src/components/agentic/ReadinessPanel.tsx:40` |
+| `internet-facing` | 互联网暴露 | `FACTOR_LABEL.internet_facing`（`:17` 定义，`:61` 的 `t2(FACTOR_LABEL[r.factor])` 渲染）；**收尾单 B 补登**：值不含空格且首字母小写，`scan_en.py` 与 harness 的 `map_values()` 双条件筛选把它从附录 A、TSV 与 `keys=` 计数一并漏掉——与 `{count} internet-facing asset`=互联网暴露资产 同根 | `apps/web/src/components/agentic/AgentExposurePanel.tsx:17` |
+
+> 分账：本表 119 行 = 主表 `b6a_entries.tsv` 118 行 + 追加表 `b6a_addendum.tsv` 1 行（`internet-facing`，`map_values()` 盲区补登；附录 A 中该行归位在 `AgentExposurePanel.tsx` 小节，见 3.7a 口径要点）。
+
 ---
 
 ## 4. ctx 登记区
@@ -3702,11 +3862,11 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 
 18 条是 B5a 批次（`apps/web/src/components/dashboard/operations/` 八个组件，99 条词条）遇到的表外词，在 `zhFull.ts` 与 §3 表里都没有逐字先例（只有词根同源的邻条）。§3.5 首轮表已经定版的 `fleet`=总览、`posture`=态势、`technique`=技术、`tactic`=战术、`dead-letter queue`=死信队列 不再重复立词，直接沿用。逐条依据链如下，行号是落库后的最终行号。
 
-- **`Tokens`=Token 数**（`AgentThroughputPanel.tsx:104` 的 `Stat` 标签，值来自 `headline.total_tokens`）。**同一个词在本产品有两个面，中文必须分开**：凭据义一律「令牌」（`zhFull.ts:241` 的 `Long-lived tokens used by pipelines, forwarders, and webhooks.`=供流水线、转发器与 Webhook 使用的长期令牌。），LLM 计量义保留原文并加量词，取「Token 数」，复用 `zhFull.ts:1959` 的 `Tokens / cost`=Token 数 / 成本。不写「令牌数」：这里的 token 是模型的计量单位，不是凭据。
+- **`Tokens`=Token 数**（`AgentThroughputPanel.tsx:104` 的 `Stat` 标签，值来自 `headline.total_tokens`）。**同一个词在本产品有两个面，中文必须分开**：凭据义一律「令牌」（`zhFull.ts:241` 的 `Long-lived tokens used by pipelines, forwarders, and webhooks.`=供流水线、转发器与 Webhook 使用的长期令牌。），LLM 计量义保留原文并加量词，取「Token 数」，复用 `zhFull.ts:1957` 的 `Tokens / cost`=Token 数 / 成本。不写「令牌数」：这里的 token 是模型的计量单位，不是凭据。
 - **`labelled`=已标注**（`AgreementPanel.tsx:135` 的 `{count} of {total} labelled`）。复用 `zhFull.ts:810` 的 `{count} labelled`=已标注 {count} 条 的口径，故整句写成「已标注 {count} / {total} 条」——把既有词条的前缀「已标注」保留在句首，而不是写成「{count} / {total} 条已标注」，两处同屏读起来才是一句话。
 - **`Sample capped`=样本已截断**（`RejectedEventsPanel.tsx:95` 的 `data.truncated` 分支）。`cap` 在这里是服务端对样本量的截断（同文件 `:93` 的 `data?.truncated`），不是「上限」；`zhFull.ts:764` 的 `{used} of {max}`=已用 {used}，上限 {max} 是配额面，不用。后半句「上述计数对该时间窗仍然是完整的」保留原句的对照：截断的是样本，不是计数。
-- **`Spend not measured`=成本未计量**（`AgentThroughputPanel.tsx:125`/`:128` 两个键）。复用 `zhFull.ts:1974` 的 `cost not measured`=成本未计量，与 `zhFull.ts:1959` 的 `Tokens / cost`=Token 数 / 成本 确认 cost=成本；`measured` 沿用 `zhFull.ts:815` 的 `not measured`=未实测 的「计量/实测」词族。**D5 收敛**：同一概念全批一律「成本未计量」，句内的 `no cost` 也取「成本」（「网关没有报告成本」），不再出现「花费未测量」「费用」等同屏异词。
-- **`list price`=标价**（`AgentThroughputPanel.tsx:125` 的 `List price for the models involved is ~{cost}.`）。语义是模型的官方牌价，取「标价」；`~{cost}` 的 `~` 原样（§6.10），整键与 `zhFull.ts:1973` 的 `~{cost} est.`=~{cost}（估算）同族。**已知差异**：`zhFull.ts:741` 的 `(modeled from reference list prices, not measured)`=（按参考目录价估算，非实测）把同一事物叫「目录价」；那是成本口径说明、这里是模型标价行，属跨页面两种措辞，本批不改既有键，已登记为遗留（见批次卡）。
+- **`Spend not measured`=成本未计量**（`AgentThroughputPanel.tsx:125`/`:128` 两个键）。复用 `zhFull.ts:1972` 的 `cost not measured`=成本未计量，与 `zhFull.ts:1957` 的 `Tokens / cost`=Token 数 / 成本 确认 cost=成本；`measured` 沿用 `zhFull.ts:815` 的 `not measured`=未实测 的「计量/实测」词族。**D5 收敛**：同一概念全批一律「成本未计量」，句内的 `no cost` 也取「成本」（「网关没有报告成本」），不再出现「花费未测量」「费用」等同屏异词。
+- **`list price`=标价**（`AgentThroughputPanel.tsx:125` 的 `List price for the models involved is ~{cost}.`）。语义是模型的官方牌价，取「标价」；`~{cost}` 的 `~` 原样（§6.10），整键与 `zhFull.ts:1971` 的 `~{cost} est.`=~{cost}（估算）同族。**已知差异**：`zhFull.ts:741` 的 `(modeled from reference list prices, not measured)`=（按参考目录价估算，非实测）把同一事物叫「目录价」；那是成本口径说明、这里是模型标价行，属跨页面两种措辞，本批不改既有键，已登记为遗留（见批次卡）。
 - **`dead-letter`=死信**（`RejectedEventsPanel.tsx:59` 的 `Dead-letter counts unavailable`）。§3.5 首轮表已定「dead-letter queue 固定『死信队列』」，本批沿用词根取「死信」；不写「死信队列计数」——这里数的是进了死信队列的事件条数。
 - **`containment`=遏制**（`ResponseActionsPanel.tsx:89` 的 `Containment the agent has proposed and paused on.`、`:105` 的 `Pending containment actions cannot be listed.`）。复用 `zhFull.ts:1571` 的 `Contained`=已遏制；「res 遏制」是响应侧的固定动作名，与处置结论（§5 P-02）不同层。
 - **`spend`=花费／`cost`=成本（分工）**。`spend` 是「平台花了多少」的产品面（`AgentThroughputPanel.tsx:70` 的 `Agent throughput and spend`=智能体吞吐与花费、`:106` 的 `Measured spend`=实测花费），`cost` 是「一次调用值多少」的计量面（`Tokens / cost`=Token 数 / 成本、`cost not measured`=成本未计量）。两者不互换：换成同一个词会让「花费未计量」与「成本未计量」变成两条同义键。
@@ -3744,10 +3904,10 @@ B5c 批次接线 `apps/web/src/components/dashboard/` 的六个顶层组件（`S
 B5d 批次接线 `apps/web/src/components/dashboard/DashboardView.tsx`（42 条，见 §3.5c）。42 条里只有这 6 个词在 `zhFull.ts` 与 §3 查不到可直接承接的逐字先例，本批先在 P-25 定版再校准 TSV；其余 36 条由既有定版承接（§3.5 首轮表与§5 P-23/P-24）。`MTTR` 本身按 §1.2.1 保留原文（`DashboardView.tsx:803` 的 `label="MTTR"`），不立词条。行号是接线后的实际行号。
 
 - **`Security Operations Center`=安全运营中心**（`DashboardView.tsx:749` 的页面主标题 `h2`）。SOC 的固定中文就是「安全运营中心」，「运营」与 §3.5 首轮表 `Operations Funnel`=运营漏斗 所引的官方 `nav.socOperations`=「SOC 运营」同词。不写「安全操作中心」（operation 的另一义），也不写「安全运维中心」（会把运营侧与运维侧混成一个词）。
-- **`SOC Performance`=SOC 绩效**（`DashboardView.tsx:989` 的区块标题 `h2`）。`SOC Performance Metrics`=SOC 绩效指标（`zhFull.ts:2521`）的同族短形，`No SOC performance data yet`=尚无 SOC 绩效数据（`zhFull.ts:2524`）确认 performance=绩效；`SOC` 保留原文（行业固定缩写，§1.2.1）。短形不带「指标」，是因为这一块标题辖下是结果指标、智能体校准、技术覆盖三排面板（`:991` 的说明句），不只是指标本身。
-- **`Mean time to resolve`=平均解决时长**（`DashboardView.tsx:812`，MTTR 卡的副标题）。这是 MTTR 的全称面：缩写本身按 §1.2.1 保留原文，`:803` 的 `label="MTTR"` 不上线（验证器的 `EXEMPT` 已登记）。resolve 取「解决」，与同批 `{count} resolved`=已解决 {count} 条（`zhFull.ts:2580`）、既有 `Resolved`=已解决（`zhFull.ts:1572`）同词。**与 `Resolution`=结案意见（`zhFull.ts:1679`，§5 P-02）分根**：那是案件处置结论的名词面；这里量的是从开启到解决走过的时长，若改叫「平均结案时长」，会与本案「未结/已结」计数（`Open Cases`=未结案件、`Cases Closed ({period})`=已结案件）读成同一件事。
-- **`{count} opened`=开启 {count} 条**（`DashboardView.tsx:789` 的 `{inProgress} in progress · {opened} opened / {closed} closed (7d)`）。计数器单位形：动词「开启」+ 量词「条」，与句内 `{opened} opened` 渲染出的「开启 {opened}」同词，也与同批 `{count} in last {period}`=最近 {period} 内 {count} 条 同一量词口径。**与 `Cases Opened ({period})`=新开案件（{period}）（`zhFull.ts:2530`）不互换**：那条是标题面、中心词是案件；这里是「开启 / 已结」两侧对称的计数面（`{closed} closed`=已结 {closed}）——若只改一侧，同屏会读成「新开 2 / 已结 5」。
-- **`closure`=结案**（`DashboardView.tsx:800` 的注释 `0 with no closures is not a measurement`，同页产物是 `:811` 的 `not measured · no cases closed`=未实测 · 没有案件结案）。口径沿用 §5 P-23 已定的 `closure`=结案（`AgreementPanel.tsx:154`/`:155`），P-25 只是把这个词正式登记到主视图；与 `Cases Closed ({period})`=已结案件（{period}）（`zhFull.ts:2531`）、句内 `{closed} closed`=已结 同族。
+- **`SOC Performance`=SOC 绩效**（`DashboardView.tsx:989` 的区块标题 `h2`）。`SOC Performance Metrics`=SOC 绩效指标（`zhFull.ts:2519`）的同族短形，`No SOC performance data yet`=尚无 SOC 绩效数据（`zhFull.ts:2522`）确认 performance=绩效；`SOC` 保留原文（行业固定缩写，§1.2.1）。短形不带「指标」，是因为这一块标题辖下是结果指标、智能体校准、技术覆盖三排面板（`:991` 的说明句），不只是指标本身。
+- **`Mean time to resolve`=平均解决时长**（`DashboardView.tsx:812`，MTTR 卡的副标题）。这是 MTTR 的全称面：缩写本身按 §1.2.1 保留原文，`:803` 的 `label="MTTR"` 不上线（验证器的 `EXEMPT` 已登记）。resolve 取「解决」，与同批 `{count} resolved`=已解决 {count} 条（`zhFull.ts:2578`）、既有 `Resolved`=已解决（`zhFull.ts:1572`）同词。**与 `Resolution`=结案意见（`zhFull.ts:1678`，§5 P-02）分根**：那是案件处置结论的名词面；这里量的是从开启到解决走过的时长，若改叫「平均结案时长」，会与本案「未结/已结」计数（`Open Cases`=未结案件、`Cases Closed ({period})`=已结案件）读成同一件事。
+- **`{count} opened`=开启 {count} 条**（`DashboardView.tsx:789` 的 `{inProgress} in progress · {opened} opened / {closed} closed (7d)`）。计数器单位形：动词「开启」+ 量词「条」，与句内 `{opened} opened` 渲染出的「开启 {opened}」同词，也与同批 `{count} in last {period}`=最近 {period} 内 {count} 条 同一量词口径。**与 `Cases Opened ({period})`=新开案件（{period}）（`zhFull.ts:2528`）不互换**：那条是标题面、中心词是案件；这里是「开启 / 已结」两侧对称的计数面（`{closed} closed`=已结 {closed}）——若只改一侧，同屏会读成「新开 2 / 已结 5」。
+- **`closure`=结案**（`DashboardView.tsx:800` 的注释 `0 with no closures is not a measurement`，同页产物是 `:811` 的 `not measured · no cases closed`=未实测 · 没有案件结案）。口径沿用 §5 P-23 已定的 `closure`=结案（`AgreementPanel.tsx:154`/`:155`），P-25 只是把这个词正式登记到主视图；与 `Cases Closed ({period})`=已结案件（{period}）（`zhFull.ts:2529`）、句内 `{closed} closed`=已结 同族。
 - **`Dashboard widget`=仪表板小部件**（`DashboardView.tsx:476` 的 `aria-label={t2('Dashboard widget: {id}', { id })}`）。dashboard=仪表板（`zhFull.ts:295` 的 `Dashboard`=仪表板），widget 取「小部件」（桌面与 BI 仪表板的中文通称）。不取「控件」（form control 的译法，会把可拖动区块读成表单控件），也不取「挂件」（口语）。`{id}` 是 `WidgetId` 技术标识（如 `bottom-row`），按 §6.4/§6.11 不译。
 
 - **`Open||dashboard`=未结（第 7 条，hotfix 补登，不在 B5d 的 42 条内）**（`FunnelKpiBar.tsx:305` 的 Analyst Queue 瓦片 `unit`，B5c 面）。dashboard 场景的 open cases 计数面取「未结」，与 `Open||case`=未结 **同值异 ctx**：`case` 是列头数量口径、`dashboard` 是仪表板 KPI 注脚，同一个「未结」在两个面各挂自己的 ctx，裸 `Open` 两条都不兜底。这也是 ctx-only 政策的一次执行案例：B5d 落库时混入的裸 `Open`/`open` 两条被 `t2.test.ts` 的负向用例（`never renders the context suffix`）拦下，本 hotfix 删裸条目并为这一处补挂 ctx（记录见 §3.5c 末「B5d-hotfix」、登记见 §4.1）。
