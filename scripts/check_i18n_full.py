@@ -134,7 +134,14 @@ ALLOW_NON_CJK_KEYS: dict[str, str] = {}
 
 #: Exactly-matched exemptions, by value, for a string that is the same in every
 #: locale. Same rules as above; no wildcards.
-ALLOW_NON_CJK_VALUES: dict[str, str] = {}
+ALLOW_NON_CJK_VALUES: dict[str, str] = {
+    # Key: `.` — rendered at apps/web/src/components/settings/SettingsView.tsx:1755,
+    # the sentence ending `See <a>…</a>.` in the air-gap paragraph. It is a JSX node
+    # of one character, so Chinese can only render it as `。`; U+3002 sits outside
+    # the three CJK ranges checked above, so the check would otherwise report a
+    # correctly translated full stop as an untranslated one.
+    "。": "full stop: punctuation-only, no Han glyph exists",
+}
 
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 _PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")

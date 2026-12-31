@@ -46,8 +46,11 @@
    `{critical} 严重，{high} 高危`（`apps/web/src/lib/i18n/messages/zh.ts:166`）、
    `{stale} 过期，{error} 出错`（`apps/web/src/lib/i18n/messages/zh.ts:171`）。
    少一个占位符就是运行时吞掉一个数字；门禁 `check_i18n_full.py` 按占位符集合比对，不通过不入库。
-3. **数字与日期走 Intl，不进词条。** 时间、日期、时间戳由官方格式化器渲染
-   （证据：`Used to localize timestamps.`，`apps/web/src/components/settings/SettingsView.tsx:671`）。
+3. **数字与日期走 Intl，不进词条。** 时间、日期、时间戳由官方格式化器渲染：
+   `formatDate` 走 `Intl.DateTimeFormat`（`apps/web/src/lib/i18n/index.ts:122`，实现在 `:128` 的
+   `new Intl.DateTimeFormat(...)`，不可解析的时间戳返回「未知」而不是 epoch），百分比走
+   `formatPercent` 的 `Intl.NumberFormat`（`:114`）。组件里那句 `Used to localize timestamps.`
+   只是时区字段的提示文案（`apps/web/src/components/settings/SettingsView.tsx:674`），不是证据。
    词条里出现裸数字时，改成占位符再加进表，或在调用处用 `values` 传。
 4. **简体中文，不用繁体。** 术语取中国大陆安全行业通用叫法（防「入侵指标」写成「入侵指標」这类）。
    港台用语不进词条，即使意思更贴。
@@ -130,7 +133,7 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 来源列格式：`apps/web/src/...:行号`，取自本卡自写扫描脚本（进程目录 `glossary_scan.py`，扫 JSX 文本节点、
 `title=`/`aria-label=`/`placeholder=`/`label=` 等带标签属性、以及 `label:`/`description:` 一类对象字面量）。
 
-### 3.1 settings（106 条）
+### 3.1 settings（321 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -252,6 +255,232 @@ UsersView 60 条、AssignRoleModal 14 条、formPrimitives 0 条，合计约 299
 | `Delete {email}? SSO users will be re-provisioned as viewer at next login.` | 删除 {email}？SSO 用户将在下次登录时按查看者角色重新预配。 | viewer=查看者（官方角色名保留英文，中文只译其职能）；预配见 §3.1 `SCIM provisioning` | `apps/web/src/components/settings/UsersView.tsx:340` |
 | `Could not enable this member.` / `Could not disable this member.` | 无法启用此成员。/ 无法停用此成员。 | §1.4 错误句模板，两个 key | `apps/web/src/components/settings/UsersView.tsx:314` |
 | `Could not delete this member.` | 无法删除此成员。 | 同上 | `apps/web/src/components/settings/UsersView.tsx:347` |
+
+#### 3.1c 批次 B1b：SettingsView 主视图（215 条，2026-12-31）
+
+本批接线 `SettingsView.tsx` 整文件：Shell 导航、Profile、Workspace、Integrations、API keys、Notifications、
+Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块级 map 的渲染点按 §1.3 在调用处传
+`t2(entry.label)`）。扫描登记 216 条，其中主题选项 `system` 与 §3.1b 的 `system` =「系统」**同形同义**，
+按 §4.2 反向要求不另立条目、也不加 ctx，故本批实际新增 215 条；§3.1 标题计数因此从 106 累加到 321
+（§3.1b 的 74 条是独立批次计数，不并入首轮基数）。
+
+下表 196 行是本批取词记录：其中 `system` 一行标注了去重理由（对应 §3.1b 条目不重复登记），另有 20 条
+沿用既有定版不重复列——`Settings sections`、`Profile`、`Workspace`、`Integrations`、`SCIM provisioning`、
+`Notifications`、`Appearance`、`Deployment & AI`、`Audit log`、`Air-gapped deployments`、`Operator allowlist`
+见 §3.1 首轮表，`Save changes`、`No connectors yet`、`Copy`、`Dismiss`、`Revoke`、`Loading…`、
+`Critical only`、`Medium and above`、`Low and above` 见 §3.6 与 §3.1 首轮表。195 + 20 = 215。
+
+口径要点（与下文各行一一对应）：
+
+- **`Plan` =「套餐」**：订阅语境，不写「计划」以免与计划任务混；`pod` 作部署单元保留原文。
+- **状态与节奏两词一分**：提供方健康态 `Live` =「在线」（调用真的走得通），邮件频率 `Real-time` =「实时」（节奏）。
+- **状态词沿用 §3.1b**：`Enabled` =「已启用」、`Inactive` =「已停用」；`Unconfigured` 与 `Not configured`
+  是两个 key、同译「未配置」。
+- **`Name` 两处走 ctx**：API keys 面板的字段标签与表头都是 `t2('Name', undefined, 'object')` =「名称」，
+  与人员列的裸 `Name` =「姓名」分层，登记见 §4.1。
+- **带内联节点的句子按节点拆条**：`See <a>…</a>.` 的句号是独立文本节点，key 为 `.`、中文取全角「。」；
+  该值不含汉字，按值豁免登记在 `check_i18n_full.py`（理由见脚本内注释）。
+- **含 `&` 的面板标题**：JSX 里写 `&amp;`，解码后的 key 是 `Deployment & AI`。
+- **带 `{placeholder}` 的行是模板串**：占位符逐字保留、数量一致（§1.2.2），语言侧只准在 `values` 里放数据。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Configure your account, the workspace, and the integrations that feed the SOC. Most preferences sync across devices; appearance and per-device notification preferences live on this device only.` | 配置您的账号、工作区，以及为 SOC 提供数据的集成。多数偏好会跨设备同步；外观与按设备区分的通知偏好仅保存在本设备上。 | 直译兜底；「您」按 §1.1.1；per-device=按设备（与「跨设备」成对） | `apps/web/src/components/settings/SettingsView.tsx:460` |
+| `Identity and personal display preferences.` | 身份与个人显示偏好。 | 直译兜底；identity=身份、display preference=显示偏好 | `apps/web/src/components/settings/SettingsView.tsx:338` |
+| `Tenant, branding, locale.` | 租户、品牌、区域设置。 | tenant=租户（§2）、branding=品牌（§3.1）、locale=区域设置 | `apps/web/src/components/settings/SettingsView.tsx:343` |
+| `Connected log sources, EDRs, identity providers.` | 已连接的日志源、EDR、身份提供方。 | EDR 按 §1.2.1 保留；identity provider=身份提供方（与「提供方」列头同源） | `apps/web/src/components/settings/SettingsView.tsx:348` |
+| `Autonomy guardrails` | 自主性护栏 | autonomy=自主性（本产品指智能体自主决策的限度）+ guardrail=护栏；不写成「自治」 | `apps/web/src/components/settings/SettingsView.tsx:352` |
+| `Per-action confidence thresholds for agent actions.` | 针对智能体各项动作的置信度阈值。 | agent=智能体（§2）、confidence=置信度（§3.2）、threshold=阈值 | `apps/web/src/components/settings/SettingsView.tsx:353` |
+| `API keys` | API 密钥 | API 按 §1.2.1 保留；key 在本面是凭据，取「密钥」而不与「键」混 | `apps/web/src/components/settings/SettingsView.tsx:1211` |
+| `Programmatic access for pipelines and integrations.` | 面向流水线与集成的程序化访问。 | programmatic=程序化；pipelines 在本面是 CI 流水线，与数据面的「管道」（§3.5）分层 | `apps/web/src/components/settings/SettingsView.tsx:358` |
+| `Bearer credentials your identity provider uses to create and deprovision principals.` | 您的身份提供方用来创建和取消预配主体的 Bearer 凭据。 | SCIM 预配（§3.1）+ principal=主体；Bearer 保留原文 | `apps/web/src/components/settings/SettingsView.tsx:364` |
+| `Branding` | 品牌 | 官方 settings.branding=「品牌」（tab 标签与官方同词） | `apps/web/src/components/settings/SettingsView.tsx:368` |
+| `Product name, colours and support details for this organisation.` | 本组织的产品名称、配色与支持信息。 | 直译兜底；colours=配色、organisation=组织 | `apps/web/src/components/settings/SettingsView.tsx:369` |
+| `How long this tenant keeps raw events, alerts and audit history.` | 本租户保留原始事件、告警与审计历史的时长。 | raw events=原始事件（§3.1）、audit=审计（官方 nav.auditLog） | `apps/web/src/components/settings/SettingsView.tsx:374` |
+| `Rule packs` | 规则包 | 官方 settings.rulePacks=「规则包」 | `apps/web/src/components/settings/SettingsView.tsx:378` |
+| `Detection content you curate and assign to the tenants you manage.` | 由您整理并分配给所管理租户的检测内容。 | curate=整理（不写「策展」）；detection content=检测内容 | `apps/web/src/components/settings/SettingsView.tsx:379` |
+| `Delegations` | 委派 | 官方 settings.delegations=「委派」 | `apps/web/src/components/settings/SettingsView.tsx:383` |
+| `Standing grants your organisation holds into managed tenants.` | 您的组织对托管租户持有的长期授权。 | standing grant=长期授权；managed tenant=托管租户（§3.1） | `apps/web/src/components/settings/SettingsView.tsx:384` |
+| `How and when AiSOC should ping you.` | AiSOC 应以何种方式、在何时提醒您。 | ping 在本句是「提醒」，不把 ping 混进中文；「您」按 §1.1.1 | `apps/web/src/components/settings/SettingsView.tsx:389` |
+| `Theme, density, animations.` | 主题、密度、动画。 | 直译兜底；三个面板标题各取一词 | `apps/web/src/components/settings/SettingsView.tsx:394` |
+| `Live air-gap policy and LLM provider snapshot for this AiSOC pod.` | 本 AiSOC pod 的实时气隙策略与 LLM 提供方快照。 | air-gap=气隙（§3.1）、snapshot=快照；pod 作为部署单元保留原文 | `apps/web/src/components/settings/SettingsView.tsx:400` |
+| `Recent administrative events.` | 最近的管理事件。 | 直译兜底；administrative=管理 | `apps/web/src/components/settings/SettingsView.tsx:405` |
+| `About` | 关于 | 直译兜底（导航末项，与「关于 AiSOC」同词） | `apps/web/src/components/settings/SettingsView.tsx:409` |
+| `Version, license, links.` | 版本、许可证、链接。 | 直译兜底；license=许可证 | `apps/web/src/components/settings/SettingsView.tsx:410` |
+| `Profile updated` | 个人资料已更新 | §1.4 成就句；与官方 `settings.title`=「设置」同屏 | `apps/web/src/components/settings/SettingsView.tsx:592` |
+| `Your identity inside this workspace. Used in cases, audit, and assignments.` | 您在本工作区中的身份。用于案件、审计与分派。 | case=案件（§2）、assignment=分派（与「分配角色」区分：这里是「被指派」） | `apps/web/src/components/settings/SettingsView.tsx:606` |
+| `Unnamed user` | 未命名用户 | 直译兜底（空显示名的占位） | `apps/web/src/components/settings/SettingsView.tsx:633` |
+| `Avatar generated from initials.` | 头像由姓名首字母生成。 | 直译兜底；initials=姓名首字母 | `apps/web/src/components/settings/SettingsView.tsx:637` |
+| `Custom avatars` | 自定义头像 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:639` |
+| `Planned for v1.1` | 计划于 v1.1 提供 | 版本号保留（§6 单位与标识同族）；planned=计划提供 | `apps/web/src/components/settings/SettingsView.tsx:641` |
+| `Display name` | 显示名称 | 直译兜底（与用户列的 `Name`=姓名 分层：这是显示用名称） | `apps/web/src/components/settings/SettingsView.tsx:649` |
+| `e.g. Avi Sharma` | 例如：Avi Sharma | 示例人名是数据，不译；`e.g.` 取「例如：」 | `apps/web/src/components/settings/SettingsView.tsx:654` |
+| `Used for notifications and login.` | 用于通知与登录。 | 直译兜底；hint 句式与「用于本地化时间戳。」同族 | `apps/web/src/components/settings/SettingsView.tsx:657` |
+| `Job title` | 职位 | 直译兜底（job title 在中文界面固定「职位」） | `apps/web/src/components/settings/SettingsView.tsx:666` |
+| `e.g. SOC Analyst` | 例如：SOC 分析师 | SOC 按 §1.2.1 保留；analyst=分析师（官方 analyst 口径） | `apps/web/src/components/settings/SettingsView.tsx:671` |
+| `Timezone` | 时区 | 行业惯例（IANA 时区选择器标题） | `apps/web/src/components/settings/SettingsView.tsx:674` |
+| `Used to localize timestamps.` | 用于本地化时间戳。 | 占位提示（不是代码注释）；localize=本地化、timestamp=时间戳 | `apps/web/src/components/settings/SettingsView.tsx:674` |
+| `Profile preferences are persisted to your user account and sync across devices when you sign in.` | 个人资料偏好会持久化到您的用户账号，并在您登录后跨设备同步。 | 直译兜底；persist=持久化、sign in=登录 | `apps/web/src/components/settings/SettingsView.tsx:686` |
+| `Tenant identity and locale settings. Available to workspace administrators.` | 租户身份与区域设置。仅工作区管理员可用。 | locale settings=区域设置；administrator=管理员（§3.1b 同词） | `apps/web/src/components/settings/SettingsView.tsx:737` |
+| `Could not load workspace details` | 无法加载工作区详情 | §1.4 错误句模板（无法加载X） | `apps/web/src/components/settings/SettingsView.tsx:748` |
+| `Workspace name` | 工作区名称 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:755` |
+| `Tenant ID` | 租户 ID | tenant=租户；ID 保留原文（§1.2.1 同类） | `apps/web/src/components/settings/SettingsView.tsx:756` |
+| `Plan` | 套餐 | 行业惯例（订阅语境 plan=套餐，不译「计划」以免与任务混） | `apps/web/src/components/settings/SettingsView.tsx:757` |
+| `Slug` | 短标识 | 行业惯例（slug 是 URL 里的短标识，不直译「蛞蝓」） | `apps/web/src/components/settings/SettingsView.tsx:758` |
+| `Default locale` | 默认区域设置 | locale=区域设置（与 tab 说明同词） | `apps/web/src/components/settings/SettingsView.tsx:761` |
+| `Members` | 成员 | 直译兜底（§3.1b `{count} 名成员` 同词） | `apps/web/src/components/settings/SettingsView.tsx:767` |
+| `{count} active operator in this workspace{total}.` | 本工作区有 {count} 名启用状态的运营方{total}。 | operator=运营方（官方 mssp.subtitle）；active 状态取「启用状态」（§3.1b）；{total} 是「（共 N 名）」片段 | `apps/web/src/components/settings/SettingsView.tsx:772` |
+| `{count} active operators in this workspace{total}.` | 本工作区有 {count} 名启用状态的运营方{total}。 | 单复数两个英文 key、一条中文（§3.1b 同口径） | `apps/web/src/components/settings/SettingsView.tsx:773` |
+| ` ({total} total)` | （共 {total} 名） | 分句片段，前导空格属于英文原句（§3.1b ` — SSO default` 同例）；量词取「名」 | `apps/web/src/components/settings/SettingsView.tsx:778` |
+| `Could not load members` | 无法加载成员 | §1.4 错误句模板 | `apps/web/src/components/settings/SettingsView.tsx:793` |
+| `Inactive` | 已停用 | 状态词取「已停用」（§3.1b 口径：disabled/Disabled=已停用） | `apps/web/src/components/settings/SettingsView.tsx:810` |
+| `You are the only active admin — promote another admin before changing your own role` | 您是唯一处于启用状态的管理员——请在更改自己的角色之前先提升另一名管理员 | `title` 属性版；措辞与 §3.1b 的完整句同源，破折号「——」 | `apps/web/src/components/settings/SettingsView.tsx:827` |
+| `Change {email}'s role` | 更改 {email} 的角色 | 模板串；email 是数据，`'s` 属英文所有格，中文不保留 | `apps/web/src/components/settings/SettingsView.tsx:828` |
+| `Test sent to {name}` | 已向 {name} 发送测试 | 模板串；name 是连接器名（数据） | `apps/web/src/components/settings/SettingsView.tsx:901` |
+| `{name}: {result} • {latency}ms` | {name}：{result} • 耗时 {latency}ms | 模板串；`•` 与 `ms` 原样（§6.10 符号）；冒号中文用全角；latency 在中文界面取「耗时」 | `apps/web/src/components/settings/SettingsView.tsx:907` |
+| `Failed` | 失败 | §5 P-05 定版（Failed=失败） | `apps/web/src/components/settings/SettingsView.tsx:909` |
+| `Test request failed` | 测试请求失败 | §1.4 错误句（现象直陈） | `apps/web/src/components/settings/SettingsView.tsx:914` |
+| `Connector enabled` | 连接器已启用 | connector=连接器（§2）、状态词「已启用」 | `apps/web/src/components/settings/SettingsView.tsx:936` |
+| `Connector disabled` | 连接器已停用 | 同上，「已停用」 | `apps/web/src/components/settings/SettingsView.tsx:936` |
+| `Could not update connector` | 无法更新连接器 | §1.4 错误句模板 | `apps/web/src/components/settings/SettingsView.tsx:939` |
+| `Manage the connectors that stream telemetry into AiSOC.` | 管理向 AiSOC 传输遥测数据的连接器。 | connector=连接器；telemetry=遥测 | `apps/web/src/components/settings/SettingsView.tsx:948` |
+| `+ Add connector` | + 添加连接器 | 按钮；`+` 是图标式前缀，原样保留 | `apps/web/src/components/settings/SettingsView.tsx:954` |
+| `Errors` | 错误 | 统计格标签；与 STATUS_LABEL 的 `Error` 同译 | `apps/web/src/components/settings/SettingsView.tsx:962` |
+| `Error` | 错误 | 连接器状态枚举（与仪表盘「出错」分层：本表取「错误」作列头） | `apps/web/src/components/settings/SettingsView.tsx:279` |
+| `Configuring` | 配置中 | 进行时状态（与 `已启用`/`已停用` 并列的第三态） | `apps/web/src/components/settings/SettingsView.tsx:963` |
+| `Could not load integrations` | 无法加载集成 | §1.4 错误句模板 | `apps/web/src/components/settings/SettingsView.tsx:976` |
+| `Add your first integration to start streaming events into AiSOC.` | 添加您的第一个集成，开始向 AiSOC 传输事件。 | 空态说明；event=事件（§5 P-01） | `apps/web/src/components/settings/SettingsView.tsx:983` |
+| `Add connector` | 添加连接器 | 按钮（无 `+` 的版本是另一个 key） | `apps/web/src/components/settings/SettingsView.tsx:989` |
+| `Type:` | 类型： | 行内标签；英文冒号改全角（§1.2.8） | `apps/web/src/components/settings/SettingsView.tsx:1020` |
+| `Last sync` | 最近同步 | 「最近+动词」句式（§3.1b `Last login`=最近登录 同族） | `apps/web/src/components/settings/SettingsView.tsx:1025` |
+| `{count} events` | {count} 个事件 | 模板串；量词取「个」（事件计数） | `apps/web/src/components/settings/SettingsView.tsx:1034` |
+| `Test` | 测试 | 直译兜底（连接器测试按钮） | `apps/web/src/components/settings/SettingsView.tsx:1052` |
+| `Could not load API keys.` | 无法加载 API 密钥。 | §1.4 错误句模板 | `apps/web/src/components/settings/SettingsView.tsx:1143` |
+| `Give the key a name` | 请为该密钥填写名称 | 校验提示沿用「请」句式（§3.1b `请至少选择一个角色。`） | `apps/web/src/components/settings/SettingsView.tsx:1156` |
+| `API key created` | API 密钥已创建 | 成就句；key=密钥 | `apps/web/src/components/settings/SettingsView.tsx:1177` |
+| `Could not create the API key` | 无法创建 API 密钥 | §1.4 错误句模板 | `apps/web/src/components/settings/SettingsView.tsx:1180` |
+| `Key revoked` | 密钥已撤销 | revoke=撤销（§3.6） | `apps/web/src/components/settings/SettingsView.tsx:1191` |
+| `Could not revoke the key` | 无法撤销该密钥 | §1.4 错误句模板 | `apps/web/src/components/settings/SettingsView.tsx:1196` |
+| `Copied to clipboard` | 已复制到剪贴板 | 直译兜底；clipboard=剪贴板 | `apps/web/src/components/settings/SettingsView.tsx:1204` |
+| `Long-lived tokens used by pipelines, forwarders, and webhooks.` | 供流水线、转发器与 Webhook 使用的长期令牌。 | token=令牌（与 key=密钥 分开：这一句说的是令牌形态）；webhook 保留原文 | `apps/web/src/components/settings/SettingsView.tsx:1212` |
+| `Name||object` | 名称 | ctx=object：API 密钥的 `Name` 是「名称」，与用户列的 `Name`=姓名 同形不同义（§4 四判据）；ctx 先专后通，压过裸条目 | `apps/web/src/components/settings/SettingsView.tsx:1217` |
+| `e.g. Detection-as-Code pipeline` | 例如：检测即代码流水线 | Detection-as-Code=检测即代码（行业固定说法） | `apps/web/src/components/settings/SettingsView.tsx:1222` |
+| `Generating…` | 生成中… | 进行时句式（§1.4 同族） | `apps/web/src/components/settings/SettingsView.tsx:1231` |
+| `Generate key` | 生成密钥 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:1231` |
+| `Save this key now — it will not be shown again.` | 请立即保存此密钥——它不会再次显示。 | 破折号「——」（§1.2.9）；「请」句式 | `apps/web/src/components/settings/SettingsView.tsx:1245` |
+| `Could not load API keys` | 无法加载 API 密钥 | §1.4 错误句模板（EmptyState 标题，无句号是另一个 key） | `apps/web/src/components/settings/SettingsView.tsx:1273` |
+| `Loading API keys…` | 正在加载 API 密钥… | §1.4 加载句式 + `…` 原样（§1.2.8） | `apps/web/src/components/settings/SettingsView.tsx:1277` |
+| `No API keys yet` | 尚无 API 密钥 | §1.4 空态模板「尚无X」 | `apps/web/src/components/settings/SettingsView.tsx:1280` |
+| `Create your first key above to authenticate pipelines.` | 在上方创建您的第一个密钥，用于流水线鉴权。 | authenticate=鉴权（不写「认证」以免与身份认证混） | `apps/web/src/components/settings/SettingsView.tsx:1281` |
+| `Prefix` | 前缀 | 直译兜底（密钥前缀列） | `apps/web/src/components/settings/SettingsView.tsx:1289` |
+| `Scopes` | 作用域 | 行业惯例（OAuth/API scope 中文固定「作用域」） | `apps/web/src/components/settings/SettingsView.tsx:1290` |
+| `Last used` | 最近使用 | 「最近+动词」句式 | `apps/web/src/components/settings/SettingsView.tsx:1292` |
+| `Saved on this device` | 已保存在本设备 | 直译兜底；偏好按设备保存 | `apps/web/src/components/settings/SettingsView.tsx:1361` |
+| `This browser does not support Web Push` | 此浏览器不支持 Web Push | Web Push 产品/标准名保留（§1.2.1 同类） | `apps/web/src/components/settings/SettingsView.tsx:1377` |
+| `Allow notifications in your browser to enable alert push` | 请在浏览器中允许通知以启用告警推送 | 「请」句式；alert push=告警推送 | `apps/web/src/components/settings/SettingsView.tsx:1379` |
+| `Service worker registration failed` | Service Worker 注册失败 | Service Worker 是浏览器标准名，保留原文 | `apps/web/src/components/settings/SettingsView.tsx:1381` |
+| `Web Push is not configured on the server` | 服务器未配置 Web Push | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:1383` |
+| `Alert push enabled on this device` | 已在本设备启用告警推送 | 状态词「已启用」 | `apps/web/src/components/settings/SettingsView.tsx:1384` |
+| `Alert push enabled, but preferences could not be saved locally.` | 告警推送已启用，但偏好无法保存在本地。 | §1.1.3「先承认现象、再说明原因」 | `apps/web/src/components/settings/SettingsView.tsx:1385` |
+| `Alert push preferences applied to this device` | 告警推送偏好已应用到本设备 | applied=已应用（与「已保存」区分：一个到设备，一个到本地存储） | `apps/web/src/components/settings/SettingsView.tsx:1391` |
+| `Alert push preferences applied, but could not be saved locally.` | 告警推送偏好已应用，但无法保存在本地。 | 同上 | `apps/web/src/components/settings/SettingsView.tsx:1392` |
+| `Saved locally. Enable Web Push to receive alerts.` | 已保存在本地。请启用 Web Push 以接收告警。 | 两句一段；「请」句式 | `apps/web/src/components/settings/SettingsView.tsx:1395` |
+| `Saved locally. No Web Push subscription is active on this device.` | 已保存在本地。本设备上没有活动的 Web Push 订阅。 | subscription=订阅；active=活动中的 | `apps/web/src/components/settings/SettingsView.tsx:1396` |
+| `Could not save preferences locally. No Web Push subscription is active on this device.` | 无法将偏好保存在本地。本设备上没有活动的 Web Push 订阅。 | §1.4 错误句 + 原因分句 | `apps/web/src/components/settings/SettingsView.tsx:1398` |
+| `Saved locally, but push could not be updated` | 已保存在本地，但推送无法更新 | toast 前置状态（后面接错误原因），不带句号 | `apps/web/src/components/settings/SettingsView.tsx:1402` |
+| `Preferences could not be saved locally or applied to push` | 偏好既无法保存在本地，也无法应用到推送 | 同上 | `apps/web/src/components/settings/SettingsView.tsx:1403` |
+| `Configure alert delivery to this device, to Slack and to Microsoft Teams.` | 配置向本设备、Slack 与 Microsoft Teams 投递告警的方式。 | Slack / Microsoft Teams 是产品名（§6.8）；delivery=投递 | `apps/web/src/components/settings/SettingsView.tsx:1414` |
+| `Desktop notifications` | 桌面通知 | 行业惯例（浏览器通知的标准中文） | `apps/web/src/components/settings/SettingsView.tsx:1418` |
+| `Enable alert pages for this device. Agent approvals and on-call notices are separate.` | 为本设备启用告警提醒。智能体审批与值班通知另走独立通道。 | page 在本句是「寻呼提醒」不是「页面」；agent=智能体（§2）、on-call=值班 | `apps/web/src/components/settings/SettingsView.tsx:1419` |
+| `Minimum alert risk to notify` | 触发通知的最低告警风险 | 直译兜底；risk=风险（§3.4 `Risk score`=风险评分） | `apps/web/src/components/settings/SettingsView.tsx:1425` |
+| `Inclusive: High also notifies Critical; Medium adds Medium; Low includes all four levels.` | 包含式：高危同时通知严重；中危再增加中危；低危包含全部四个级别。 | 严重级别五档（§2）；inclusive=包含式，与「及以上」的级联规则对应 | `apps/web/src/components/settings/SettingsView.tsx:1426` |
+| `High and Critical (default)` | 高危与严重（默认） | 严重级别五档（§2）；(default) 保留括号与全角 | `apps/web/src/components/settings/SettingsView.tsx:1438` |
+| `Enable / refresh Web Push on this device` | 在本设备启用 / 刷新 Web Push | 斜杠两侧留空格，与原文一致 | `apps/web/src/components/settings/SettingsView.tsx:1448` |
+| `Web Push requires browser permission and VAPID configuration. This per-device threshold affects fused alert push only, not the alert inbox, email digests, playbook notifications, or approval requests.` | Web Push 需要浏览器授权与 VAPID 配置。此按设备阈值仅影响融合后的告警推送，不影响告警收件箱、邮件摘要、剧本通知或审批请求。 | VAPID 保留（配置项名）；fused=融合（§3.5 fuse=融合）；playbook=剧本（§2） | `apps/web/src/components/settings/SettingsView.tsx:1452` |
+| `Alert sounds` | 告警提示音 | 直译兜底（声音设置项） | `apps/web/src/components/settings/SettingsView.tsx:1459` |
+| `Play a short tone when a critical alert arrives.` | 收到严重告警时播放简短提示音。 | critical=严重（§2 五档） | `apps/web/src/components/settings/SettingsView.tsx:1460` |
+| `Auto-open Copilot for high-severity alerts` | 高危告警时自动打开 AI 助手 | Copilot=AI 助手（§2 定版）；high-severity=高危 | `apps/web/src/components/settings/SettingsView.tsx:1465` |
+| `Surfaces an investigation suggestion as soon as a critical alert lands.` | 严重告警一到达即呈现调查建议。 | surface（动词）=呈现；investigation=调查（官方 nav.investigationQueue=调查队列） | `apps/web/src/components/settings/SettingsView.tsx:1466` |
+| `Email digest frequency` | 邮件摘要频率 | digest=摘要；frequency=频率 | `apps/web/src/components/settings/SettingsView.tsx:1473` |
+| `Roll-up email summarizing alerts and case activity.` | 汇总告警与案件活动的汇总邮件。 | roll-up=汇总；case activity=案件活动 | `apps/web/src/components/settings/SettingsView.tsx:1474` |
+| `Real-time` | 实时 | 直译兜底（邮件频率选项） | `apps/web/src/components/settings/SettingsView.tsx:1486` |
+| `Hourly` | 每小时 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:1487` |
+| `Daily` | 每天 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:1488` |
+| `Off` | 关闭 | 与官方 common.close=关闭 同词（此处是「关闭该功能」） | `apps/web/src/components/settings/SettingsView.tsx:1489` |
+| `Default time range` | 默认时间范围 | 直译兜底；time range=时间范围 | `apps/web/src/components/settings/SettingsView.tsx:1496` |
+| `Used by Hunt, Dashboard, and Cases when you first arrive.` | 首次进入威胁狩猎、仪表板与案件时采用的默认范围。 | 官方 nav.hunt=威胁狩猎、dashboard=仪表板（§2）、case=案件（§2）；三个导航名保留官方叫法 | `apps/web/src/components/settings/SettingsView.tsx:1497` |
+| `Last 15 minutes` | 最近 15 分钟 | 时间范围选项；数字与拉丁字母之间留空格（§1.2.6） | `apps/web/src/components/settings/SettingsView.tsx:1509` |
+| `Last hour` | 最近 1 小时 | 同上；英文没有数字，中文补「1」以读通 | `apps/web/src/components/settings/SettingsView.tsx:1510` |
+| `Last 24 hours` | 最近 24 小时 | 同上 | `apps/web/src/components/settings/SettingsView.tsx:1511` |
+| `Last 7 days` | 最近 7 天 | 同上 | `apps/web/src/components/settings/SettingsView.tsx:1512` |
+| `Tune how AiSOC looks and animates on this device.` | 调整 AiSOC 在本设备上的外观与动画。 | 直译兜底；animate（动词）=动画表现 | `apps/web/src/components/settings/SettingsView.tsx:1555` |
+| `Theme` | 主题 | 直译兜底（外观面板的小标题） | `apps/web/src/components/settings/SettingsView.tsx:1560` |
+| `Pick the palette this browser uses. Synced to your user profile.` | 选择此浏览器使用的配色。会同步到您的用户资料。 | palette=配色（与 branding 的 colours 同源） | `apps/web/src/components/settings/SettingsView.tsx:1562` |
+| `system` | 系统 | 主题选项；与用户列角色徽标 `system`=系统 同形同义，不加 ctx（§4.4 反向要求） | `apps/web/src/components/settings/SettingsView.tsx:120` |
+| `dark` | 深色 | 主题选项；两字（与「浅色」成对） | `apps/web/src/components/settings/SettingsView.tsx:120` |
+| `light` | 浅色 | 主题选项 | `apps/web/src/components/settings/SettingsView.tsx:120` |
+| `Match OS preference` | 跟随操作系统偏好 | 直译兜底（system 主题的说明） | `apps/web/src/components/settings/SettingsView.tsx:1585` |
+| `Operations-room dark` | 运营指挥室深色 | operations room=SOC 指挥室；theme 名保留「深色」 | `apps/web/src/components/settings/SettingsView.tsx:1587` |
+| `High-contrast light` | 高对比度浅色 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:1588` |
+| `Density` | 密度 | 行业惯例（表格密度设置） | `apps/web/src/components/settings/SettingsView.tsx:1598` |
+| `comfortable` | 舒适 | 密度选项（与 `compact` 成对）；两字 | `apps/web/src/components/settings/SettingsView.tsx:121` |
+| `compact` | 紧凑 | 密度选项 | `apps/web/src/components/settings/SettingsView.tsx:121` |
+| `Default — relaxed spacing` | 默认——宽松间距 | 破折号「——」（§1.2.9）；spacing=间距 | `apps/web/src/components/settings/SettingsView.tsx:1619` |
+| `Tighter rows for high-density workloads` | 高密度工作负载下更紧凑的行距 | 直译兜底；row（表格行）=行距 | `apps/web/src/components/settings/SettingsView.tsx:1620` |
+| `Reduce motion` | 减少动态效果 | 行业惯例（无障碍选项的标准中文，不写「动画」以免与 animations 混） | `apps/web/src/components/settings/SettingsView.tsx:1630` |
+| `Disable non-essential animations. Recommended if you have motion sensitivity.` | 关闭非必要的动画。如您对动效敏感，建议开启。 | §1.1.3 先现象后原因；motion sensitivity=动效敏感 | `apps/web/src/components/settings/SettingsView.tsx:1631` |
+| `Air-gap policy, LLM provider snapshot, and per-tenant BYOK overrides for this AiSOC pod.` | 本 AiSOC pod 的气隙策略、LLM 提供方快照与按租户的 BYOK 覆盖。 | air-gap=气隙（§3.1）、BYOK 按 §3.1 保留原文、override=覆盖 | `apps/web/src/components/settings/SettingsView.tsx:1710` |
+| `Could not load deployment status` | 无法加载部署状态 | §1.4 错误句模板 | `apps/web/src/components/settings/SettingsView.tsx:1722` |
+| `The air-gap policy and provider snapshot above are sampled live from this pod and mirror the egress gate exactly. To change them cluster-wide, update environment variables and redeploy. See` | 上方的气隙策略与提供方快照来自本 pod 的实时采样，与出站网关完全一致。如需在集群范围修改，请更新环境变量并重新部署。请参阅 | egress gate=出站网关；cluster-wide=集群范围；末尾「See」与链接同一句，故不带句号 | `apps/web/src/components/settings/SettingsView.tsx:1745` |
+| `.` | 。 | 链接后的句号单独成节点；中文用全角句号，该值不含汉字，须在 check_i18n_full.py 的按值豁免里登记 | `apps/web/src/components/settings/SettingsView.tsx:1755` |
+| `Air-gap policy` | 气隙策略 | air-gap=气隙（§3.1）；policy 单独出现取「策略」（§2） | `apps/web/src/components/settings/SettingsView.tsx:1769` |
+| `Enforced by the egress gate before any outbound HTTP request.` | 在任何对外 HTTP 请求之前由出站网关强制执行。 | enforce=强制执行（§3.1）、egress=出站 | `apps/web/src/components/settings/SettingsView.tsx:1775` |
+| `Enabled` | 已启用 | 状态词（与 `Disabled`=已停用 成对，§3.1b 口径） | `apps/web/src/components/settings/SettingsView.tsx:1780` |
+| `Policy` | 策略 | §2 已定：policy 单独出现取「策略」 | `apps/web/src/components/settings/SettingsView.tsx:1785` |
+| `— none configured —` | —— 未配置 —— | 破折号：英文单破折号成对出现时中文写「——」（§1.2.9） | `apps/web/src/components/settings/SettingsView.tsx:1799` |
+| `Always-allowed private suffixes` | 始终允许的私有后缀 | private suffix=私有后缀（气隙白名单里的域名后缀）；allow 取「允许」与 allowlist 同族 | `apps/web/src/components/settings/SettingsView.tsx:1802` |
+| `LLM provider` | LLM 提供方 | LLM 按 §1.2.1 保留；provider=提供方（§3.1b） | `apps/web/src/components/settings/SettingsView.tsx:1842` |
+| `Where Explain, triage, and other AI features will call out to.` | 解读、研判及其他 AI 功能将调用的目标位置。 | Explain=解读（§5 P-16）、triage=研判（§2 词根） | `apps/web/src/components/settings/SettingsView.tsx:1848` |
+| `Local` | 本地 | 部署形态（与 `Cloud`=云端 成对） | `apps/web/src/components/settings/SettingsView.tsx:1853` |
+| `Unconfigured` | 未配置 | 状态（与 `Not configured`=未配置 同译、两个英文 key） | `apps/web/src/components/settings/SettingsView.tsx:1855` |
+| `Cloud` | 云端 | 部署形态 | `apps/web/src/components/settings/SettingsView.tsx:1857` |
+| `Fallback path` | 回退路径 | fallback=回退（不写「降级」，与 `Degraded`=降级 分开） | `apps/web/src/components/settings/SettingsView.tsx:1860` |
+| `Degraded` | 降级 | §5 P-05 定版（Degraded=降级） | `apps/web/src/components/settings/SettingsView.tsx:1862` |
+| `Live` | 在线 | 提供方健康态：指调用真的走得通；取「在线」而非「实时」（实时是时间副词） | `apps/web/src/components/settings/SettingsView.tsx:1864` |
+| `Air-gap policy is blocking this LLM host.` | 气隙策略正在阻止此 LLM 主机。 | block=阻止；host=主机 | `apps/web/src/components/settings/SettingsView.tsx:1875` |
+| `is not in the operator allowlist. Live AI calls will refuse and Explain will fall back to the deterministic OCSF/MITRE summary. Add the host to` | 不在运营方允许列表中。实时 AI 调用会被拒绝，解读将回退到确定性的 OCSF/MITRE 摘要。请将该主机添加到 | 句中夹两个 <code>：本段是主机名之后、环境变量之前的片段，故以「不在」起句；OCSF/MITRE 保留（§1.2.1） | `apps/web/src/components/settings/SettingsView.tsx:1880` |
+| `or switch to a private LLM endpoint.` | 或改用私有 LLM 端点。 | 环境变量之后的片段；endpoint=端点 | `apps/web/src/components/settings/SettingsView.tsx:1883` |
+| `Falling back to deterministic summaries.` | 正在回退到确定性摘要。 | 进行时句式（§1.4 同族） | `apps/web/src/components/settings/SettingsView.tsx:1892` |
+| `The provider is configured but recent calls are failing.` | 提供方已配置，但最近的调用正在失败。 | §1.1.3 先现象后原因 | `apps/web/src/components/settings/SettingsView.tsx:1904` |
+| `Recent calls` | 最近的调用 | 直译兜底（键值行标签） | `apps/web/src/components/settings/SettingsView.tsx:1917` |
+| `Model` | 模型 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:1921` |
+| `Base URL` | 基础 URL | URL 按 §1.2.1 保留；base=基础 | `apps/web/src/components/settings/SettingsView.tsx:1928` |
+| `Host` | 主机 | 行业惯例 | `apps/web/src/components/settings/SettingsView.tsx:1937` |
+| `API key` | API 密钥 | 与 tab `API keys`=API 密钥 同词 | `apps/web/src/components/settings/SettingsView.tsx:1944` |
+| `Set` | 已设置 | 凭据状态（与 `Not set`=未设置 成对） | `apps/web/src/components/settings/SettingsView.tsx:1958` |
+| `Not set` | 未设置 | 凭据状态 | `apps/web/src/components/settings/SettingsView.tsx:1958` |
+| `Air-gap compliant` | 符合气隙要求 | compliant=符合要求 | `apps/web/src/components/settings/SettingsView.tsx:1961` |
+| `N/A — air-gap off` | 不适用——气隙未启用 | N/A=不适用；破折号「——」 | `apps/web/src/components/settings/SettingsView.tsx:1976` |
+| `Yes` | 是 | 布尔值展示（中文取单字） | `apps/web/src/components/settings/SettingsView.tsx:1978` |
+| `No` | 否 | 布尔值展示 | `apps/web/src/components/settings/SettingsView.tsx:1979` |
+| `Custom endpoint` | 自定义端点 | 厂商清单里唯一可译的一条（其余是产品名，§6.8） | `apps/web/src/components/settings/SettingsView.tsx:1675` |
+| `Not configured` | 未配置 | 提供方取值 none 的展示（与 `Unconfigured` 同译） | `apps/web/src/components/settings/SettingsView.tsx:1676` |
+| `Recent administrative events. Full searchable audit history is available via the API.` | 最近的管理事件。完整的可检索审计历史可通过 API 获取。 | searchable=可检索；API 保留（§1.2.1） | `apps/web/src/components/settings/SettingsView.tsx:2009` |
+| `Administrative events are recorded in the searchable audit log.` | 管理事件记录在可检索的审计日志中。 | audit log=审计日志（§3.1） | `apps/web/src/components/settings/SettingsView.tsx:2015` |
+| `Open the audit log` | 打开审计日志 | `Open` 的动作义取「打开」（§4.1 同口径） | `apps/web/src/components/settings/SettingsView.tsx:2021` |
+| `About AiSOC` | 关于 AiSOC | 产品名保留（§6.8） | `apps/web/src/components/settings/SettingsView.tsx:2069` |
+| `Open-source SOC platform — community-built, AGPL-3.0 licensed.` | 开源 SOC 平台——社区共建，AGPL-3.0 许可。 | 破折号「——」；许可证标识保留原文 | `apps/web/src/components/settings/SettingsView.tsx:2070` |
+| `Version` | 版本 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:2074` |
+| `Unknown` | 未知 | 官方 common.unknown=未知（组件用的是裸词，故在此登记） | `apps/web/src/components/settings/SettingsView.tsx:2079` |
+| `Build` | 构建 | 直译兜底（构建来源一行） | `apps/web/src/components/settings/SettingsView.tsx:2083` |
+| `Self-hosted • Docker Compose` | 自托管 • Docker Compose | Docker Compose 是产品名（§6.8）；`•` 原样 | `apps/web/src/components/settings/SettingsView.tsx:2083` |
+| `License` | 许可证 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:2084` |
+| `Source` | 源码 | 直译兜底（源码地址一行） | `apps/web/src/components/settings/SettingsView.tsx:2085` |
+| `AiSOC is community-driven. Issues, ideas, and PRs welcome on GitHub. See the` | AiSOC 由社区驱动。欢迎在 GitHub 上提交问题、想法与 PR。请参阅 | 链接前的片段（末尾「See the」与链接同一句，不带句号）；PR 保留缩写 | `apps/web/src/components/settings/SettingsView.tsx:2090` |
+| `contributing guide` | 贡献指南 | 链接文字；CONTRIBUTING.md 的中文叫法 | `apps/web/src/components/settings/SettingsView.tsx:2098` |
+| `to get started.` | 开始使用。 | 链接后的片段；中文把「to get started」写成「开始使用」 | `apps/web/src/components/settings/SettingsView.tsx:2100` |
+| `Changelog →` | 更新日志 → | 箭头 `→` 原样（§6.10） | `apps/web/src/components/settings/SettingsView.tsx:2117` |
+| `Report a vulnerability →` | 报告漏洞 → | 箭头 `→` 原样 | `apps/web/src/components/settings/SettingsView.tsx:2125` |
 
 ### 3.2 detections（30 条）
 
@@ -449,7 +678,7 @@ UsersView 60 条、AssignRoleModal 14 条、formPrimitives 0 条，合计约 299
 `ctx` 只在**同一个英文句子在不同表面确实语义不同、且没有通用译法能消解**时使用（`index.ts:47-74`）。
 登记表是白名单：不在表里的 ctx 不放行（门禁只校验格式是小写 kebab，语义要靠这张表）。
 
-### 4.1 现有登记（2 条）
+### 4.1 现有登记（3 条）
 
 **`Open||case` → 未结**
 
@@ -463,6 +692,14 @@ UsersView 60 条、AssignRoleModal 14 条、formPrimitives 0 条，合计约 299
 - 链接一：`apps/web/src/app/why-open-source/page.tsx:186`
 - 链接二：`apps/web/src/app/(marketing)/sovereign/page.tsx:619`
 - 理由：链接上的动词，读作「打开」；与上一条同形不同义，这是 ctx 机制存在的原始用例。
+
+**`Name||object` → 名称**
+
+- API 密钥面板的字段标签：`apps/web/src/components/settings/SettingsView.tsx:1217`
+- 同一面板的表格表头：`apps/web/src/components/settings/SettingsView.tsx:1288`
+- 理由：API key 的 `Name` 是「这个对象的名称」，而人员列表的 `Name` 是「姓名」——同一英文在两个真实
+  位置承载不同语义，且没有通用译法能同时读通（取「名称」读人员列会像字段说明，取「姓名」读密钥名会像
+  人名）。裸条目已被 §3.1b 占为「姓名」，本 ctx 只压 API keys 面板这两处，先专后通（`index.ts:61-68`）。
 
 登记时以「同一英文、同一语义面」为准，不按文件数堆条目：本期裸 `Open` 实际只有列头一处渲染，
 与之同屏的是 `Open Cases`；两条合起来才算「一个语义面」。

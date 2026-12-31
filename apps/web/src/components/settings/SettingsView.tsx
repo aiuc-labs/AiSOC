@@ -57,6 +57,7 @@ import { LanguagePanel } from './LanguagePanel';
 import { SlackNotificationsPanel } from './SlackNotificationsPanel';
 import { TeamsNotificationsPanel } from './TeamsNotificationsPanel';
 import { useLocale } from '@/components/i18n/LocaleProvider';
+import { useT2 } from '@/components/i18n/useT2';
 import { useTheme, type ThemePreference } from '@/components/theme/ThemeProvider';
 import { useConsoleVersion } from '@/hooks/useConsoleVersion';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -448,22 +449,23 @@ const TAB_IDS = TABS.map(({ id }) => id);
 export function SettingsView() {
   const [tab, setTab] = useUrlTab(TAB_IDS, 'profile');
   const { t } = useLocale();
+  const t2 = useT2();
 
   return (
     <div className="space-y-5">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold text-gray-100">{t('settings.title')}</h1>
         <p className="max-w-2xl text-sm text-gray-500">
-          Configure your account, the workspace, and the integrations that feed
-          the SOC. Most preferences sync across devices; appearance and
-          per-device notification preferences live on this device only.
+          {t2(
+            'Configure your account, the workspace, and the integrations that feed the SOC. Most preferences sync across devices; appearance and per-device notification preferences live on this device only.',
+          )}
         </p>
       </header>
 
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         {/* ── Sidebar ── */}
         <nav
-          aria-label="Settings sections"
+          aria-label={t2('Settings sections')}
           className="lg:sticky lg:top-4 lg:w-64 lg:shrink-0"
         >
           <ul className="space-y-1 rounded-xl border border-gray-800 bg-gray-900/40 p-2">
@@ -484,9 +486,9 @@ export function SettingsView() {
                         : 'text-gray-300 hover:bg-gray-800/50 hover:text-gray-100',
                     )}
                   >
-                    <span className="font-medium">{tabLabel(entry.id, t, entry.label)}</span>
+                    <span className="font-medium">{tabLabel(entry.id, t, t2(entry.label))}</span>
                     <span className="text-xs text-gray-500">
-                      {entry.description}
+                      {t2(entry.description)}
                     </span>
                   </button>
                 </li>
@@ -571,6 +573,7 @@ function PanelHeader({
 // ─── Panel: Profile ───────────────────────────────────────────────────────────
 
 function ProfilePanel() {
+  const t2 = useT2();
   const [profile, setProfile] = useState<ProfileData>(DEFAULT_PROFILE);
   const [dirty, setDirty] = useState(false);
 
@@ -586,7 +589,7 @@ function ProfilePanel() {
   const onSave = () => {
     saveProfile(profile);
     setDirty(false);
-    toast.success('Profile updated');
+    toast.success(t2('Profile updated'));
   };
 
   const initials = profile.displayName
@@ -599,8 +602,8 @@ function ProfilePanel() {
   return (
     <div>
       <PanelHeader
-        title="Profile"
-        description="Your identity inside this workspace. Used in cases, audit, and assignments."
+        title={t2('Profile')}
+        description={t2('Your identity inside this workspace. Used in cases, audit, and assignments.')}
         action={
           <button
             type="button"
@@ -613,7 +616,7 @@ function ProfilePanel() {
                 : 'cursor-not-allowed bg-gray-800 text-gray-500',
             )}
           >
-            Save changes
+            {t2('Save changes')}
           </button>
         }
       />
@@ -627,15 +630,15 @@ function ProfilePanel() {
           </div>
           <div className="min-w-0">
             <p className="truncate text-base font-semibold text-gray-100">
-              {profile.displayName || 'Unnamed user'}
+              {profile.displayName || t2('Unnamed user')}
             </p>
             <p className="truncate text-sm text-gray-400">{profile.email}</p>
             <p className="mt-1 text-xs text-gray-500">
-              Avatar generated from initials.{' '}
+              {t2('Avatar generated from initials.')}{' '}
               <span className="inline-flex items-center gap-1">
-                Custom avatars
+                {t2('Custom avatars')}
                 <span className="text-[10px] font-medium rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 px-1.5 py-0.5">
-                  Planned for v1.1
+                  {t2('Planned for v1.1')}
                 </span>
               </span>
             </p>
@@ -643,15 +646,15 @@ function ProfilePanel() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Display name">
+          <Field label={t2('Display name')}>
             <input
               className={inputClass()}
               value={profile.displayName}
               onChange={(e) => update('displayName', e.target.value)}
-              placeholder="e.g. Avi Sharma"
+              placeholder={t2('e.g. Avi Sharma')}
             />
           </Field>
-          <Field label="Email" hint="Used for notifications and login.">
+          <Field label={t2('Email')} hint={t2('Used for notifications and login.')}>
             <input
               type="email"
               className={inputClass()}
@@ -660,15 +663,15 @@ function ProfilePanel() {
               placeholder="you@org.com"
             />
           </Field>
-          <Field label="Job title">
+          <Field label={t2('Job title')}>
             <input
               className={inputClass()}
               value={profile.title}
               onChange={(e) => update('title', e.target.value)}
-              placeholder="e.g. SOC Analyst"
+              placeholder={t2('e.g. SOC Analyst')}
             />
           </Field>
-          <Field label="Timezone" hint="Used to localize timestamps.">
+          <Field label={t2('Timezone')} hint={t2('Used to localize timestamps.')}>
             <input
               className={inputClass()}
               value={profile.timezone}
@@ -679,8 +682,9 @@ function ProfilePanel() {
         </div>
 
         <div className="rounded-lg border border-gray-800 bg-gray-950/40 p-4 text-xs text-gray-500">
-          Profile preferences are persisted to your user account and sync
-          across devices when you sign in.
+          {t2(
+            'Profile preferences are persisted to your user account and sync across devices when you sign in.',
+          )}
         </div>
       </div>
     </div>
@@ -690,6 +694,7 @@ function ProfilePanel() {
 // ─── Panel: Workspace ─────────────────────────────────────────────────────────
 
 function WorkspacePanel() {
+  const t2 = useT2();
   const {
     data: tenant,
     error: tenantError,
@@ -728,8 +733,8 @@ function WorkspacePanel() {
   return (
     <div>
       <PanelHeader
-        title="Workspace"
-        description="Tenant identity and locale settings. Available to workspace administrators."
+        title={t2('Workspace')}
+        description={t2('Tenant identity and locale settings. Available to workspace administrators.')}
       />
       {tenantLoading ? (
         <div className="grid gap-5 px-6 py-5 sm:grid-cols-2">
@@ -740,30 +745,40 @@ function WorkspacePanel() {
       ) : tenantError || !tenant ? (
         <div className="px-6 py-5">
           <ErrorState
-            title="Could not load workspace details"
+            title={t2('Could not load workspace details')}
             error={tenantError}
             onRetry={() => retryTenant()}
           />
         </div>
       ) : (
         <div className="grid gap-5 px-6 py-5 sm:grid-cols-2">
-          <InfoTile label="Workspace name" value={tenant.name} />
-          <InfoTile label="Tenant ID" value={tenant.id} mono />
-          <InfoTile label="Plan" value={tenant.plan} />
-          <InfoTile label="Slug" value={tenant.slug} mono />
-          <InfoTile label="Created" value={format(new Date(tenant.created_at), 'PPP')} />
+          <InfoTile label={t2('Workspace name')} value={tenant.name} />
+          <InfoTile label={t2('Tenant ID')} value={tenant.id} mono />
+          <InfoTile label={t2('Plan')} value={tenant.plan} />
+          <InfoTile label={t2('Slug')} value={tenant.slug} mono />
+          <InfoTile label={t2('Created')} value={format(new Date(tenant.created_at), 'PPP')} />
           <InfoTile
-            label="Default locale"
+            label={t2('Default locale')}
             value={`${Intl.DateTimeFormat().resolvedOptions().locale} • 24h`}
           />
         </div>
       )}
       <div className="border-t border-gray-800 px-6 py-5">
-        <h3 className="text-sm font-semibold text-gray-200">Members</h3>
+        <h3 className="text-sm font-semibold text-gray-200">{t2('Members')}</h3>
         {usersLoading ? null : usersError || !users ? null : (
           <p className="mt-1 text-xs text-gray-500">
-            {activeCount} active operator{activeCount === 1 ? '' : 's'} in this workspace
-            {users.length !== activeCount ? ` (${users.length} total)` : ''}.
+            {t2(
+              activeCount === 1
+                ? '{count} active operator in this workspace{total}.'
+                : '{count} active operators in this workspace{total}.',
+              {
+                count: activeCount,
+                total:
+                  users.length !== activeCount
+                    ? t2(' ({total} total)', { total: users.length })
+                    : '',
+              },
+            )}
           </p>
         )}
         {usersLoading ? (
@@ -775,7 +790,7 @@ function WorkspacePanel() {
         ) : usersError || !users ? (
           <div className="mt-3">
             <ErrorState
-              title="Could not load members"
+              title={t2('Could not load members')}
               error={usersError}
               onRetry={() => retryUsers()}
             />
@@ -792,7 +807,7 @@ function WorkspacePanel() {
                     {u.username}
                     {!u.is_active && (
                       <span className="ml-2 rounded-full bg-gray-800 px-2 py-0.5 text-[10px] uppercase tracking-wide text-gray-500 ring-1 ring-gray-700">
-                        Inactive
+                        {t2('Inactive')}
                       </span>
                     )}
                   </p>
@@ -809,12 +824,12 @@ function WorkspacePanel() {
                       disabled={u.id === me?.id && adminCount <= 1}
                       title={
                         u.id === me?.id && adminCount <= 1
-                          ? 'You are the only active admin — promote another admin before changing your own role'
-                          : `Change ${u.email}'s role`
+                          ? t2('You are the only active admin — promote another admin before changing your own role')
+                          : t2("Change {email}'s role", { email: u.email })
                       }
                       className="rounded-md border border-gray-700 px-2 py-1 text-xs text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      Assign role
+                      {t2('Assign role')}
                     </button>
                   )}
                 </div>
@@ -860,6 +875,7 @@ function InfoTile({ label, value, mono }: { label: string; value: string; mono?:
 // ─── Panel: Integrations ──────────────────────────────────────────────────────
 
 function IntegrationsPanel() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR(
     'settings:connectors',
     () => connectorsApi.list(),
@@ -882,16 +898,20 @@ function IntegrationsPanel() {
 
   const onTest = async (connector: Connector) => {
     if (useFallback) {
-      toast.success(`Test sent to ${connector.name}`);
+      toast.success(t2('Test sent to {name}', { name: connector.name }));
       return;
     }
     try {
       const result = await connectorsApi.test(connector.id);
       toast.success(
-        `${connector.name}: ${result.success ? 'OK' : 'Failed'} • ${result.latencyMs}ms`,
+        t2('{name}: {result} • {latency}ms', {
+          name: connector.name,
+          result: result.success ? 'OK' : t2('Failed'),
+          latency: result.latencyMs ?? '—',
+        }),
       );
     } catch {
-      toast.error('Test request failed');
+      toast.error(t2('Test request failed'));
     }
   };
 
@@ -913,10 +933,10 @@ function IntegrationsPanel() {
       if (!useFallback) {
         await connectorsApi.update(connector.id, { is_enabled: next });
       }
-      toast.success(next ? 'Connector enabled' : 'Connector disabled');
+      toast.success(next ? t2('Connector enabled') : t2('Connector disabled'));
       mutate();
     } catch {
-      toast.error('Could not update connector');
+      toast.error(t2('Could not update connector'));
       mutate();
     }
   };
@@ -924,24 +944,24 @@ function IntegrationsPanel() {
   return (
     <div>
       <PanelHeader
-        title="Integrations"
-        description="Manage the connectors that stream telemetry into AiSOC."
+        title={t2('Integrations')}
+        description={t2('Manage the connectors that stream telemetry into AiSOC.')}
         action={
           <Link
             href="/connectors"
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500"
           >
-            + Add connector
+            {t2('+ Add connector')}
           </Link>
         }
       />
       <div className="px-6 py-5 space-y-5">
         {/* Stat row */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatTile label="Active" value={counts.active} tone="emerald" />
-          <StatTile label="Errors" value={counts.error} tone="red" />
-          <StatTile label="Configuring" value={counts.configuring} tone="amber" />
-          <StatTile label="Disabled" value={counts.inactive} tone="gray" />
+          <StatTile label={t2('Active')} value={counts.active} tone="emerald" />
+          <StatTile label={t2('Errors')} value={counts.error} tone="red" />
+          <StatTile label={t2('Configuring')} value={counts.configuring} tone="amber" />
+          <StatTile label={t2('Disabled')} value={counts.inactive} tone="gray" />
         </div>
 
         {/* List */}
@@ -953,20 +973,20 @@ function IntegrationsPanel() {
           </div>
         ) : error && !useFallback ? (
           <ErrorState
-            title="Could not load integrations"
+            title={t2('Could not load integrations')}
             error={error}
             onRetry={() => mutate()}
           />
         ) : connectors.length === 0 ? (
           <EmptyState
-            title="No connectors yet"
-            description="Add your first integration to start streaming events into AiSOC."
+            title={t2('No connectors yet')}
+            description={t2('Add your first integration to start streaming events into AiSOC.')}
             action={
               <Link
                 href="/connectors"
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500"
               >
-                Add connector
+                {t2('Add connector')}
               </Link>
             }
           />
@@ -989,7 +1009,7 @@ function IntegrationsPanel() {
                           STATUS_PILL[c.status],
                         )}
                       >
-                        {STATUS_LABEL[c.status]}
+                        {t2(STATUS_LABEL[c.status])}
                       </span>
                     </div>
                     {c.description ? (
@@ -997,12 +1017,12 @@ function IntegrationsPanel() {
                     ) : null}
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                       <span>
-                        <span className="text-gray-400">Type:</span>{' '}
+                        <span className="text-gray-400">{t2('Type:')}</span>{' '}
                         <span className="font-mono">{c.type}</span>
                       </span>
                       {c.lastSync ? (
                         <span suppressHydrationWarning>
-                          Last sync{' '}
+                          {t2('Last sync')}{' '}
                           {formatDistanceToNow(new Date(c.lastSync), {
                             addSuffix: true,
                           })}
@@ -1011,8 +1031,9 @@ function IntegrationsPanel() {
                       {typeof c.alertsIngested === 'number' ||
                       typeof c.alertCount === 'number' ? (
                         <span>
-                          {(c.alertsIngested ?? c.alertCount ?? 0).toLocaleString()}{' '}
-                          events
+                          {t2('{count} events', {
+                            count: (c.alertsIngested ?? c.alertCount ?? 0).toLocaleString(),
+                          })}
                         </span>
                       ) : null}
                     </div>
@@ -1028,7 +1049,7 @@ function IntegrationsPanel() {
                       onClick={() => onTest(c)}
                       className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-xs text-gray-200 hover:bg-gray-800"
                     >
-                      Test
+                      {t2('Test')}
                     </button>
                     <button
                       type="button"
@@ -1040,7 +1061,7 @@ function IntegrationsPanel() {
                           : 'bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/20',
                       )}
                     >
-                      {c.enabled ?? c.status === 'active' ? 'Disable' : 'Enable'}
+                      {c.enabled ?? c.status === 'active' ? t2('Disable') : t2('Enable')}
                     </button>
                   </div>
                 </div>
@@ -1093,6 +1114,7 @@ function toApiKey(record: ApiKeyRecord): ApiKey {
 }
 
 function ApiKeysPanel() {
+  const t2 = useT2();
   // This panel used to mint an `aisoc_live_…` secret in the browser with
   // crypto.getRandomValues, push it into local state, and report "API key
   // created". The string authenticated nothing: a user would wire it into a CI
@@ -1118,7 +1140,7 @@ function ApiKeysPanel() {
       // credential that does not exist.
       setKeys([]);
       setLoadError(
-        err instanceof Error ? err.message : 'Could not load API keys.',
+        err instanceof Error ? err.message : t2('Could not load API keys.'),
       );
     } finally {
       setLoading(false);
@@ -1131,7 +1153,7 @@ function ApiKeysPanel() {
 
   const create = async () => {
     if (!draftName.trim()) {
-      toast.error('Give the key a name');
+      toast.error(t2('Give the key a name'));
       return;
     }
     setCreating(true);
@@ -1152,10 +1174,10 @@ function ApiKeysPanel() {
       setCreatedSecret(created.key);
       setDraftName('');
       await load();
-      toast.success('API key created');
+      toast.success(t2('API key created'));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : 'Could not create the API key',
+        err instanceof Error ? err.message : t2('Could not create the API key'),
       );
     } finally {
       setCreating(false);
@@ -1166,12 +1188,12 @@ function ApiKeysPanel() {
     try {
       await apiKeysApi.revoke(id);
       await load();
-      toast.success('Key revoked');
+      toast.success(t2('Key revoked'));
     } catch (err) {
       // Never drop the row on failure: showing a key as revoked while it still
       // authenticates is the dangerous direction.
       toast.error(
-        err instanceof Error ? err.message : 'Could not revoke the key',
+        err instanceof Error ? err.message : t2('Could not revoke the key'),
       );
     }
   };
@@ -1179,25 +1201,25 @@ function ApiKeysPanel() {
   const copy = (value: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(value).catch(() => undefined);
-      toast.success('Copied to clipboard');
+      toast.success(t2('Copied to clipboard'));
     }
   };
 
   return (
     <div>
       <PanelHeader
-        title="API keys"
-        description="Long-lived tokens used by pipelines, forwarders, and webhooks."
+        title={t2('API keys')}
+        description={t2('Long-lived tokens used by pipelines, forwarders, and webhooks.')}
       />
       <div className="space-y-5 px-6 py-5">
         {/* Create */}
         <div className="flex flex-col gap-3 rounded-lg border border-gray-800 bg-gray-950/40 p-4 sm:flex-row sm:items-end">
-          <Field label="Name">
+          <Field label={t2('Name', undefined, 'object')}>
             <input
               className={inputClass()}
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
-              placeholder="e.g. Detection-as-Code pipeline"
+              placeholder={t2('e.g. Detection-as-Code pipeline')}
             />
           </Field>
           <button
@@ -1206,7 +1228,7 @@ function ApiKeysPanel() {
             disabled={creating}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {creating ? 'Generating…' : 'Generate key'}
+            {creating ? t2('Generating…') : t2('Generate key')}
           </button>
         </div>
 
@@ -1220,7 +1242,7 @@ function ApiKeysPanel() {
               className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4"
             >
               <p className="text-sm font-medium text-amber-200">
-                Save this key now — it will not be shown again.
+                {t2('Save this key now — it will not be shown again.')}
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <code className="block flex-1 truncate rounded bg-gray-950 px-3 py-2 font-mono text-sm text-amber-100 ring-1 ring-amber-500/30">
@@ -1231,14 +1253,14 @@ function ApiKeysPanel() {
                   onClick={() => copy(createdSecret)}
                   className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800"
                 >
-                  Copy
+                  {t2('Copy')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCreatedSecret(null)}
                   className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800"
                 >
-                  Dismiss
+                  {t2('Dismiss')}
                 </button>
               </div>
             </motion.div>
@@ -1248,27 +1270,27 @@ function ApiKeysPanel() {
         {/* List */}
         {loadError ? (
           <EmptyState
-            title="Could not load API keys"
+            title={t2('Could not load API keys')}
             description={loadError}
           />
         ) : loading ? (
-          <EmptyState title="Loading API keys…" description="" />
+          <EmptyState title={t2('Loading API keys…')} description="" />
         ) : keys.length === 0 ? (
           <EmptyState
-            title="No API keys yet"
-            description="Create your first key above to authenticate pipelines."
+            title={t2('No API keys yet')}
+            description={t2('Create your first key above to authenticate pipelines.')}
           />
         ) : (
           <div className="overflow-hidden rounded-lg border border-gray-800">
             <table className="w-full text-sm">
               <thead className="bg-gray-900/60 text-xs uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="px-4 py-2 text-left">Name</th>
-                  <th className="px-4 py-2 text-left">Prefix</th>
-                  <th className="px-4 py-2 text-left">Scopes</th>
-                  <th className="px-4 py-2 text-left">Created</th>
-                  <th className="px-4 py-2 text-left">Last used</th>
-                  <th className="px-4 py-2 text-right">Actions</th>
+                  <th className="px-4 py-2 text-left">{t2('Name', undefined, 'object')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Prefix')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Scopes')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Created')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Last used')}</th>
+                  <th className="px-4 py-2 text-right">{t2('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-800 bg-gray-950/40">
@@ -1306,7 +1328,7 @@ function ApiKeysPanel() {
                         onClick={() => void revoke(k.id)}
                         className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/20"
                       >
-                        Revoke
+                        {t2('Revoke')}
                       </button>
                     </td>
                   </tr>
@@ -1323,6 +1345,7 @@ function ApiKeysPanel() {
 // ─── Panel: Notifications ─────────────────────────────────────────────────────
 
 function NotificationsPanel() {
+  const t2 = useT2();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
 
   useEffect(() => {
@@ -1335,7 +1358,7 @@ function NotificationsPanel() {
       savePreferences(next);
       return next;
     });
-    toast.success('Saved on this device');
+    toast.success(t2('Saved on this device'));
   };
 
   // Saving to localStorage is not evidence of a working notification channel.
@@ -1351,33 +1374,33 @@ function NotificationsPanel() {
     try {
       if (activate) {
         const permission = await requestNotificationPermission();
-        if (!permission.supported) throw new Error('This browser does not support Web Push');
+        if (!permission.supported) throw new Error(t2('This browser does not support Web Push'));
         if (permission.state !== 'granted') {
-          throw new Error('Allow notifications in your browser to enable alert push');
+          throw new Error(t2('Allow notifications in your browser to enable alert push'));
         }
-        if (!await registerServiceWorker()) throw new Error('Service worker registration failed');
+        if (!await registerServiceWorker()) throw new Error(t2('Service worker registration failed'));
         const subscription = await subscribeToPush({ alertPreferences });
-        if (!subscription) throw new Error('Web Push is not configured on the server');
-        if (savedLocally) toast.success('Alert push enabled on this device');
-        else toast('Alert push enabled, but preferences could not be saved locally.');
+        if (!subscription) throw new Error(t2('Web Push is not configured on the server'));
+        if (savedLocally) toast.success(t2('Alert push enabled on this device'));
+        else toast(t2('Alert push enabled, but preferences could not be saved locally.'));
         return;
       }
 
       const updated = await syncPushNotificationSettings(alertPreferences);
       if (updated) {
-        if (savedLocally) toast.success('Alert push preferences applied to this device');
-        else toast('Alert push preferences applied, but could not be saved locally.');
+        if (savedLocally) toast.success(t2('Alert push preferences applied to this device'));
+        else toast(t2('Alert push preferences applied, but could not be saved locally.'));
       } else if (savedLocally) {
         toast(next.desktopNotifications
-          ? 'Saved locally. Enable Web Push to receive alerts.'
-          : 'Saved locally. No Web Push subscription is active on this device.');
+          ? t2('Saved locally. Enable Web Push to receive alerts.')
+          : t2('Saved locally. No Web Push subscription is active on this device.'));
       } else {
-        toast.error('Could not save preferences locally. No Web Push subscription is active on this device.');
+        toast.error(t2('Could not save preferences locally. No Web Push subscription is active on this device.'));
       }
     } catch (err) {
       const status = savedLocally
-        ? 'Saved locally, but push could not be updated'
-        : 'Preferences could not be saved locally or applied to push';
+        ? t2('Saved locally, but push could not be updated')
+        : t2('Preferences could not be saved locally or applied to push');
       toast.error(
         `${status}: ${err instanceof Error ? err.message : String(err)}`,
       );
@@ -1387,23 +1410,23 @@ function NotificationsPanel() {
   return (
     <div>
       <PanelHeader
-        title="Notifications"
-        description="Configure alert delivery to this device, to Slack and to Microsoft Teams."
+        title={t2('Notifications')}
+        description={t2('Configure alert delivery to this device, to Slack and to Microsoft Teams.')}
       />
       <div className="space-y-3 px-6 py-5">
         <Toggle
-          label="Desktop notifications"
-          description="Enable alert pages for this device. Agent approvals and on-call notices are separate."
+          label={t2('Desktop notifications')}
+          description={t2('Enable alert pages for this device. Agent approvals and on-call notices are separate.')}
           checked={prefs.desktopNotifications}
           onChange={(v) => void updateAlertPush({ ...prefs, desktopNotifications: v }, v)}
         />
         <div className="rounded-lg border border-gray-800 bg-gray-950/40 p-4 space-y-3">
           <Field
-            label="Minimum alert risk to notify"
-            hint="Inclusive: High also notifies Critical; Medium adds Medium; Low includes all four levels."
+            label={t2('Minimum alert risk to notify')}
+            hint={t2('Inclusive: High also notifies Critical; Medium adds Medium; Low includes all four levels.')}
           >
             <select
-              aria-label="Minimum alert risk to notify"
+              aria-label={t2('Minimum alert risk to notify')}
               className={inputClass()}
               value={prefs.minimumAlertSeverity}
               onChange={(e) => void updateAlertPush({
@@ -1411,10 +1434,10 @@ function NotificationsPanel() {
                 minimumAlertSeverity: e.target.value as AlertPushSeverity,
               })}
             >
-              <option value="critical">Critical only</option>
-              <option value="high">High and Critical (default)</option>
-              <option value="medium">Medium and above</option>
-              <option value="low">Low and above</option>
+              <option value="critical">{t2('Critical only')}</option>
+              <option value="high">{t2('High and Critical (default)')}</option>
+              <option value="medium">{t2('Medium and above')}</option>
+              <option value="low">{t2('Low and above')}</option>
             </select>
           </Field>
           <button
@@ -1422,33 +1445,33 @@ function NotificationsPanel() {
             className="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800"
             onClick={() => void updateAlertPush({ ...prefs, desktopNotifications: true }, true)}
           >
-            Enable / refresh Web Push on this device
+            {t2('Enable / refresh Web Push on this device')}
           </button>
           <p className="text-xs text-gray-500">
-            Web Push requires browser permission and VAPID configuration.
-            This per-device threshold affects fused alert push only, not the alert inbox,
-            email digests, playbook notifications, or approval requests.
+            {t2(
+              'Web Push requires browser permission and VAPID configuration. This per-device threshold affects fused alert push only, not the alert inbox, email digests, playbook notifications, or approval requests.',
+            )}
           </p>
         </div>
         <SlackNotificationsPanel />
         <TeamsNotificationsPanel />
         <Toggle
-          label="Alert sounds"
-          description="Play a short tone when a critical alert arrives."
+          label={t2('Alert sounds')}
+          description={t2('Play a short tone when a critical alert arrives.')}
           checked={prefs.alertSoundsEnabled}
           onChange={(v) => update('alertSoundsEnabled', v)}
         />
         <Toggle
-          label="Auto-open Copilot for high-severity alerts"
-          description="Surfaces an investigation suggestion as soon as a critical alert lands."
+          label={t2('Auto-open Copilot for high-severity alerts')}
+          description={t2('Surfaces an investigation suggestion as soon as a critical alert lands.')}
           checked={prefs.copilotAutoOpen}
           onChange={(v) => update('copilotAutoOpen', v)}
         />
 
         <div className="rounded-lg border border-gray-800 bg-gray-950/40 p-4">
           <Field
-            label="Email digest frequency"
-            hint="Roll-up email summarizing alerts and case activity."
+            label={t2('Email digest frequency')}
+            hint={t2('Roll-up email summarizing alerts and case activity.')}
           >
             <select
               className={inputClass()}
@@ -1460,18 +1483,18 @@ function NotificationsPanel() {
                 )
               }
             >
-              <option value="realtime">Real-time</option>
-              <option value="hourly">Hourly</option>
-              <option value="daily">Daily</option>
-              <option value="off">Off</option>
+              <option value="realtime">{t2('Real-time')}</option>
+              <option value="hourly">{t2('Hourly')}</option>
+              <option value="daily">{t2('Daily')}</option>
+              <option value="off">{t2('Off')}</option>
             </select>
           </Field>
         </div>
 
         <div className="rounded-lg border border-gray-800 bg-gray-950/40 p-4">
           <Field
-            label="Default time range"
-            hint="Used by Hunt, Dashboard, and Cases when you first arrive."
+            label={t2('Default time range')}
+            hint={t2('Used by Hunt, Dashboard, and Cases when you first arrive.')}
           >
             <select
               className={inputClass()}
@@ -1483,10 +1506,10 @@ function NotificationsPanel() {
                 )
               }
             >
-              <option value="15m">Last 15 minutes</option>
-              <option value="1h">Last hour</option>
-              <option value="24h">Last 24 hours</option>
-              <option value="7d">Last 7 days</option>
+              <option value="15m">{t2('Last 15 minutes')}</option>
+              <option value="1h">{t2('Last hour')}</option>
+              <option value="24h">{t2('Last 24 hours')}</option>
+              <option value="7d">{t2('Last 7 days')}</option>
             </select>
           </Field>
         </div>
@@ -1498,6 +1521,7 @@ function NotificationsPanel() {
 // ─── Panel: Appearance ────────────────────────────────────────────────────────
 
 function AppearancePanel() {
+  const t2 = useT2();
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
   const { preference: themePreference, setPreference: setThemePreference } =
     useTheme();
@@ -1527,15 +1551,15 @@ function AppearancePanel() {
   return (
     <div>
       <PanelHeader
-        title="Appearance"
-        description="Tune how AiSOC looks and animates on this device."
+        title={t2('Appearance')}
+        description={t2('Tune how AiSOC looks and animates on this device.')}
       />
       <div className="space-y-5 px-6 py-5">
         {/* Theme */}
         <div>
-          <p className="text-sm font-medium text-gray-300">Theme</p>
+          <p className="text-sm font-medium text-gray-300">{t2('Theme')}</p>
           <p className="mt-1 text-xs text-gray-500">
-            Pick the palette this browser uses. Synced to your user profile.
+            {t2('Pick the palette this browser uses. Synced to your user profile.')}
           </p>
           <div className="mt-3 grid grid-cols-3 gap-3">
             {(['system', 'dark', 'light'] as const satisfies readonly ThemePreference[]).map((t) => {
@@ -1554,14 +1578,14 @@ function AppearancePanel() {
                   )}
                 >
                   <span className="block text-sm font-medium capitalize text-gray-100">
-                    {t}
+                    {t2(t)}
                   </span>
                   <span className="mt-1 block text-xs text-gray-500">
                     {t === 'system'
-                      ? 'Match OS preference'
+                      ? t2('Match OS preference')
                       : t === 'dark'
-                      ? 'Operations-room dark'
-                      : 'High-contrast light'}
+                      ? t2('Operations-room dark')
+                      : t2('High-contrast light')}
                   </span>
                 </button>
               );
@@ -1571,7 +1595,7 @@ function AppearancePanel() {
 
         {/* Density */}
         <div>
-          <p className="text-sm font-medium text-gray-300">Density</p>
+          <p className="text-sm font-medium text-gray-300">{t2('Density')}</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {(['comfortable', 'compact'] as const).map((d) => {
               const active = prefs.density === d;
@@ -1588,12 +1612,12 @@ function AppearancePanel() {
                   )}
                 >
                   <span className="block text-sm font-medium capitalize text-gray-100">
-                    {d}
+                    {t2(d)}
                   </span>
                   <span className="mt-1 block text-xs text-gray-500">
                     {d === 'comfortable'
-                      ? 'Default — relaxed spacing'
-                      : 'Tighter rows for high-density workloads'}
+                      ? t2('Default — relaxed spacing')
+                      : t2('Tighter rows for high-density workloads')}
                   </span>
                 </button>
               );
@@ -1603,8 +1627,8 @@ function AppearancePanel() {
 
         {/* Motion */}
         <Toggle
-          label="Reduce motion"
-          description="Disable non-essential animations. Recommended if you have motion sensitivity."
+          label={t2('Reduce motion')}
+          description={t2('Disable non-essential animations. Recommended if you have motion sensitivity.')}
           checked={prefs.motion === 'reduced'}
           onChange={(v) => update('motion', v ? 'reduced' : 'full')}
         />
@@ -1653,6 +1677,7 @@ const PROVIDER_LABEL: Record<LlmProvider, string> = {
 };
 
 function DeploymentAIPanel() {
+  const t2 = useT2();
   const airgap = useSWR(
     'settings:airgap-status',
     () => deploymentApi.getAirgapStatus(),
@@ -1680,8 +1705,10 @@ function DeploymentAIPanel() {
   return (
     <div>
       <PanelHeader
-        title="Deployment & AI"
-        description="Air-gap policy, LLM provider snapshot, and per-tenant BYOK overrides for this AiSOC pod."
+        title={t2('Deployment & AI')}
+        description={t2(
+          'Air-gap policy, LLM provider snapshot, and per-tenant BYOK overrides for this AiSOC pod.',
+        )}
       />
       <div className="space-y-5 px-6 py-5">
         {isLoading && !airgap.data && !llm.data ? (
@@ -1692,7 +1719,7 @@ function DeploymentAIPanel() {
           </div>
         ) : error ? (
           <ErrorState
-            title="Could not load deployment status"
+            title={t2('Could not load deployment status')}
             error={error}
             onRetry={onRetry}
           />
@@ -1714,18 +1741,18 @@ function DeploymentAIPanel() {
               }}
             />
             <p className="text-xs text-gray-500">
-              The air-gap policy and provider snapshot above are sampled live
-              from this pod and mirror the egress gate exactly. To change them
-              cluster-wide, update environment variables and redeploy. See{' '}
+              {t2(
+                'The air-gap policy and provider snapshot above are sampled live from this pod and mirror the egress gate exactly. To change them cluster-wide, update environment variables and redeploy. See',
+              )}{' '}
               <a
                 href="https://beenuar.github.io/AiSOC/docs/operations/airgap/"
                 target="_blank"
                 rel="noreferrer"
                 className="text-blue-400 hover:text-blue-300 hover:underline"
               >
-                Air-gapped deployments
+                {t2('Air-gapped deployments')}
               </a>
-              .
+              {t2('.')}
             </p>
           </>
         )}
@@ -1735,27 +1762,28 @@ function DeploymentAIPanel() {
 }
 
 function AirgapCard({ status }: { status: AirgapStatus }) {
+  const t2 = useT2();
   return (
     <section
       className="rounded-xl border border-gray-800 bg-gray-950/40 p-5"
-      aria-label="Air-gap policy"
+      aria-label={t2('Air-gap policy')}
     >
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-gray-100">Air-gap policy</h3>
+          <h3 className="text-sm font-semibold text-gray-100">{t2('Air-gap policy')}</h3>
           <p className="mt-1 text-xs text-gray-500">
-            Enforced by the egress gate before any outbound HTTP request.
+            {t2('Enforced by the egress gate before any outbound HTTP request.')}
           </p>
         </div>
         <StatusPill
           tone={status.enabled ? 'emerald' : 'gray'}
-          label={status.enabled ? 'Enabled' : 'Disabled'}
+          label={status.enabled ? t2('Enabled') : t2('Disabled')}
         />
       </header>
 
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <KeyValue label="Policy">{status.policy}</KeyValue>
-        <KeyValue label="Operator allowlist">
+        <KeyValue label={t2('Policy')}>{status.policy}</KeyValue>
+        <KeyValue label={t2('Operator allowlist')}>
           {status.allowlist.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {status.allowlist.map((host) => (
@@ -1768,10 +1796,10 @@ function AirgapCard({ status }: { status: AirgapStatus }) {
               ))}
             </div>
           ) : (
-            <span className="text-gray-500">— none configured —</span>
+            <span className="text-gray-500">{t2('— none configured —')}</span>
           )}
         </KeyValue>
-        <KeyValue label="Always-allowed private suffixes">
+        <KeyValue label={t2('Always-allowed private suffixes')}>
           <div className="flex flex-wrap gap-1.5">
             {status.implicit_private_suffixes.map((suffix) => (
               <code
@@ -1795,6 +1823,7 @@ function LlmCard({
   llm: LlmStatus;
   airgap: AirgapStatus | null;
 }) {
+  const t2 = useT2();
   const providerLabel = PROVIDER_LABEL[llm.provider] ?? llm.provider;
   const isFallback = llm.effective_path === 'fallback';
   const blockedByAirgap = llm.airgap_enabled && !llm.airgap_compliant;
@@ -1810,29 +1839,29 @@ function LlmCard({
   return (
     <section
       className="rounded-xl border border-gray-800 bg-gray-950/40 p-5"
-      aria-label="LLM provider"
+      aria-label={t2('LLM provider')}
     >
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-gray-100">LLM provider</h3>
+          <h3 className="text-sm font-semibold text-gray-100">{t2('LLM provider')}</h3>
           <p className="mt-1 text-xs text-gray-500">
-            Where Explain, triage, and other AI features will call out to.
+            {t2('Where Explain, triage, and other AI features will call out to.')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {llm.is_local ? (
-            <StatusPill tone="emerald" label="Local" />
+            <StatusPill tone="emerald" label={t2('Local')} />
           ) : llm.provider === 'none' ? (
-            <StatusPill tone="gray" label="Unconfigured" />
+            <StatusPill tone="gray" label={t2('Unconfigured')} />
           ) : (
-            <StatusPill tone="amber" label="Cloud" />
+            <StatusPill tone="amber" label={t2('Cloud')} />
           )}
           {isFallback ? (
-            <StatusPill tone="amber" label="Fallback path" />
+            <StatusPill tone="amber" label={t2('Fallback path')} />
           ) : isDegraded ? (
-            <StatusPill tone="red" label="Degraded" />
+            <StatusPill tone="red" label={t2('Degraded')} />
           ) : (
-            <StatusPill tone="emerald" label="Live" />
+            <StatusPill tone="emerald" label={t2('Live')} />
           )}
         </div>
       </header>
@@ -1843,14 +1872,15 @@ function LlmCard({
           className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200"
         >
           <p className="font-semibold text-red-100">
-            Air-gap policy is blocking this LLM host.
+            {t2('Air-gap policy is blocking this LLM host.')}
           </p>
           <p className="mt-1">
-            <code className="font-mono">{llm.host || '—'}</code> is not in the
-            operator allowlist. Live AI calls will refuse and Explain will fall
-            back to the deterministic OCSF/MITRE summary. Add the host to{' '}
-            <code className="font-mono">AISOC_AIRGAP_ALLOWLIST</code> or switch
-            to a private LLM endpoint.
+            <code className="font-mono">{llm.host || '—'}</code>{' '}
+            {t2(
+              'is not in the operator allowlist. Live AI calls will refuse and Explain will fall back to the deterministic OCSF/MITRE summary. Add the host to',
+            )}{' '}
+            <code className="font-mono">AISOC_AIRGAP_ALLOWLIST</code>{' '}
+            {t2('or switch to a private LLM endpoint.')}
           </p>
         </div>
       ) : isFallback && llm.provider !== 'none' ? (
@@ -1859,7 +1889,7 @@ function LlmCard({
           className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200"
         >
           <p className="font-semibold text-amber-100">
-            Falling back to deterministic summaries.
+            {t2('Falling back to deterministic summaries.')}
           </p>
           <p className="mt-1">{llm.policy_note}</p>
         </div>
@@ -1871,31 +1901,31 @@ function LlmCard({
           className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200"
         >
           <p className="font-semibold text-red-100">
-            The provider is configured but recent calls are failing.
+            {t2('The provider is configured but recent calls are failing.')}
           </p>
           <p className="mt-1">{llm.recent_note}</p>
         </div>
       ) : null}
 
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <KeyValue label="Provider">{providerLabel}</KeyValue>
+        <KeyValue label={t2('Provider')}>{t2(providerLabel)}</KeyValue>
         {/* Shown whenever the alert block above is not already carrying it, so
             the evidence behind the badge is visible in every state — including
             `unknown`. A panel that shows a badge and hides what it rests on is
             how "Live" came to mean "configured" without anyone noticing. */}
         {isDegraded ? null : (
-          <KeyValue label="Recent calls">
+          <KeyValue label={t2('Recent calls')}>
             <span className="text-xs text-gray-300">{llm.recent_note}</span>
           </KeyValue>
         )}
-        <KeyValue label="Model">
+        <KeyValue label={t2('Model')}>
           {llm.model ? (
             <code className="font-mono text-xs text-gray-100">{llm.model}</code>
           ) : (
             <span className="text-gray-500">—</span>
           )}
         </KeyValue>
-        <KeyValue label="Base URL">
+        <KeyValue label={t2('Base URL')}>
           {llm.base_url ? (
             <code className="break-all font-mono text-xs text-gray-200">
               {llm.base_url}
@@ -1904,14 +1934,14 @@ function LlmCard({
             <span className="text-gray-500">—</span>
           )}
         </KeyValue>
-        <KeyValue label="Host">
+        <KeyValue label={t2('Host')}>
           {llm.host ? (
             <code className="font-mono text-xs text-gray-200">{llm.host}</code>
           ) : (
             <span className="text-gray-500">—</span>
           )}
         </KeyValue>
-        <KeyValue label="API key">
+        <KeyValue label={t2('API key')}>
           <span
             className={clsx(
               'inline-flex items-center gap-1.5 text-xs',
@@ -1925,10 +1955,10 @@ function LlmCard({
                 llm.key_set ? 'bg-emerald-400' : 'bg-gray-600',
               )}
             />
-            {llm.key_set ? 'Set' : 'Not set'}
+            {llm.key_set ? t2('Set') : t2('Not set')}
           </span>
         </KeyValue>
-        <KeyValue label="Air-gap compliant">
+        <KeyValue label={t2('Air-gap compliant')}>
           <span
             className={clsx(
               'inline-flex items-center gap-1.5 text-xs',
@@ -1943,10 +1973,10 @@ function LlmCard({
               )}
             />
             {airgap && !airgap.enabled
-              ? 'N/A — air-gap off'
+              ? t2('N/A — air-gap off')
               : llm.airgap_compliant
-              ? 'Yes'
-              : 'No'}
+              ? t2('Yes')
+              : t2('No')}
           </span>
         </KeyValue>
       </dl>
@@ -1964,6 +1994,7 @@ function LlmCard({
 // ─── Panel: Audit ─────────────────────────────────────────────────────────────
 
 function AuditPanel() {
+  const t2 = useT2();
   // This panel made no API call: it rendered a fixed list of administrative
   // events directly, so every tenant saw the same invented history of key
   // rotations and failed syncs. The searchable log at /audit is backed by
@@ -1973,19 +2004,21 @@ function AuditPanel() {
   return (
     <div>
       <PanelHeader
-        title="Audit log"
-        description="Recent administrative events. Full searchable audit history is available via the API."
+        title={t2('Audit log')}
+        description={t2(
+          'Recent administrative events. Full searchable audit history is available via the API.',
+        )}
       />
       {entries.length === 0 ? (
         <div className="px-6 py-8 text-center">
           <p className="text-sm text-gray-400">
-            Administrative events are recorded in the searchable audit log.
+            {t2('Administrative events are recorded in the searchable audit log.')}
           </p>
           <Link
             href="/audit"
             className="mt-2 inline-block text-sm text-blue-400 hover:text-blue-300"
           >
-            Open the audit log
+            {t2('Open the audit log')}
           </Link>
         </div>
       ) : (
@@ -2024,6 +2057,7 @@ function AuditPanel() {
 // ─── Panel: About ─────────────────────────────────────────────────────────────
 
 function AboutPanel() {
+  const t2 = useT2();
   // Was `process.env.NEXT_PUBLIC_APP_VERSION || '0.0.0'`, inlined when the
   // image was built. Same runtime source as the sidebar footer now, and an
   // unanswered version says so instead of reading v0.0.0.
@@ -2032,31 +2066,38 @@ function AboutPanel() {
   return (
     <div>
       <PanelHeader
-        title="About AiSOC"
-        description="Open-source SOC platform — community-built, AGPL-3.0 licensed."
+        title={t2('About AiSOC')}
+        description={t2('Open-source SOC platform — community-built, AGPL-3.0 licensed.')}
       />
       <div className="grid gap-4 px-6 py-5 sm:grid-cols-2">
         <InfoTile
-          label="Version"
-          value={version === null ? 'Loading…' : version === 'unknown' ? 'Unknown' : `v${version}`}
+          label={t2('Version')}
+          value={
+            version === null
+              ? t2('Loading…')
+              : version === 'unknown'
+              ? t2('Unknown')
+              : `v${version}`
+          }
         />
-        <InfoTile label="Build" value="Self-hosted • Docker Compose" />
-        <InfoTile label="License" value="AGPL-3.0" />
-        <InfoTile label="Source" value="github.com/beenuar/AiSOC" mono />
+        <InfoTile label={t2('Build')} value={t2('Self-hosted • Docker Compose')} />
+        <InfoTile label={t2('License')} value="AGPL-3.0" />
+        <InfoTile label={t2('Source')} value="github.com/beenuar/AiSOC" mono />
       </div>
       <div className="border-t border-gray-800 px-6 py-5 text-sm text-gray-400">
         <p>
-          AiSOC is community-driven. Issues, ideas, and PRs welcome on GitHub.
-          See the{' '}
+          {t2(
+            'AiSOC is community-driven. Issues, ideas, and PRs welcome on GitHub. See the',
+          )}{' '}
           <a
             className="text-blue-400 hover:text-blue-300"
             href="https://github.com/beenuar/AiSOC/blob/main/CONTRIBUTING.md"
             target="_blank"
             rel="noreferrer"
           >
-            contributing guide
+            {t2('contributing guide')}
           </a>{' '}
-          to get started.
+          {t2('to get started.')}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a
@@ -2073,7 +2114,7 @@ function AboutPanel() {
             target="_blank"
             rel="noreferrer"
           >
-            Changelog →
+            {t2('Changelog →')}
           </a>
           <a
             className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-xs text-gray-200 hover:bg-gray-800"
@@ -2081,7 +2122,7 @@ function AboutPanel() {
             target="_blank"
             rel="noreferrer"
           >
-            Report a vulnerability →
+            {t2('Report a vulnerability →')}
           </a>
         </div>
       </div>
