@@ -6,8 +6,8 @@
  * translated surfaces. The rest of the console stays in English, which the
  * language panel says in this language.
  *
- * Product and standard names (MITRE, EASM, SLA, MTTR, CSV, SOC Insights)
- * stay as written. Event payloads and identifiers are in no catalogue.
+ * Product and standard names (MITRE, EASM, SLA, MTTR, CSV) stay as written.
+ * Event payloads and identifiers are in no catalogue.
  *
  * To correct a string, change it here; `scripts/check_i18n_keys.py` checks
  * this file against `en.ts` both ways.
@@ -31,13 +31,13 @@ export const zh: Translation<Messages> = {
 
   nav: {
     dashboard: '仪表板',
-    socInsights: 'SOC Insights',
+    socInsights: 'SOC 洞察',
     socOperations: 'SOC 运营',
     alerts: '告警',
     investigationQueue: '调查队列',
     cases: '案件',
     campaigns: '攻击活动',
-    aiAttackAgents: 'AI 攻击代理',
+    aiAttackAgents: 'AI 攻击智能体',
     hunt: '威胁狩猎',
     federatedSearch: '联合搜索',
     accessReview: '访问审查',
@@ -61,7 +61,7 @@ export const zh: Translation<Messages> = {
     fileIntegrity: '文件完整性 (FIM)',
     honeytokens: '蜜标',
     aiEstate: 'AI 资产',
-    agentToAgent: '代理间通信',
+    agentToAgent: '智能体间通信',
     purpleTeam: '紫队',
     training: '培训',
     getStarted: '快速上手',
@@ -105,9 +105,9 @@ export const zh: Translation<Messages> = {
 
   severity: {
     critical: '严重',
-    high: '高',
-    medium: '中',
-    low: '低',
+    high: '高危',
+    medium: '中危',
+    low: '低危',
     info: '信息',
   },
 
@@ -163,7 +163,7 @@ export const zh: Translation<Messages> = {
     none: '无',
     noEventsYet: '尚无事件',
     cardActive: '{count} 条活动',
-    cardSeverities: '{critical} 严重，{high} 高',
+    cardSeverities: '{critical} 严重，{high} 高危',
     cardUntriaged: '等待首次研判',
     cardPastSla: '{count} 超出 SLA',
     cardMttr: '过去 30 天内关闭的案件',
@@ -175,7 +175,7 @@ export const zh: Translation<Messages> = {
     tenant: '租户',
     openAlerts: '未处理告警',
     critical: '严重',
-    untriaged: '未分诊',
+    untriaged: '未研判',
     openCases: '未结案件',
     pastSla: '超出 SLA',
     mttr: 'MTTR',
@@ -186,7 +186,7 @@ export const zh: Translation<Messages> = {
   msspFilter: {
     all: '全部',
     critical: '严重告警',
-    sla: '违反 SLA',
+    sla: '超出 SLA',
     noConnectors: '无连接器',
   },
 
@@ -198,11 +198,11 @@ export const zh: Translation<Messages> = {
   },
 
   msspAgents: {
-    title: '您客户中的 AI 攻击代理',
-    loadFailed: '无法加载跨客户的代理',
-    loadFailedHint: '组合代理视图没有响应。此处不显示任何替代内容。',
-    empty: '过去 {days} 天内，在您的 {tenants} 个客户中，没有任何 AI 攻击代理出现在一个以上的客户中。代理是通过 WAF、CDN、负载均衡器和 API 网关日志识别的，因此未连接这些来源的客户无法比较；连接它们即可看到代理在客户之间移动。',
-    modeAgentic: 'AI 代理',
+    title: '您客户中的 AI 攻击智能体',
+    loadFailed: '无法加载跨客户的智能体',
+    loadFailedHint: '组合智能体视图没有响应。此处不显示任何替代内容。',
+    empty: '过去 {days} 天内，在您的 {tenants} 个客户中，没有任何 AI 攻击智能体出现在一个以上的客户中。智能体是通过 WAF、CDN、负载均衡器和 API 网关日志识别的，因此未连接这些来源的客户无法比较；连接它们即可看到智能体在客户之间移动。',
+    modeAgentic: 'AI 智能体',
     modeAutomated: '自动化来源',
     reach: '涉及 {count} 个客户，在 {spread} 内到达',
     stats: '{alerts} 条告警 · {fingerprints} 个指纹 · {addresses} 个地址',
