@@ -153,6 +153,7 @@ export const enFull = {
   'You appear to be removing your own admin role. If you are the last active admin the server will refuse this with a 409 — promote another admin first.':
     'You appear to be removing your own admin role. If you are the last active admin the server will refuse this with a 409 — promote another admin first.',
   // source: apps/web/src/components/settings/UsersView.tsx:244
+  //   also: apps/web/src/components/detections/RuleEditor.tsx:570
   'Saving…': 'Saving…',
   // source: apps/web/src/components/settings/UsersView.tsx:246
   'No changes': 'No changes',
@@ -200,6 +201,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/UsersView.tsx:406
   Active: 'Active',
   // source: apps/web/src/components/settings/UsersView.tsx:407
+  //   also: apps/web/src/components/detections/DetectionsView.tsx:549
   Disabled: 'Disabled',
   // source: apps/web/src/components/settings/UsersView.tsx:410
   Search: 'Search',
@@ -225,6 +227,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/UsersView.tsx:443
   Email: 'Email',
   // source: apps/web/src/components/settings/UsersView.tsx:444
+  //   also: apps/web/src/components/detections/RuleEditor.tsx:1010
   Status: 'Status',
   // source: apps/web/src/components/settings/UsersView.tsx:445
   'Role(s)': 'Role(s)',
@@ -233,20 +236,24 @@ export const enFull = {
   // source: apps/web/src/components/settings/UsersView.tsx:447
   'Last login': 'Last login',
   // source: apps/web/src/components/settings/UsersView.tsx:448
+  //   also: apps/web/src/components/detections/RuleEditor.tsx:1074
   Created: 'Created',
   // source: apps/web/src/components/settings/UsersView.tsx:449
   Actions: 'Actions',
   // source: apps/web/src/components/settings/UsersView.tsx:482
   'Edit role': 'Edit role',
   // source: apps/web/src/components/settings/UsersView.tsx:491
+  //   also: apps/web/src/components/detections/DetectionsView.tsx:581
   Disable: 'Disable',
   // source: apps/web/src/components/settings/UsersView.tsx:500
+  //   also: apps/web/src/components/detections/DetectionsView.tsx:573
   Enable: 'Enable',
   // source: apps/web/src/components/settings/UsersView.tsx:507
   'You cannot delete your own account': 'You cannot delete your own account',
   // source: apps/web/src/components/settings/UsersView.tsx:507
   'Permanently delete this member': 'Permanently delete this member',
   // source: apps/web/src/components/settings/UsersView.tsx:510
+  //   also: apps/web/src/components/detections/RuleEditor.tsx:542
   Delete: 'Delete',
   // source: apps/web/src/components/settings/UsersView.tsx:529
   '← Prev': '← Prev',
@@ -466,6 +473,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/SettingsView.tsx:1212
   'Long-lived tokens used by pipelines, forwarders, and webhooks.': 'Long-lived tokens used by pipelines, forwarders, and webhooks.',
   // source: apps/web/src/components/settings/SettingsView.tsx:1217
+  //   also: apps/web/src/components/detections/RuleEditor.tsx:960
   'Name||object': 'Name',
   // ctx: API-key name column/label — the bare `Name` entry means the person column.
   // source: apps/web/src/components/settings/SettingsView.tsx:1222
@@ -632,6 +640,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/SettingsView.tsx:1775
   'Enforced by the egress gate before any outbound HTTP request.': 'Enforced by the egress gate before any outbound HTTP request.',
   // source: apps/web/src/components/settings/SettingsView.tsx:1780
+  //   also: apps/web/src/components/detections/DetectionsView.tsx:549
   'Enabled': 'Enabled',
   // source: apps/web/src/components/settings/SettingsView.tsx:1785
   'Policy': 'Policy',
@@ -799,6 +808,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/RBACView.tsx:224
   'e.g. Threat Hunter': 'e.g. Threat Hunter',
   // source: apps/web/src/components/settings/RBACView.tsx:228
+  //   also: apps/web/src/components/detections/RuleEditor.tsx:969
   Description: 'Description',
   // source: apps/web/src/components/settings/RBACView.tsx:233
   'Optional description': 'Optional description',
@@ -1076,6 +1086,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/ResidencyPanel.tsx:71
   'Changing this needs settings:write.': 'Changing this needs settings:write.',
   // source: apps/web/src/components/settings/ResidencyPanel.tsx:72
+  //   also: apps/web/src/components/detections/RuleEditor.tsx:391
   'Not saved: {reason}': 'Not saved: {reason}',
   // source: apps/web/src/components/settings/ResidencyPanel.tsx:79
   'Saved.': 'Saved.',
@@ -1764,6 +1775,7 @@ export const enFull = {
   'Alerts at or above this severity notify Teams, including an alert raised to it later.':
     'Alerts at or above this severity notify Teams, including an alert raised to it later.',
   // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:152
+  //   also: apps/web/src/components/detections/DetectionsView.tsx:423
   'Detection rules': 'Detection rules',
   // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:152
   'Rule IDs, separated by commas. Leave blank for any rule.':
@@ -1840,6 +1852,414 @@ export const enFull = {
     'You do not have permission to send a Teams test notification.',
   // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:114
   'Could not send the test notification.': 'Could not send the test notification.',
+  // ─── B2a: detections core views ───────────────────────────────────
+  //
+  // The two largest files in `components/detections/`, wired whole: the rule
+  // library page (filters, bulk enable/disable, paging, the demo banner) and the
+  // rule editor (form, test runner, backtest, the propose-for-review verdict).
+  // Together they came to 150 sentences, well under the 250-per-batch gate, so
+  // the batch keeps both files instead of hoisting the editor out.
+  //
+  // Four shapes worth naming before the entries:
+  //
+  // * **Sentences split around inline markup.** `…where <code>scripts/…</code>
+  //   passes.` and `Would fire on <span>12</span> of …` are two entries each, split
+  //   at the element exactly as B1b split around `AISOC_AIRGAP_ALLOWLIST`; the
+  //   spacing the JSX supplies stays in the component, not in the key.
+  // * **Counts that keep their own styled span** (`hits`, `total hits`,
+  //   `rule selected`) register only the words after the number, because the
+  //   number is a `<span>` of its own and the sentence cannot be one key.
+  // * **Enum names spelled for display.** `SEVERITY_LABEL` in both files turns
+  //   the API's lowercase `high` into `High`, which is what the `capitalize`
+  //   class was already rendering; the word is then an ordinary sentence key.
+  // * **Entities decoded once.** `rule&rsquo;s` and `&ldquo;Run test&rdquo;`
+  //   reached the catalogue as `’` and `“”`, per §6.5.
+  //
+  // The detections surface also holds the three entries §3.2 already fixed before
+  // this batch (`Detection rules`, `Could not load detection rules`, `No
+  // detection rules yet`, `Clear filters`, `Test against a sample event`,
+  // `Backtest over history`, `Queue a proposal for evaluation and review`);
+  // their existing entries gained an `also:` line rather than a second key.
+
+  // source: apps/web/src/components/detections/DetectionsView.tsx:165
+  'Author, tune, and operate the active rule library.':
+    'Author, tune, and operate the active rule library.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:171
+  'Rule-centric MITRE ATT&CK heatmap — see what kill-chain stages are well covered and where the tuning gaps are.':
+    'Rule-centric MITRE ATT&CK heatmap — see what kill-chain stages are well covered and where the tuning gaps are.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:177
+  'How trustworthy is your rule library? Distribution, per-tactic averages, and the rules dragging the average down.':
+    'How trustworthy is your rule library? Distribution, per-tactic averages, and the rules dragging the average down.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:183
+  'Rules that need attention: noisy false-positive rates, low confidence, or stale ones that have stopped firing.': 'Rules that need attention: noisy false-positive rates, low confidence, or stale ones that have stopped firing.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:324
+  'Rule enabled': 'Rule enabled',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:324
+  'Rule disabled': 'Rule disabled',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:328
+  'Could not update rule': 'Could not update rule',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:354
+  '{count} rule enabled (demo)': '{count} rule enabled (demo)',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:355
+  '{count} rules enabled (demo)': '{count} rules enabled (demo)',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:357
+  '{count} rule disabled (demo)': '{count} rule disabled (demo)',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:358
+  '{count} rules disabled (demo)': '{count} rules disabled (demo)',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:388
+  '{count} rule enabled': '{count} rule enabled',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:389
+  '{count} rules enabled': '{count} rules enabled',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:391
+  '{count} rule disabled': '{count} rule disabled',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:392
+  '{count} rules disabled': '{count} rules disabled',
+  // A link to /detection/proposals. Short form of `Detection proposals` (§3.2), the noun the queue is called.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:437
+  'Proposals': 'Proposals',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:452
+  'New rule': 'New rule',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:461
+  'Detection management views': 'Detection management views',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:488
+  'Detection API unreachable — showing curated demo rules so you can explore the workflow.':
+    'Detection API unreachable — showing curated demo rules so you can explore the workflow.',
+  // The three example values are field values a search would match, so they stay as typed (§6.2/§6.3); only the frame around them is Chinese.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:502
+  'Search by name, tag, or technique (T1059, lolbin, identity)…':
+    'Search by name, tag, or technique (T1059, lolbin, identity)…',
+  // The fallback description under the page title, rendered when no tab matched.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:427
+  'Author, test, and operate detection logic across log sources.':
+    'Author, test, and operate detection logic across log sources.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:526
+  'All languages': 'All languages',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:527
+  'Engine (compiled)': 'Engine (compiled)',
+  // The enabled-state filter's first option. `All roles`=「全部角色」 (§3.1b) uses the same word.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:549
+  'All': 'All',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:560
+  'Bulk rule actions': 'Bulk rule actions',
+  // The count is rendered in its own monospaced <span> and stays there, so the entry is the words after it.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:564
+  'rule selected': 'rule selected',
+  // Plural twin of the previous entry; Chinese does not inflect.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:564
+  'rules selected': 'rules selected',
+  // The bulk bar's reset. `Clear filters`=「清除筛选」 is a different, longer sentence.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:589
+  'Clear': 'Clear',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:600
+  '{count} matching': '{count} matching',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:604
+  'of {total} in the library — {builtin} loaded by the detection engine, {custom} authored here':
+    'of {total} in the library — {builtin} loaded by the detection engine, {custom} authored here',
+  // The sentence is split around the inline <code> of the CLI check (§6.5), the way B1b split around AISOC_AIRGAP_ALLOWLIST.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:622
+  'Part of the compiled corpus is missing from this deployment (':
+    'Part of the compiled corpus is missing from this deployment (',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:624
+  '), so the library below is incomplete. Rebuild the API image from a tree where':
+    '), so the library below is incomplete. Rebuild the API image from a tree where',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:628
+  'passes.': 'passes.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:644
+  'The built-in rule library could not be read': 'The built-in rule library could not be read',
+  // Was a template string with catalogError; the server's reason arrives as the {error} value.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:645
+  'The detection engine still loads and fires these rules — this service cannot see the compiled corpus to list them. {error}':
+    'The detection engine still loads and fires these rules — this service cannot see the compiled corpus to list them. {error}',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:656
+  'Could not load detection rules': 'Could not load detection rules',
+  // §1.1.3: state the symptom, then deny the reassuring reading.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:657
+  'The detection service did not answer. This is not a report that no rules exist.':
+    'The detection service did not answer. This is not a report that no rules exist.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:668
+  'No detection rules yet': 'No detection rules yet',
+  // The language names stay as written (§6.3).
+  // source: apps/web/src/components/detections/DetectionsView.tsx:669
+  'This deployment carries no compiled detection corpus and no rules have been authored here. Write one in Sigma, KQL, or EQL to start building coverage.':
+    'This deployment carries no compiled detection corpus and no rules have been authored here. Write one in Sigma, KQL, or EQL to start building coverage.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:677
+  'Create a rule': 'Create a rule',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:683
+  'No rules match your filters': 'No rules match your filters',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:684
+  'Try clearing the search, switching language, or showing all enabled states.':
+    'Try clearing the search, switching language, or showing all enabled states.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:697
+  'Clear filters': 'Clear filters',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:712
+  'Deselect all visible rules': 'Deselect all visible rules',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:713
+  'Select all visible rules': 'Select all visible rules',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:720
+  'All {count} visible rule selected': 'All {count} visible rule selected',
+  // Plural twin.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:721
+  'All {count} visible rules selected': 'All {count} visible rules selected',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:723
+  'Select all {count} visible rule': 'Select all {count} visible rule',
+  // Plural twin.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:724
+  'Select all {count} visible rules': 'Select all {count} visible rules',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:743
+  'Rule library pages': 'Rule library pages',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:751
+  'Previous': 'Previous',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:754
+  'Page {page} of {count}': 'Page {page} of {count}',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:767
+  'Next': 'Next',
+  // Same Chinese as the `Could not …` twin (§1.3: two keys, one wording).
+  // source: apps/web/src/components/detections/DetectionsView.tsx:777
+  "Couldn't load detection rules": "Couldn't load detection rules",
+  // source: apps/web/src/components/detections/DetectionsView.tsx:780
+  "The detection service didn't respond. Nothing is shown in its place.":
+    "The detection service didn't respond. Nothing is shown in its place.",
+  // The aria-label of a card's checkbox; {name} is the rule's own name, i.e. data (§6.1).
+  // source: apps/web/src/components/detections/DetectionsView.tsx:829
+  'Select rule {name}': 'Select rule {name}',
+  // The display name of the `aisoc-match` language, which is the compiled engine spec rather than a language (§6.3 keeps the real language names).
+  // source: apps/web/src/components/detections/DetectionsView.tsx:859
+  'Engine': 'Engine',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:873
+  'Loaded and evaluated by the detection engine. Disabling it here stops the engine firing it for this tenant.':
+    'Loaded and evaluated by the detection engine. Disabling it here stops the engine firing it for this tenant.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:878
+  'Built-in': 'Built-in',
+  // The title on the suppressed-count line; exception=例外 (§3.2 规则例外).
+  // source: apps/web/src/components/detections/DetectionsView.tsx:924
+  'Live rule matches suppressed by currently saved exceptions':
+    'Live rule matches suppressed by currently saved exceptions',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:926
+  '{count} suppressed by exceptions': '{count} suppressed by exceptions',
+  // Unit word after the count, which keeps its monospaced <span>: 「42 次命中」.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:936
+  'hits': 'hits',
+  // {when} is date-fns' relative phrase, which is not catalogued here (§1.2.3).
+  // source: apps/web/src/components/detections/DetectionsView.tsx:941
+  'last fired {when}': 'last fired {when}',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:948
+  'hits not counted here': 'hits not counted here',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:950
+  'no recent hits': 'no recent hits',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:973
+  'Disable rule': 'Disable rule',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:973
+  'Enable rule': 'Enable rule',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:235
+  "Couldn't load this detection rule": "Couldn't load this detection rule",
+  // source: apps/web/src/components/detections/RuleEditor.tsx:236
+  'The detection service is unreachable or the rule no longer exists.':
+    'The detection service is unreachable or the rule no longer exists.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:245
+  'Back to rules': 'Back to rules',
+  // The English keeps its literal `event(s)`; the Chinese does not need the bracket.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:290
+  'Match — {count} event(s)': 'Match — {count} event(s)',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:292
+  'No match against the sample': 'No match against the sample',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:300
+  'Demo evaluator: matched {count} event(s) (offline mode)': 'Demo evaluator: matched {count} event(s) (offline mode)',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:305
+  'Demo evaluator: no match (offline mode)': 'Demo evaluator: no match (offline mode)',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:314
+  'Save the rule first to backtest it over historical data':
+    'Save the rule first to backtest it over historical data',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:330
+  'Backtest: would fire on {count} of {total} event(s)': 'Backtest: would fire on {count} of {total} event(s)',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:337
+  'Backtest failed': 'Backtest failed',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:352
+  'Rule name is required': 'Rule name is required',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:356
+  'Rule body is empty': 'Rule body is empty',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:377
+  'Rule created': 'Rule created',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:381
+  'Rule saved': 'Rule saved',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:392
+  'Backend unavailable — your changes were not persisted.':
+    'Backend unavailable — your changes were not persisted.',
+  // A browser `confirm()` prompt, so it is a sentence rather than a button label.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:401
+  'Delete this rule? This cannot be undone.': 'Delete this rule? This cannot be undone.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:404
+  'Rule deleted': 'Rule deleted',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:408
+  'Could not delete rule': 'Could not delete rule',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:420
+  'Rule name is required to propose a change': 'Rule name is required to propose a change',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:492
+  'Proposal passed eval — ready for review': 'Proposal passed eval — ready for review',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:495
+  'Proposal failed eval — MITRE accuracy regression vs. active baseline':
+    'Proposal failed eval — MITRE accuracy regression vs. active baseline',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:501
+  'Proposal queued. The benchmark result could not be recorded.':
+    'Proposal queued. The benchmark result could not be recorded.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:507
+  'Could not create proposal: {detail}': 'Could not create proposal: {detail}',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:508
+  'Could not create proposal': 'Could not create proposal',
+  // Arrow kept as written (§6.10).
+  // source: apps/web/src/components/detections/RuleEditor.tsx:528
+  '← Detection rules': '← Detection rules',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:532
+  'Editing…': 'Editing…',
+  // One of the four states of the propose button; each is its own key, as the English is four strings.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:555
+  'Creating proposal…': 'Creating proposal…',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:556
+  'Running eval harness…': 'Running eval harness…',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:557
+  'Attaching verdict…': 'Attaching verdict…',
+  // The button; its tooltip is the longer `Queue a proposal …` (§3.2).
+  // source: apps/web/src/components/detections/RuleEditor.tsx:559
+  'Propose for review': 'Propose for review',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:570
+  'Create rule': 'Create rule',
+  // The editor's save button. Official `common.save` also reads 「保存」; this is a separate, fork-private key.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:570
+  'Save': 'Save',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:602
+  'Eval passed — proposal ready for review': 'Eval passed — proposal ready for review',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:603
+  'Eval failed — MITRE accuracy regression': 'Eval failed — MITRE accuracy regression',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:609
+  'View in proposal queue →': 'View in proposal queue →',
+  // MITRE stays written as-is (§6.2); candidate=候选 keeps the comparison readable.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:618
+  'Candidate MITRE': 'Candidate MITRE',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:626
+  'Baseline MITRE': 'Baseline MITRE',
+  // The threshold tile in the verdict card.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:643
+  'Gate': 'Gate',
+  // Seconds the eval took; 「运行时长」 would read as uptime.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:651
+  'Runtime': 'Runtime',
+  // GitHub is a product name (§6.8); the noun 「链接」 makes the Chinese read as a label.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:664
+  'GitHub PR': 'GitHub PR',
+  // The copilot rail's eyebrow. AiSOC is the product name (§6.8).
+  // source: apps/web/src/components/detections/RuleEditor.tsx:703
+  'Ask AiSOC about this rule': 'Ask AiSOC about this rule',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:737
+  'Hide no-code builder': 'Hide no-code builder',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:737
+  'No-code builder': 'No-code builder',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:747
+  'Sigma generated — review, test, and propose it below':
+    'Sigma generated — review, test, and propose it below',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:756
+  'Built-in rule': 'Built-in rule',
+  // The component wrote `rule&rsquo;s`; the entity is decoded once to ’ before it becomes a key (§6.5).
+  // source: apps/web/src/components/detections/RuleEditor.tsx:764
+  'The detection engine loads this rule’s logic from the compiled corpus, so the body below is read-only — an edit here would be stored and never run. Disabling it, or changing its severity, applies to this tenant and reaches the engine on its next overlay reload. Review proposals are available for custom rules.':
+    'The detection engine loads this rule’s logic from the compiled corpus, so the body below is read-only — an edit here would be stored and never run. Disabling it, or changing its severity, applies to this tenant and reaches the engine on its next overlay reload. Review proposals are available for custom rules.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:780
+  'detection logic': 'detection logic',
+  // A suffix appended to the line above, leading space included in the English; Chinese needs no space before a full-width bracket.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:781
+  ' (read-only)': ' (read-only)',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:783
+  '{count} lines': '{count} lines',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:818
+  'Test against a sample event': 'Test against a sample event',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:821
+  'Paste a JSON event and evaluate this rule before going live.':
+    'Paste a JSON event and evaluate this rule before going live.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:832
+  'Evaluating…': 'Evaluating…',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:832
+  'Run test': 'Run test',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:857
+  'Sample event (JSON)': 'Sample event (JSON)',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:857
+  'Result': 'Result',
+  // `&ldquo;`/`&rdquo;` decoded once to the full-width quotes §1.2.7 asks for; the button name matches the `Run test` entry.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:862
+  'Click “Run test” to evaluate the rule.': 'Click “Run test” to evaluate the rule.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:869
+  'Matched {count} events': 'Matched {count} events',
+  // Singular twin.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:870
+  'Matched {count} event': 'Matched {count} event',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:879
+  'No match — rule did not fire on this sample.': 'No match — rule did not fire on this sample.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:887
+  'Backtest over history': 'Backtest over history',
+  // The label before the day-count input; 「天」 alone would read as a unit without a number.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:890
+  'days': 'days',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:912
+  'Running…': 'Running…',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:912
+  'Run backtest': 'Run backtest',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:919
+  'Save the rule to backtest it against real historical events.':
+    'Save the rule to backtest it against real historical events.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:923
+  'Run a backtest to see how many past events this rule would have fired on.':
+    'Run a backtest to see how many past events this rule would have fired on.',
+  // Split around the emphasised count, which keeps its own <span>: 「会有 12 条命中…」.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:931
+  'Would fire on': 'Would fire on',
+  // Second half of the sentence above; `d` is spelled out as 「天」 because Chinese has no day abbreviation in this position.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:936
+  'of {total} event ({rate}% hit-rate) over the last {days}d.':
+    'of {total} event ({rate}% hit-rate) over the last {days}d.',
+  // Plural twin.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:941
+  'of {total} events ({rate}% hit-rate) over the last {days}d.':
+    'of {total} events ({rate}% hit-rate) over the last {days}d.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:974
+  'What does this rule catch? Why does it matter? Link to threat intel if useful.':
+    'What does this rule catch? Why does it matter? Link to threat intel if useful.',
+  // Official `alerts.severity`=「严重级别」.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:979
+  'Severity': 'Severity',
+  // §5 P-12 定版：fixtures=样例事件，与 `Test against a sample event` 同词根。
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1001
+  'Fixtures': 'Fixtures',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1002
+  'Events this rule must fire on and must stay silent on. Needed before it can be enabled; every edit is checked against them.':
+    'Events this rule must fire on and must stay silent on. Needed before it can be enabled; every edit is checked against them.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1022
+  'Enabled — running live': 'Enabled — running live',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1022
+  'Disabled — not running': 'Disabled — not running',
+  // The technique id is an example value and stays as typed (§6.2).
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1042
+  'Tag the techniques (e.g. T1059.001) this rule covers.':
+    'Tag the techniques (e.g. T1059.001) this rule covers.',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1057
+  'Tags': 'Tags',
+  // Paired with `Created`=创建时间 (B1a).
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1080
+  'Updated': 'Updated',
+  // Unit phrase after the monospaced count: 「42 次累计命中」.
+  // source: apps/web/src/components/detections/RuleEditor.tsx:1090
+  'total hits': 'total hits',
+  // Official `severity.critical` (§3.4). `SEVERITY_LABEL` spells the enum for display; the `capitalize`/`uppercase` classes made the English read identically from the lowercase value.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:141
+  'Critical': 'Critical',
+  // Official `severity.high`.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:142
+  'High': 'High',
+  // Official `severity.medium`.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:143
+  'Medium': 'Medium',
+  // Official `severity.low`.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:144
+  'Low': 'Low',
+  // Official `severity.info`; the card badge can carry it even though the picker offers four levels.
+  // source: apps/web/src/components/detections/DetectionsView.tsx:145
+  'Info': 'Info',
 
 } as const;
 

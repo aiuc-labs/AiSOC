@@ -18,6 +18,7 @@ import {
   type HuntResult,
 } from '@/lib/api';
 import type { AlertSeverity } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ContextualActions } from '@/components/copilot/ContextualActions';
@@ -50,6 +51,17 @@ const LANGS: { id: AuthorableLanguage; label: string; monaco: string }[] = [
 ];
 
 const SEVERITIES: AlertSeverity[] = ['low', 'medium', 'high', 'critical'];
+
+// The enum the API stores, spelled as the button shows it. The picker carries
+// `capitalize`, so naming the word here keeps the English identical and gives
+// `t2` a sentence to look up.
+const SEVERITY_LABEL: Record<AlertSeverity, string> = {
+  critical: 'Critical',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  info: 'Info',
+};
 
 const SAMPLE_BODIES: Record<AuthorableLanguage, string> = {
   sigma: `title: My new detection
@@ -117,6 +129,7 @@ interface RuleEditorProps {
 }
 
 export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
+  const t2 = useT2();
   const router = useRouter();
 
   // Load existing rule when editing
@@ -219,15 +232,17 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
   if (mode === 'edit' && error) {
     return (
       <ErrorState
-        title="Couldn't load this detection rule"
-        description="The detection service is unreachable or the rule no longer exists."
+        title={t2("Couldn't load this detection rule")}
+        description={t2(
+          'The detection service is unreachable or the rule no longer exists.',
+        )}
         error={error}
         action={
           <Link
             href="/detection"
             className="rounded-md border border-gray-700 px-4 py-2 text-sm text-gray-300 hover:bg-gray-800"
           >
-            Back to rules
+            {t2('Back to rules')}
           </Link>
         }
       />
@@ -272,9 +287,9 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
       });
       setTestResult(result);
       if (result.matches > 0) {
-        toast.success(`Match — ${result.matches} event(s)`);
+        toast.success(t2('Match — {count} event(s)', { count: result.matches }));
       } else {
-        toast(`No match against the sample`);
+        toast(t2('No match against the sample'));
       }
     } catch (err) {
       console.warn('Test failed, using demo evaluator', err);
@@ -282,10 +297,12 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
       setTestResult(demo);
       if (demo.matches > 0) {
         toast.success(
-          `Demo evaluator: matched ${demo.matches} event(s) (offline mode)`,
+          t2('Demo evaluator: matched {count} event(s) (offline mode)', {
+            count: demo.matches,
+          }),
         );
       } else {
-        toast('Demo evaluator: no match (offline mode)');
+        toast(t2('Demo evaluator: no match (offline mode)'));
       }
     } finally {
       setTesting(false);
@@ -294,7 +311,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
 
   const handleBacktest = async () => {
     if (!data?.id) {
-      toast.error('Save the rule first to backtest it over historical data');
+      toast.error(t2('Save the rule first to backtest it over historical data'));
       return;
     }
     setBacktesting(true);
@@ -310,11 +327,14 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
         error: result.error,
       });
       toast.success(
-        `Backtest: would fire on ${result.would_fire} of ${result.events_scanned} event(s)`,
+        t2('Backtest: would fire on {count} of {total} event(s)', {
+          count: result.would_fire,
+          total: result.events_scanned,
+        }),
       );
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Backtest failed';
+        err instanceof Error ? err.message : t2('Backtest failed');
       setBacktestResult({
         eventsScanned: 0,
         wouldFire: 0,
@@ -329,11 +349,11 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      toast.error('Rule name is required');
+      toast.error(t2('Rule name is required'));
       return;
     }
     if (!body.trim()) {
-      toast.error('Rule body is empty');
+      toast.error(t2('Rule body is empty'));
       return;
     }
     setSaving(true);
@@ -354,11 +374,11 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
     try {
       if (mode === 'create') {
         const created = await detectionApi.create(payload);
-        toast.success('Rule created');
+        toast.success(t2('Rule created'));
         router.push(`/detection/${created.id}`);
       } else if (ruleId) {
         await detectionApi.update(ruleId, payload);
-        toast.success('Rule saved');
+        toast.success(t2('Rule saved'));
         mutate();
       }
     } catch (err) {
@@ -366,7 +386,11 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
       // A refusal is the API's answer, not an outage: a custom rule that has
       // no fixtures yet, or an edit that breaks one, says why.
       const reason = err instanceof ApiError ? apiErrorDetail(err.body) : null;
-      toast.error(reason ? `Not saved: ${reason}` : 'Backend unavailable — your changes were not persisted.');
+      toast.error(
+        reason
+          ? t2('Not saved: {reason}', { reason })
+          : t2('Backend unavailable — your changes were not persisted.'),
+      );
     } finally {
       setSaving(false);
     }
@@ -374,14 +398,14 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
 
   const handleDelete = async () => {
     if (!ruleId) return;
-    if (!confirm('Delete this rule? This cannot be undone.')) return;
+    if (!confirm(t2('Delete this rule? This cannot be undone.'))) return;
     try {
       await detectionApi.delete(ruleId);
-      toast.success('Rule deleted');
+      toast.success(t2('Rule deleted'));
       router.push('/detection');
     } catch (err) {
       console.error('Delete failed', err);
-      toast.error('Could not delete rule');
+      toast.error(t2('Could not delete rule'));
     }
   };
 
@@ -393,11 +417,11 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
   // /detection/proposals so a reviewer can take it from approved → promoted.
   const handlePropose = async () => {
     if (!name.trim()) {
-      toast.error('Rule name is required to propose a change');
+      toast.error(t2('Rule name is required to propose a change'));
       return;
     }
     if (!body.trim()) {
-      toast.error('Rule body is empty');
+      toast.error(t2('Rule body is empty'));
       return;
     }
     setProposing(true);
@@ -465,20 +489,24 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
       setProposalStage('done');
 
       if (passed) {
-        toast.success('Proposal passed eval — ready for review');
+        toast.success(t2('Proposal passed eval — ready for review'));
       } else {
         toast.error(
-          'Proposal failed eval — MITRE accuracy regression vs. active baseline',
+          t2('Proposal failed eval — MITRE accuracy regression vs. active baseline'),
         );
       }
     } catch (err) {
       console.error('Propose-for-review failed', err);
       if (proposalId) {
-        toast.error('Proposal queued. The benchmark result could not be recorded.');
+        toast.error(t2('Proposal queued. The benchmark result could not be recorded.'));
         router.push('/detection/proposals');
       } else {
         const detail = err instanceof ApiError ? apiErrorDetail(err.body) : null;
-        toast.error(detail ? `Could not create proposal: ${detail}` : 'Could not create proposal');
+        toast.error(
+          detail
+            ? t2('Could not create proposal: {detail}', { detail })
+            : t2('Could not create proposal'),
+        );
       }
       setProposalStage('idle');
     } finally {
@@ -497,11 +525,11 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
             href="/detection"
             className="text-sm text-gray-500 hover:text-gray-300"
           >
-            ← Detection rules
+            {t2('← Detection rules')}
           </Link>
           <span className="text-gray-700">/</span>
           <h1 className="truncate text-xl font-semibold text-gray-100">
-            {mode === 'create' ? 'New rule' : (data?.name ?? 'Editing…')}
+            {mode === 'create' ? t2('New rule') : (data?.name ?? t2('Editing…'))}
           </h1>
         </div>
 
@@ -511,7 +539,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               onClick={handleDelete}
               className="rounded-md border border-red-500/30 bg-red-500/5 px-3 py-1.5 text-sm text-red-300 transition-colors hover:bg-red-500/10"
             >
-              Delete
+              {t2('Delete')}
             </button>
           )}
           {!logicIsReadOnly && (
@@ -522,13 +550,13 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                 'inline-flex items-center gap-2 rounded-md border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 text-sm font-medium text-blue-200 shadow-sm transition-colors',
                 proposing || saving ? 'opacity-60' : 'hover:bg-blue-500/20',
               )}
-              title="Queue a proposal for evaluation and review"
+              title={t2('Queue a proposal for evaluation and review')}
             >
-              {proposalStage === 'creating' && 'Creating proposal…'}
-              {proposalStage === 'evaluating' && 'Running eval harness…'}
-              {proposalStage === 'attaching' && 'Attaching verdict…'}
+              {proposalStage === 'creating' && t2('Creating proposal…')}
+              {proposalStage === 'evaluating' && t2('Running eval harness…')}
+              {proposalStage === 'attaching' && t2('Attaching verdict…')}
               {(proposalStage === 'idle' || proposalStage === 'done') &&
-                'Propose for review'}
+                t2('Propose for review')}
             </button>
           )}
           <button
@@ -539,7 +567,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               saving ? 'opacity-60' : 'hover:bg-blue-600',
             )}
           >
-            {saving ? 'Saving…' : mode === 'create' ? 'Create rule' : 'Save'}
+            {saving ? t2('Saving…') : mode === 'create' ? t2('Create rule') : t2('Save')}
           </button>
         </div>
       </div>
@@ -571,14 +599,14 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                 )}
               />
               {evalVerdict.passed
-                ? 'Eval passed — proposal ready for review'
-                : 'Eval failed — MITRE accuracy regression'}
+                ? t2('Eval passed — proposal ready for review')
+                : t2('Eval failed — MITRE accuracy regression')}
             </div>
             <Link
               href={`/detection/proposals?highlight=${evalVerdict.proposalId}`}
               className="text-xs underline-offset-2 hover:underline"
             >
-              View in proposal queue →
+              {t2('View in proposal queue →')}
             </Link>
           </div>
           {(evalVerdict.candidateMitre !== undefined ||
@@ -587,7 +615,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
             <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-gray-200 sm:grid-cols-4">
               {evalVerdict.candidateMitre !== undefined && (
                 <div>
-                  <span className="text-gray-400">Candidate MITRE</span>{' '}
+                  <span className="text-gray-400">{t2('Candidate MITRE')}</span>{' '}
                   <span className="font-mono">
                     {(evalVerdict.candidateMitre * 100).toFixed(1)}%
                   </span>
@@ -595,7 +623,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               )}
               {evalVerdict.baselineMitre !== undefined && (
                 <div>
-                  <span className="text-gray-400">Baseline MITRE</span>{' '}
+                  <span className="text-gray-400">{t2('Baseline MITRE')}</span>{' '}
                   <span className="font-mono">
                     {(evalVerdict.baselineMitre * 100).toFixed(1)}%
                   </span>
@@ -612,7 +640,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               )}
               {evalVerdict.maxRegressionPp !== undefined && (
                 <div>
-                  <span className="text-gray-400">Gate</span>{' '}
+                  <span className="text-gray-400">{t2('Gate')}</span>{' '}
                   <span className="font-mono">
                     ≤ {evalVerdict.maxRegressionPp.toFixed(2)} pp
                   </span>
@@ -620,7 +648,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               )}
               {evalVerdict.durationSeconds !== undefined && (
                 <div>
-                  <span className="text-gray-400">Runtime</span>{' '}
+                  <span className="text-gray-400">{t2('Runtime')}</span>{' '}
                   <span className="font-mono">
                     {evalVerdict.durationSeconds.toFixed(1)}s
                   </span>
@@ -633,7 +661,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               so the analyst can jump to the PR without leaving the editor. */}
           {evalVerdict.githubPrUrl && (
             <div className="mt-2 flex items-center gap-1.5 text-xs">
-              <span className="text-gray-400">GitHub PR</span>
+              <span className="text-gray-400">{t2('GitHub PR')}</span>
               <a
                 href={evalVerdict.githubPrUrl}
                 target="_blank"
@@ -672,7 +700,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
             hit_count: data.hitCount,
             last_triggered_at: data.lastTriggeredAt,
           }}
-          eyebrow="Ask AiSOC about this rule"
+          eyebrow={t2('Ask AiSOC about this rule')}
         />
       ) : null}
 
@@ -706,7 +734,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               onClick={() => setShowBuilder((v) => !v)}
               className="rounded-md border border-gray-800 bg-gray-900/40 px-3 py-1.5 text-xs font-medium text-gray-300 hover:border-blue-500/60"
             >
-              {showBuilder ? 'Hide no-code builder' : 'No-code builder'}
+              {showBuilder ? t2('Hide no-code builder') : t2('No-code builder')}
             </button>
           </div>
           {showBuilder && (
@@ -716,7 +744,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                 handleLanguageChange('sigma');
                 setShowBuilder(false);
                 toast.success(
-                  'Sigma generated — review, test, and propose it below',
+                  t2('Sigma generated — review, test, and propose it below'),
                 );
               }}
             />
@@ -725,7 +753,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
           {logicIsReadOnly && (
             <div className="rounded-lg border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-xs text-sky-100">
               <p className="font-medium">
-                Built-in rule
+                {t2('Built-in rule')}
                 {data?.sourceId ? (
                   <span className="ml-2 font-mono text-sky-300">
                     {data.sourceId}
@@ -733,11 +761,9 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                 ) : null}
               </p>
               <p className="mt-1 text-sky-200/80">
-                The detection engine loads this rule&rsquo;s logic from the
-                compiled corpus, so the body below is read-only — an edit here
-                would be stored and never run. Disabling it, or changing its
-                severity, applies to this tenant and reaches the engine on its
-                 next overlay reload. Review proposals are available for custom rules.
+                {t2(
+                  'The detection engine loads this rule’s logic from the compiled corpus, so the body below is read-only — an edit here would be stored and never run. Disabling it, or changing its severity, applies to this tenant and reaches the engine on its next overlay reload. Review proposals are available for custom rules.',
+                )}
               </p>
             </div>
           )}
@@ -750,11 +776,11 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
           <div className="overflow-hidden rounded-lg border border-gray-800 bg-[#0d1117]">
             <div className="flex items-center justify-between border-b border-gray-800 px-3 py-2 text-xs text-gray-500">
               <span>
-                {LANGS.find((l) => l.id === language)?.label ?? 'Engine'} •
-                detection logic
-                {logicIsReadOnly ? ' (read-only)' : ''}
+                {LANGS.find((l) => l.id === language)?.label ?? t2('Engine')} •{' '}
+                {t2('detection logic')}
+                {logicIsReadOnly ? t2(' (read-only)') : ''}
               </span>
-              <span>{body.split('\n').length} lines</span>
+              <span>{t2('{count} lines', { count: body.split('\n').length })}</span>
             </div>
             <div className="h-[520px]">
               <MonacoEditor
@@ -789,10 +815,10 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
             <div className="flex items-center justify-between border-b border-gray-800 px-4 py-2.5">
               <div>
                 <h3 className="text-sm font-semibold text-gray-200">
-                  Test against a sample event
+                  {t2('Test against a sample event')}
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Paste a JSON event and evaluate this rule before going live.
+                  {t2('Paste a JSON event and evaluate this rule before going live.')}
                 </p>
               </div>
               <button
@@ -803,13 +829,13 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                   testing ? 'opacity-60' : 'hover:bg-emerald-500',
                 )}
               >
-                {testing ? 'Evaluating…' : 'Run test'}
+                {testing ? t2('Evaluating…') : t2('Run test')}
               </button>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2">
               <div className="border-b border-gray-800 lg:border-b-0 lg:border-r">
                 <div className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-gray-500">
-                  Sample event (JSON)
+                  {t2('Sample event (JSON)')}
                 </div>
                 <div className="h-56">
                   <MonacoEditor
@@ -828,19 +854,20 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               </div>
               <div>
                 <div className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-gray-500">
-                  Result
+                  {t2('Result')}
                 </div>
                 <div className="h-56 overflow-y-auto px-4 py-3 text-sm">
                   {!testResult ? (
                     <div className="flex h-full items-center justify-center text-xs text-gray-600">
-                      Click &ldquo;Run test&rdquo; to evaluate the rule.
+                      {t2('Click “Run test” to evaluate the rule.')}
                     </div>
                   ) : testResult.matches > 0 ? (
                     <div className="space-y-2">
                       <div className="inline-flex items-center gap-2 rounded-md bg-emerald-500/10 px-2 py-1 text-xs text-emerald-300 ring-1 ring-emerald-500/30">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        Matched {testResult.matches} event
-                        {testResult.matches > 1 ? 's' : ''}
+                        {testResult.matches > 1
+                          ? t2('Matched {count} events', { count: testResult.matches })
+                          : t2('Matched {count} event', { count: testResult.matches })}
                       </div>
                       <pre className="max-h-40 overflow-auto rounded-md bg-gray-950 px-3 py-2 font-mono text-[11px] text-gray-300">
                         {JSON.stringify(testResult.preview[0] ?? {}, null, 2)}
@@ -849,7 +876,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                   ) : (
                     <div className="inline-flex items-center gap-2 rounded-md bg-gray-800 px-2 py-1 text-xs text-gray-300 ring-1 ring-gray-700">
                       <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
-                      No match — rule did not fire on this sample.
+                      {t2('No match — rule did not fire on this sample.')}
                     </div>
                   )}
                 </div>
@@ -857,10 +884,10 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                 <div className="mt-3 rounded-lg border border-gray-800 bg-gray-900/40 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-gray-300">
-                      Backtest over history
+                      {t2('Backtest over history')}
                     </span>
                     <div className="flex items-center gap-2">
-                      <label className="text-[11px] text-gray-500">days</label>
+                      <label className="text-[11px] text-gray-500">{t2('days')}</label>
                       <input
                         type="number"
                         min={1}
@@ -882,20 +909,18 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                         disabled={backtesting || !data?.id}
                         className="rounded-md bg-blue-600/80 px-2 py-1 text-xs font-medium text-white disabled:opacity-50"
                       >
-                        {backtesting ? 'Running…' : 'Run backtest'}
+                        {backtesting ? t2('Running…') : t2('Run backtest')}
                       </button>
                     </div>
                   </div>
                   <div className="mt-2">
                     {!data?.id ? (
                       <p className="text-[11px] text-gray-600">
-                        Save the rule to backtest it against real historical
-                        events.
+                        {t2('Save the rule to backtest it against real historical events.')}
                       </p>
                     ) : !backtestResult ? (
                       <p className="text-[11px] text-gray-600">
-                        Run a backtest to see how many past events this rule
-                        would have fired on.
+                        {t2('Run a backtest to see how many past events this rule would have fired on.')}
                       </p>
                     ) : backtestResult.error ? (
                       <p className="text-[11px] text-red-400">
@@ -903,14 +928,24 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                       </p>
                     ) : (
                       <p className="text-[11px] text-gray-300">
-                        Would fire on{' '}
+                        {t2('Would fire on')}{' '}
                         <span className="font-semibold text-emerald-300">
                           {backtestResult.wouldFire}
                         </span>{' '}
-                        of {backtestResult.eventsScanned} event
-                        {backtestResult.eventsScanned === 1 ? '' : 's'} (
-                        {(backtestResult.hitRate * 100).toFixed(1)}% hit-rate)
-                        over the last {backtestDays}d.
+                        {backtestResult.eventsScanned === 1
+                          ? t2('of {total} event ({rate}% hit-rate) over the last {days}d.', {
+                              total: backtestResult.eventsScanned,
+                              rate: (backtestResult.hitRate * 100).toFixed(1),
+                              days: backtestDays,
+                            })
+                          : t2(
+                              'of {total} events ({rate}% hit-rate) over the last {days}d.',
+                              {
+                                total: backtestResult.eventsScanned,
+                                rate: (backtestResult.hitRate * 100).toFixed(1),
+                                days: backtestDays,
+                              },
+                            )}
                       </p>
                     )}
                   </div>
@@ -922,7 +957,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
 
         {/* Right: metadata sidebar */}
         <aside className="space-y-4">
-          <FormSection label="Name" required>
+          <FormSection label={t2('Name', undefined, 'object')} required>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -931,17 +966,17 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
             />
           </FormSection>
 
-          <FormSection label="Description">
+          <FormSection label={t2('Description')}>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              placeholder="What does this rule catch? Why does it matter? Link to threat intel if useful."
+              placeholder={t2('What does this rule catch? Why does it matter? Link to threat intel if useful.')}
               className="w-full resize-none rounded-md border border-gray-800 bg-gray-950 px-3 py-2 text-sm text-gray-200 outline-none focus:border-blue-500/60"
             />
           </FormSection>
 
-          <FormSection label="Severity">
+          <FormSection label={t2('Severity')}>
             <div className="grid grid-cols-4 gap-1.5">
               {SEVERITIES.map((sev) => (
                 <button
@@ -955,7 +990,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                       : 'bg-gray-900/40 text-gray-400 ring-gray-800 hover:bg-gray-800',
                   )}
                 >
-                  {sev}
+                  {t2(SEVERITY_LABEL[sev])}
                 </button>
               ))}
             </div>
@@ -963,14 +998,16 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
 
           {mode === 'edit' && ruleId && !isBuiltin && (
             <FormSection
-              label="Fixtures"
-              hint="Events this rule must fire on and must stay silent on. Needed before it can be enabled; every edit is checked against them."
+              label={t2('Fixtures')}
+              hint={t2(
+                'Events this rule must fire on and must stay silent on. Needed before it can be enabled; every edit is checked against them.',
+              )}
             >
               <RuleFixturesPanel ruleId={ruleId} />
             </FormSection>
           )}
 
-          <FormSection label="Status">
+          <FormSection label={t2('Status')}>
             <button
               type="button"
               onClick={() => setEnabled((v) => !v)}
@@ -982,7 +1019,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
               )}
             >
               <span>
-                {enabled ? 'Enabled — running live' : 'Disabled — not running'}
+                {enabled ? t2('Enabled — running live') : t2('Disabled — not running')}
               </span>
               <span
                 className={clsx(
@@ -1002,7 +1039,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
 
           <FormSection
             label="MITRE ATT&CK"
-            hint="Tag the techniques (e.g. T1059.001) this rule covers."
+            hint={t2('Tag the techniques (e.g. T1059.001) this rule covers.')}
           >
             <ChipInput
               value={mitreInput}
@@ -1017,7 +1054,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
             />
           </FormSection>
 
-          <FormSection label="Tags">
+          <FormSection label={t2('Tags')}>
             <ChipInput
               value={tagInput}
               onChange={setTagInput}
@@ -1034,13 +1071,13 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
           {mode === 'edit' && data && (
             <div className="rounded-md border border-gray-800 bg-gray-900/40 p-3 text-xs text-gray-500">
               <div>
-                Created{' '}
+                {t2('Created')}{' '}
                 <span className="text-gray-400" suppressHydrationWarning>
                   {new Date(data.createdAt).toLocaleString()}
                 </span>
               </div>
               <div className="mt-0.5">
-                Updated{' '}
+                {t2('Updated')}{' '}
                 <span className="text-gray-400" suppressHydrationWarning>
                   {new Date(data.updatedAt).toLocaleString()}
                 </span>
@@ -1050,7 +1087,7 @@ export function RuleEditor({ mode, ruleId }: RuleEditorProps) {
                   <span className="font-mono text-gray-300">
                     {data.hitCount}
                   </span>{' '}
-                  total hits
+                  {t2('total hits')}
                 </div>
               )}
             </div>

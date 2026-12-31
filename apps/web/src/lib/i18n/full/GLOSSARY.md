@@ -754,6 +754,191 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 | `Imported` | 已导入 | 直译兜底 | `apps/web/src/components/detections/CoverageView.tsx:245` |
 | `No rules match your filters` | 没有规则符合您的筛选条件 | 官方 `mssp.noMatch` = 「没有租户符合此筛选条件」 | `apps/web/src/components/detections/DetectionsView.tsx:636` |
 
+#### 3.2a 批次 B2a：detections 核心视图（150 条，2026-12-31）
+
+本批整文件接线 `components/detections/` 下最大的两个文件：规则库页面 `DetectionsView.tsx`
+（筛选、批量启停、分页、演示横幅）与规则编辑器 `RuleEditor.tsx`（表单、测试台、回测、
+提交复核的评测结论）。两文件合计 150 条，低于单批 250 条上限，因此不拆分批次。
+
+登记口径：
+
+- **三处按元素拆句**：`Part of the compiled corpus is missing from this deployment (` /
+  `), so the library below is incomplete. …` / `passes.` 围绕内联 `<code>` 的 CLI 检查切断；
+  `Would fire on` / `of {total} event(s) ({rate}% hit-rate) …` 围绕强调计数的 `<span>` 切断
+  （后者另有单复数两条）。切法是 §1.3「key 是组件里的英文原句，逐字」的直接结果：元素把句子
+  切开，key 就只能是切开的几段，JSX 提供的空格留在组件里、不进 key。
+- **计数留 span**：`rule selected`/`rules selected`、`hits`、`total hits` 只登记数字之后的词，
+  数字本身在独立等宽 `<span>` 里，整句不可能是一个 key。
+- **`SEVERITY_LABEL` 只做映射，不新增裸小写 key**：API 返回小写枚举
+  `critical`/`high`/`medium`/`low`/`info`，两个组件用常量把它映射为官方已定版五档
+  （`Critical`/`High`/`Medium`/`Low`/`Info`）后再 `t2`；渲染形态与改动前 `capitalize`/
+  `uppercase` 类给出的英文完全一致，因此入库的是五档显示词，`high` 这类裸小写值不入库。
+- **kill-chain=杀伤链**（§5 P-10）：MITRE 语境专用，与 §3.3 的 `Attack chain`=攻击链 分开。
+- **`Test against a sample event`=用样例事件测试、`Fixtures`=样例事件**（§5 P-12 定版），
+  与 fixtures 同词根；`Sample event (JSON)`=样例事件（JSON）同理。
+- **既有 key 复用，只补 `also:` 不另立 key**（12 条，见下表来源之外的 `enFull.ts` 注释）：
+  `Detection rules`、`Enabled`、`Disabled`、`Enable`、`Disable`、`Delete`、`Description`、
+  `Status`、`Created`、`Saving…`、`Not saved: {reason}`、`Name||object`（ctx 登记见 §4.1）。
+- **未入库的 4 条**（本批范围内查出、按 150 条批次口径不扩量，留待 B2b 补登）：
+  ` — {count} not found`（`DetectionsView.tsx:396`）、
+  `No rules updated — {count} were not found.`（`:400`）、
+  `Could not update rules`（`:408`）、
+  `Queue a proposal for evaluation and review`（`RuleEditor.tsx:550`）。
+  它们当前走「未登记即回退英文」，中文界面里仍显示英文，需在下一批补上。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Author, tune, and operate the active rule library.` | 编写、调优并运营当前生效的规则库。 | 标签页描述（模块常量 `TABS` 的渲染点）；operate=运营 | `apps/web/src/components/detections/DetectionsView.tsx:165` |
+| `Rule-centric MITRE ATT&CK heatmap — see what kill-chain stages are well covered and where the tuning gaps are.` | 以规则为中心的 MITRE ATT&CK 热力图——看清哪些杀伤链阶段覆盖充分、调优缺口在哪里。 | MITRE ATT&CK 保留原文（§1.2.1）；kill-chain=杀伤链（§5 P-10） | `apps/web/src/components/detections/DetectionsView.tsx:171` |
+| `How trustworthy is your rule library? Distribution, per-tactic averages, and the rules dragging the average down.` | 您的规则库有多可靠？这里是分布、各战术均值，以及把均值拉低的那些规则。 | confidence=置信度、tactic=战术（§3.2 已定版） | `apps/web/src/components/detections/DetectionsView.tsx:177` |
+| `Rules that need attention: noisy false-positive rates, low confidence, or stale ones that have stopped firing.` | 需要关注的规则：误报率偏高、置信度偏低，或长期未触发而已经停摆的规则。 | §1.4 提示句；stale=停摆（与 §5 P-04「过期」分工） | `apps/web/src/components/detections/DetectionsView.tsx:183` |
+| `Rule enabled` | 规则已启用 | toast 成就句；enabled=已启用（与 `Enabled`=已启用 同词） | `apps/web/src/components/detections/DetectionsView.tsx:324` |
+| `Rule disabled` | 规则已停用 | toast 成就句的否定面；disabled=已停用 | `apps/web/src/components/detections/DetectionsView.tsx:324` |
+| `Could not update rule` | 无法更新规则 | §1.4 错误句模板（`Could not …` → 无法…） | `apps/web/src/components/detections/DetectionsView.tsx:328` |
+| `{count} rule enabled (demo)` | {count} 条规则已启用（演示） | 计数占位句式；单数条，`{count}` 逐字保留 | `apps/web/src/components/detections/DetectionsView.tsx:354` |
+| `{count} rules enabled (demo)` | {count} 条规则已启用（演示） | 上条的复数孪生；中文不分单复数，译法同值 | `apps/web/src/components/detections/DetectionsView.tsx:355` |
+| `{count} rule disabled (demo)` | {count} 条规则已停用（演示） | 计数占位句式；单数条 | `apps/web/src/components/detections/DetectionsView.tsx:357` |
+| `{count} rules disabled (demo)` | {count} 条规则已停用（演示） | 上条的复数孪生 | `apps/web/src/components/detections/DetectionsView.tsx:358` |
+| `{count} rule enabled` | {count} 条规则已启用 | 批量操作成功后的计数句；单数条 | `apps/web/src/components/detections/DetectionsView.tsx:388` |
+| `{count} rules enabled` | {count} 条规则已启用 | 上条的复数孪生 | `apps/web/src/components/detections/DetectionsView.tsx:389` |
+| `{count} rule disabled` | {count} 条规则已停用 | 批量操作成功后的计数句；单数条 | `apps/web/src/components/detections/DetectionsView.tsx:391` |
+| `{count} rules disabled` | {count} 条规则已停用 | 上条的复数孪生 | `apps/web/src/components/detections/DetectionsView.tsx:392` |
+| `Proposals` | 提案 | `Detection proposals`=检测提案（§3.2）的短形，队列名词 | `apps/web/src/components/detections/DetectionsView.tsx:437` |
+| `New rule` | 新建规则 | 按钮；与 `Create rule`=创建规则 同族 | `apps/web/src/components/detections/DetectionsView.tsx:452` |
+| `Detection management views` | 检测管理视图 | `role=tablist` 的 aria-label；`views`=视图 | `apps/web/src/components/detections/DetectionsView.tsx:461` |
+| `Detection API unreachable — showing curated demo rules so you can explore the workflow.` | 检测 API 不可达——当前展示精选演示规则，便于您了解工作流程。 | 演示态横幅；API 保留原文（§1.2.1） | `apps/web/src/components/detections/DetectionsView.tsx:488` |
+| `Search by name, tag, or technique (T1059, lolbin, identity)…` | 按名称、标签或技术搜索（T1059、lolbin、identity）… | 示例值 `T1059`/`lolbin`/`identity` 是搜索能命中的字段值，保留原样（§6.2、§6.3），只译外围框架 | `apps/web/src/components/detections/DetectionsView.tsx:502` |
+| `Author, test, and operate detection logic across log sources.` | 跨日志源编写、测试并运营检测逻辑。 | 标签页未匹配时的兜底描述（调用点经三元表达式，来源指向字面量定义行） | `apps/web/src/components/detections/DetectionsView.tsx:427` |
+| `All languages` | 全部语言 | 筛选首项；与 `All roles`=全部角色（§3.1b）同词 | `apps/web/src/components/detections/DetectionsView.tsx:526` |
+| `Engine (compiled)` | 引擎（已编译） | `aisoc-match` 的展示名；compiled=已编译 | `apps/web/src/components/detections/DetectionsView.tsx:527` |
+| `All` | 全部 | 启用状态筛选的首项；与 `All roles`=全部角色（§3.1b）同词 | `apps/web/src/components/detections/DetectionsView.tsx:549` |
+| `Bulk rule actions` | 规则批量操作 | 工具栏 aria-label；bulk=批量 | `apps/web/src/components/detections/DetectionsView.tsx:560` |
+| `rule selected` | 条规则已选中 | 计数在独立的等宽 `<span>` 里，本条只登记数字之后的词语 | `apps/web/src/components/detections/DetectionsView.tsx:564` |
+| `rules selected` | 条规则已选中 | 上条的复数孪生；中文不分单复数 | `apps/web/src/components/detections/DetectionsView.tsx:564` |
+| `Clear` | 清除 | 批量栏复位按钮；与 `Clear filters`=清除筛选 是两个长度不同的句子 | `apps/web/src/components/detections/DetectionsView.tsx:589` |
+| `{count} matching` | {count} 条匹配 | 计数占位句式 | `apps/web/src/components/detections/DetectionsView.tsx:600` |
+| `of {total} in the library — {builtin} loaded by the detection engine, {custom} authored here` | 规则库共 {total} 条——{builtin} 条由检测引擎加载，{custom} 条在此编写 | 三个计数占位逐字保留；library=规则库 | `apps/web/src/components/detections/DetectionsView.tsx:604` |
+| `Part of the compiled corpus is missing from this deployment (` | 本次部署缺少部分已编译语料（ | 拆句之一：围绕内联 `<code>` 的 CLI 检查处切断，同 B1b 围绕 `AISOC_AIRGAP_ALLOWLIST` 的切法（§1.3） | `apps/web/src/components/detections/DetectionsView.tsx:622` |
+| `), so the library below is incomplete. Rebuild the API image from a tree where` | ），因此下方规则库并不完整。请从 | 拆句之二（同上一句） | `apps/web/src/components/detections/DetectionsView.tsx:624` |
+| `passes.` | 校验通过的代码树上重新构建 API 镜像。 | 拆句之三（同上一句）；`passes.` 收束全句 | `apps/web/src/components/detections/DetectionsView.tsx:628` |
+| `The built-in rule library could not be read` | 无法读取内置规则库 | §1.4 错误句模板（空态标题） | `apps/web/src/components/detections/DetectionsView.tsx:644` |
+| `The detection engine still loads and fires these rules — this service cannot see the compiled corpus to list them. {error}` | 检测引擎仍会加载并触发这些规则——本服务看不到已编译的语料，无法列出它们。{error} | 原为模板串；`{error}` 承接服务端给出的原因 | `apps/web/src/components/detections/DetectionsView.tsx:645` |
+| `Could not load detection rules` | 无法加载检测规则 | §1.4 错误句模板 + 官方 `nav.detectionRules`=检测规则 | `apps/web/src/components/detections/DetectionsView.tsx:656` |
+| `The detection service did not answer. This is not a report that no rules exist.` | 检测服务没有响应。这不代表没有任何规则。 | §1.4 补充惯例：先陈述症状，再否定「没有规则」这个宽慰读法 | `apps/web/src/components/detections/DetectionsView.tsx:657` |
+| `No detection rules yet` | 尚无检测规则 | §1.4 空态模板（`No X yet` → 尚无X） | `apps/web/src/components/detections/DetectionsView.tsx:668` |
+| `This deployment carries no compiled detection corpus and no rules have been authored here. Write one in Sigma, KQL, or EQL to start building coverage.` | 本次部署未携带任何已编译的检测语料，且尚未在此编写规则。可用 Sigma、KQL 或 EQL 编写一条，开始建立覆盖。 | 语言名 `Sigma`/`KQL`/`EQL` 保留原文（§6.3） | `apps/web/src/components/detections/DetectionsView.tsx:669` |
+| `Create a rule` | 创建规则 | 按钮；与 `New rule`=新建规则 同族 | `apps/web/src/components/detections/DetectionsView.tsx:677` |
+| `No rules match your filters` | 没有规则符合您的筛选条件 | 官方 `mssp.noMatch`=「没有租户符合此筛选条件」的句式 | `apps/web/src/components/detections/DetectionsView.tsx:683` |
+| `Try clearing the search, switching language, or showing all enabled states.` | 可尝试清除搜索词、切换语言，或显示全部启用状态。 | 空态引导句；三个动作各自保留（清除搜索、切换语言、显示全部启用状态） | `apps/web/src/components/detections/DetectionsView.tsx:684` |
+| `Clear filters` | 清除筛选 | 按钮；与上条 `Clear`=清除 分开译 | `apps/web/src/components/detections/DetectionsView.tsx:697` |
+| `Deselect all visible rules` | 取消全选可见规则 | 全选复选框的 aria-label（已全选态） | `apps/web/src/components/detections/DetectionsView.tsx:712` |
+| `Select all visible rules` | 全选可见规则 | 全选复选框的 aria-label（未全选态） | `apps/web/src/components/detections/DetectionsView.tsx:713` |
+| `All {count} visible rule selected` | 已选中全部 {count} 条可见规则 | 计数占位；单数条 | `apps/web/src/components/detections/DetectionsView.tsx:720` |
+| `All {count} visible rules selected` | 已选中全部 {count} 条可见规则 | 上条的复数孪生 | `apps/web/src/components/detections/DetectionsView.tsx:721` |
+| `Select all {count} visible rule` | 全选 {count} 条可见规则 | 计数占位；单数条 | `apps/web/src/components/detections/DetectionsView.tsx:723` |
+| `Select all {count} visible rules` | 全选 {count} 条可见规则 | 上条的复数孪生 | `apps/web/src/components/detections/DetectionsView.tsx:724` |
+| `Rule library pages` | 规则库分页 | 分页 `nav` 的 aria-label | `apps/web/src/components/detections/DetectionsView.tsx:743` |
+| `Previous` | 上一页 | 分页按钮；上一页 | `apps/web/src/components/detections/DetectionsView.tsx:751` |
+| `Page {page} of {count}` | 第 {page} 页，共 {count} 页 | 两个占位逐字保留 | `apps/web/src/components/detections/DetectionsView.tsx:754` |
+| `Next` | 下一页 | 分页按钮；下一页 | `apps/web/src/components/detections/DetectionsView.tsx:767` |
+| `Couldn't load detection rules` | 无法加载检测规则 | 与 `Could not load detection rules` 同译（§1.3：两个 key 一种措辞） | `apps/web/src/components/detections/DetectionsView.tsx:777` |
+| `The detection service didn't respond. Nothing is shown in its place.` | 检测服务没有响应，因此此处不显示任何替代内容。 | §1.4 惯例：症状 + 否定「有替代内容」的读法 | `apps/web/src/components/detections/DetectionsView.tsx:780` |
+| `Select rule {name}` | 选择规则 {name} | 卡片复选框的 aria-label；`{name}` 是规则名本身，属数据（§6.1） | `apps/web/src/components/detections/DetectionsView.tsx:829` |
+| `Engine` | 引擎 | `aisoc-match` 的短展示名；与 `Engine (compiled)` 分两条 | `apps/web/src/components/detections/DetectionsView.tsx:859` |
+| `Loaded and evaluated by the detection engine. Disabling it here stops the engine firing it for this tenant.` | 由检测引擎加载并评估。在此停用后，引擎将不再为本租户触发它。 | 内置徽标的 `title`；§1.1 tenant=租户 | `apps/web/src/components/detections/DetectionsView.tsx:873` |
+| `Built-in` | 内置 | 徽标文字；直译兜底 | `apps/web/src/components/detections/DetectionsView.tsx:878` |
+| `Live rule matches suppressed by currently saved exceptions` | 被当前已保存例外抑制的实时规则命中 | 计数行的 `title`；exception=例外（§3.2 规则例外） | `apps/web/src/components/detections/DetectionsView.tsx:924` |
+| `{count} suppressed by exceptions` | {count} 条被例外抑制 | 计数占位句式 | `apps/web/src/components/detections/DetectionsView.tsx:926` |
+| `hits` | 次命中 | 计数在独立 `<span>` 里；单位词取「次命中」（`42 次命中`） | `apps/web/src/components/detections/DetectionsView.tsx:936` |
+| `last fired {when}` | 最近触发 {when} | `{when}` 由 date-fns 生成相对时间，不登记（§1.2.3）；fired=触发 | `apps/web/src/components/detections/DetectionsView.tsx:941` |
+| `hits not counted here` | 此处不计命中次数 | 内置规则且不计命中时的说明；直译兜底 | `apps/web/src/components/detections/DetectionsView.tsx:948` |
+| `no recent hits` | 最近无命中 | 自定义规则的最近命中说明；直译兜底 | `apps/web/src/components/detections/DetectionsView.tsx:950` |
+| `Disable rule` | 停用规则 | 开关 aria-label；disable=停用（与 `Disabled`=已停用 同词） | `apps/web/src/components/detections/DetectionsView.tsx:973` |
+| `Enable rule` | 启用规则 | 开关 aria-label；enable=启用 | `apps/web/src/components/detections/DetectionsView.tsx:973` |
+| `Couldn't load this detection rule` | 无法加载此检测规则 | §1.4 错误句模板 | `apps/web/src/components/detections/RuleEditor.tsx:235` |
+| `The detection service is unreachable or the rule no longer exists.` | 检测服务不可达，或该规则已不存在。 | 错误描述；unreachable=不可达 | `apps/web/src/components/detections/RuleEditor.tsx:236` |
+| `Back to rules` | 返回规则列表 | 返回链接；直译兜底 | `apps/web/src/components/detections/RuleEditor.tsx:245` |
+| `Match — {count} event(s)` | 命中——{count} 条事件 | toast；英文的 `event(s)` 字面保留，中文不必带括号 | `apps/web/src/components/detections/RuleEditor.tsx:290` |
+| `No match against the sample` | 样例事件未命中 | 样例（§5 P-12 同词根）；直译兜底 | `apps/web/src/components/detections/RuleEditor.tsx:292` |
+| `Demo evaluator: matched {count} event(s) (offline mode)` | 演示评测器：命中 {count} 条事件（离线模式） | 离线降级路径的 toast；demo=演示、evaluator=评测器 | `apps/web/src/components/detections/RuleEditor.tsx:300` |
+| `Demo evaluator: no match (offline mode)` | 演示评测器：未命中（离线模式） | 同上（未命中分支） | `apps/web/src/components/detections/RuleEditor.tsx:305` |
+| `Save the rule first to backtest it over historical data` | 请先保存规则，再对历史数据回测 | backtest=回测；先保存再回测的操作约束 | `apps/web/src/components/detections/RuleEditor.tsx:314` |
+| `Backtest: would fire on {count} of {total} event(s)` | 回测：{total} 条事件中将有 {count} 条命中 | 两个占位逐字保留；backtest=回测 | `apps/web/src/components/detections/RuleEditor.tsx:330` |
+| `Backtest failed` | 回测失败 | 错误兜底；直译兜底 | `apps/web/src/components/detections/RuleEditor.tsx:337` |
+| `Rule name is required` | 规则名称为必填项 | 表单校验提示；required=必填 | `apps/web/src/components/detections/RuleEditor.tsx:352` |
+| `Rule body is empty` | 规则正文为空 | 表单校验提示；body=正文 | `apps/web/src/components/detections/RuleEditor.tsx:356` |
+| `Rule created` | 规则已创建 | toast 成就句 | `apps/web/src/components/detections/RuleEditor.tsx:377` |
+| `Rule saved` | 规则已保存 | toast 成就句；save=保存 | `apps/web/src/components/detections/RuleEditor.tsx:381` |
+| `Backend unavailable — your changes were not persisted.` | 后端不可用——您的修改未保存。 | §1.4 错误句；persisted=保存（未落库） | `apps/web/src/components/detections/RuleEditor.tsx:392` |
+| `Delete this rule? This cannot be undone.` | 删除此规则？此操作无法撤销。 | 浏览器 `confirm()` 的提示，是一个句子而非按钮标签 | `apps/web/src/components/detections/RuleEditor.tsx:401` |
+| `Rule deleted` | 规则已删除 | toast 成就句 | `apps/web/src/components/detections/RuleEditor.tsx:404` |
+| `Could not delete rule` | 无法删除规则 | §1.4 错误句模板 | `apps/web/src/components/detections/RuleEditor.tsx:408` |
+| `Rule name is required to propose a change` | 提交提案需要填写规则名称 | 校验提示；补出「填写规则名称」这一动作 | `apps/web/src/components/detections/RuleEditor.tsx:420` |
+| `Proposal passed eval — ready for review` | 提案已通过评测——可供复核 | eval=评测、review=复核（与「研判」区分） | `apps/web/src/components/detections/RuleEditor.tsx:492` |
+| `Proposal failed eval — MITRE accuracy regression vs. active baseline` | 提案未通过评测——MITRE 准确率相对生效基线回退 | regression=回退、baseline=基线；MITRE 保留原文（§1.2.1） | `apps/web/src/components/detections/RuleEditor.tsx:495` |
+| `Proposal queued. The benchmark result could not be recorded.` | 提案已进入队列，但基准结果未能记录。 | benchmark=基准；两句话各自成句 | `apps/web/src/components/detections/RuleEditor.tsx:501` |
+| `Could not create proposal: {detail}` | 无法创建提案：{detail} | `{detail}` 逐字保留；`Could not …` → 无法… | `apps/web/src/components/detections/RuleEditor.tsx:507` |
+| `Could not create proposal` | 无法创建提案 | §1.4 错误句模板（无原因分支） | `apps/web/src/components/detections/RuleEditor.tsx:508` |
+| `← Detection rules` | ← 检测规则 | 箭头保留原样（§6.10） | `apps/web/src/components/detections/RuleEditor.tsx:528` |
+| `Editing…` | 正在编辑… | 进行态（§1.4）；编辑中的占位标题 | `apps/web/src/components/detections/RuleEditor.tsx:532` |
+| `Creating proposal…` | 正在创建提案… | 提案按钮四态之一（英文是四个独立字符串） | `apps/web/src/components/detections/RuleEditor.tsx:555` |
+| `Running eval harness…` | 正在运行评测… | 同上；eval harness=评测 | `apps/web/src/components/detections/RuleEditor.tsx:556` |
+| `Attaching verdict…` | 正在附加结论… | 同上；verdict=结论 | `apps/web/src/components/detections/RuleEditor.tsx:557` |
+| `Propose for review` | 提交复核 | 按钮；tooltip 是更长的 `Queue a proposal for evaluation and review`（§3.2） | `apps/web/src/components/detections/RuleEditor.tsx:559` |
+| `Create rule` | 创建规则 | 按钮；与 `New rule`=新建规则 同译 | `apps/web/src/components/detections/RuleEditor.tsx:570` |
+| `Save` | 保存 | 与官方 `common.save`=保存 同译，但属 fork 私有 key（§1.3） | `apps/web/src/components/detections/RuleEditor.tsx:570` |
+| `Eval passed — proposal ready for review` | 评测通过——提案可供复核 | 评测结论句；passed=通过 | `apps/web/src/components/detections/RuleEditor.tsx:602` |
+| `Eval failed — MITRE accuracy regression` | 评测未通过——MITRE 准确率回退 | 评测结论句；failed=未通过、regression=回退 | `apps/web/src/components/detections/RuleEditor.tsx:603` |
+| `View in proposal queue →` | 在提案队列中查看 → | 箭头保留原样（§6.10） | `apps/web/src/components/detections/RuleEditor.tsx:609` |
+| `Candidate MITRE` | 候选 MITRE | MITRE 保留原文（§1.2.1）；candidate=候选 | `apps/web/src/components/detections/RuleEditor.tsx:618` |
+| `Baseline MITRE` | 基线 MITRE | 同上；baseline=基线 | `apps/web/src/components/detections/RuleEditor.tsx:626` |
+| `Gate` | 门槛 | 判定卡里的阈值瓦片（与 `Runtime`=耗时 成对） | `apps/web/src/components/detections/RuleEditor.tsx:643` |
+| `Runtime` | 耗时 | 取「耗时」以免读作「运行时长/在线时长」 | `apps/web/src/components/detections/RuleEditor.tsx:651` |
+| `GitHub PR` | GitHub PR 链接 | GitHub 是产品名（§6.8）；补「链接」使中文读作标签 | `apps/web/src/components/detections/RuleEditor.tsx:664` |
+| `Ask AiSOC about this rule` | 就此规则询问 AiSOC | 助手栏 eyebrow；AiSOC 是产品名（§6.8） | `apps/web/src/components/detections/RuleEditor.tsx:703` |
+| `Hide no-code builder` | 隐藏无代码构建器 | 按钮；builder=构建器 | `apps/web/src/components/detections/RuleEditor.tsx:737` |
+| `No-code builder` | 无代码构建器 | 按钮（展开态）；与上条同词 | `apps/web/src/components/detections/RuleEditor.tsx:737` |
+| `Sigma generated — review, test, and propose it below` | 已生成 Sigma——请在下方复核、测试并提交提案 | toast 成就句；Sigma 是检测语言名，保留原文（§6.3） | `apps/web/src/components/detections/RuleEditor.tsx:747` |
+| `Built-in rule` | 内置规则 | 只读提示的标题；直译兜底 | `apps/web/src/components/detections/RuleEditor.tsx:756` |
+| `The detection engine loads this rule’s logic from the compiled corpus, so the body below is read-only — an edit here would be stored and never run. Disabling it, or changing its severity, applies to this tenant and reaches the engine on its next overlay reload. Review proposals are available for custom rules.` | 检测引擎从已编译的语料加载此规则的逻辑，因此下方正文为只读——在此修改只会被存储而永远不会运行。停用它或更改其严重级别，会对本租户生效，并在引擎下一次重载叠加层时送达。复核提案仅对自定义规则可用。 | 组件写的 `rule&rsquo;s` 先解码为 `’` 再作为 key（§1.3 逐字）；read-only=只读 | `apps/web/src/components/detections/RuleEditor.tsx:764` |
+| `detection logic` | 检测逻辑 | 逻辑区标题的后半句 | `apps/web/src/components/detections/RuleEditor.tsx:780` |
+| ` (read-only)` | （只读） | 前导空格属英文句；中文全角括号前不留空格（§1.2.6） | `apps/web/src/components/detections/RuleEditor.tsx:781` |
+| `{count} lines` | {count} 行 | 计数占位 + 量词「行」 | `apps/web/src/components/detections/RuleEditor.tsx:783` |
+| `Test against a sample event` | 用样例事件测试 | §3.2 既有条目；本批为 `RuleEditor.tsx` 的第二来源（补 `also` 行，不另立 key） | `apps/web/src/components/detections/RuleEditor.tsx:818` |
+| `Paste a JSON event and evaluate this rule before going live.` | 粘贴一条 JSON 事件，在上线前评估此规则。 | JSON 保留原文（§1.2.1） | `apps/web/src/components/detections/RuleEditor.tsx:821` |
+| `Evaluating…` | 正在评估… | 进行态（§1.4） | `apps/web/src/components/detections/RuleEditor.tsx:832` |
+| `Run test` | 运行测试 | 按钮；与 `Run backtest`=运行回测 同族 | `apps/web/src/components/detections/RuleEditor.tsx:832` |
+| `Sample event (JSON)` | 样例事件（JSON） | 样例事件（§5 P-12）；JSON 保留原文 | `apps/web/src/components/detections/RuleEditor.tsx:857` |
+| `Result` | 结果 | 直译兜底（结果栏标题） | `apps/web/src/components/detections/RuleEditor.tsx:857` |
+| `Click “Run test” to evaluate the rule.` | 点击“运行测试”以评估此规则。 | `&ldquo;`/`&rdquo;` 解码为全角引号后作为 key（§1.2.7、§1.3） | `apps/web/src/components/detections/RuleEditor.tsx:862` |
+| `Matched {count} events` | {count} 条事件命中 | 计数占位；复数条 | `apps/web/src/components/detections/RuleEditor.tsx:869` |
+| `Matched {count} event` | {count} 条事件命中 | 上条的单数孪生 | `apps/web/src/components/detections/RuleEditor.tsx:870` |
+| `No match — rule did not fire on this sample.` | 未命中——本规则未在此样例上触发。 | fire=触发（与 §3.2 `Last fired`=最近触发 同词） | `apps/web/src/components/detections/RuleEditor.tsx:879` |
+| `Backtest over history` | 基于历史回测 | §3.2 既有条目；本批为 `RuleEditor.tsx` 的第二来源（补 `also` 行，不另立 key） | `apps/web/src/components/detections/RuleEditor.tsx:887` |
+| `days` | 天数 | 日期输入前的标签；单用「天」在没有数字时会读成量词，故取「天数」 | `apps/web/src/components/detections/RuleEditor.tsx:890` |
+| `Running…` | 正在运行… | 进行态（§1.4） | `apps/web/src/components/detections/RuleEditor.tsx:912` |
+| `Run backtest` | 运行回测 | 按钮；backtest=回测 | `apps/web/src/components/detections/RuleEditor.tsx:912` |
+| `Save the rule to backtest it against real historical events.` | 保存规则后，即可对真实历史事件回测。 | 直译兜底；先保存后回测 | `apps/web/src/components/detections/RuleEditor.tsx:919` |
+| `Run a backtest to see how many past events this rule would have fired on.` | 运行回测，即可看到此规则在过去会触发多少次。 | 直译兜底；回测的用途说明 | `apps/web/src/components/detections/RuleEditor.tsx:923` |
+| `Would fire on` | 会有 | 按强调计数的 `<span>` 拆出的前半句（`会有 12 条命中…`） | `apps/web/src/components/detections/RuleEditor.tsx:931` |
+| `of {total} event ({rate}% hit-rate) over the last {days}d.` | 条命中，占 {total} 条事件（{rate}% 命中率），最近 {days} 天。 | 拆句后半句；`d` 展开为「天」，中文在该位置没有日缩写 | `apps/web/src/components/detections/RuleEditor.tsx:936` |
+| `of {total} events ({rate}% hit-rate) over the last {days}d.` | 条命中，占 {total} 条事件（{rate}% 命中率），最近 {days} 天。 | 上条的复数孪生 | `apps/web/src/components/detections/RuleEditor.tsx:941` |
+| `What does this rule catch? Why does it matter? Link to threat intel if useful.` | 此规则抓什么？为什么重要？如有需要可附上威胁情报链接。 | 占位提示；threat intel=威胁情报 | `apps/web/src/components/detections/RuleEditor.tsx:974` |
+| `Severity` | 严重级别 | 官方 `alerts.severity`=严重级别 | `apps/web/src/components/detections/RuleEditor.tsx:979` |
+| `Fixtures` | 样例事件 | §5 P-12 定版：fixtures=样例事件，与 `Test against a sample event` 同词根 | `apps/web/src/components/detections/RuleEditor.tsx:1001` |
+| `Events this rule must fire on and must stay silent on. Needed before it can be enabled; every edit is checked against them.` | 此规则必须触发、且必须保持静默的事件。启用前需要先有样例事件；每次修改都会对照它们校验。 | 样例事件的说明句；fire=触发、silent=保持静默 | `apps/web/src/components/detections/RuleEditor.tsx:1002` |
+| `Enabled — running live` | 已启用——正在实时运行 | 状态按钮；running live=正在实时运行 | `apps/web/src/components/detections/RuleEditor.tsx:1022` |
+| `Disabled — not running` | 已停用——未运行 | 状态按钮；not running=未运行 | `apps/web/src/components/detections/RuleEditor.tsx:1022` |
+| `Tag the techniques (e.g. T1059.001) this rule covers.` | 标记此规则覆盖的技术（如 T1059.001）。 | 技术编号是示例值，保留原样（§6.2） | `apps/web/src/components/detections/RuleEditor.tsx:1042` |
+| `Tags` | 标签 | 直译兜底（表单分区标签） | `apps/web/src/components/detections/RuleEditor.tsx:1057` |
+| `Updated` | 更新时间 | 与 `Created`=创建时间（B1a）成对 | `apps/web/src/components/detections/RuleEditor.tsx:1080` |
+| `total hits` | 次累计命中 | 计数在独立 `<span>` 里；单位短语取「次累计命中」 | `apps/web/src/components/detections/RuleEditor.tsx:1090` |
+| `Critical` | 严重 | 官方 `severity.critical`=严重；`SEVERITY_LABEL` 只做枚举→显示值映射 | `apps/web/src/components/detections/DetectionsView.tsx:141` |
+| `High` | 高危 | 官方 `severity.high`=高危 | `apps/web/src/components/detections/DetectionsView.tsx:142` |
+| `Medium` | 中危 | 官方 `severity.medium`=中危 | `apps/web/src/components/detections/DetectionsView.tsx:143` |
+| `Low` | 低危 | 官方 `severity.low`=低危 | `apps/web/src/components/detections/DetectionsView.tsx:144` |
+| `Info` | 信息 | 官方 `severity.info`=信息（§5 P-06）；卡片徽标可出现第五档 | `apps/web/src/components/detections/DetectionsView.tsx:145` |
+
 ### 3.3 cases（28 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
@@ -1201,6 +1386,9 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 - 同语义面的另两处（B1c 补登）：规则包名称的字段标签与表头
   `apps/web/src/components/settings/RulePacksPanel.tsx:156`、`:213`，SCIM 凭据名称的字段标签与表头
   `apps/web/src/components/settings/ScimTokensPanel.tsx:158`、`:250`；四处都是「对象的名称」，继续走 ctx=object。
+- 同语义面的又一处（B2a 补登）：检测规则编辑器右侧的表单分区标签
+  `apps/web/src/components/detections/RuleEditor.tsx:960`——`<FormSection label={t2('Name', undefined, 'object')}>`，
+  与上面四处同面：标签标的是这个对象（规则）的名称，不是人的姓名。
 - 理由：API key 的 `Name` 是「这个对象的名称」，而人员列表的 `Name` 是「姓名」——同一英文在两个真实
   位置承载不同语义，且没有通用译法能同时读通（取「名称」读人员列会像字段说明，取「姓名」读密钥名会像
   人名）。裸条目已被 §3.1b 占为「姓名」，本 ctx 只压 API keys 面板这两处，先专后通（`index.ts:61-68`）。

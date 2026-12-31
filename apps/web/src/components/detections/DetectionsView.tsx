@@ -11,6 +11,7 @@ import {
   type DetectionLanguage,
   type DetectionRule,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -133,6 +134,18 @@ const LANG_BADGE: Record<DetectionLanguage, string> = {
   'aisoc-match': 'bg-slate-500/10 text-slate-300 ring-slate-500/30',
 };
 
+// The severity enum the API returns, spelled for display. `capitalize`/
+// `uppercase` in the class names made the English read `High`/`HIGH` from a
+// lowercase value; naming the word here keeps both those renderings identical
+// and gives `t2` a sentence to look up.
+const SEVERITY_LABEL: Record<string, string> = {
+  critical: 'Critical',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  info: 'Info',
+};
+
 const SEVERITY_BADGE: Record<string, string> = {
   critical: 'bg-red-500/10 text-red-300 ring-red-500/40',
   high: 'bg-orange-500/10 text-orange-300 ring-orange-500/40',
@@ -179,6 +192,7 @@ const TABS: { id: DetectionsTab; label: string; description: string }[] = [
 const PAGE_SIZE = 50;
 
 export function DetectionsView() {
+  const t2 = useT2();
   const [tab, setTab] = useState<DetectionsTab>('rules');
   const [search, setSearch] = useState('');
   const [language, setLanguage] = useState<DetectionLanguage | 'all'>('all');
@@ -307,11 +321,11 @@ export function DetectionsView() {
       if (!useFallback) {
         await detectionApi.update(rule.id, { enabled: next });
       }
-      toast.success(next ? 'Rule enabled' : 'Rule disabled');
+      toast.success(next ? t2('Rule enabled') : t2('Rule disabled'));
       mutate();
     } catch (err) {
       console.warn('Toggle failed', err);
-      toast.error('Could not update rule');
+      toast.error(t2('Could not update rule'));
       mutate(); // Re-fetch to revert
     }
   };
@@ -335,7 +349,13 @@ export function DetectionsView() {
         { revalidate: false },
       );
       toast.success(
-        `${ids.length} rule${ids.length === 1 ? '' : 's'} ${enabled ? 'enabled' : 'disabled'} (demo)`,
+        enabled
+          ? ids.length === 1
+            ? t2('{count} rule enabled (demo)', { count: ids.length })
+            : t2('{count} rules enabled (demo)', { count: ids.length })
+          : ids.length === 1
+            ? t2('{count} rule disabled (demo)', { count: ids.length })
+            : t2('{count} rules disabled (demo)', { count: ids.length }),
       );
       clearSelection();
       return;
@@ -363,12 +383,21 @@ export function DetectionsView() {
       const updatedCount = result.updated;
       const skippedCount = result.skipped.length;
       if (updatedCount > 0) {
+        const verb = enabled
+          ? updatedCount === 1
+            ? t2('{count} rule enabled', { count: updatedCount })
+            : t2('{count} rules enabled', { count: updatedCount })
+          : updatedCount === 1
+            ? t2('{count} rule disabled', { count: updatedCount })
+            : t2('{count} rules disabled', { count: updatedCount });
         toast.success(
-          `${updatedCount} rule${updatedCount === 1 ? '' : 's'} ${enabled ? 'enabled' : 'disabled'}` +
-            (skippedCount > 0 ? ` — ${skippedCount} not found` : ''),
+          verb +
+            (skippedCount > 0
+              ? t2(' — {count} not found', { count: skippedCount })
+              : ''),
         );
       } else if (skippedCount > 0) {
-        toast(`No rules updated — ${skippedCount} were not found.`, {
+        toast(t2('No rules updated — {count} were not found.', { count: skippedCount }), {
           icon: 'ℹ️',
         });
       }
@@ -376,7 +405,7 @@ export function DetectionsView() {
       mutate();
     } catch (err) {
       console.warn('Bulk toggle failed', err);
-      toast.error('Could not update rules');
+      toast.error(t2('Could not update rules'));
       mutate(); // Re-fetch to revert
     } finally {
       setBulkPending(false);
@@ -391,11 +420,13 @@ export function DetectionsView() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-gray-100">
-            Detection rules
+            {t2('Detection rules')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-gray-500">
-            {TABS.find((t) => t.id === tab)?.description ??
-              'Author, test, and operate detection logic across log sources.'}
+            {t2(
+              TABS.find((t) => t.id === tab)?.description ??
+                'Author, test, and operate detection logic across log sources.',
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -403,7 +434,7 @@ export function DetectionsView() {
             href="/detection/proposals"
             className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-800 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800"
           >
-            Proposals
+            {t2('Proposals')}
           </Link>
           <Link
             href="/detection/new"
@@ -418,7 +449,7 @@ export function DetectionsView() {
             >
               <path d="M12 5v14M5 12h14" strokeLinecap="round" />
             </svg>
-            New rule
+            {t2('New rule')}
           </Link>
         </div>
       </div>
@@ -427,7 +458,7 @@ export function DetectionsView() {
       <div
         className="flex gap-1 rounded-md border border-gray-800 bg-gray-950 p-0.5 text-sm"
         role="tablist"
-        aria-label="Detection management views"
+        aria-label={t2('Detection management views')}
       >
         {TABS.map((t) => (
           <button
@@ -446,7 +477,7 @@ export function DetectionsView() {
                 : 'text-gray-400 hover:text-gray-200',
             )}
           >
-            {t.label}
+            {t2(t.label)}
           </button>
         ))}
       </div>
@@ -454,8 +485,9 @@ export function DetectionsView() {
       {/* Demo banner */}
       {useFallback && (
         <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-2 text-xs text-amber-200">
-          Detection API unreachable — showing curated demo rules so you can
-          explore the workflow.
+          {t2(
+            'Detection API unreachable — showing curated demo rules so you can explore the workflow.',
+          )}
         </div>
       )}
 
@@ -467,7 +499,9 @@ export function DetectionsView() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, tag, or technique (T1059, lolbin, identity)…"
+                placeholder={t2(
+                  'Search by name, tag, or technique (T1059, lolbin, identity)…',
+                )}
                 className="w-full rounded-md border border-gray-800 bg-gray-950 px-9 py-2 text-sm text-gray-200 placeholder-gray-600 outline-none transition-colors focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/40"
               />
               <svg
@@ -489,8 +523,8 @@ export function DetectionsView() {
               }
               className="rounded-md border border-gray-800 bg-gray-950 px-3 py-2 text-sm text-gray-300 outline-none focus:border-blue-500/60"
             >
-              <option value="all">All languages</option>
-              <option value="aisoc-match">Engine (compiled)</option>
+              <option value="all">{t2('All languages')}</option>
+              <option value="aisoc-match">{t2('Engine (compiled)')}</option>
               <option value="sigma">Sigma</option>
               <option value="yara">YARA</option>
               <option value="kql">KQL</option>
@@ -512,7 +546,7 @@ export function DetectionsView() {
                       : 'text-gray-400 hover:text-gray-200',
                   )}
                 >
-                  {opt === 'all' ? 'All' : opt === 'on' ? 'Enabled' : 'Disabled'}
+                  {opt === 'all' ? t2('All') : opt === 'on' ? t2('Enabled') : t2('Disabled')}
                 </button>
               ))}
             </div>
@@ -523,11 +557,11 @@ export function DetectionsView() {
             <div
               className="flex flex-wrap items-center gap-3 rounded-md border border-blue-500/30 bg-blue-500/5 px-4 py-2.5 text-sm"
               role="toolbar"
-              aria-label="Bulk rule actions"
+              aria-label={t2('Bulk rule actions')}
             >
               <span className="text-blue-200">
                 <span className="font-mono font-semibold">{selected.size}</span>{' '}
-                rule{selected.size === 1 ? '' : 's'} selected
+                {selected.size === 1 ? t2('rule selected') : t2('rules selected')}
               </span>
               <div className="ml-auto flex items-center gap-2">
                 <button
@@ -536,7 +570,7 @@ export function DetectionsView() {
                   disabled={bulkPending}
                   className="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Enable
+                  {t2('Enable')}
                 </button>
                 <button
                   type="button"
@@ -544,7 +578,7 @@ export function DetectionsView() {
                   disabled={bulkPending}
                   className="rounded-md bg-gray-700 px-3 py-1.5 text-xs font-medium text-gray-100 transition-colors hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Disable
+                  {t2('Disable')}
                 </button>
                 <button
                   type="button"
@@ -552,7 +586,7 @@ export function DetectionsView() {
                   disabled={bulkPending}
                   className="rounded-md border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800 disabled:opacity-60"
                 >
-                  Clear
+                  {t2('Clear')}
                 </button>
               </div>
             </div>
@@ -563,14 +597,18 @@ export function DetectionsView() {
               "No detection rules yet" beside a tile crediting 2,511 rules. */}
           {!isLoading && !error && (
             <p className="px-1 text-xs text-gray-500">
-              {matchedTotal.toLocaleString()} matching
+              {t2('{count} matching', { count: matchedTotal.toLocaleString() })}
               {libraryTotal > 0 && (
                 <>
                   {' '}
-                  of {libraryTotal.toLocaleString()} in the library —{' '}
-                  {(data?.builtinTotal ?? 0).toLocaleString()} loaded by the
-                  detection engine,{' '}
-                  {(data?.customTotal ?? 0).toLocaleString()} authored here
+                  {t2(
+                    'of {total} in the library — {builtin} loaded by the detection engine, {custom} authored here',
+                    {
+                      total: libraryTotal.toLocaleString(),
+                      builtin: (data?.builtinTotal ?? 0).toLocaleString(),
+                      custom: (data?.customTotal ?? 0).toLocaleString(),
+                    },
+                  )}
                 </>
               )}
             </p>
@@ -581,11 +619,13 @@ export function DetectionsView() {
               quieter costume. */}
           {missingArtefacts.length > 0 && (
             <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-2 text-xs text-amber-200">
-              Part of the compiled corpus is missing from this deployment (
-              {missingArtefacts.join(', ')}), so the library below is
-              incomplete. Rebuild the API image from a tree where{' '}
+              {t2('Part of the compiled corpus is missing from this deployment (')}
+              {missingArtefacts.join(', ')}
+              {t2(
+                '), so the library below is incomplete. Rebuild the API image from a tree where',
+              )}{' '}
               <code>scripts/sync_packaged_detection_rulesets.py --check</code>{' '}
-              passes.
+              {t2('passes.')}
             </div>
           )}
 
@@ -601,8 +641,11 @@ export function DetectionsView() {
             // Saying "no rules" here would repeat the defect the surface was
             // reported for, in the one case where it is most misleading.
             <EmptyState
-              title="The built-in rule library could not be read"
-              description={`The detection engine still loads and fires these rules — this service cannot see the compiled corpus to list them. ${catalogError}`}
+              title={t2('The built-in rule library could not be read')}
+              description={t2(
+                'The detection engine still loads and fires these rules — this service cannot see the compiled corpus to list them. {error}',
+                { error: catalogError },
+              )}
             />
           ) : error && !useFallback ? (
             // "No detection rules yet" on a failed read tells an operator
@@ -610,8 +653,10 @@ export function DetectionsView() {
             // ErrorState below is a sibling rather than an alternative, so
             // both used to render — the reassuring one first.
             <EmptyState
-              title="Could not load detection rules"
-              description="The detection service did not answer. This is not a report that no rules exist."
+              title={t2('Could not load detection rules')}
+              description={t2(
+                'The detection service did not answer. This is not a report that no rules exist.',
+              )}
             />
           ) : filtered.length === 0 ? (
             libraryTotal === 0 ? (
@@ -620,21 +665,25 @@ export function DetectionsView() {
               // nothing. A default install ships 2,614 engine rules, so this
               // now means what it says.
               <EmptyState
-                title="No detection rules yet"
-                description="This deployment carries no compiled detection corpus and no rules have been authored here. Write one in Sigma, KQL, or EQL to start building coverage."
+                title={t2('No detection rules yet')}
+                description={t2(
+                  'This deployment carries no compiled detection corpus and no rules have been authored here. Write one in Sigma, KQL, or EQL to start building coverage.',
+                )}
                 action={
                   <Link
                     href="/detection/new"
                     className="rounded-md bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
                   >
-                    Create a rule
+                    {t2('Create a rule')}
                   </Link>
                 }
               />
             ) : (
               <EmptyState
-                title="No rules match your filters"
-                description="Try clearing the search, switching language, or showing all enabled states."
+                title={t2('No rules match your filters')}
+                description={t2(
+                  'Try clearing the search, switching language, or showing all enabled states.',
+                )}
                 action={
                   <button
                     type="button"
@@ -645,7 +694,7 @@ export function DetectionsView() {
                     }}
                     className="rounded-md border border-gray-700 px-4 py-2 text-sm text-gray-300 hover:bg-gray-800"
                   >
-                    Clear filters
+                    {t2('Clear filters')}
                   </button>
                 }
               />
@@ -660,15 +709,19 @@ export function DetectionsView() {
                   onChange={toggleSelectAll}
                   aria-label={
                     allFilteredSelected
-                      ? 'Deselect all visible rules'
-                      : 'Select all visible rules'
+                      ? t2('Deselect all visible rules')
+                      : t2('Select all visible rules')
                   }
                   className="h-3.5 w-3.5 cursor-pointer rounded border-gray-700 bg-gray-950 accent-blue-500"
                 />
                 <span>
                   {allFilteredSelected
-                    ? `All ${filtered.length} visible rule${filtered.length === 1 ? '' : 's'} selected`
-                    : `Select all ${filtered.length} visible rule${filtered.length === 1 ? '' : 's'}`}
+                    ? filtered.length === 1
+                      ? t2('All {count} visible rule selected', { count: filtered.length })
+                      : t2('All {count} visible rules selected', { count: filtered.length })
+                    : filtered.length === 1
+                      ? t2('Select all {count} visible rule', { count: filtered.length })
+                      : t2('Select all {count} visible rules', { count: filtered.length })}
                 </span>
               </div>
               <ul className="space-y-3">
@@ -687,7 +740,7 @@ export function DetectionsView() {
               {pageCount > 1 && (
                 <nav
                   className="flex items-center justify-between gap-3 px-1 text-xs text-gray-400"
-                  aria-label="Rule library pages"
+                  aria-label={t2('Rule library pages')}
                 >
                   <button
                     type="button"
@@ -695,10 +748,13 @@ export function DetectionsView() {
                     disabled={page === 0}
                     className="rounded-md border border-gray-800 px-3 py-1.5 text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Previous
+                    {t2('Previous')}
                   </button>
                   <span>
-                    Page {page + 1} of {pageCount.toLocaleString()}
+                    {t2('Page {page} of {count}', {
+                      page: page + 1,
+                      count: pageCount.toLocaleString(),
+                    })}
                   </span>
                   <button
                     type="button"
@@ -708,7 +764,7 @@ export function DetectionsView() {
                     disabled={page >= pageCount - 1}
                     className="rounded-md border border-gray-800 px-3 py-1.5 text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Next
+                    {t2('Next')}
                   </button>
                 </nav>
               )}
@@ -718,10 +774,12 @@ export function DetectionsView() {
           {/* Footer / errors */}
           {error && !useFallback && (
             <ErrorState
-              title="Couldn't load detection rules"
+              title={t2("Couldn't load detection rules")}
               // The guard is `!useFallback`, so the demo set was *not* shown.
               // The copy claimed a substitution its own condition rules out.
-              description="The detection service didn't respond. Nothing is shown in its place."
+              description={t2(
+                "The detection service didn't respond. Nothing is shown in its place.",
+              )}
               error={error}
               onRetry={() => mutate()}
             />
@@ -751,6 +809,7 @@ interface RuleCardProps {
 }
 
 function RuleCard({ rule, selected, onSelect, onToggle }: RuleCardProps) {
+  const t2 = useT2();
   return (
     <div
       className={clsx(
@@ -767,7 +826,7 @@ function RuleCard({ rule, selected, onSelect, onToggle }: RuleCardProps) {
             type="checkbox"
             checked={selected}
             onChange={onSelect}
-            aria-label={`Select rule ${rule.name}`}
+            aria-label={t2('Select rule {name}', { name: rule.name })}
             className="relative z-10 h-3.5 w-3.5 cursor-pointer rounded border-gray-700 bg-gray-950 accent-blue-500"
           />
           <span
@@ -797,7 +856,7 @@ function RuleCard({ rule, selected, onSelect, onToggle }: RuleCardProps) {
                 LANG_BADGE[rule.language],
               )}
             >
-              {LANG_LABEL[rule.language]}
+              {rule.language === 'aisoc-match' ? t2('Engine') : LANG_LABEL[rule.language]}
             </span>
             {rule.severity && (
               <span
@@ -806,15 +865,17 @@ function RuleCard({ rule, selected, onSelect, onToggle }: RuleCardProps) {
                   SEVERITY_BADGE[rule.severity] ?? 'bg-gray-800 text-gray-300',
                 )}
               >
-                {rule.severity}
+                {t2(SEVERITY_LABEL[rule.severity] ?? rule.severity)}
               </span>
             )}
             {rule.isBuiltin && (
               <span
-                title="Loaded and evaluated by the detection engine. Disabling it here stops the engine firing it for this tenant."
+                title={t2(
+                  'Loaded and evaluated by the detection engine. Disabling it here stops the engine firing it for this tenant.',
+                )}
                 className="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-sky-300 ring-1 ring-sky-500/30"
               >
-                Built-in
+                {t2('Built-in')}
               </span>
             )}
           </div>
@@ -858,8 +919,13 @@ function RuleCard({ rule, selected, onSelect, onToggle }: RuleCardProps) {
         <div className="flex flex-col items-end gap-2">
           <div className="text-right text-xs text-gray-500">
             {rule.exceptionHits != null && (
-              <div className="text-sky-300" title="Live rule matches suppressed by currently saved exceptions">
-                {rule.exceptionHits.toLocaleString()} suppressed by exceptions
+              <div
+                className="text-sky-300"
+                title={t2('Live rule matches suppressed by currently saved exceptions')}
+              >
+                {t2('{count} suppressed by exceptions', {
+                  count: rule.exceptionHits.toLocaleString(),
+                })}
               </div>
             )}
             {!rule.isBuiltin && (
@@ -867,15 +933,21 @@ function RuleCard({ rule, selected, onSelect, onToggle }: RuleCardProps) {
                 <span className="font-mono text-gray-300">
                   {rule.hitCount ?? 0}
                 </span>{' '}
-                hits
+                {t2('hits')}
               </div>
             )}
             <div className="mt-0.5" suppressHydrationWarning>
               {rule.lastTriggeredAt
-                ? `last fired ${formatDistanceToNow(new Date(rule.lastTriggeredAt), { addSuffix: true })}`
+                ? t2('last fired {when}', {
+                    when: formatDistanceToNow(new Date(rule.lastTriggeredAt), {
+                      addSuffix: true,
+                    }),
+                  })
                 : rule.isBuiltin
-                  ? rule.exceptionHits == null ? 'hits not counted here' : null
-                  : 'no recent hits'}
+                  ? rule.exceptionHits == null
+                    ? t2('hits not counted here')
+                    : null
+                  : t2('no recent hits')}
             </div>
           </div>
           <Toggle enabled={rule.enabled} onChange={onToggle} />
@@ -891,13 +963,14 @@ interface ToggleProps {
 }
 
 function Toggle({ enabled, onChange }: ToggleProps) {
+  const t2 = useT2();
   return (
     <button
       type="button"
       onClick={onChange}
       role="switch"
       aria-checked={enabled}
-      aria-label={enabled ? 'Disable rule' : 'Enable rule'}
+      aria-label={enabled ? t2('Disable rule') : t2('Enable rule')}
       className={clsx(
         'relative z-10 inline-flex h-5 w-9 items-center rounded-full transition-colors',
         enabled ? 'bg-emerald-500/70' : 'bg-gray-700',
