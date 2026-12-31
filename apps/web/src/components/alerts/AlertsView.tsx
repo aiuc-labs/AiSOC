@@ -27,6 +27,7 @@ import { EmptyState, EmptyStateIcons } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SavedViewsBar } from '@/components/saved-views/SavedViewsBar';
 import { useLocale } from '@/components/i18n/LocaleProvider';
+import { useT2 } from '@/components/i18n/useT2';
 import { QuickCreateModal } from '@/components/shared/QuickCreateModal';
 import toast from 'react-hot-toast';
 import { demoFallback } from '@/lib/demoFallback';
@@ -50,19 +51,19 @@ type ViewMode = 'entities' | 'alerts';
 // ─── Config ───────────────────────────────────────────────────────────────────
 
 const SEVERITY_CONFIG = {
-  critical: { label: 'Critical', dot: 'bg-red-500', text: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' },
-  high: { label: 'High', dot: 'bg-orange-500', text: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/20' },
-  medium: { label: 'Medium', dot: 'bg-yellow-500', text: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
-  low: { label: 'Low', dot: 'bg-blue-500', text: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20' },
-  info: { label: 'Info', dot: 'bg-gray-500', text: 'text-gray-400', bg: 'bg-gray-500/10 border-gray-500/20' },
+  critical: { dot: 'bg-red-500', text: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' },
+  high: { dot: 'bg-orange-500', text: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/20' },
+  medium: { dot: 'bg-yellow-500', text: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
+  low: { dot: 'bg-blue-500', text: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20' },
+  info: { dot: 'bg-gray-500', text: 'text-gray-400', bg: 'bg-gray-500/10 border-gray-500/20' },
 };
 
 const STATUS_CONFIG = {
-  new: { label: 'New', color: 'text-purple-400 bg-purple-500/10 border-purple-500/20' },
-  triaged: { label: 'Triaged', color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20' },
-  investigating: { label: 'Investigating', color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
-  resolved: { label: 'Resolved', color: 'text-green-400 bg-green-500/10 border-green-500/20' },
-  false_positive: { label: 'False Positive', color: 'text-gray-400 bg-gray-500/10 border-gray-500/20' },
+  new: { color: 'text-purple-400 bg-purple-500/10 border-purple-500/20' },
+  triaged: { color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20' },
+  investigating: { color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
+  resolved: { color: 'text-green-400 bg-green-500/10 border-green-500/20' },
+  false_positive: { color: 'text-gray-400 bg-gray-500/10 border-gray-500/20' },
 };
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
@@ -138,20 +139,22 @@ function demoFacets(rows: Alert[]): AlertFacets {
 // Wave 1 — Detection confidence chip rendered inline in the alert grid so an
 // analyst can spot low-confidence alerts at a glance without clicking through.
 // Click-through still goes to AlertDetailView for the full evidence chain.
-const CONFIDENCE_ROW_CONFIG: Record<ConfidenceLabel, { label: string; cls: string }> = {
-  high: { label: 'HIGH', cls: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
-  medium: { label: 'MED', cls: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
-  low: { label: 'LOW', cls: 'text-gray-400 bg-gray-500/10 border-gray-500/20' },
+const CONFIDENCE_ROW_CONFIG: Record<ConfidenceLabel, { cls: string }> = {
+  high: { cls: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+  medium: { cls: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
+  low: { cls: 'text-gray-400 bg-gray-500/10 border-gray-500/20' },
 };
 
 function ConfidencePill({ label }: { label: ConfidenceLabel }) {
+  const t2 = useT2();
   const cfg = CONFIDENCE_ROW_CONFIG[label];
+  const tag = confidenceTag(label, t2);
   return (
     <span
       className={clsx('text-[10px] font-mono font-medium px-1.5 py-0.5 rounded border shrink-0', cfg.cls)}
-      title={`Detection confidence: ${cfg.label}`}
+      title={t2('Detection confidence: {label}', { label: tag })}
     >
-      {cfg.label}
+      {tag}
     </span>
   );
 }
@@ -184,6 +187,44 @@ function severityLabel(severity: string, t: (key: string) => string): string | n
       return t('severity.info');
     default:
       return null;
+  }
+}
+
+/**
+ * The translated name of an alert status, or `null` for a value the console's
+ * five quick statuses do not name.
+ *
+ * Same shape, and for the same reason, as {@link severityLabel}: the status
+ * arrives from the API as `string`, so a switch over the literal keys keeps an
+ * unknown status from rendering a lookup key on screen. The full-catalogue
+ * entries these read are the component's own English words.
+ */
+function statusLabel(status: string, t2: (s: string) => string): string | null {
+  switch (status) {
+    case 'new':
+      return t2('New');
+    case 'triaged':
+      return t2('Triaged');
+    case 'investigating':
+      return t2('Investigating');
+    case 'resolved':
+      return t2('Resolved');
+    case 'false_positive':
+      return t2('False Positive');
+    default:
+      return null;
+  }
+}
+
+/** The three-tier confidence chip's text: a letter-grade tag, never a lookup key. */
+function confidenceTag(label: ConfidenceLabel, t2: (s: string) => string): string {
+  switch (label) {
+    case 'high':
+      return t2('HIGH');
+    case 'medium':
+      return t2('MED');
+    default:
+      return t2('LOW');
   }
 }
 
@@ -236,17 +277,18 @@ function SeverityBadge({ severity }: { severity: string }) {
   const cfg = SEVERITY_CONFIG[severity as keyof typeof SEVERITY_CONFIG] || SEVERITY_CONFIG.info;
   return (
     <span className={clsx('text-xs px-2 py-0.5 rounded border', cfg.text, cfg.bg)}>
-      {severityLabel(severity, t) ?? cfg.label}
+      {severityLabel(severity, t) ?? severity}
     </span>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const t2 = useT2();
   const cfg = STATUS_CONFIG[status as keyof typeof STATUS_CONFIG];
   // The operations disposition breakdown includes worker/vendor statuses not
   // represented by the quick-filter buttons. Never label these as "New":
   // the actual server status is what the operator clicked to inspect.
-  const label = cfg?.label ?? status.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+  const label = statusLabel(status, t2) ?? status.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
   return (
     <span className={clsx(
       'text-xs px-2 py-0.5 rounded border',
@@ -272,6 +314,8 @@ function FiltersBar({
 }) {
   const severities = ['all', 'critical', 'high', 'medium', 'low', 'info'] as const;
   const statuses = ['all', 'new', 'investigating', 'triaged', 'resolved', 'false_positive'] as const;
+  const { t } = useLocale();
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR(
     'alert-connector-types',
     alertsApi.connectorTypes,
@@ -294,7 +338,7 @@ function FiltersBar({
                 : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800/60'
             )}
           >
-            {s === 'all' ? 'All severities' : SEVERITY_CONFIG[s].label}
+            {s === 'all' ? t2('All severities') : severityLabel(s, t) ?? s}
           </button>
         ))}
       </div>
@@ -311,19 +355,19 @@ function FiltersBar({
                 : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800/60'
             )}
           >
-            {s === 'all' ? 'All statuses' : STATUS_CONFIG[s].label}
+            {s === 'all' ? t2('All statuses') : statusLabel(s, t2) ?? s}
           </button>
         ))}
       </div>
       <label className="inline-flex items-center gap-2 text-xs text-gray-400">
-        Connector
+        {t2('Connector')}
         <select
           value={selectedConnector ?? ''}
           onChange={(event) => onChange({ ...filters, connectorType: event.target.value || undefined, page: 1 })}
           disabled={!selectedConnector && connectorTypes.length === 0}
           className="max-w-52 rounded-lg border border-gray-700 bg-gray-950 px-3 py-1.5 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
         >
-          <option value="">All connectors</option>
+          <option value="">{t2('All connectors')}</option>
           {selectedConnector && !connectorTypes.includes(selectedConnector) && (
             <option value={selectedConnector}>{selectedConnector}</option>
           )}
@@ -332,40 +376,40 @@ function FiltersBar({
       </label>
       {connectorTypes.length === 0 && (
         <span className="text-xs text-gray-500" role="status">
-          {isLoading ? 'Loading connectors…' : error ? 'Could not load connectors.' : 'No connectors on alerts yet.'}
+          {isLoading ? t2('Loading connectors…') : error ? t2('Could not load connectors.') : t2('No connectors on alerts yet.')}
         </span>
       )}
       {filters.unresolvedOnly && (
         <button
           type="button"
-          aria-label="Remove unresolved-only filter"
+          aria-label={t2('Remove unresolved-only filter')}
           onClick={() => onChange({ ...filters, unresolvedOnly: undefined, page: 1 })}
           className="rounded border border-blue-500/30 bg-blue-500/10 px-2 py-1 text-xs text-blue-300 hover:bg-blue-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
         >
-          Unresolved only ×
+          {t2('Unresolved only ×')}
         </button>
       )}
       {filters.createdWithinHours && (
         <button
           type="button"
-          aria-label="Remove created-within-hours filter"
+          aria-label={t2('Remove created-within-hours filter')}
           onClick={() => onChange({ ...filters, createdWithinHours: undefined, page: 1 })}
           className="rounded border border-blue-500/30 bg-blue-500/10 px-2 py-1 text-xs text-blue-300 hover:bg-blue-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
         >
-          Created in last {filters.createdWithinHours}h ×
+          {t2('Created in last {hours}h ×', { hours: filters.createdWithinHours })}
         </button>
       )}
       {filters.status && !statuses.includes(filters.status as typeof statuses[number]) && (
         <button
           type="button"
-          aria-label="Remove status filter"
+          aria-label={t2('Remove status filter')}
           onClick={() => onChange({ ...filters, status: undefined, page: 1 })}
           className="rounded border border-gray-600/60 px-2 py-1 text-xs text-gray-300 hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
         >
-          Status: {filters.status.replace(/_/g, ' ')} ×
+          {t2('Status: {status} ×', { status: filters.status.replace(/_/g, ' ') })}
         </button>
       )}
-      <span className="ml-auto text-xs text-gray-600">{total} total</span>
+      <span className="ml-auto text-xs text-gray-600">{t2('{count} total', { count: total })}</span>
       <EntityAlertFilter
         key={JSON.stringify([filters.entityType, filters.entityValue, entityFormRevision])}
         filters={filters}
@@ -407,6 +451,7 @@ export function AlertRow({
   justChanged: boolean;
 }) {
   const { t } = useLocale();
+  const t2 = useT2();
   const variants = useConsoleVariants(rowEnter);
   const settled = useListEntranceSettled();
   return (
@@ -441,7 +486,7 @@ export function AlertRow({
       <input
         type="checkbox"
         checked={checked}
-        aria-label={`Select ${alert.title}`}
+        aria-label={t2('Select {title}', { title: alert.title })}
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => {
           e.stopPropagation();
@@ -539,6 +584,7 @@ export function AlertsView({
   const [filtersChangedLocally, setFiltersChangedLocally] = useState(false);
   const autoApplyDefault = !filtersChangedLocally && (drilldown?.viewMode ?? initialViewMode) !== 'alerts';
   const { t } = useLocale();
+  const t2 = useT2();
 
   // Palette-driven tab flips (UI program Phase 1): the command palette's
   // "On this page" group dispatches this event; it has exactly the same
@@ -627,14 +673,14 @@ export function AlertsView({
           <h1 className="text-xl font-semibold text-gray-100">{t('alerts.title')}</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             {viewMode === 'entities'
-              ? 'Risk-Based Alerting · entity-centric triage queue'
-              : 'Real-time security event monitoring and triage'}
+              ? t2('Risk-Based Alerting · entity-centric triage queue')
+              : t2('Real-time security event monitoring and triage')}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <div
             role="tablist"
-            aria-label="View mode"
+            aria-label={t2('View mode')}
             className="inline-flex items-center bg-gray-900/60 border border-gray-800/60 rounded-lg p-0.5"
           >
             <button
@@ -649,7 +695,7 @@ export function AlertsView({
                   : 'text-gray-400 hover:text-gray-200',
               )}
             >
-              Entities
+              {t2('Entities')}
             </button>
             <button
               type="button"
@@ -663,7 +709,7 @@ export function AlertsView({
                   : 'text-gray-400 hover:text-gray-200',
               )}
             >
-              Alerts
+              {t2('Alerts')}
             </button>
           </div>
           <div className="flex items-center gap-2">
@@ -672,18 +718,18 @@ export function AlertsView({
               onClick={() => setCreatingAlert(true)}
               className="bg-blue-600 hover:bg-blue-500 text-white text-sm px-4 py-2 rounded-lg"
             >
-              + Create Alert
+              {t2('+ Create Alert')}
             </button>
             <QuickCreateModal
               open={creatingAlert}
-              heading="Raise an alert"
-              submitLabel="Create alert"
+              heading={t2('Raise an alert')}
+              submitLabel={t2('Create alert')}
               allowInfo
-              descriptionPlaceholder="Who reported it, what they saw, and when"
+              descriptionPlaceholder={t2('Who reported it, what they saw, and when')}
               onClose={() => setCreatingAlert(false)}
               onSubmit={async ({ title, description, severity }) => {
                 await alertsApi.createManual({ title, description, severity });
-                toast.success("Alert created");
+                toast.success(t2('Alert created'));
                 setCreatingAlert(false);
                 void mutate((key) => Array.isArray(key) && key[0] === "alerts");
               }}
@@ -770,6 +816,8 @@ function AlertsTable({
   const [defaultLoaded, setDefaultLoaded] = useState(false);
   const [entityDraftEdited, setEntityDraftEdited] = useState(false);
   const [entityFormRevision, setEntityFormRevision] = useState(0);
+  const { t } = useLocale();
+  const t2 = useT2();
   const { mutate } = useSWRConfig();
 
   const toggleChecked = useCallback((id: string) => {
@@ -784,16 +832,16 @@ function AlertsTable({
   return (
     <div className="space-y-4">
       {/* Stats strip (full width) */}
-      <div className="grid grid-cols-4 gap-3" role="group" aria-label="Alert counts">
+      <div className="grid grid-cols-4 gap-3" role="group" aria-label={t2('Alert counts')}>
         {[
-          { label: 'Total', value: total, color: 'text-gray-200' },
+          { label: t2('Total'), value: total, color: 'text-gray-200' },
           // A key the server omitted from the map means it counted and found
           // none, so `?? 0` is a real zero. No facets at all means nobody
           // counted, and the em-dash says so rather than publishing the
           // page-derived figure that was the original defect.
-          { label: 'Critical', value: facets ? (facets.bySeverity.critical ?? 0) : '—', color: 'text-red-400' },
-          { label: 'High', value: facets ? (facets.bySeverity.high ?? 0) : '—', color: 'text-orange-400' },
-          { label: 'Unresolved', value: facets ? facets.unresolved : '—', color: 'text-purple-400' },
+          { label: t('severity.critical'), value: facets ? (facets.bySeverity.critical ?? 0) : '—', color: 'text-red-400' },
+          { label: t('severity.high'), value: facets ? (facets.bySeverity.high ?? 0) : '—', color: 'text-orange-400' },
+          { label: t2('Unresolved'), value: facets ? facets.unresolved : '—', color: 'text-purple-400' },
         ].map((stat) => (
           <div key={stat.label} className="bg-gray-900/60 border border-gray-800/60 rounded-xl px-4 py-3">
             <p className="text-xs text-gray-500">{stat.label}</p>
@@ -926,6 +974,7 @@ function AlertsTableGrid({
   onSetChecked: (next: Set<string>) => void;
 }) {
   const { t } = useLocale();
+  const t2 = useT2();
   const appRouter = useContext(AppRouterContext);
   const pageIds = alerts.map((a) => a.id);
   const allOnPageChecked = pageIds.length > 0 && pageIds.every((id) => checkedIds.has(id));
@@ -1025,7 +1074,9 @@ function AlertsTableGrid({
     <div
       className="bg-gray-900/60 border border-gray-800/60 rounded-xl overflow-hidden focus-visible:ring-2 focus-visible:ring-blue-500/60 outline-none"
       role="group"
-      aria-label="Alert queue. Press J or K to move the selection, Enter to open the selected alert, Escape to close the rail."
+      aria-label={t2(
+        'Alert queue. Press J or K to move the selection, Enter to open the selected alert, Escape to close the rail.',
+      )}
       tabIndex={0}
       onKeyDown={onQueueKeyDown}
     >
@@ -1037,7 +1088,7 @@ function AlertsTableGrid({
         */}
         <input
           type="checkbox"
-          aria-label="Select all alerts on this page"
+          aria-label={t2('Select all alerts on this page')}
           checked={allOnPageChecked}
           disabled={pageIds.length === 0}
           onChange={(e) => {
@@ -1048,14 +1099,14 @@ function AlertsTableGrid({
           }}
           className="accent-blue-500"
         />
-        <span className="text-xs text-gray-500 flex-1">ALERT</span>
+        <span className="text-xs text-gray-500 flex-1">{t2('ALERT')}</span>
         {/* `uppercase` keeps the column heading looking like a column
             heading now that the text comes from the catalogue in sentence
             case — and it is what makes the Arabic render correctly too,
             since a hardcoded ALL-CAPS English string could not. */}
         <span className="text-xs uppercase text-gray-500 w-20">{t('alerts.severity')}</span>
         <span className="text-xs uppercase text-gray-500 w-24">{t('alerts.status')}</span>
-        <span className="text-xs text-gray-500 w-24 text-end">TIME</span>
+        <span className="text-xs text-gray-500 w-24 text-end">{t2('TIME')}</span>
       </div>
 
       {isLoading ? (
@@ -1088,18 +1139,18 @@ function AlertsTableGrid({
           {filters.severity || filters.status || filters.connectorType || filters.unresolvedOnly || filters.createdWithinHours || filters.entityValue ? (
             <EmptyState
               icon={EmptyStateIcons.search}
-              title="No alerts match these filters"
+              title={t2('No alerts match these filters')}
               description={filters.connectorType
-                ? 'Try another connector or clear the filters to widen the search.'
+                ? t2('Try another connector or clear the filters to widen the search.')
                 : filters.entityValue
-                  ? 'Try another entity value or clear the filters to widen the search.'
-                  : 'Try clearing the severity, status, unresolved-only, or creation-time filters to widen the search.'}
+                  ? t2('Try another entity value or clear the filters to widen the search.')
+                  : t2('Try clearing the severity, status, unresolved-only, or creation-time filters to widen the search.')}
               action={
                 <button
                   onClick={() => onFilterChange({ page: 1, pageSize: filters.pageSize ?? 25, sort: filters.sort })}
                   className="text-xs px-3 py-1.5 rounded-md border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 transition-colors"
                 >
-                  Clear filters
+                  {t2('Clear filters')}
                 </button>
               }
             />
@@ -1179,6 +1230,7 @@ function AlertsPagination({
   onFilterChange: (f: AlertFilters) => void;
 }) {
   const { t } = useLocale();
+  const t2 = useT2();
   // One key for the plural and one for the singular, chosen here. The
   // catalogue is a lookup, not an ICU plural engine — two keys covers the
   // two forms English and Arabic both need for this sentence, and a
@@ -1187,16 +1239,16 @@ function AlertsPagination({
   const count = total === 1 ? t('alerts.countOne') : t('alerts.count', { count: total });
   return (
     <div className="flex items-center justify-between text-xs text-gray-500">
-      <span>Showing {alerts.length} of {count}</span>
+      <span>{t2('Showing {shown} of {total}', { shown: alerts.length, total: count })}</span>
       <div className="flex items-center gap-1">
         <select
-          aria-label="Page size"
+          aria-label={t2('Page size')}
           value={filters.pageSize || 25}
           onChange={(e) => onFilterChange({ ...filters, pageSize: Number(e.target.value), page: 1 })}
           className="bg-gray-800 text-gray-200 rounded px-1.5 py-1 border border-gray-700"
         >
           {[25, 50, 100, 200].map((n) => (
-            <option key={n} value={n}>{n}/page</option>
+            <option key={n} value={n}>{t2('{count}/page', { count: n })}</option>
           ))}
         </select>
         <button
@@ -1204,15 +1256,15 @@ function AlertsPagination({
           disabled={(filters.page || 1) <= 1}
           className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          Prev
+          {t2('Prev')}
         </button>
-        <span className="px-2">Page {filters.page || 1}</span>
+        <span className="px-2">{t2('Page {page}', { page: filters.page || 1 })}</span>
         <button
           onClick={() => onFilterChange({ ...filters, page: (filters.page || 1) + 1 })}
           disabled={alerts.length < (filters.pageSize || 25)}
           className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          Next
+          {t2('Next')}
         </button>
       </div>
     </div>

@@ -2025,7 +2025,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Export failed` | 导出失败 | §1.4 错误句 | `apps/web/src/components/cases/InvestigationLedger.tsx:285` |
 | `Couldn't load explanation: {reason}` | 无法加载解读：{reason} | §1.4 错误句（无法加载X）；explanation=解读（§5 P-16） | `apps/web/src/components/cases/InvestigationLedger.tsx:780` |
 
-### 3.4 alerts（27 条）
+### 3.4 alerts（129 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -2069,6 +2069,128 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Unresolved` | 未解决 | 官方 `mssp.openAlertsTitle` = 「未处理告警」的邻近概念；本页指 status 不是 resolved/closed | `apps/web/src/components/alerts/AlertsView.tsx:796` |
 | `No alerts match these filters` | 没有告警符合这些筛选条件 | 官方 `mssp.noMatch` 句式 | `apps/web/src/components/alerts/AlertsView.tsx:1091` |
 
+#### 3.4a 批次 B4a：告警队列、批量研判条、实体筛选与升级案件弹窗（102 条，2026-12-31）
+
+本批整文件接线 `components/alerts/` 下五个文件：`AlertsView.tsx`（44 条）、`CreateCaseModal.tsx`（21 条）、`BulkTriageBar.tsx`（15 条）、`AttackStory.tsx`（13 条）、`EntityAlertFilter.tsx`（9 条），合计登记 102 条。
+
+事实链：扫描器下限 **71** → 实测接线 **123 键**（1.73×，与 B3b 的 1.7× 同量级）→ 其中 **21 条沿用既有词条**、**本批新增 102 条**。扫描器少算的部分是多行 JSX 文本节点、`${...}` 模板串里的散文和对象映射里的 label，逐行核对源码后按「界面上人类要读的字符串」清点（明细见批次卡 §1）。
+
+§3.4 标题计数沿用 §3.3a 起的「批次累计新增」记账法：27 + 102 = **129**。该口径按批次计数、不与首轮表的预留行去重；表内实际数据行是 39 + 102 = 141 行，首轮表标题（27）与它的 39 行之间的 12 行差额在本单之前就存在，本单未改动它。
+
+口径要点（与下文各行一一对应）：
+
+- **表外词先补表**：本批遇到的 13 个词根全部先在 §5 P-18 定版（`leave as is`=保持不变、`no change`=无变更、`Progression`=攻击进展、`Evidence`=证据、`Page size`=每页条数、`Page {page}`=第 {page} 页、`Prev`=上一页、`Total`=总计、`View mode`=视图模式、`Raise an alert`=上报告警、`Risk-Based Alerting`=基于风险的告警、`Showing {shown} of {total}`、`detection’s` 的所有格处理），再据此校准 TSV。
+- **状态枚举仍未翻译，属于设计如此**：`BulkTriageBar.tsx:35` 的 `STATUSES`、`:36` 的 `SEVERITIES` 在 `<option>` 里原样渲染（§6.4 字段值口径），中文词已在 §5 P-19 定版但不登记词条；同一处的 `dismissed` 取「已忽略」，与检测目录侧 `Dismissed`=已移除 分属两个面。
+- **官方 `severity.*` 优先**：`CreateCaseModal` 的四个严重级别选项与 `AlertsView` 的统计卡/筛选按钮直接走官方 key（`t('severity.critical')` 等），因此本批少了 4 条本该新增的 `Critical`/`High`/`Medium`/`Low` 词条（批次卡 D1/D3）。`SEVERITY_CONFIG`/`STATUS_CONFIG`/`CONFIDENCE_ROW_CONFIG` 三张表的 `label` 字段改成了显式 switch（D2/D5），未知 severity 的回退从写死的 `Critical` 改为显示原值。
+- **占位符句子 19 条**：逐条核对过调用处的实参类型。其中 `Showing {shown} of {total}` 的 `{total}` 不是裸数字，而是 `t('alerts.count')` 的结果串（`{count} 条告警`），所以中文写成「显示 {shown} 条，共 {total}」——若照常规补一个「条」会渲染成「共 42 条告警 条」。
+- **未翻译的字段值**（§6.4）：`Status: {status} ×` 的 `{status}`、`Detection confidence: {label}` 的 `{label}`、`Updated {count} alert ({summary}).` 的 `{summary}`（`set_status=open` 这类 `k=v` 串）在中文页仍是英文原值。这是后端字段口径，本批不为它编译名。
+- **禁区未包**（§6 逐条）：`CrowdStrike`/`Splunk`/`AWS Security Hub`/`Okta`/`Microsoft Sentinel`（§6.8 厂商名）、`MOCK_ALERTS` 的 10 条演示标题与说明（§6.9）、`{techniqueId}`/`{stage.label}`（§6.2 MITRE 编号与战术名）、`/100`（§6.10）、`{action.action}`/`{action.rationale}`/`{action.risk}`（§6.11 后端原文）、`ALERT_ENTITY_LABELS` 的 User/Host/IP/Domain（实体类型映射在 `@/lib/alertEntityFilter`，不在本批五个文件内）。
+- **收尾时按 §1.2/§1.4 改写了 9 行 TSV**（只改中文、不动英文 key，逐条留痕）：`Loading cases…`/`Loading connectors…` 由「加载X中…」改为「正在加载X…」（§1.4 句式，`zhFull.ts` 里 15 条 `Loading …` 全是这个句式）；`No open cases yet — …`/`No connectors on alerts yet.` 由「还没有…」改为「尚无…」（§1.4 空态模板，`zhFull.ts` 无「还没有」写法）；两处 `「仅未解决」` 改为 `“仅未解决”`（§1.2.7 界面引号用全角 “”）；三处「试试…」改为「可尝试…」（§3.2 既有句式 `Try clearing filters or widening the search.`=可尝试清除筛选或放宽搜索条件）；`Showing {shown} of {total}` 去掉尾部多余量词（见上条）。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `All types` | 全部类型 | all=全部（§3.4 `All severities`=全部严重级别）；types=类型 | `apps/web/src/components/alerts/EntityAlertFilter.tsx:63` |
+| `Apply entity filter` | 应用实体筛选 | entity=实体（§3.4）、filter by=按…筛选；apply=应用（§3.6 动词面） | `apps/web/src/components/alerts/EntityAlertFilter.tsx:92` |
+| `Choose a type and enter at least two characters for suggestions from recent alerts. The applied value matches exactly, including letter case. All types searches across entity kinds.` | 选择类型并输入至少两个字符，即可从近期告警中获得建议。应用后的取值精确匹配，区分字母大小写。全部类型会在各类实体中检索。 | alert=告警、entity=实体（§3.4）；exactly=精确匹配；句式照 §1.4 说明句（先动作再效果） | `apps/web/src/components/alerts/EntityAlertFilter.tsx:96` |
+| `Entity` | 实体 | §3.4 既有行 `Entities`=实体；单数形态同词根 | `apps/web/src/components/alerts/EntityAlertFilter.tsx:107` |
+| `Entity type` | 实体类型 | §3.4 既有行 `Entity type`=实体类型 | `apps/web/src/components/alerts/EntityAlertFilter.tsx:56` |
+| `Entity value` | 实体取值 | 与 §3.4 `Entity type`=实体类型 成对；value 取「取值」而不是「值」（同屏与 type 分开读） | `apps/web/src/components/alerts/EntityAlertFilter.tsx:70` |
+| `Filter alerts by entity` | 按实体筛选告警 | alert=告警（§2）；filter by=按…筛选 | `apps/web/src/components/alerts/EntityAlertFilter.tsx:41` |
+| `Hostname, username, IP, domain, asset, or URL` | 主机名、用户名、IP、域名、资产或 URL | `IP`/`URL` 保留原文（§1.2.1）；并列项用顿号，问号不回填 | `apps/web/src/components/alerts/EntityAlertFilter.tsx:79` |
+| `Remove entity filter` | 移除实体筛选 | 与 §3.4 `Remove status filter`=移除状态筛选 同构；entity=实体 | `apps/web/src/components/alerts/EntityAlertFilter.tsx:102` |
+| `Apply` | 应用 | 按钮动词，与 `Apply to all {count}`=应用到全部 同词根 | `apps/web/src/components/alerts/BulkTriageBar.tsx:176` |
+| `Apply to all {count}` | 应用到全部 {count} 条 | apply=应用、all=全部；告警量词「条」（§2） | `apps/web/src/components/alerts/BulkTriageBar.tsx:223` |
+| `Bulk triage` | 批量研判 | §3.4 既有行 `Bulk triage`=批量研判（官方 untriaged=未研判） | `apps/web/src/components/alerts/BulkTriageBar.tsx:113` |
+| `Set severity` | 设置严重级别 | §3.4 既有行 `Set severity`=设置严重级别 | `apps/web/src/components/alerts/BulkTriageBar.tsx:140` |
+| `Set status` | 设置状态 | §3.4 既有行 `Set status`=设置状态 | `apps/web/src/components/alerts/BulkTriageBar.tsx:123` |
+| `The bulk triage request failed.` | 批量研判请求失败。 | §3.4 `Bulk triage`=批量研判；request failed=请求失败（同 `zhFull.ts` 的 `Request failed.`=请求失败。） | `apps/web/src/components/alerts/BulkTriageBar.tsx:98` |
+| `To close in bulk, use the noise sweep — it snapshots every row first.` | 如需批量关闭，请使用清扫——它会先为每一行做快照。 | §5 P-15 噪声侧 sweep=清扫；snapshot=快照；§1.2.9 破折号写「——」 | `apps/web/src/components/alerts/BulkTriageBar.tsx:194` |
+| `Unassign` | 取消分配 | §3.6 既有行 `Unassign`=取消分配 | `apps/web/src/components/alerts/BulkTriageBar.tsx:157` |
+| `Updated {count} alert ({summary}).` | 已更新 {count} 条告警（{summary}）。 | 单复数两个 key、一条中文（§1.3）；`{summary}` 是 `k=v` 摘要串（§6.4 字段值，不译）；括号取全角 | `apps/web/src/components/alerts/BulkTriageBar.tsx:202` |
+| `Updated {count} alerts ({summary}).` | 已更新 {count} 条告警（{summary}）。 | 上条的复数双生；中文同串 | `apps/web/src/components/alerts/BulkTriageBar.tsx:203` |
+| `leave as is` | 保持不变 | §5 P-18 `leave as is`=保持不变 | `apps/web/src/components/alerts/BulkTriageBar.tsx:128` |
+| `no change` | 无变更 | §5 P-18 `no change`=无变更 | `apps/web/src/components/alerts/BulkTriageBar.tsx:82` |
+| `{count} alert match and nothing was changed.` | 匹配 {count} 条告警，未做任何变更。 | 单数形态；nothing was changed=未做任何变更（被动改主动） | `apps/web/src/components/alerts/BulkTriageBar.tsx:213` |
+| `{count} alerts match and nothing was changed.` | 匹配 {count} 条告警，未做任何变更。 | 上条的复数双生；中文同串 | `apps/web/src/components/alerts/BulkTriageBar.tsx:214` |
+| `{count} selected` | 已选 {count} 条 | selected=已选；告警量词「条」（§2） | `apps/web/src/components/alerts/BulkTriageBar.tsx:117` |
+| `A single source. Corroboration across sources is what raises confidence in a verdict, and there is none here.` | 仅有单一来源。跨来源的相互印证才能提高研判结论的置信度，而这里没有这种印证。 | corroboration=相互印证、verdict=研判结论（§5 P-02）、confidence=置信度（§3.4） | `apps/web/src/components/alerts/AttackStory.tsx:291` |
+| `Attack story` | 攻击经过 | §3.4 既有行 `Attack story`=攻击经过 | `apps/web/src/components/alerts/AttackStory.tsx:197` |
+| `Evidence` | 证据 | §5 P-18 `Evidence`=证据（§3.4 只有 `Key evidence`=关键证据） | `apps/web/src/components/alerts/AttackStory.tsx:272` |
+| `No ATT&CK tactic is mapped to this alert, so there is no progression to show. That is a gap in the detection’s metadata rather than a statement about the activity.` | 这条告警没有映射任何 ATT&CK 战术，因此没有可展示的攻击进展。这是检测元数据的缺口，而不是对活动本身的结论。 | §6.2 `ATT&CK` 原样；progression=攻击进展、detection's metadata=检测元数据（§5 P-18）；gap=缺口 | `apps/web/src/components/alerts/AttackStory.tsx:217` |
+| `No actions have been recommended for this alert.` | 这条告警没有建议任何动作。 | §3.4 `Recommended actions`=建议处置动作 的动词面；recommend 作动词取「建议」 | `apps/web/src/components/alerts/AttackStory.tsx:324` |
+| `No evidence source is attributable to this alert yet.` | 这条告警目前还无法归属到任何证据来源。 | evidence source=证据来源（§5 P-18）；attributable=可归属；空态模板「尚无／还没有」→ 本句取「无法归属」 | `apps/web/src/components/alerts/AttackStory.tsx:276` |
+| `One stage observed. This is a single-stage detection, not a chain — nothing has been inferred about what came before or after.` | 仅观察到一个阶段。这是单阶段检测，不是一条链——对之前或之后发生过什么没有任何推断。 | stage=阶段（与 §5 P-18 `Progression`=攻击进展 同区）；chain=链；infer=推断 | `apps/web/src/components/alerts/AttackStory.tsx:261` |
+| `Progression` | 攻击进展 | §5 P-18 `Progression`=攻击进展 | `apps/web/src/components/alerts/AttackStory.tsx:211` |
+| `Risk: {risk}` | 风险：{risk} | §3.4 `Risk score`=风险评分 的短形态；`{risk}` 是分数（数据，不译） | `apps/web/src/components/alerts/AttackStory.tsx:344` |
+| `Scored by fusion from corroboration and source reliability. Independent of severity, and not a probability that the verdict is correct.` | 由融合引擎根据印证程度与来源可靠性评分。与严重级别无关，也不代表研判结论正确的概率。 | fusion=融合（§3.5 `fuse`=融合）、severity=严重级别（§3.4）、verdict=研判结论（§5 P-02） | `apps/web/src/components/alerts/AttackStory.tsx:312` |
+| `Selecting an action stages it for approval. Nothing executes from this panel.` | 选中一个动作会将其暂存以待审批。此面板不会执行任何操作。 | stage 作动词=暂存；approval=审批；此面板=this panel | `apps/web/src/components/alerts/AttackStory.tsx:366` |
+| `{count} action staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.` | 已暂存 {count} 个动作。提交后会按租户的自主策略送审——此面板不会执行任何操作。 | 单数形态；autonomy policy=自主策略（§3.1 `Autonomy` 同区）；动作量词「个」 | `apps/web/src/components/alerts/AttackStory.tsx:362` |
+| `{count} actions staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.` | 已暂存 {count} 个动作。提交后会按租户的自主策略送审——此面板不会执行任何操作。 | 上条的复数双生；中文同串 | `apps/web/src/components/alerts/AttackStory.tsx:363` |
+| `(optional)` | （可选） | §3.6 `Optional`=可选；括号取全角（§1.2.8） | `apps/web/src/components/alerts/CreateCaseModal.tsx:207` |
+| `Add to case` | 添加到案件 | §2 case=案件；add=添加（§3.6） | `apps/web/src/components/alerts/CreateCaseModal.tsx:297` |
+| `Add to existing case` | 添加到现有案件 | 同上；existing=现有 | `apps/web/src/components/alerts/CreateCaseModal.tsx:184` |
+| `Alert added to {number}` | 告警已添加到 {number} | §2 alert=告警；`{number}` 是案件编号（数据） | `apps/web/src/components/alerts/CreateCaseModal.tsx:84` |
+| `Case title must be at least 3 characters.` | 案件标题至少需要 3 个字符。 | case=案件、title=标题；字符数照原文 3 | `apps/web/src/components/alerts/CreateCaseModal.tsx:95` |
+| `Could not create the case. Please try again.` | 无法创建案件，请重试。 | §1.4 错误句（无法X）；please try again=请重试（§3.6 `Retry`=重试） | `apps/web/src/components/alerts/CreateCaseModal.tsx:112` |
+| `Could not link the alert. Please try again.` | 无法关联该告警，请重试。 | 同上；link=关联 | `apps/web/src/components/alerts/CreateCaseModal.tsx:129` |
+| `Could not load open cases.` | 无法加载未结案件。 | §1.4 无法加载X；§2 open cases=未结案件 | `apps/web/src/components/alerts/CreateCaseModal.tsx:258` |
+| `Create new case` | 新建案件 | §3.3 `New case`=新建案件 | `apps/web/src/components/alerts/CreateCaseModal.tsx:174` |
+| `Create or update case from alert` | 由告警创建或更新案件 | case=案件、alert=告警；from=由 | `apps/web/src/components/alerts/CreateCaseModal.tsx:140` |
+| `Created {number} from alert` | 已由告警创建 {number} | toast 成就句；`{number}` 是案件编号（数据）；中文倒装为「已由告警创建」 | `apps/web/src/components/alerts/CreateCaseModal.tsx:83` |
+| `Loading cases…` | 正在加载案件… | §1.4 `Loading X…`=正在加载X…（`zhFull.ts` 里 15 条 `Loading …` 全是这个句式） | `apps/web/src/components/alerts/CreateCaseModal.tsx:248` |
+| `No open cases yet — create a new one instead.` | 尚无未结案件——请改为新建一个。 | §1.4 空态模板「尚无X」；§1.2.9 破折号「——」；instead=请改为（不写语气词） | `apps/web/src/components/alerts/CreateCaseModal.tsx:271` |
+| `No selectable open cases were returned.` | 没有返回可选的未结案件。 | §1.4 空态；selectable=可选；被动改主动 | `apps/web/src/components/alerts/CreateCaseModal.tsx:272` |
+| `Open case` | 未结案件 | §2 的 ctx 条目（`Open` 加 case 语境）=未结；此处是分区标题，取「未结案件」 | `apps/web/src/components/alerts/CreateCaseModal.tsx:238` |
+| `Pick a case to add this alert to.` | 请选择一个要添加此告警的案件。 | 祈使句取「请选择」（§1.4 说明句语气）；case=案件 | `apps/web/src/components/alerts/CreateCaseModal.tsx:121` |
+| `Promote alert to case` | 将告警提升为案件 | §3.2 `Promoted`=已提升；promote=提升 | `apps/web/src/components/alerts/CreateCaseModal.tsx:149` |
+| `Select a case…` | 选择案件… | select=选择；省略号原样（§1.2.8） | `apps/web/src/components/alerts/CreateCaseModal.tsx:248` |
+| `Short case title` | 简短的案件标题 | case title=案件标题；short=简短 | `apps/web/src/components/alerts/CreateCaseModal.tsx:202` |
+| `Title` | 标题 | 列头单词，直译兜底（§1.2.5 按钮/列头 ≤4 字） | `apps/web/src/components/alerts/CreateCaseModal.tsx:194` |
+| `Why is this alert being promoted?` | 为什么提升这条告警？ | §3.2 promote=提升；问句口语直译，与 §3.4 `Why this score`=评分依据 分开（那条是按钮、本条是提示） | `apps/web/src/components/alerts/CreateCaseModal.tsx:215` |
+| `+ Create Alert` | + 创建告警 | create=创建、alert=告警；前导 `+` 原样 | `apps/web/src/components/alerts/AlertsView.tsx:721` |
+| `ALERT` | 告警 | 列头全大写形态，取「告警」（§2） | `apps/web/src/components/alerts/AlertsView.tsx:1102` |
+| `Alert counts` | 告警计数 | 统计条 aria-label；counts=计数 | `apps/web/src/components/alerts/AlertsView.tsx:835` |
+| `Alert created` | 告警已创建 | toast 成就句；§2 alert=告警 | `apps/web/src/components/alerts/AlertsView.tsx:732` |
+| `Alert queue. Press J or K to move the selection, Enter to open the selected alert, Escape to close the rail.` | 告警队列。按 J 或 K 移动选择，按 Enter 打开选中的告警，按 Esc 关闭侧栏。 | 键名 J/K/Enter/Escape 原样（§6.5 操作指令不译）；rail=侧栏 | `apps/web/src/components/alerts/AlertsView.tsx:1078` |
+| `All connectors` | 全部连接器 | §2 connector=连接器；all=全部（§3.4 `All severities`） | `apps/web/src/components/alerts/AlertsView.tsx:370` |
+| `All statuses` | 全部状态 | §3.4 `Set status`=状态；all=全部 | `apps/web/src/components/alerts/AlertsView.tsx:358` |
+| `Connector` | 连接器 | §2 已定版 connector=连接器 | `apps/web/src/components/alerts/AlertsView.tsx:363` |
+| `Could not load connectors.` | 无法加载连接器。 | §1.4 无法加载X；§2 connector=连接器 | `apps/web/src/components/alerts/AlertsView.tsx:379` |
+| `Create alert` | 创建告警 | 提交按钮；create=创建 | `apps/web/src/components/alerts/AlertsView.tsx:726` |
+| `Created in last {hours}h ×` | 最近 {hours} 小时内创建 × | `{hours}h` 展开为「{hours} 小时」（§6.10 单位取中文）；`×` 原样 | `apps/web/src/components/alerts/AlertsView.tsx:399` |
+| `Detection confidence: {label}` | 检测置信度：{label} | §3.4 `Detection Confidence`=检测置信度；`{label}` 是后端枚举（§6.4，不译） | `apps/web/src/components/alerts/AlertsView.tsx:155` |
+| `Entities` | 实体 | §3.4 既有行 `Entities`=实体 | `apps/web/src/components/alerts/AlertsView.tsx:698` |
+| `False Positive` | 误报 | §5 P-03 定版 False Positive=误报 | `apps/web/src/components/alerts/AlertsView.tsx:213` |
+| `HIGH` | 高 | §5 P-07 定版 HIGH=高（单字，chip 极窄） | `apps/web/src/components/alerts/AlertsView.tsx:223` |
+| `LOW` | 低 | §5 P-07 定版 LOW=低 | `apps/web/src/components/alerts/AlertsView.tsx:227` |
+| `Loading connectors…` | 正在加载连接器… | §1.4 `Loading X…`=正在加载X… | `apps/web/src/components/alerts/AlertsView.tsx:379` |
+| `MED` | 中 | §5 P-07 定版 MED=中 | `apps/web/src/components/alerts/AlertsView.tsx:225` |
+| `No alerts match these filters` | 没有告警符合这些筛选条件 | §3.4 既有行 `No alerts match these filters`=没有告警符合这些筛选条件 | `apps/web/src/components/alerts/AlertsView.tsx:1142` |
+| `No connectors on alerts yet.` | 告警上尚无连接器。 | §1.4 空态模板「尚无X」（`zhFull.ts` 无「还没有」写法）；connector=连接器 | `apps/web/src/components/alerts/AlertsView.tsx:379` |
+| `Page size` | 每页条数 | §5 P-18 `Page size`=每页条数 | `apps/web/src/components/alerts/AlertsView.tsx:1245` |
+| `Page {page}` | 第 {page} 页 | §5 P-18 `Page {page}`=第 {page} 页 | `apps/web/src/components/alerts/AlertsView.tsx:1261` |
+| `Prev` | 上一页 | §5 P-18 `Prev`=上一页（§3.1 `← Prev`=← 上一页） | `apps/web/src/components/alerts/AlertsView.tsx:1259` |
+| `Raise an alert` | 上报告警 | §5 P-18 `Raise an alert`=上报告警（标题），与提交按钮 `Create alert`=创建告警 分开 | `apps/web/src/components/alerts/AlertsView.tsx:725` |
+| `Real-time security event monitoring and triage` | 实时安全事件监控与研判 | triage=研判（§3.4）、real-time=实时（§3.1 `Real-time`=实时）；event=事件（§5 P-01 事件面） | `apps/web/src/components/alerts/AlertsView.tsx:677` |
+| `Remove created-within-hours filter` | 移除创建时间筛选 | 与 §3.4 `Remove status filter`=移除状态筛选 同构；created within hours=创建时间 | `apps/web/src/components/alerts/AlertsView.tsx:395` |
+| `Remove status filter` | 移除状态筛选 | 移除+状态+筛选；§3.4 `Set status`=状态 | `apps/web/src/components/alerts/AlertsView.tsx:405` |
+| `Remove unresolved-only filter` | 移除“仅未解决”筛选 | §3.4 `Unresolved`=未解决 + only=仅；引号取全角 “”（§1.2.7） | `apps/web/src/components/alerts/AlertsView.tsx:385` |
+| `Risk-Based Alerting · entity-centric triage queue` | 基于风险的告警 · 以实体为中心的研判队列 | §5 P-18 RBA=基于风险的告警；entity=实体（§3.4）、triage=研判；间隔号 `·` 原样（§6.10） | `apps/web/src/components/alerts/AlertsView.tsx:676` |
+| `Select all alerts on this page` | 选中本页全部告警 | 表头复选框 aria-label；this page=本页 | `apps/web/src/components/alerts/AlertsView.tsx:1091` |
+| `Select {title}` | 选择 {title} | `{title}` 是告警标题（数据）；select=选择 | `apps/web/src/components/alerts/AlertsView.tsx:489` |
+| `Showing {shown} of {total}` | 显示 {shown} 条，共 {total} | §5 P-18：调用处传进来的 `{total}` 是已格式化的计数串（`{count} 条告警`），中文不再补量词 | `apps/web/src/components/alerts/AlertsView.tsx:1242` |
+| `Status: {status} ×` | 状态：{status} × | §3.4 `Set status`=状态；`{status}` 是 API 枚举原值（§6.4）；`×` 原样 | `apps/web/src/components/alerts/AlertsView.tsx:409` |
+| `TIME` | 时间 | 列头全大写形态，取「时间」 | `apps/web/src/components/alerts/AlertsView.tsx:1109` |
+| `Total` | 总计 | §5 P-18 `Total`=总计（列头，不带标点） | `apps/web/src/components/alerts/AlertsView.tsx:837` |
+| `Try another connector or clear the filters to widen the search.` | 可尝试换一个连接器，或清除筛选条件以扩大搜索范围。 | 句式对齐 §3.2 `Try clearing filters or widening the search.`=可尝试清除筛选或放宽搜索条件；widen=扩大 | `apps/web/src/components/alerts/AlertsView.tsx:1144` |
+| `Try another entity value or clear the filters to widen the search.` | 可尝试换一个实体取值，或清除筛选条件以扩大搜索范围。 | 同上；entity value=实体取值 | `apps/web/src/components/alerts/AlertsView.tsx:1146` |
+| `Try clearing the severity, status, unresolved-only, or creation-time filters to widen the search.` | 可尝试清除严重级别、状态、“仅未解决”或创建时间筛选，以扩大搜索范围。 | 同上；severity=严重级别、status=状态；引号取全角 “”（§1.2.7） | `apps/web/src/components/alerts/AlertsView.tsx:1147` |
+| `Unresolved` | 未解决 | §3.4 既有行 `Unresolved`=未解决 | `apps/web/src/components/alerts/AlertsView.tsx:844` |
+| `Unresolved only ×` | 仅未解决 × | §3.4 `Unresolved`=未解决 + only=仅；`×` 原样 | `apps/web/src/components/alerts/AlertsView.tsx:389` |
+| `View mode` | 视图模式 | §5 P-18 `View mode`=视图模式（`role=tablist` 的 aria-label） | `apps/web/src/components/alerts/AlertsView.tsx:683` |
+| `Who reported it, what they saw, and when` | 谁上报的、看到了什么、发生在什么时候 | §3.3 `how it was reported`=是如何上报的；描述框占位，三段并列照原文 | `apps/web/src/components/alerts/AlertsView.tsx:728` |
+| `{count} total` | 共 {count} 条 | 统计句；告警量词「条」（§2）；与列头 `Total`=总计 分开 | `apps/web/src/components/alerts/AlertsView.tsx:412` |
+| `{count}/page` | 每页 {count} 条 | 分页条选项；page=每页，与 `Page size`=每页条数 同词根 | `apps/web/src/components/alerts/AlertsView.tsx:1251` |
 ### 3.5 dashboard（26 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
@@ -2699,6 +2821,62 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - 候选 C：爆炸半径。理由：保留原意象，攻击链语境里行业已有人这么用；代价是字面很吓人，对外演示不合适。
 - 受影响：`Actions by blast radius`（`apps/web/src/components/settings/AutonomyScorecard.tsx:259`）、
   `The Attack-Path Investigation Agent reconstructs lateral movement and blast radius from linked alerts and graph entities.`（`apps/web/src/components/cases/CaseWorkspace.tsx:1593`）。
+
+### P-18 告警队列的分页、统计与批量研判外壳词（13 条）
+
+**定版（2026-12-31）：`leave as is`=保持不变；`no change`=无变更；`Progression`=攻击进展；`Evidence`=证据；
+`Page size`=每页条数；`Page {page}`=第 {page} 页；`Prev`=上一页；`Total`=总计；`View mode`=视图模式；
+`Raise an alert`=上报告警；`Risk-Based Alerting`=基于风险的告警；`Showing {shown} of {total}`=显示 {shown} 条，共 {total}；
+`detection’s`=不带「的」的名词定语。**
+
+13 条是 B4a 批次（告警队列）遇到的表外词根，依据链逐条如下。
+
+- **`leave as is`=保持不变**。两处都是批量研判下拉的空值项（`apps/web/src/components/alerts/BulkTriageBar.tsx:128`、`:145`，`<option value="">`），
+  含义是「本次不提交这个字段」，不是「把已有值清空」；同页 `Unassign`=取消分配（§3.6「与 `Assign` 成对」）才是显式取消，两者不能同词。
+  取四字（§1.2.5 按钮 ≤4 字）。
+- **`no change`=无变更**。`apps/web/src/components/alerts/BulkTriageBar.tsx:82` 的 `parts.join(', ') || 'no change'` 是「三个字段都没填」时的摘要串，
+  嵌在 `Updated {count} alert ({summary}).` 的括号里，读作「已更新 N 条告警（无变更）」。与 §3.1 `No changes`=未做更改 分开：那条是保存动作的结果（保存了但内容没变），
+  这条是批量研判里没有任何字段被提交。
+- **`Progression`=攻击进展**。§3.4 `Attack story`=攻击经过 是叙事；`Progression` 是 ATT&CK 战术列表的标题（`apps/web/src/components/alerts/AttackStory.tsx`），
+  指阶段推进。同句 `there is no progression to show` 取「没有可展示的攻击进展」。
+- **`Evidence`=证据**。§3.4 只有 `Key evidence`=关键证据；本处是 `AttackStory` 的独立分区标题，取词根「证据」（两字，§1.2.5）。
+- **`Page size`=每页条数**。分页条 `<select>` 的 aria-label（`apps/web/src/components/alerts/AlertsView.tsx:1245`）；同屏 `{count}/page`=每页 {count} 条 用「每页」，
+  两处同词根；`条` 取 §2 `alert` 的量词。
+- **`Page {page}`=第 {page} 页**。沿用 §3.2 `Page {page} of {count}`=第 {page} 页，共 {count} 页 的前半段（本页只有页码、没有总页数，故不带「共…页」）。
+- **`Prev`=上一页**。沿用 §3.1 `← Prev`=← 上一页（箭头在那一行另计，本节无箭头），与已登记的 `Next`=下一页 成对。
+- **`Total`=总计**。统计条（`Alert counts`）第一张卡的标题，是列头不是句子（§1.2.8 不带标点）；
+  与 `{count} total`=共 {count} 条 是两个 key：后者带数字，取「共…条」。
+- **`View mode`=视图模式**。`role="tablist"` 的 aria-label（`apps/web/src/components/alerts/AlertsView.tsx:683`），在「告警 / 实体」两种视图间切换；
+  `view`=视图 沿用 §3.2 `Detection management views`=检测管理视图。
+- **`Raise an alert`=上报告警**。手工建告警弹窗的标题（`apps/web/src/components/alerts/AlertsView.tsx:725`），提交按钮才是 `Create alert`=创建告警；
+  英文是两个 key，中文也必须两词：标题取「上报」（§3.3 `how it was reported`=是如何上报的 同根），按钮取「创建」（官方 `Create`）。
+  同页工具栏按钮 `+ Create Alert`=+ 创建告警。
+- **`Risk-Based Alerting`=基于风险的告警**。RBA 的全称展开（`apps/web/src/components/alerts/AlertsView.tsx:676` 页头副标题）；
+  `risk`=风险 沿用 §3.4 `Risk score`=风险评分。不写「风险驱动告警」：`-based` 在本产品统一译「基于…」。
+- **`Showing {shown} of {total}`=显示 {shown} 条，共 {total}**。关键约束：调用处传进来的 `{total}` **不是裸数字**，而是已格式化好的计数串
+  （`apps/web/src/components/alerts/AlertsView.tsx:1242` 传 `t('alerts.count', { count: total })`，即 `{count} 条告警`，`apps/web/src/lib/i18n/messages/zh.ts:102`），
+  所以中文**不能**在 `{total}` 之后再补量词（否则渲染成「共 42 条告警 条」）。句式对齐 §3.1 `{from}–{to} of {total}`=第 {from}–{to} 条，共 {total} 条 的「共…」段。
+  与 §3.3b `Showing {shown} of {total} shared alerts.`=显示 {total} 条共享告警中的 {shown} 条 是两个 key（那条有中心名词），各自成句、不合并。
+- **`detection’s`=不加「的」**。`detection's metadata` 译「检测元数据」：英文所有格在中文里由名词直接作定语承担，避免「的」堆叠；
+  `detection`=检测 沿用官方。
+
+以上 13 条全部落进 B4a 的 102 条词条里，逐条出处见 §3.4a。
+
+### P-19 告警状态枚举五值（`new` / `open` / `in_progress` / `resolved` / `dismissed`）
+
+**定版（2026-12-31）：`new`=新建；`open`=未结；`in_progress`=进行中；`resolved`=已解决；`dismissed`=已忽略。**
+
+- 现状：`apps/web/src/components/alerts/BulkTriageBar.tsx:35` 的 `STATUSES` 五个枚举值在下拉里**原样渲染**（`:129-133`，`{s}`），中文页仍是英文。
+  本批按禁区处理（§6.4 字段值口径），没有包 `t2()`；这五条先定词，等哪个调用点真正渲染它们时再登记词条（`t2` 精确匹配，不登记不生效）。
+- 四条沿用既有状态词，不新造：`new`←§3.3 `New`=新建（案件状态首态）、`open`←§3.3b `open`=未结（`apps/web/src/components/cases/CaseWorkspace.tsx:1196` 关联告警状态）、
+  `in_progress`←§3.3b `in progress`=进行中（任务三态）、`resolved`←§3.3 首轮表 `Resolved`=已解决。
+- 唯一的新词是 **`dismissed`=已忽略**：检测目录侧 `Dismissed`=已移除（`apps/web/src/components/detections/RuleTuningView.tsx:653`，那里的 dismiss 是「从工作台移除规则」）是另一个面；
+  告警状态侧的 dismiss 是「这条告警不必再查」，取「已忽略」，与 §3.6 `Dismiss`=忽略（提示条）同根。同一英文两个中文，若将来同页并存需按 §4.1 走 ctx。
+- **同一处的严重级别枚举照同样口径处理**：`SEVERITIES`=`info | low | medium | high | critical`（`:36`、`:146-150`）也是原样渲染；
+  其中 `low`=低危、`info`=信息 已在 §3.3b 登记（大小写是不同的 key），`medium`/`high`/`critical` 将来若要登记，取 §3.4 五档的「中危 / 高危 / 严重」。
+- **词表与接口词表不一致，本批不改、仅记录**：`apps/web/src/lib/api.ts:1977` 的 `AlertStatus` 是 `new | triaged | investigating | resolved | false_positive`，
+  与 `STATUSES` 只有 `new`/`resolved` 两个成员重合（同一文件 `:3117` 已经记录过一次同类「状态词表漂移」导致的渲染缺陷）。
+  中文化按组件**实际渲染**的五个值定词；词表本身该取哪一套属接口口径，不在本批动。
 
 ---
 

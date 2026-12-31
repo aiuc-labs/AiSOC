@@ -31,6 +31,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
+import { useT2 } from '@/components/i18n/useT2';
 import type {
   Alert,
   MiniTimelineEvent,
@@ -172,6 +173,7 @@ export function AttackStory({
   onStageActions,
   showHeader = true,
 }: AttackStoryProps) {
+  const t2 = useT2();
   const [staged, setStaged] = useState<Set<string>>(new Set());
 
   const stages = useMemo(() => buildStages(alert.mitreAttack ?? []), [alert.mitreAttack]);
@@ -192,7 +194,7 @@ export function AttackStory({
   return (
     <section
       className="space-y-6 rounded-lg border border-gray-800 bg-gray-950/60 p-5"
-      aria-label="Attack story"
+      aria-label={t2('Attack story')}
     >
       {showHeader && (
         <header className="space-y-1">
@@ -206,14 +208,14 @@ export function AttackStory({
       {/* ── Progression ───────────────────────────────────────────────── */}
       <div>
         <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
-          Progression
+          {t2('Progression')}
         </h3>
 
         {stages.length === 0 ? (
           <p className="text-sm text-gray-500">
-            No ATT&amp;CK tactic is mapped to this alert, so there is no
-            progression to show. That is a gap in the detection&rsquo;s
-            metadata rather than a statement about the activity.
+            {t2(
+              "No ATT&CK tactic is mapped to this alert, so there is no progression to show. That is a gap in the detection’s metadata rather than a statement about the activity.",
+            )}
           </p>
         ) : (
           <>
@@ -255,9 +257,9 @@ export function AttackStory({
 
             {stages.length === 1 && (
               <p className="text-xs text-gray-500">
-                One stage observed. This is a single-stage detection, not a
-                chain &mdash; nothing has been inferred about what came before
-                or after.
+                {t2(
+                  'One stage observed. This is a single-stage detection, not a chain — nothing has been inferred about what came before or after.',
+                )}
               </p>
             )}
           </>
@@ -267,11 +269,11 @@ export function AttackStory({
       {/* ── Evidence ──────────────────────────────────────────────────── */}
       <div>
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-          Evidence
+          {t2('Evidence')}
         </h3>
         {sources.length === 0 ? (
           <p className="text-sm text-gray-500">
-            No evidence source is attributable to this alert yet.
+            {t2('No evidence source is attributable to this alert yet.')}
           </p>
         ) : (
           <ul className="space-y-1">
@@ -285,8 +287,9 @@ export function AttackStory({
         )}
         {sources.length === 1 && (
           <p className="mt-2 text-xs text-gray-500">
-            A single source. Corroboration across sources is what raises
-            confidence in a verdict, and there is none here.
+            {t2(
+              'A single source. Corroboration across sources is what raises confidence in a verdict, and there is none here.',
+            )}
           </p>
         )}
       </div>
@@ -295,7 +298,7 @@ export function AttackStory({
       {typeof alert.confidenceScore === 'number' && (
         <div>
           <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            Confidence
+            {t2('Confidence')}
           </h3>
           <p className="text-sm text-gray-200">
             {alert.confidenceScore}
@@ -305,9 +308,9 @@ export function AttackStory({
             )}
           </p>
           <p className="mt-1 text-xs text-gray-500">
-            Scored by fusion from corroboration and source reliability.
-            Independent of severity, and not a probability that the verdict is
-            correct.
+            {t2(
+              'Scored by fusion from corroboration and source reliability. Independent of severity, and not a probability that the verdict is correct.',
+            )}
           </p>
         </div>
       )}
@@ -315,10 +318,10 @@ export function AttackStory({
       {/* ── Response ──────────────────────────────────────────────────── */}
       <div>
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-          Response
+          {t2('Response')}
         </h3>
         {actions.length === 0 ? (
-          <p className="text-sm text-gray-500">No actions have been recommended for this alert.</p>
+          <p className="text-sm text-gray-500">{t2('No actions have been recommended for this alert.')}</p>
         ) : (
           <>
             <ul className="space-y-2">
@@ -338,7 +341,7 @@ export function AttackStory({
                       )}
                       {action.risk && (
                         <span className="block text-xs text-amber-500/80">
-                          Risk: {action.risk}
+                          {t2('Risk: {risk}', { risk: action.risk })}
                         </span>
                       )}
                     </span>
@@ -354,8 +357,13 @@ export function AttackStory({
               )}
             >
               {staged.size > 0
-                ? `${staged.size} action${staged.size === 1 ? '' : 's'} staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.`
-                : 'Selecting an action stages it for approval. Nothing executes from this panel.'}
+                ? t2(
+                    staged.size === 1
+                      ? "{count} action staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel."
+                      : "{count} actions staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.",
+                    { count: staged.size },
+                  )
+                : t2('Selecting an action stages it for approval. Nothing executes from this panel.')}
             </p>
           </>
         )}

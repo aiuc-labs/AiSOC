@@ -12,6 +12,7 @@ import {
   type CaseSeverity,
 } from '@/lib/api';
 import { useLocale } from '@/components/i18n/LocaleProvider';
+import { useT2 } from '@/components/i18n/useT2';
 
 // Alerts carry an extra `info` severity that cases don't model; fold it into
 // the lowest case severity so promotion never sends an invalid value.
@@ -40,6 +41,7 @@ interface CreateCaseModalProps {
  */
 export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) {
   const { t } = useLocale();
+  const t2 = useT2();
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('new');
   const [title, setTitle] = useState(alert.title ?? '');
@@ -75,10 +77,11 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
   };
 
   const goToCase = (createdCase: Case) => {
+    const number = createdCase.caseNumber ?? t2('case');
     toast.success(
       mode === 'new'
-        ? `Created ${createdCase.caseNumber ?? 'case'} from alert`
-        : `Alert added to ${createdCase.caseNumber ?? 'case'}`,
+        ? t2('Created {number} from alert', { number })
+        : t2('Alert added to {number}', { number }),
     );
     closeModal();
     router.push(`/cases/${createdCase.id}`);
@@ -89,7 +92,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
 
     if (mode === 'new') {
       if (title.trim().length < 3) {
-        toast.error('Case title must be at least 3 characters.');
+        toast.error(t2('Case title must be at least 3 characters.'));
         return;
       }
       setSubmitting(true);
@@ -106,7 +109,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
         });
         goToCase(created);
       } catch {
-        toast.error('Could not create the case. Please try again.');
+        toast.error(t2('Could not create the case. Please try again.'));
       } finally {
         setSubmitting(false);
       }
@@ -115,7 +118,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
 
     // mode === 'existing'
     if (!canAttach || !selectedCase) {
-      toast.error('Pick a case to add this alert to.');
+      toast.error(t2('Pick a case to add this alert to.'));
       return;
     }
     setSubmitting(true);
@@ -123,7 +126,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
       const updated = await casesApi.linkAlerts(selectedCase.id, [alert.id]);
       goToCase(updated);
     } catch {
-      toast.error('Could not link the alert. Please try again.');
+      toast.error(t2('Could not link the alert. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -134,7 +137,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Create or update case from alert"
+      aria-label={t2('Create or update case from alert')}
       onClick={closeModal}
     >
       <div
@@ -143,13 +146,13 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
       >
         <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
           <h2 className="text-base font-semibold text-white">
-            Promote alert to case
+            {t2('Promote alert to case')}
           </h2>
           <button
             type="button"
             onClick={closeModal}
             className="text-gray-400 hover:text-white"
-            aria-label="Close"
+            aria-label={t2('Close')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -168,7 +171,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
                 mode === 'new' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white',
               )}
             >
-              Create new case
+              {t2('Create new case')}
             </button>
             <button
               type="button"
@@ -178,7 +181,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
                 mode === 'existing' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:text-white',
               )}
             >
-              Add to existing case
+              {t2('Add to existing case')}
             </button>
           </div>
         </div>
@@ -188,7 +191,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
             <>
               <div>
                 <label htmlFor="case-title" className="mb-1 block text-xs font-medium text-gray-400">
-                  Title
+                  {t2('Title')}
                 </label>
                 <input
                   id="case-title"
@@ -196,12 +199,12 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
-                  placeholder="Short case title"
+                  placeholder={t2('Short case title')}
                 />
               </div>
               <div>
                 <label htmlFor="case-description" className="mb-1 block text-xs font-medium text-gray-400">
-                  Description <span className="text-gray-600">(optional)</span>
+                  {t2('Description')} <span className="text-gray-600">{t2('(optional)')}</span>
                 </label>
                 <textarea
                   id="case-description"
@@ -209,12 +212,12 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
                   className="w-full resize-none rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
-                  placeholder="Why is this alert being promoted?"
+                  placeholder={t2('Why is this alert being promoted?')}
                 />
               </div>
               <div>
                 <label htmlFor="case-severity" className="mb-1 block text-xs font-medium text-gray-400">
-                  Severity
+                  {t2('Severity')}
                 </label>
                 <select
                   id="case-severity"
@@ -222,17 +225,17 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
                   onChange={(e) => setSeverity(e.target.value as CaseSeverity)}
                   className="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
                 >
-                  <option value="critical">Critical</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
+                  <option value="critical">{t('severity.critical')}</option>
+                  <option value="high">{t('severity.high')}</option>
+                  <option value="medium">{t('severity.medium')}</option>
+                  <option value="low">{t('severity.low')}</option>
                 </select>
               </div>
             </>
           ) : (
             <div>
               <label htmlFor="case-existing" className="mb-1 block text-xs font-medium text-gray-400">
-                Open case
+                {t2('Open case')}
               </label>
               <select
                 id="case-existing"
@@ -242,7 +245,7 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
                 className="w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none disabled:opacity-60"
               >
                 <option value="">
-                  {casesLoading ? 'Loading cases…' : 'Select a case…'}
+                  {casesLoading ? t2('Loading cases…') : t2('Select a case…')}
                 </option>
                 {visibleCases.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -252,21 +255,21 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
               </select>
               {casesError ? (
                 <div className="mt-2 flex items-center gap-2 text-xs" role="alert">
-                  <span>Could not load open cases.</span>
+                  <span>{t2('Could not load open cases.')}</span>
                   <button
                     type="button"
                     onClick={() => void retryCases().catch(() => {})}
                     disabled={isValidating}
                     className="text-blue-400 underline disabled:opacity-60"
                   >
-                    Retry
+                    {t2('Retry')}
                   </button>
                 </div>
               ) : !casesLoading && openCases && visibleCases.length === 0 && (
                 <p className="mt-2 text-xs text-gray-500">
                   {openCases.cases.length === 0
-                    ? 'No open cases yet — create a new one instead.'
-                    : 'No selectable open cases were returned.'}
+                    ? t2('No open cases yet — create a new one instead.')
+                    : t2('No selectable open cases were returned.')}
                 </p>
               )}
             </div>
@@ -288,10 +291,10 @@ export function CreateCaseModal({ open, onClose, alert }: CreateCaseModalProps) 
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting
-              ? 'Working…'
+              ? t2('Working…')
               : mode === 'new'
-                ? 'Create case'
-                : 'Add to case'}
+                ? t2('Create case')
+                : t2('Add to case')}
           </button>
         </div>
       </div>

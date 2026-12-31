@@ -4051,6 +4051,212 @@ export const enFull = {
   'Export failed': 'Export failed',
   // source: apps/web/src/components/cases/InvestigationLedger.tsx:780
   "Couldn't load explanation: {reason}": "Couldn't load explanation: {reason}",
+
+  // ── batch B4a: the alerts queue, batch bar, entity filter and promotion modal (2026-12-31)
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:63
+  'All types': 'All types',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:92
+  'Apply entity filter': 'Apply entity filter',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:96
+  'Choose a type and enter at least two characters for suggestions from recent alerts. The applied value matches exactly, including letter case. All types searches across entity kinds.': 'Choose a type and enter at least two characters for suggestions from recent alerts. The applied value matches exactly, including letter case. All types searches across entity kinds.',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:107
+  'Entity': 'Entity',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:56
+  'Entity type': 'Entity type',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:70
+  'Entity value': 'Entity value',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:41
+  'Filter alerts by entity': 'Filter alerts by entity',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:79
+  'Hostname, username, IP, domain, asset, or URL': 'Hostname, username, IP, domain, asset, or URL',
+  // source: apps/web/src/components/alerts/EntityAlertFilter.tsx:102
+  'Remove entity filter': 'Remove entity filter',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:176
+  'Apply': 'Apply',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:223
+  'Apply to all {count}': 'Apply to all {count}',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:113
+  'Bulk triage': 'Bulk triage',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:140
+  'Set severity': 'Set severity',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:123
+  'Set status': 'Set status',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:98
+  'The bulk triage request failed.': 'The bulk triage request failed.',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:194
+  'To close in bulk, use the noise sweep — it snapshots every row first.': 'To close in bulk, use the noise sweep — it snapshots every row first.',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:157
+  'Unassign': 'Unassign',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:202
+  'Updated {count} alert ({summary}).': 'Updated {count} alert ({summary}).',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:203
+  'Updated {count} alerts ({summary}).': 'Updated {count} alerts ({summary}).',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:128
+  'leave as is': 'leave as is',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:82
+  'no change': 'no change',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:213
+  '{count} alert match and nothing was changed.': '{count} alert match and nothing was changed.',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:214
+  '{count} alerts match and nothing was changed.': '{count} alerts match and nothing was changed.',
+  // source: apps/web/src/components/alerts/BulkTriageBar.tsx:117
+  '{count} selected': '{count} selected',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:291
+  'A single source. Corroboration across sources is what raises confidence in a verdict, and there is none here.': 'A single source. Corroboration across sources is what raises confidence in a verdict, and there is none here.',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:197
+  'Attack story': 'Attack story',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:272
+  'Evidence': 'Evidence',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:217
+  'No ATT&CK tactic is mapped to this alert, so there is no progression to show. That is a gap in the detection’s metadata rather than a statement about the activity.': 'No ATT&CK tactic is mapped to this alert, so there is no progression to show. That is a gap in the detection’s metadata rather than a statement about the activity.',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:324
+  'No actions have been recommended for this alert.': 'No actions have been recommended for this alert.',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:276
+  'No evidence source is attributable to this alert yet.': 'No evidence source is attributable to this alert yet.',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:261
+  'One stage observed. This is a single-stage detection, not a chain — nothing has been inferred about what came before or after.': 'One stage observed. This is a single-stage detection, not a chain — nothing has been inferred about what came before or after.',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:211
+  'Progression': 'Progression',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:344
+  'Risk: {risk}': 'Risk: {risk}',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:312
+  'Scored by fusion from corroboration and source reliability. Independent of severity, and not a probability that the verdict is correct.': 'Scored by fusion from corroboration and source reliability. Independent of severity, and not a probability that the verdict is correct.',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:366
+  'Selecting an action stages it for approval. Nothing executes from this panel.': 'Selecting an action stages it for approval. Nothing executes from this panel.',
+  // source: apps/web/src/components/alerts/AttackStory.tsx:362
+  "{count} action staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.": "{count} action staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.",
+  // source: apps/web/src/components/alerts/AttackStory.tsx:363
+  "{count} actions staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.": "{count} actions staged. Submitting sends them for approval under the tenant's autonomy policy — nothing executes from this panel.",
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:207
+  '(optional)': '(optional)',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:297
+  'Add to case': 'Add to case',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:184
+  'Add to existing case': 'Add to existing case',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:84
+  'Alert added to {number}': 'Alert added to {number}',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:95
+  'Case title must be at least 3 characters.': 'Case title must be at least 3 characters.',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:112
+  'Could not create the case. Please try again.': 'Could not create the case. Please try again.',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:129
+  'Could not link the alert. Please try again.': 'Could not link the alert. Please try again.',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:258
+  'Could not load open cases.': 'Could not load open cases.',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:174
+  'Create new case': 'Create new case',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:140
+  'Create or update case from alert': 'Create or update case from alert',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:83
+  'Created {number} from alert': 'Created {number} from alert',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:248
+  'Loading cases…': 'Loading cases…',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:271
+  'No open cases yet — create a new one instead.': 'No open cases yet — create a new one instead.',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:272
+  'No selectable open cases were returned.': 'No selectable open cases were returned.',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:238
+  'Open case': 'Open case',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:121
+  'Pick a case to add this alert to.': 'Pick a case to add this alert to.',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:149
+  'Promote alert to case': 'Promote alert to case',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:248
+  'Select a case…': 'Select a case…',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:202
+  'Short case title': 'Short case title',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:194
+  'Title': 'Title',
+  // source: apps/web/src/components/alerts/CreateCaseModal.tsx:215
+  'Why is this alert being promoted?': 'Why is this alert being promoted?',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:721
+  '+ Create Alert': '+ Create Alert',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1102
+  'ALERT': 'ALERT',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:835
+  'Alert counts': 'Alert counts',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:732
+  'Alert created': 'Alert created',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1078
+  'Alert queue. Press J or K to move the selection, Enter to open the selected alert, Escape to close the rail.': 'Alert queue. Press J or K to move the selection, Enter to open the selected alert, Escape to close the rail.',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:370
+  'All connectors': 'All connectors',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:358
+  'All statuses': 'All statuses',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:363
+  'Connector': 'Connector',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:379
+  'Could not load connectors.': 'Could not load connectors.',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:726
+  'Create alert': 'Create alert',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:399
+  'Created in last {hours}h ×': 'Created in last {hours}h ×',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:155
+  'Detection confidence: {label}': 'Detection confidence: {label}',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:698
+  'Entities': 'Entities',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:213
+  'False Positive': 'False Positive',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:223
+  'HIGH': 'HIGH',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:227
+  'LOW': 'LOW',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:379
+  'Loading connectors…': 'Loading connectors…',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:225
+  'MED': 'MED',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1142
+  'No alerts match these filters': 'No alerts match these filters',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:379
+  'No connectors on alerts yet.': 'No connectors on alerts yet.',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1245
+  'Page size': 'Page size',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1261
+  'Page {page}': 'Page {page}',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1259
+  'Prev': 'Prev',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:725
+  'Raise an alert': 'Raise an alert',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:677
+  'Real-time security event monitoring and triage': 'Real-time security event monitoring and triage',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:395
+  'Remove created-within-hours filter': 'Remove created-within-hours filter',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:405
+  'Remove status filter': 'Remove status filter',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:385
+  'Remove unresolved-only filter': 'Remove unresolved-only filter',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:676
+  'Risk-Based Alerting · entity-centric triage queue': 'Risk-Based Alerting · entity-centric triage queue',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1091
+  'Select all alerts on this page': 'Select all alerts on this page',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:489
+  'Select {title}': 'Select {title}',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1242
+  'Showing {shown} of {total}': 'Showing {shown} of {total}',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:409
+  'Status: {status} ×': 'Status: {status} ×',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1109
+  'TIME': 'TIME',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:837
+  'Total': 'Total',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1144
+  'Try another connector or clear the filters to widen the search.': 'Try another connector or clear the filters to widen the search.',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1146
+  'Try another entity value or clear the filters to widen the search.': 'Try another entity value or clear the filters to widen the search.',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1147
+  'Try clearing the severity, status, unresolved-only, or creation-time filters to widen the search.': 'Try clearing the severity, status, unresolved-only, or creation-time filters to widen the search.',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:844
+  'Unresolved': 'Unresolved',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:389
+  'Unresolved only ×': 'Unresolved only ×',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:683
+  'View mode': 'View mode',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:728
+  'Who reported it, what they saw, and when': 'Who reported it, what they saw, and when',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:412
+  '{count} total': '{count} total',
+  // source: apps/web/src/components/alerts/AlertsView.tsx:1251
+  '{count}/page': '{count}/page',
 } as const;
 
 export type EnFull = typeof enFull;
