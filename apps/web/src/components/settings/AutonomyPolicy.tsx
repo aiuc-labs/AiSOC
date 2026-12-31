@@ -40,6 +40,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AutonomyScorecard } from '@/components/settings/AutonomyScorecard';
+import { useT2 } from '@/components/i18n/useT2';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -92,6 +93,7 @@ function validate(
 // ─── Public component ─────────────────────────────────────────────────────────
 
 export function AutonomyPolicyPanel() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR<AutonomyPolicyResponse>(
     'settings:autonomy-policy',
     () => autonomyPolicyApi.list(),
@@ -123,8 +125,10 @@ export function AutonomyPolicyPanel() {
   return (
     <div>
       <PanelHeader
-        title="Autonomy guardrails"
-        description="Per-action confidence thresholds, and the autonomy tier that decides what actually runs without a human."
+        title={t2('Autonomy guardrails')}
+        description={t2(
+          'Per-action confidence thresholds, and the autonomy tier that decides what actually runs without a human.',
+        )}
       />
 
       <div className="space-y-5 px-6 py-5">
@@ -143,44 +147,44 @@ export function AutonomyPolicyPanel() {
 
         {/* Legend */}
         <div className="rounded-lg border border-gray-800 bg-gray-950/40 p-4 text-xs text-gray-400">
-          <p className="font-medium text-gray-300">How tiers map</p>
+          <p className="font-medium text-gray-300">{t2('How tiers map')}</p>
           <ul className="mt-2 space-y-1">
             <li>
-              <Pill tone="emerald">≥ auto</Pill> agent executes the action
-              silently
+              <Pill tone="emerald">{t2('≥ auto')}</Pill> {t2('agent executes the action silently')}
             </li>
             <li>
-              <Pill tone="amber">review … auto</Pill> queues for an analyst to
-              approve
+              <Pill tone="amber">{t2('review … auto')}</Pill>{' '}
+              {t2('queues for an analyst to approve')}
             </li>
             <li>
-              <Pill tone="orange">escalation … review</Pill> pages on-call
+              <Pill tone="orange">{t2('escalation … review')}</Pill> {t2('pages on-call')}
             </li>
             <li>
-              <Pill tone="red">&lt; escalation</Pill> agent refuses
+              <Pill tone="red">{t2('< escalation')}</Pill> {t2('agent refuses')}
             </li>
           </ul>
           {/* Said here as well as on the card, because this is the block that
               explains the sliders and a reader who stops at it would otherwise
               leave believing the thresholds govern a vendor call. */}
           <p className="mt-3 text-[11px] text-amber-300/80">
-            These thresholds are advisory. Nothing in the response path reads{' '}
+            {t2('These thresholds are advisory. Nothing in the response path reads')}{' '}
             <code className="font-mono text-amber-200/80">
               aisoc_autonomy_thresholds
             </code>{' '}
-            today — whether a verb reaches a vendor unattended is decided by the
-            autonomy tier above and by the action&apos;s own capability contract.
+            {t2(
+              "today — whether a verb reaches a vendor unattended is decided by the autonomy tier above and by the action's own capability contract.",
+            )}
           </p>
           <p className="mt-2 text-[11px] text-gray-500">
-            Defaults are loaded from{' '}
+            {t2('Defaults are loaded from')}{' '}
             <code className="font-mono text-gray-400">
               services/agents/config/autonomy_policy.yaml
             </code>
-            . Tenant overrides written here are stored in{' '}
+            {t2('. Tenant overrides written here are stored in')}{' '}
             <code className="font-mono text-gray-400">
               aisoc_autonomy_thresholds
             </code>
-            .
+            {t2('.')}
           </p>
         </div>
 
@@ -193,14 +197,16 @@ export function AutonomyPolicyPanel() {
           </div>
         ) : error ? (
           <ErrorState
-            title="Could not load autonomy policy"
+            title={t2('Could not load autonomy policy')}
             error={error}
             onRetry={() => mutate()}
           />
         ) : actions.length === 0 ? (
           <EmptyState
-            title="No actions registered"
-            description="No agent actions are registered for this tenant yet. Once the agent runs, this view will show every action it has attempted."
+            title={t2('No actions registered')}
+            description={t2(
+              'No agent actions are registered for this tenant yet. Once the agent runs, this view will show every action it has attempted.',
+            )}
           />
         ) : (
           <ul className="space-y-3">
@@ -230,6 +236,7 @@ function ActionRow({
   onSaved: () => void;
   onReset: () => void;
 }) {
+  const t2 = useT2();
   const [draft, setDraft] = useState<AutonomyThresholdTriple>(action.thresholds);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
@@ -249,7 +256,7 @@ function ActionRow({
 
   const onSave = async () => {
     if (!validation.ok) {
-      toast.error(validation.reason);
+      toast.error(t2(validation.reason));
       return;
     }
     setSaving(true);
@@ -260,12 +267,12 @@ function ActionRow({
         escalation: draft.escalation,
         reason: reason.trim() || null,
       });
-      toast.success(`${action.action} thresholds saved`);
+      toast.success(t2('{action} thresholds saved', { action: action.action }));
       setReason('');
       onSaved();
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : 'Could not save thresholds';
+        err instanceof Error ? err.message : t2('Could not save thresholds');
       toast.error(msg);
     } finally {
       setSaving(false);
@@ -277,12 +284,12 @@ function ActionRow({
     setResetting(true);
     try {
       await autonomyPolicyApi.reset(action.action);
-      toast.success(`${action.action} reverted to default`);
+      toast.success(t2('{action} reverted to default', { action: action.action }));
       setReason('');
       onReset();
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : 'Could not reset thresholds';
+        err instanceof Error ? err.message : t2('Could not reset thresholds');
       toast.error(msg);
     } finally {
       setResetting(false);
@@ -291,11 +298,11 @@ function ActionRow({
 
   const overrideTag = action.overridden ? (
     <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-300 ring-1 ring-blue-500/30">
-      tenant override
+      {t2('tenant override')}
     </span>
   ) : (
     <span className="rounded-full bg-gray-500/10 px-2 py-0.5 text-[11px] text-gray-400 ring-1 ring-gray-500/30">
-      default
+      {t2('default')}
     </span>
   );
 
@@ -305,15 +312,15 @@ function ActionRow({
   const runtimeTag =
     action.executable === false ? (
       <span className="rounded-full bg-gray-500/10 px-2 py-0.5 text-[11px] font-medium text-gray-400 ring-1 ring-gray-500/30">
-        no executor
+        {t2('no executor')}
       </span>
     ) : action.effective_auto_execute ? (
       <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300 ring-1 ring-amber-500/30">
-        runs unattended
+        {t2('runs unattended')}
       </span>
     ) : action.executable ? (
       <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 ring-1 ring-emerald-500/30">
-        human approves
+        {t2('human approves')}
       </span>
     ) : null;
 
@@ -331,7 +338,7 @@ function ActionRow({
                 BLAST_TONE[action.blast_radius] ?? BLAST_TONE.unknown,
               )}
             >
-              blast: {action.blast_radius}
+              {t2('blast: {radius}', { radius: action.blast_radius })}
             </span>
             {overrideTag}
             {runtimeTag}
@@ -341,13 +348,16 @@ function ActionRow({
           ) : null}
           {action.last_updated_at ? (
             <p className="mt-1 text-[11px] text-gray-500">
-              Last updated{' '}
-              {new Date(action.last_updated_at).toLocaleString(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
+              {t2('Last updated {when}', {
+                when: new Date(action.last_updated_at).toLocaleString(undefined, {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }),
               })}
-              {action.last_updated_by ? ` by ${action.last_updated_by}` : ''}
-              {action.last_reason ? ` — “${action.last_reason}”` : ''}
+              {action.last_updated_by
+                ? ` ${t2('by {actor}', { actor: action.last_updated_by })}`
+                : ''}
+              {action.last_reason ? ` ${t2('— “{reason}”', { reason: action.last_reason })}` : ''}
             </p>
           ) : null}
         </div>
@@ -364,7 +374,7 @@ function ActionRow({
                   : 'hover:bg-gray-800',
               )}
             >
-              {resetting ? 'Resetting…' : 'Reset to default'}
+              {resetting ? t2('Resetting…') : t2('Reset to default')}
             </button>
           ) : null}
         </div>
@@ -372,27 +382,27 @@ function ActionRow({
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <ThresholdInput
-          label="Escalation"
+          label={t2('Escalation')}
           tone="red"
-          help="Below this confidence the agent refuses."
+          help={t2('Below this confidence the agent refuses.')}
           value={draft.escalation}
           remote={action.thresholds.escalation}
           defaultValue={action.default_thresholds.escalation}
           onChange={(v) => setDraft({ ...draft, escalation: clamp(v) })}
         />
         <ThresholdInput
-          label="Review"
+          label={t2('Review')}
           tone="amber"
-          help="At or above this, the agent queues for analyst review."
+          help={t2('At or above this, the agent queues for analyst review.')}
           value={draft.review}
           remote={action.thresholds.review}
           defaultValue={action.default_thresholds.review}
           onChange={(v) => setDraft({ ...draft, review: clamp(v) })}
         />
         <ThresholdInput
-          label="Auto"
+          label={t2('Auto')}
           tone="emerald"
-          help="At or above this, the agent executes silently."
+          help={t2('At or above this, the agent executes silently.')}
           value={draft.auto}
           remote={action.thresholds.auto}
           defaultValue={action.default_thresholds.auto}
@@ -414,15 +424,15 @@ function ActionRow({
           >
             <label className="flex flex-1 flex-col gap-1.5">
               <span className="text-xs font-medium text-gray-300">
-                Reason{' '}
+                {t2('Reason')}{' '}
                 <span className="text-gray-500">
-                  (optional — appears in audit log)
+                  {t2('(optional — appears in audit log)')}
                 </span>
               </span>
               <input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder='e.g. "Lower auto threshold during incident response window"'
+                placeholder={t2('e.g. "Lower auto threshold during incident response window"')}
                 className={clsx(
                   'w-full rounded-lg border border-gray-700 bg-gray-950/60 px-3 py-2 text-sm text-gray-100',
                   'placeholder:text-gray-600 focus:border-blue-500/60 focus:outline-none focus:ring-1 focus:ring-blue-500/40',
@@ -439,7 +449,7 @@ function ActionRow({
                 }}
                 className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800"
               >
-                Discard
+                {t2('Discard')}
               </button>
               <button
                 type="button"
@@ -452,7 +462,7 @@ function ActionRow({
                     : 'cursor-not-allowed bg-gray-800 text-gray-500',
                 )}
               >
-                {saving ? 'Saving…' : 'Save thresholds'}
+                {saving ? t2('Saving…') : t2('Save thresholds')}
               </button>
             </div>
           </motion.div>
@@ -460,7 +470,7 @@ function ActionRow({
       </AnimatePresence>
 
       {!validation.ok ? (
-        <p className="mt-2 text-xs text-red-300">{validation.reason}</p>
+        <p className="mt-2 text-xs text-red-300">{t2(validation.reason)}</p>
       ) : null}
     </li>
   );
@@ -485,6 +495,7 @@ function ThresholdInput({
   defaultValue: number;
   onChange: (next: number) => void;
 }) {
+  const t2 = useT2();
   const tones: Record<typeof tone, string> = {
     red: 'text-red-300',
     amber: 'text-amber-300',
@@ -515,11 +526,11 @@ function ThresholdInput({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="mt-2 w-full accent-blue-500"
-        aria-label={`${label} threshold`}
+        aria-label={t2('{label} threshold', { label })}
       />
       <p className="mt-1 text-[11px] text-gray-500">{help}</p>
       <p className="mt-1 text-[10px] text-gray-600">
-        default {formatPct(defaultValue)}
+        {t2('default {value}', { value: formatPct(defaultValue) })}
       </p>
     </div>
   );

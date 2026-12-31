@@ -18,11 +18,13 @@ import { useCallback, useState } from 'react';
 import useSWR from 'swr';
 
 import { retroHuntsApi, type RetroHuntSettings as Settings } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 const MIN_LOOKBACK = 1;
 const MAX_LOOKBACK = 365;
 
 export function RetroHuntSettingsPanel() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR<Settings>(
     'settings:retro-hunts',
     () => retroHuntsApi.getSettings(),
@@ -52,7 +54,7 @@ export function RetroHuntSettingsPanel() {
       } catch (err) {
         // Do not leave the optimistic value on screen: a toggle that looks
         // saved and is not is worse than one that visibly refused.
-        setSaveError(err instanceof Error ? err.message : 'Could not save.');
+        setSaveError(err instanceof Error ? err.message : t2('Could not save.'));
         await mutate();
       } finally {
         setSaving(false);
@@ -62,22 +64,26 @@ export function RetroHuntSettingsPanel() {
   );
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Reading retro-hunt settings…</p>;
+    return (
+      <p className="text-sm text-muted-foreground">{t2('Reading retro-hunt settings…')}</p>
+    );
   }
 
   if (error || !data) {
     return (
       <div className="rounded-md border border-destructive/40 bg-destructive/5 p-4">
-        <p className="text-sm font-medium">Could not read retro-hunt settings</p>
+        <p className="text-sm font-medium">{t2('Could not read retro-hunt settings')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : 'The settings endpoint did not answer.'}
+          {error instanceof Error
+            ? error.message
+            : t2('The settings endpoint did not answer.')}
         </p>
         <button
           type="button"
           onClick={() => void mutate()}
           className="mt-3 rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
         >
-          Try again
+          {t2('Try again')}
         </button>
       </div>
     );
@@ -88,10 +94,11 @@ export function RetroHuntSettingsPanel() {
   return (
     <section className="space-y-6">
       <header>
-        <h3 className="text-base font-semibold">Retro-hunt sweeps</h3>
+        <h3 className="text-base font-semibold">{t2('Retro-hunt sweeps')}</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          When a new indicator arrives, look back over your history for anything that already
-          matched it. Off until you ask, because a sweep reads your past events.
+          {t2(
+            'When a new indicator arrives, look back over your history for anything that already matched it. Off until you ask, because a sweep reads your past events.',
+          )}
         </p>
       </header>
 
@@ -104,11 +111,13 @@ export function RetroHuntSettingsPanel() {
           className="mt-1"
         />
         <span>
-          <span className="text-sm font-medium">Sweep my history when new intel arrives</span>
+          <span className="text-sm font-medium">
+            {t2('Sweep my history when new intel arrives')}
+          </span>
           <span className="mt-0.5 block text-sm text-muted-foreground">
-            Your operator must also have started the retro-hunt consumer
-            (<code>RETRO_HUNT_ENABLED</code>). Both switches have to be on before anything is
-            swept.
+            {t2('Your operator must also have started the retro-hunt consumer (')}
+            <code>RETRO_HUNT_ENABLED</code>
+            {t2('). Both switches have to be on before anything is swept.')}
           </span>
         </span>
       </label>
@@ -122,16 +131,17 @@ export function RetroHuntSettingsPanel() {
           className="mt-1"
         />
         <span>
-          <span className="text-sm font-medium">Also sweep my connected SIEMs</span>
+          <span className="text-sm font-medium">{t2('Also sweep my connected SIEMs')}</span>
           <span className="mt-0.5 block text-sm text-muted-foreground">
-            Separate from the switch above because it is a separate cost: sweeping the AiSOC lake
-            is free to you, and sweeping a connected SIEM may bill you per query.
+            {t2(
+              'Separate from the switch above because it is a separate cost: sweeping the AiSOC lake is free to you, and sweeping a connected SIEM may bill you per query.',
+            )}
           </span>
         </span>
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium">Look back</span>
+        <span className="text-sm font-medium">{t2('Look back')}</span>
         <span className="mt-1 flex items-center gap-2">
           <input
             type="number"
@@ -146,34 +156,38 @@ export function RetroHuntSettingsPanel() {
             className="w-24 rounded-md border px-2 py-1 text-sm"
           />
           <span className="text-sm text-muted-foreground">
-            days (1–{MAX_LOOKBACK}; the column enforces the same bound)
+            {t2('days (1–{max}; the column enforces the same bound)', { max: MAX_LOOKBACK })}
           </span>
         </span>
       </label>
 
       <div className="rounded-md border p-4">
-        <p className="text-sm font-medium">Your sweep budget</p>
+        <p className="text-sm font-medium">{t2('Your sweep budget')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Set by your operator, not here: it is the ceiling on what one tenant can cost the
-          deployment.
+          {t2(
+            'Set by your operator, not here: it is the ceiling on what one tenant can cost the deployment.',
+          )}
         </p>
         <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">This hour</dt>
+          <dt className="text-muted-foreground">{t2('This hour')}</dt>
           <dd>
-            {s.sweeps_this_hour} of {s.max_sweeps_per_hour}
+            {t2('{used} of {max}', { used: s.sweeps_this_hour, max: s.max_sweeps_per_hour })}
           </dd>
-          <dt className="text-muted-foreground">Today</dt>
+          <dt className="text-muted-foreground">{t2('Today')}</dt>
           <dd>
-            {s.sweeps_today} of {s.max_sweeps_per_day}
+            {t2('{used} of {max}', { used: s.sweeps_today, max: s.max_sweeps_per_day })}
           </dd>
-          <dt className="text-muted-foreground">Declined for budget</dt>
+          <dt className="text-muted-foreground">{t2('Declined for budget')}</dt>
           <dd>{s.sweeps_skipped_budget}</dd>
         </dl>
         {s.sweeps_skipped_budget > 0 && (
           <p className="mt-3 text-sm">
-            {s.sweeps_skipped_budget} sweep{s.sweeps_skipped_budget === 1 ? ' has' : 's have'} been
-            declined because a budget was exhausted. Surfaced because the symptom otherwise is
-            silence, which looks identical to a feed with nothing to report.
+            {t2(
+              s.sweeps_skipped_budget === 1
+                ? '{count} sweep has been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.'
+                : '{count} sweeps have been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.',
+              { count: s.sweeps_skipped_budget },
+            )}
           </p>
         )}
       </div>

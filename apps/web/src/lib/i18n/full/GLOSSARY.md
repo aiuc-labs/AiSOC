@@ -133,7 +133,7 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 来源列格式：`apps/web/src/...:行号`，取自本卡自写扫描脚本（进程目录 `glossary_scan.py`，扫 JSX 文本节点、
 `title=`/`aria-label=`/`placeholder=`/`label=` 等带标签属性、以及 `label:`/`description:` 一类对象字面量）。
 
-### 3.1 settings（555 条）
+### 3.1 settings（776 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -905,6 +905,272 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 | `Nothing has been refused.` | 未拒绝任何请求。 | 直译兜底（数据驻留面板的「空」） | `apps/web/src/components/settings/ResidencyPanel.tsx:163` |
 | `Try again to check for shared evidence.` | 重试以检查共享证据。 | 直译兜底 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:109` |
 | `No users match these filters.` | 没有用户符合这些筛选条件。 | 官方 `mssp.noMatch` 句式 | `apps/web/src/components/settings/UsersView.tsx:404` |
+
+#### 3.1e 批次 B1d：settings 剩余面板（221 条，2026-12-31）
+
+本批整文件接线 `SecurityLakePanel.tsx`、`ScaleReportPanel.tsx`、`RetroHuntSettings.tsx`、
+`AutonomyScorecard.tsx`、`AutonomyPolicy.tsx`、`ArchiveIcebergPanel.tsx`、`SlackNotificationsPanel.tsx`、
+`TeamsNotificationsPanel.tsx` 八个文件——B1c 之后 settings 目录的最后一批。
+
+登记口径：本批不按行扫文本，而是按调用点用 TypeScript AST 重扫（`t2(` 与经参数传入的 `t(`），
+得到 230 条字面量去重 key，另有 8 条只经变量传入的句子（`TIER_SOURCE_LABEL` 三条、
+`validate()` 原因句五条），合计 238 条候选；其中 13 条 enFull 已有（`.`、`Actions`、
+`Autonomy guardrails`、`Changing this needs settings:write.`、`Critical only`、`Failed`、
+`Low and above`、`Medium and above`、`Not saved: {reason}`、`Off`、`Region`、`Saved.`、`Saving…`），
+只补来源注释、不重复登记。剩下 225 条里 4 条按禁区不登记（见下条），**实际入库 221 条**，
+§3.1 标题计数因此从 555 累加到 776。
+
+（任务卡给的 205 条把两类渲染点漏在扫描外：`t2(<三元表达式>)` 的两条分支，以及
+`postureSummary`／`formatRate`／`describeLastAttempt` 这种「句子写在辅助函数里、调用处才拿到 `t`」
+的写法。按「每个渲染点都要有词条」补齐后为 225 条，逐条来源行号见下表，
+经变量传入的几条来源指向字面量定义行而非渲染行。）
+
+口径要点（与下文各行一一对应）：
+
+- **`blast` 短形与全文分开**：`blast: {radius}`、`high-blast` 取「影响」，`Actions by blast radius`
+  取「影响范围」（§5 P-17 定版）。
+- **`Copilot` =「助手」、`Autopilot` 保留原文**：官方 `AI Copilot`=AI 助手（§2，且明写不写 Copilot）；
+  `Autopilot` 是产品能力名，按 §1.2.1 保留，因此**不入库**（见下条）。
+- **`earned autonomy` =「已获自主性」、`operator override` =「运营方覆盖」、`Auto-exec` =「自动执行」**：
+  本批新定，与 §3.1 `Autonomy guardrails`=自主性护栏、`Operator allowlist`=运营方允许列表 同词根；
+  `tenant override` 同族取「租户覆盖」。
+- **4 条候选不登记**：`Autopilot` 与单位 `events/s`、`ms`、`USD`。它们在中英文里写法相同，
+  组件不登记时 `t2` 直接回退到 key，渲染结果正是要显示的样子；反过来说，若登记进 `zhFull`，
+  值里没有汉字，`check_i18n_full.py` 的 [7] 会按「未翻译」判失败，而该脚本本批不许改动。
+- **`High and above`、`All severities`、`Detection rules`、`Discard`、`Try again`、`Retro-hunt sweeps`、
+  `Your sweep budget`、`Recall on malicious`、`Abstained`** 已在 §3.1 首轮表定版，本批沿用中文并补来源。
+- **`Agreement` =「一致率」（§5 P-14）、`sweep` =「扫描」（§5 P-15 狩猎侧）**，本批沿用。
+- **`secret` =「密钥」**：沿用 §3.1d 的口径，与同屏 `access key`=「访问密钥」分开；
+  `stored` 是「已保存」状态词。
+- **`URL` 在标签位译「地址」**：`Slack webhook URL`／`Teams webhook URL` 整条只有产品名与 URL，
+  中文无法成句且值里没有汉字（同上门禁问题），标签位取「webhook 地址」，正文句子里仍写 URL。
+- **句子片段保留原有标点**：`, delivered up to {when}`、`). Both switches have to be on …`、
+  `. Tenant overrides written here are stored in`、`— “{reason}”` 的起首标点属英文原句（英文在
+  `<code>` 处断开，中文在同一处断开），中文照抄标点并补足最小成句成分。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Access key and secret (only outside AWS)` | 访问密钥与密钥（仅在 AWS 之外） | 直译兜底；secret 沿用 §3.1d 的「密钥」，access key 取「访问密钥」 | `apps/web/src/components/settings/SecurityLakePanel.tsx:204` |
+| `Account (partition value)` | 账户（分区值） | partition value=分区值（Security Lake 自定义源的分区账户口径） | `apps/web/src/components/settings/SecurityLakePanel.tsx:178` |
+| `, delivered up to {when}` | ，已投递至 {when} | 句子片段：前置逗号属英文原句（§3.1b 同例）；deliver=投递 | `apps/web/src/components/settings/SecurityLakePanel.tsx:151` |
+| `, nothing delivered yet` | ，尚未投递任何内容 | 空态模板「尚未X」（§1.4） | `apps/web/src/components/settings/SecurityLakePanel.tsx:155` |
+| `Deliver AiSOC findings to a Security Lake custom source as OCSF 1.3 Detection Findings in Parquet. Use the location, provider role and external ID Security Lake gave you when you registered the source.` | 将 AiSOC 检测结果以 Parquet 格式的 OCSF 1.3 Detection Findings 投递到 Security Lake 自定义数据源。请使用注册该数据源时 Security Lake 提供给您的存储位置、提供方角色与外部 ID。 | findings=检测结果；OCSF 1.3 Detection Findings 按 §6.4 原样；provider role=提供方角色（与下方 `Provider role ARN` 同词） | `apps/web/src/components/settings/SecurityLakePanel.tsx:135` |
+| `Delivering` | 投递中 | 进行态，与「已投递」成对 | `apps/web/src/components/settings/SecurityLakePanel.tsx:149` |
+| `Could not load the Security Lake settings ({detail}).` | 无法加载 Security Lake 设置（{detail}）。 | §1.4 错误句模板 | `apps/web/src/components/settings/SecurityLakePanel.tsx:142` |
+| `Source location` | 源位置 | location=位置（Security Lake 里的 S3 位置） | `apps/web/src/components/settings/SecurityLakePanel.tsx:160` |
+| `External ID` | 外部 ID | external ID 是 Security Lake 注册数据源时的标识，ID 按 §1.2.1 保留 | `apps/web/src/components/settings/SecurityLakePanel.tsx:196` |
+| `Provider role ARN` | 提供方角色 ARN | provider role=提供方角色；ARN 保留（§6.6 云资源标识） | `apps/web/src/components/settings/SecurityLakePanel.tsx:187` |
+| `access key` | 访问密钥 | 文本框占位：凭据已存时提示可留空 | `apps/web/src/components/settings/SecurityLakePanel.tsx:208` |
+| `secret` | 密钥 | §3.1d secret=密钥，同面沿用 | `apps/web/src/components/settings/SecurityLakePanel.tsx:215` |
+| `stored` | 已保存 | 状态词，与 §3.1a「已启用/已停用」同句式 | `apps/web/src/components/settings/SecurityLakePanel.tsx:208` |
+| `Save and deliver` | 保存并投递 | 按钮动宾短语，与 `Deliver now`=立即投递 同面 | `apps/web/src/components/settings/SecurityLakePanel.tsx:229` |
+| `Turn off` | 关闭 | turn off 在本页是把开关关掉，不是「停用」某个对象 | `apps/web/src/components/settings/SecurityLakePanel.tsx:239` |
+| `Deliver now` | 立即投递 | deliver now=立即投递 | `apps/web/src/components/settings/SecurityLakePanel.tsx:247` |
+| `Delivery ran.` | 投递已执行。 | 成就句，与 `Delivery did not run` 成对 | `apps/web/src/components/settings/SecurityLakePanel.tsx:115` |
+| `Delivery did not run ({status}).` | 投递未执行（{status}）。 | §1.4 错误句；status 是 HTTP 状态码，原样占位 | `apps/web/src/components/settings/SecurityLakePanel.tsx:116` |
+| `Could not load the delivery log ({detail}).` | 无法加载投递日志（{detail}）。 | §1.4 错误句模板；delivery log=投递日志 | `apps/web/src/components/settings/SecurityLakePanel.tsx:258` |
+| `Nothing has been delivered.` | 尚未投递任何内容。 | 空态模板「尚未X」（§1.4） | `apps/web/src/components/settings/SecurityLakePanel.tsx:263` |
+| `Delivered` | 已投递 | 状态词 | `apps/web/src/components/settings/SecurityLakePanel.tsx:269` |
+| `{rows} findings` | {rows} 条检测结果 | findings=检测结果（与上方长句同词）；行量词取「条」 | `apps/web/src/components/settings/SecurityLakePanel.tsx:274` |
+| `Archive as an Iceberg table` | 归档为 Iceberg 表 | archive=归档；Iceberg 是表格式名，保留 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:72` |
+| `Each verified month of the archive is added to an Apache Iceberg table in your bucket, so any Iceberg engine can read it without AiSOC.` | 归档中每个已核验月份都会加入您存储桶中的 Apache Iceberg 表，因此任何 Iceberg 引擎都能在没有 AiSOC 的情况下读取它。 | verified=已核验（与 §3.1 「已」状态词同句式）；bucket=存储桶 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:76` |
+| `This needs settings:write.` | 此操作需要 settings:write。 | 权限名是标识（§6.1）不译；改写句式比 §3.1d 的 `Changing this needs settings:write.` 短，中文同样取「此操作需要」 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:49` |
+| `Not registered: {reason}` | 未注册：{reason} | 失败提示；reason 是服务端消息（数据） | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:50` |
+| `Added {months}.` | 已添加 {months}。 | 成就句；months 是月份列表（数据） | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:58` |
+| `Every verified month is already in the table.` | 所有已核验月份都已在该表中。 | 直译兜底（幂等提示） | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:59` |
+| `Could not load the Iceberg table ({detail}).` | 无法加载 Iceberg 表（{detail}）。 | §1.4 错误句模板 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:82` |
+| `{months} months, {rows} rows` | {months} 个月份，{rows} 行 | 两个占位逐字保留（§1.2.2）；量词按中文习惯 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:89` |
+| `, last added {when}` | ，最近添加于 {when} | 句子片段：前置逗号属英文原句；与 SecurityLakePanel 的「已投递至」分开用词 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:94` |
+| `Metadata:` | 元数据： | metadata 是 Iceberg 表的位置，取「元数据」 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:100` |
+| `Read it:` | 读取方式： | 后面跟一条 duckdb 命令原文 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:104` |
+| `No table yet: it is created when the first archived month is verified.` | 尚无表：第一个归档月份通过核验后才会创建。 | 空态模板「尚无X」+「才会」句式 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:110` |
+| `Last commit failed: {detail}` | 最近一次提交失败：{detail} | Iceberg commit=提交；detail 是服务端消息 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:115` |
+| `Add verified months now` | 立即添加已核验月份 | 按钮：add … now=立即添加 | `apps/web/src/components/settings/ArchiveIcebergPanel.tsx:123` |
+| `Scale report` | 规模报告 | scale report=规模报告（性能规模口径） | `apps/web/src/components/settings/ScaleReportPanel.tsx:70` |
+| `Built from the committed performance runs. Each figure names the run it came from. Not a service-level objective.` | 依据已入库的性能测试运行记录构建。每个数值都注明了来自哪次运行。这不是服务级别目标。 | committed=已入库；run=运行；SLO 拒否句按原意保留三层 | `apps/web/src/components/settings/ScaleReportPanel.tsx:74` |
+| `Could not load the scale report ({detail}).` | 无法加载规模报告（{detail}）。 | §1.4 错误句模板 | `apps/web/src/components/settings/ScaleReportPanel.tsx:80` |
+| `Latest run: {when}` | 最近一次运行：{when} | latest run=最近一次运行；日期由调用处格式化后传入 | `apps/web/src/components/settings/ScaleReportPanel.tsx:85` |
+| `Deployment` | 部署 | 与 §3.1 `Deployment & AI`=部署与 AI 同词 | `apps/web/src/components/settings/ScaleReportPanel.tsx:90` |
+| `Highest ingest` | 最高入库速率 | 列头；ingest 指事件入库，单位 events/s 由下一列原样给出 | `apps/web/src/components/settings/ScaleReportPanel.tsx:91` |
+| `Highest pipeline` | 最高流水线速率 | 列头；pipeline=流水线（与 §3.1d 保留期面板的 purge worker 同层概念） | `apps/web/src/components/settings/ScaleReportPanel.tsx:92` |
+| `(modeled from reference list prices, not measured)` | （按参考目录价估算，非实测） | modeled=估算；reference list prices=参考目录价 | `apps/web/src/components/settings/ScaleReportPanel.tsx:121` |
+| `Storage: {value}` | 存储：{value} | 成本项标签 | `apps/web/src/components/settings/ScaleReportPanel.tsx:115` |
+| `USD per raw TB` | 每原始 TB 的 USD | raw TB=原始 TB；USD 是币种代码，句中出现不译 | `apps/web/src/components/settings/ScaleReportPanel.tsx:116` |
+| `Compute per GB ingested: {value}` | 每 GB 入库数据计算：{value} | compute per GB ingested=每 GB 入库数据的计算成本 | `apps/web/src/components/settings/ScaleReportPanel.tsx:126` |
+| `Reference hardware ({vcpus} vCPU, {memory} GiB):` | 参考硬件（{vcpus} vCPU、{memory} GiB）： | vCPU/GiB 是单位，原样；顿号连接两项 | `apps/web/src/components/settings/ScaleReportPanel.tsx:137` |
+| `Measured` | 已实测 | measured 状态词 | `apps/web/src/components/settings/ScaleReportPanel.tsx:141` |
+| `Not measured` | 未实测 | not measured 状态词；与 `Measured` 成对，中文不省略「实测」 | `apps/web/src/components/settings/ScaleReportPanel.tsx:61` |
+| `Retro-hunt sweeps` | 回溯狩猎扫描 | §3.1 已定版（nav.hunt=威胁狩猎 + sweep=扫描，见 §5 P-15） | `apps/web/src/components/settings/RetroHuntSettings.tsx:97` |
+| `When a new indicator arrives, look back over your history for anything that already matched it. Off until you ask, because a sweep reads your past events.` | 当有新指标到达时，请回溯您的历史数据，找出已经与之匹配的内容。默认关闭，直到您主动开启，因为一次扫描会读取您的历史事件。 | indicator=指标；sweep=扫描（P-15 狩猎侧）；「您」按 §1.1.1 | `apps/web/src/components/settings/RetroHuntSettings.tsx:100` |
+| `Sweep my history when new intel arrives` | 新情报到达时扫描我的历史数据 | intel=情报；勾选项写成第一人称动作 | `apps/web/src/components/settings/RetroHuntSettings.tsx:115` |
+| `Your operator must also have started the retro-hunt consumer (` | 您的运营方还必须已启动回溯狩猎消费程序（ | operator=运营方（§3.1 `Operator allowlist`）；consumer=消费程序；此条是 <code> 之前的片段 | `apps/web/src/components/settings/RetroHuntSettings.tsx:118` |
+| `). Both switches have to be on before anything is swept.` | ）。两个开关都打开之后才会执行任何扫描。 | 此条是 <code> 之后的片段，故以「）」起句；sweep=扫描 | `apps/web/src/components/settings/RetroHuntSettings.tsx:120` |
+| `Also sweep my connected SIEMs` | 同时扫描我已连接的 SIEM | SIEM 按 §1.2.1 保留 | `apps/web/src/components/settings/RetroHuntSettings.tsx:134` |
+| `Separate from the switch above because it is a separate cost: sweeping the AiSOC lake is free to you, and sweeping a connected SIEM may bill you per query.` | 与上面的开关分开，因为这是一笔单独的成本：扫描 AiSOC 数据湖对您免费，而扫描已连接的 SIEM 可能按查询次数向您计费。 | lake=数据湖；per query=按查询次数；「您」 | `apps/web/src/components/settings/RetroHuntSettings.tsx:137` |
+| `Look back` | 回溯范围 | look back 是回溯天数，取「回溯范围」而不是动词「往回看」 | `apps/web/src/components/settings/RetroHuntSettings.tsx:144` |
+| `days (1–{max}; the column enforces the same bound)` | 天（1–{max}；数据库列强制同样的上下限） | column 指后端数据库列；占位符与连接号 – 原样（§6.10） | `apps/web/src/components/settings/RetroHuntSettings.tsx:159` |
+| `Your sweep budget` | 您的扫描配额 | §3.1 已定版（官方「您」+ budget=配额） | `apps/web/src/components/settings/RetroHuntSettings.tsx:165` |
+| `Set by your operator, not here: it is the ceiling on what one tenant can cost the deployment.` | 由您的运营方设定，不在此处设置：它限定了单个租户最多能给本次部署带来多少成本。 | operator=运营方；ceiling=上限，按句意写成「限定了…最多能…」 | `apps/web/src/components/settings/RetroHuntSettings.tsx:168` |
+| `This hour` | 本小时 | 配额卡片的时间片标签 | `apps/web/src/components/settings/RetroHuntSettings.tsx:172` |
+| `{used} of {max}` | 已用 {used}，上限 {max} | 两个占位逐字保留；中文补「已用/上限」以免读成除法 | `apps/web/src/components/settings/RetroHuntSettings.tsx:174` |
+| `Today` | 今日 | 配额卡片的时间片标签 | `apps/web/src/components/settings/RetroHuntSettings.tsx:176` |
+| `Declined for budget` | 因配额拒绝 | declined=拒绝；budget=配额（§3.1） | `apps/web/src/components/settings/RetroHuntSettings.tsx:180` |
+| `{count} sweep has been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.` | 因配额耗尽，已有 {count} 次扫描被拒绝。之所以显示这条提示，是因为否则症状就是静默，与数据源无内容可报告看起来完全一样。 | 单数句也是 {count}（英文两个 key、一条中文，§3.1b 口径）；sweep=扫描 | `apps/web/src/components/settings/RetroHuntSettings.tsx:187` |
+| `{count} sweeps have been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.` | 因配额耗尽，已有 {count} 次扫描被拒绝。之所以显示这条提示，是因为否则症状就是静默，与数据源无内容可报告看起来完全一样。 | 复数句：与单数句两个 key、同一中文 | `apps/web/src/components/settings/RetroHuntSettings.tsx:188` |
+| `Could not save.` | 无法保存。 | §1.4 错误句（兜底，无 detail） | `apps/web/src/components/settings/RetroHuntSettings.tsx:57` |
+| `Reading retro-hunt settings…` | 正在读取回溯狩猎设置… | §1.4 加载句式 | `apps/web/src/components/settings/RetroHuntSettings.tsx:68` |
+| `Could not read retro-hunt settings` | 无法读取回溯狩猎设置 | §1.4 错误句；无句号，与英文一致 | `apps/web/src/components/settings/RetroHuntSettings.tsx:75` |
+| `The settings endpoint did not answer.` | 设置接口没有响应。 | endpoint=接口；did not answer=没有响应 | `apps/web/src/components/settings/RetroHuntSettings.tsx:79` |
+| `Try again` | 再试一次 | §3.1 已定版（与 `Retry`=重试 是两个 key，中文也不同词） | `apps/web/src/components/settings/RetroHuntSettings.tsx:86` |
+| `Autonomy posture scorecard` | 自主性态势记分卡 | autonomy=自主性（§3.1 `Autonomy guardrails`）；posture=态势（§3.1 `Alert posture`）；scorecard=记分卡 | `apps/web/src/components/settings/AutonomyScorecard.tsx:244` |
+| `Current posture` | 当前态势 | current posture；与上一条同词 | `apps/web/src/components/settings/AutonomyScorecard.tsx:248` |
+| `Copilot` | 助手 | 官方 `AI Copilot`=AI 助手（§2 定版，也不写成 Copilot）；裸 Copilot 同词根取「助手」 | `apps/web/src/components/settings/AutonomyScorecard.tsx:258` |
+| `Auto-exec` | 自动执行 | Auto-exec 是 auto-execute 的缩写，取「自动执行」 | `apps/web/src/components/settings/AutonomyScorecard.tsx:265` |
+| `No executor` | 无执行器 | executor 指真正执行动作的组件；与 `No executor is registered for` 同词 | `apps/web/src/components/settings/AutonomyScorecard.tsx:268` |
+| `advisory only` | 仅供参考 | advisory only：阈值不影响响应路径，取「仅供参考」 | `apps/web/src/components/settings/AutonomyScorecard.tsx:270` |
+| `Overridden` | 已覆盖 | overridden 状态词（动作被运营方或租户覆盖） | `apps/web/src/components/settings/AutonomyScorecard.tsx:273` |
+| `Actions by blast radius` | 按影响范围分类的动作 | §5 P-17 定版 blast radius=影响范围；此条是 aria-label，非列头短形 | `apps/web/src/components/settings/AutonomyScorecard.tsx:279` |
+| `What gates execution` | 什么决定执行 | what gates execution=执行由什么把关 | `apps/web/src/components/settings/AutonomyScorecard.tsx:319` |
+| `Autonomy tier` | 自主性层级 | tier=层级（与 `How tiers map`=层级对应关系 同词） | `apps/web/src/components/settings/AutonomyScorecard.tsx:322` |
+| `set for this tenant` | 按本租户单独设定 | tenant policy 面：来源徽标之一 | `apps/web/src/components/settings/AutonomyScorecard.tsx:306` |
+| `deployment default` | 部署默认值 | environment 面：来源徽标之一 | `apps/web/src/components/settings/AutonomyScorecard.tsx:307` |
+| `policy unreadable — held at the conservative floor` | 策略不可读——保持在保守下限 | policy unreadable；破折号「——」；conservative floor=保守下限 | `apps/web/src/components/settings/AutonomyScorecard.tsx:308` |
+| `This tier executes nothing without a human, not even a read.` | 该层级下任何动作都不会在无人工介入时执行，连只读动作也不行。 | not even a read=连只读也不行 | `apps/web/src/components/settings/AutonomyScorecard.tsx:326` |
+| `Without a human it executes up to {impact} impact, and only where the action's own contract allows it.` | 在没有人工介入时，它最多执行到 {impact} 影响级别，且仅限于该动作自身契约允许的范围。 | impact 由调用处把 high_blast 之类替换成带空格的形式；contract=契约 | `apps/web/src/components/settings/AutonomyScorecard.tsx:328` |
+| `No executor is registered for` | 尚未为以下动作注册执行器 | 片段：后面紧跟动作名列表，英文无冒号，中文也不加 | `apps/web/src/components/settings/AutonomyScorecard.tsx:337` |
+| `. Thresholds for these change nothing.` | 。为这些动作调整阈值不会有任何改变。 | 片段：前面是动作名列表，故以「。」起句；change nothing=不会有任何改变 | `apps/web/src/components/settings/AutonomyScorecard.tsx:339` |
+| `Autonomy granted` | 已授予的自主性 | earned autonomy 区块标题；earned=已获、grant=授予 | `apps/web/src/components/settings/AutonomyScorecard.tsx:363` |
+| `demoted` | 已降级 | demoted 状态词（曾获授权后被收回） | `apps/web/src/components/settings/AutonomyScorecard.tsx:382` |
+| `operator override` | 运营方覆盖 | operator=运营方（§3.1 `Operator allowlist`）；override=覆盖 | `apps/web/src/components/settings/AutonomyScorecard.tsx:384` |
+| `earned` | 已获 | earned 徽标：与 §3.1e `earned autonomy`=已获自主性 同词根，徽标位取两字 | `apps/web/src/components/settings/AutonomyScorecard.tsx:385` |
+| `the evidence no longer supports it` | 证据已不再支持该结论 | the evidence no longer supports it：降级原因的兜底句 | `apps/web/src/components/settings/AutonomyScorecard.tsx:389` |
+| `no reason recorded` | 未记录原因 | no reason recorded：覆盖原因的兜底句 | `apps/web/src/components/settings/AutonomyScorecard.tsx:391` |
+| `met every threshold on its own` | 自行达到全部阈值 | met every threshold on its own：未靠覆盖、自己达标的授权 | `apps/web/src/components/settings/AutonomyScorecard.tsx:392` |
+| `No measured track record yet. Enable shadow mode for an alert class and the agent's verdicts will be scored against your analysts' own closures, here and in the source SIEM.` | 尚无实测记录。为某一类告警启用影子模式后，智能体的判定就会与分析师自己的结案结果比对打分，在此处和源 SIEM 中都是如此。 | shadow mode=影子模式；closure=结案；source SIEM=源 SIEM | `apps/web/src/components/settings/AutonomyScorecard.tsx:407` |
+| `Measured track record, last {days} days` | 近 {days} 天的实测记录 | track record=记录；measured=实测（与 `Measured` 同词） | `apps/web/src/components/settings/AutonomyScorecard.tsx:416` |
+| `Agreement` | 一致率 | §5 P-14 定版 agreement=一致率 | `apps/web/src/components/settings/AutonomyScorecard.tsx:420` |
+| `{count} answered` | 已应答 {count} 条 | answered=已应答；条对应判定条目 | `apps/web/src/components/settings/AutonomyScorecard.tsx:422` |
+| `Recall on malicious` | 恶意样本召回率 | §3.1 已定版（ML 指标 recall=召回率） | `apps/web/src/components/settings/AutonomyScorecard.tsx:425` |
+| `{count} true positives` | {count} 条真阳性 | true positives=真阳性（行业惯例） | `apps/web/src/components/settings/AutonomyScorecard.tsx:427` |
+| `Abstained` | 弃权 | §3.1 已定版（与「升级」「复核」并列的判定结果） | `apps/web/src/components/settings/AutonomyScorecard.tsx:430` |
+| `{count} labelled` | 已标注 {count} 条 | labelled=已标注 | `apps/web/src/components/settings/AutonomyScorecard.tsx:432` |
+| `Sample` | 样本 | Sample 指已标注样量，取两字列头 | `apps/web/src/components/settings/AutonomyScorecard.tsx:435` |
+| `{support} / {needed} malicious` | 恶意样本 {support} / {needed} | 两个占位逐字保留；needed 是所需下限 | `apps/web/src/components/settings/AutonomyScorecard.tsx:439` |
+| `Most recent {count} answered: {rate} agreement. Shown apart from the window because a decline that began this week is still absorbed by a month of earlier agreement.` | 最近 {count} 条已应答：一致率 {rate}。单独列出是因为本周开始的下降仍会被此前一个月的整体一致率掩盖。 | agreement=一致率（P-14）；window=窗口，按句意写「此前一个月」 | `apps/web/src/components/settings/AutonomyScorecard.tsx:447` |
+| `not measured` | 未实测 | formatRate 的兜底句（无分母时），与 `Not measured` 同词 | `apps/web/src/components/settings/AutonomyScorecard.tsx:147` |
+| `{count} high-blast action auto-execute — review carefully.` | {count} 项高影响动作自动执行——请仔细复核。 | high-blast=高影响（blast 短形取「影响」，§3.1e 依据 P-17）；破折号「——」；单数句 | `apps/web/src/components/settings/AutonomyScorecard.tsx:205` |
+| `{count} high-blast actions auto-execute — review carefully.` | {count} 项高影响动作自动执行——请仔细复核。 | 复数句：两个 key、同一中文 | `apps/web/src/components/settings/AutonomyScorecard.tsx:208` |
+| `High- and critical-blast actions always require a human — no autonomy tier executes them unattended.` | 高影响与严重影响动作始终需要人工确认——任何自主性层级都不会在无人值守时执行它们。 | high-blast=高影响、critical-blast=严重影响（critical 仍取「严重」，§2）；破折号「——」 | `apps/web/src/components/settings/AutonomyScorecard.tsx:218` |
+| `Nothing here reaches a vendor without a human at the current autonomy tier.` | 在当前自主性层级下，这里的任何动作都不会在没有人工介入的情况下触达厂商。 | reach a vendor=触达厂商；at the current tier=在当前层级下 | `apps/web/src/components/settings/AutonomyScorecard.tsx:221` |
+| `Per-action confidence thresholds, and the autonomy tier that decides what actually runs without a human.` | 每项动作的置信度阈值，以及决定哪些动作真正无需人工即可运行的自主性层级。 | confidence=置信度（§3.2）；autonomy tier=自主性层级 | `apps/web/src/components/settings/AutonomyPolicy.tsx:130` |
+| `How tiers map` | 层级对应关系 | How tiers map：说明置信度落在哪个区间的对应关系 | `apps/web/src/components/settings/AutonomyPolicy.tsx:150` |
+| `≥ auto` | ≥ 自动 | 图例徽标：符号 ≥ 原样（§6.10），auto=自动 | `apps/web/src/components/settings/AutonomyPolicy.tsx:153` |
+| `agent executes the action silently` | 智能体静默执行该动作 | agent=智能体（§2）；silently=静默 | `apps/web/src/components/settings/AutonomyPolicy.tsx:153` |
+| `review … auto` | 复核 … 自动 | 图例区间；省略号 … 原样（§1.2.8） | `apps/web/src/components/settings/AutonomyPolicy.tsx:156` |
+| `queues for an analyst to approve` | 排入分析师审批队列 | queues for an analyst to approve：审批队列 | `apps/web/src/components/settings/AutonomyPolicy.tsx:157` |
+| `escalation … review` | 升级 … 复核 | 图例区间；escalation=升级（§3.1e） | `apps/web/src/components/settings/AutonomyPolicy.tsx:160` |
+| `pages on-call` | 呼叫值班人员 | pages on-call：page 是呼号动作，不是「页面」 | `apps/web/src/components/settings/AutonomyPolicy.tsx:160` |
+| `< escalation` | < 升级 | 图例徽标：符号 < 原样 | `apps/web/src/components/settings/AutonomyPolicy.tsx:163` |
+| `agent refuses` | 智能体拒绝执行 | agent refuses | `apps/web/src/components/settings/AutonomyPolicy.tsx:163` |
+| `These thresholds are advisory. Nothing in the response path reads` | 这些阈值仅供参考。响应路径中没有任何环节会读取 | 片段：后面紧跟 <code>aisoc_autonomy_thresholds</code>；advisory=仅供参考（与 `advisory only` 同词） | `apps/web/src/components/settings/AutonomyPolicy.tsx:170` |
+| `today — whether a verb reaches a vendor unattended is decided by the autonomy tier above and by the action's own capability contract.` | ……因此就目前而言，某项动作是否会在无人值守时触达厂商，由上面的自主性层级与该动作自身的能力契约决定。 | 片段：前面是 <code>；句首省略号对应被断开处；verb=动作；capability contract=能力契约 | `apps/web/src/components/settings/AutonomyPolicy.tsx:175` |
+| `Defaults are loaded from` | 默认值加载自 | 片段：后面跟配置路径；defaults=默认值 | `apps/web/src/components/settings/AutonomyPolicy.tsx:179` |
+| `. Tenant overrides written here are stored in` | 。此处写入的租户覆盖值存储在 | 片段：前面是配置路径，故以「。」起句；tenant override=租户覆盖（§3.1e） | `apps/web/src/components/settings/AutonomyPolicy.tsx:183` |
+| `Could not load autonomy policy` | 无法加载自主性策略 | §1.4 错误句；autonomy policy=自主性策略 | `apps/web/src/components/settings/AutonomyPolicy.tsx:200` |
+| `No actions registered` | 未注册任何动作 | 空态标题（`No X` 空态句式） | `apps/web/src/components/settings/AutonomyPolicy.tsx:206` |
+| `No agent actions are registered for this tenant yet. Once the agent runs, this view will show every action it has attempted.` | 本租户尚未注册任何智能体动作。智能体开始运行后，此视图会显示它尝试过的每一项动作。 | 空态模板「尚未X」+ 智能体 | `apps/web/src/components/settings/AutonomyPolicy.tsx:208` |
+| `tenant override` | 租户覆盖 | override 徽标；operator override=运营方覆盖 的同族说法 | `apps/web/src/components/settings/AutonomyPolicy.tsx:301` |
+| `default` | 默认 | 徽标：未覆盖的动作取默认阈值 | `apps/web/src/components/settings/AutonomyPolicy.tsx:305` |
+| `no executor` | 无执行器 | 徽标；与记分卡的 `no executor` 同一中文 | `apps/web/src/components/settings/AutonomyPolicy.tsx:315` |
+| `runs unattended` | 无人值守运行 | runs unattended：effective_auto_execute 为真 | `apps/web/src/components/settings/AutonomyPolicy.tsx:319` |
+| `human approves` | 人工批准 | human approves | `apps/web/src/components/settings/AutonomyPolicy.tsx:323` |
+| `blast: {radius}` | 影响：{radius} | blast 短形取「影响」（§3.1e 依据 P-17）；radius 是服务端枚举值（数据） | `apps/web/src/components/settings/AutonomyPolicy.tsx:341` |
+| `Last updated {when}` | 最近更新于 {when} | last updated；时间由调用处格式化 | `apps/web/src/components/settings/AutonomyPolicy.tsx:351` |
+| `by {actor}` | 由 {actor} | 片段：接在时间之后；actor=操作人（§3.1b 同词） | `apps/web/src/components/settings/AutonomyPolicy.tsx:358` |
+| `— “{reason}”` | —— 原因：“{reason}” | 片段：接在操作人之后；破折号「——」+ 全角引号（§1.2.7）；补「原因」二字使中文成句 | `apps/web/src/components/settings/AutonomyPolicy.tsx:360` |
+| `Reset to default` | 重置为默认值 | reset to default：把该动作的阈值恢复默认 | `apps/web/src/components/settings/AutonomyPolicy.tsx:377` |
+| `Resetting…` | 正在重置… | 进行态（§1.4） | `apps/web/src/components/settings/AutonomyPolicy.tsx:377` |
+| `Escalation` | 升级 | 阈值标签：置信度低于此值即升级由人工处置 | `apps/web/src/components/settings/AutonomyPolicy.tsx:385` |
+| `Below this confidence the agent refuses.` | 低于此置信度时，智能体拒绝执行。 | below this confidence：阈值说明句 | `apps/web/src/components/settings/AutonomyPolicy.tsx:387` |
+| `Review` | 复核 | 阈值标签：达到此值进入分析师复核 | `apps/web/src/components/settings/AutonomyPolicy.tsx:394` |
+| `At or above this, the agent queues for analyst review.` | 达到或高于此值时，智能体将其排入分析师复核队列。 | at or above this：阈值说明句式统一「达到或高于此值」 | `apps/web/src/components/settings/AutonomyPolicy.tsx:396` |
+| `Auto` | 自动 | 阈值标签：达到此值即自动执行 | `apps/web/src/components/settings/AutonomyPolicy.tsx:403` |
+| `At or above this, the agent executes silently.` | 达到或高于此值时，智能体静默执行。 | 同上句式 | `apps/web/src/components/settings/AutonomyPolicy.tsx:405` |
+| `Reason` | 原因 | §3.1b 已定版（reason=原因，记录审计的说明） | `apps/web/src/components/settings/AutonomyPolicy.tsx:427` |
+| `(optional — appears in audit log)` | （可选——会出现在审计日志中） | 括号补充语；破折号「——」；audit log=审计日志 | `apps/web/src/components/settings/AutonomyPolicy.tsx:429` |
+| `e.g. "Lower auto threshold during incident response window"` | 例如：“在事件响应窗口期下调自动阈值” | placeholder 示例句用全角引号（§1.2.7）；auto threshold=自动阈值 | `apps/web/src/components/settings/AutonomyPolicy.tsx:435` |
+| `Discard` | 放弃 | §3.1 已定版（未保存的草稿） | `apps/web/src/components/settings/AutonomyPolicy.tsx:452` |
+| `Save thresholds` | 保存阈值 | 按钮：save thresholds | `apps/web/src/components/settings/AutonomyPolicy.tsx:465` |
+| `{label} threshold` | {label}阈值 | 滑杆的 aria-label，label 取「升级/复核/自动」，中文不加空格（同为汉字） | `apps/web/src/components/settings/AutonomyPolicy.tsx:529` |
+| `default {value}` | 默认 {value} | 滑杆下方的默认值提示；value 是格式化后的百分比 | `apps/web/src/components/settings/AutonomyPolicy.tsx:533` |
+| `Could not save thresholds` | 无法保存阈值 | §1.4 错误句；无句号，与英文一致 | `apps/web/src/components/settings/AutonomyPolicy.tsx:275` |
+| `Could not reset thresholds` | 无法重置阈值 | §1.4 错误句 | `apps/web/src/components/settings/AutonomyPolicy.tsx:292` |
+| `{action} thresholds saved` | {action} 的阈值已保存 | 成就句；action 是动作标识（§6.1 数据，不译） | `apps/web/src/components/settings/AutonomyPolicy.tsx:270` |
+| `{action} reverted to default` | {action} 已恢复为默认值 | reverted to default | `apps/web/src/components/settings/AutonomyPolicy.tsx:287` |
+| `auto must be between 0 and 1` | 自动阈值必须在 0 与 1 之间 | validate() 的 reason，经 t2(validation.reason) 渲染；阈值是 0–1 的置信度 | `apps/web/src/components/settings/AutonomyPolicy.tsx:81` |
+| `review must be between 0 and 1` | 复核阈值必须在 0 与 1 之间 | 同上 | `apps/web/src/components/settings/AutonomyPolicy.tsx:83` |
+| `escalation must be between 0 and 1` | 升级阈值必须在 0 与 1 之间 | 同上 | `apps/web/src/components/settings/AutonomyPolicy.tsx:85` |
+| `review must be ≤ auto` | 复核阈值必须 ≤ 自动阈值 | ≤ 是校验用的数学符号，原样（§6.10） | `apps/web/src/components/settings/AutonomyPolicy.tsx:87` |
+| `escalation must be ≤ review` | 升级阈值必须 ≤ 复核阈值 | 同上 | `apps/web/src/components/settings/AutonomyPolicy.tsx:89` |
+| `Slack notifications` | Slack 通知 | 产品名 Slack 保留，notifications=通知 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:62` |
+| `Send workspace alerts to the channel selected when you created the Slack incoming webhook. These settings are separate from per-device Web Push.` | 将工作区告警发送到您创建 Slack incoming webhook 时所选的频道。这些设置与按设备设置的 Web Push 相互独立。 | workspace=工作区（§3.1）；incoming webhook 是 Slack 的固定形态名，保留英文；Web Push 保留（§3.1 首轮表同面） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:64` |
+| `Enable Slack alert notifications` | 启用 Slack 告警通知 | 开关标签；enable=启用（§3.6） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:71` |
+| `Minimum Slack alert severity` | Slack 告警最低严重级别 | severity=严重级别（官方 `alerts.severity`） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:78` |
+| `Alerts at or above this severity notify Slack.` | 达到或高于此严重级别的告警会通知 Slack。 | at or above this severity：阈值说明句式 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:78` |
+| `All severities` | 全部严重级别 | §3.1 已定版（官方 `alerts.severity`） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:89` |
+| `High and above` | 高危及以上 | §3.1 已定版（阈值句式统一「X 及以上」） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:86` |
+| `Slack webhook URL` | Slack webhook 地址 | webhook 保留原文（§3.1 首轮表）；URL 在标签位译「地址」，否则整条无中文（门禁 [7] 逐字比对值） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:92` |
+| `Webhook saved. Leave blank to keep it.` | webhook 已保存。留空则保持不变。 | leave blank to keep it=留空则保持不变；本句与 Teams 同形同义，两个 key 一条中文 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:92` |
+| `No webhook saved.` | 未保存任何 webhook。 | 空态提示 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:92` |
+| `Remove saved webhook` | 移除已保存的 webhook | 复选框标签；remove=移除（§3.6，与 Delete=删除 分开） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:117` |
+| `Saving Slack settings…` | 正在保存 Slack 设置… | 进行态（§1.4） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:121` |
+| `Save Slack settings` | 保存 Slack 设置 | 按钮；settings=设置 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:121` |
+| `Loading Slack settings…` | 正在加载 Slack 设置… | §1.4 加载句式 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:125` |
+| `Add a Slack webhook URL before enabling notifications.` | 启用通知前，请先添加 Slack webhook URL。 | 前置条件校验提示；「请先」句式 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:33` |
+| `You do not have permission to view Slack notification settings.` | 您没有查看 Slack 通知设置的权限。 | 403 分支；权限句式与 §3.1 同族 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:23` |
+| `Could not load Slack notification settings.` | 无法加载 Slack 通知设置。 | §1.4 错误句模板 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:24` |
+| `You do not have permission to change Slack notification settings.` | 您没有更改 Slack 通知设置的权限。 | 403 分支 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:51` |
+| `Check the Slack incoming webhook URL and settings.` | 请检查 Slack incoming webhook 的 URL 与设置。 | 422 分支；incoming webhook 保留英文 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:53` |
+| `Could not save Slack notification settings.` | 无法保存 Slack 通知设置。 | §1.4 错误句模板 | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:54` |
+| `Slack notification settings saved` | Slack 通知设置已保存 | toast 成就句（无句号，与英文一致） | `apps/web/src/components/settings/SlackNotificationsPanel.tsx:48` |
+| `Microsoft Teams notifications` | Microsoft Teams 通知 | 产品名 Microsoft Teams 保留，notifications=通知 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:122` |
+| `Post matching alerts to a Teams channel as soon as they are raised, whether or not a case is opened. Create a Workflows webhook in the channel and paste its URL here. Notifications never change an alert or a case.` | 符合条件的告警一经产生就投递到 Teams 频道，无论是否已开立案件。请在频道中创建 Workflows webhook，并把它的 URL 粘贴到这里。通知绝不会更改告警或案件。 | matching=符合条件；raised=产生；case=案件（§2）；Workflows webhook 是 Teams 的产品名 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:124` |
+| `Enable Teams alert notifications` | 启用 Teams 告警通知 | 开关标签 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:131` |
+| `Minimum Teams alert severity` | Teams 告警最低严重级别 | severity=严重级别 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:138` |
+| `Alerts at or above this severity notify Teams, including an alert raised to it later.` | 达到或高于此严重级别的告警会通知 Teams，包括之后被提升到该级别的告警。 | raised to it later=之后被提升到该级别（和 §3.1e escalation=升级 同词根） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:138` |
+| `Detection rules` | 检测规则 | §3.1 已定版（官方 `nav.detectionRules`） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:152` |
+| `Rule IDs, separated by commas. Leave blank for any rule.` | 规则 ID，以逗号分隔。留空表示适用于任意规则。 | rule IDs=规则 ID（标识保留） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:152` |
+| `Teams detection rules` | Teams 检测规则 | aria-label：与上方可见标签同一中文，补 Teams 区分平台 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:154` |
+| `Connector types` | 连接器类型 | connector=连接器（§2） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:160` |
+| `Source connector types, such as fortigate, separated by commas. Leave blank for any source.` | 源连接器类型，例如 fortigate，以逗号分隔。留空表示适用于任意数据源。 | fortigate 是连接器 id（§6.9 数据）；source=源（数据源） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:160` |
+| `Teams connector types` | Teams 连接器类型 | aria-label | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:162` |
+| `Teams webhook URL` | Teams webhook 地址 | webhook 保留原文；URL 在标签位译「地址」（与 Slack 同口径） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:169` |
+| `Webhook saved ({host}). Leave blank to keep it.` | webhook 已保存（{host}）。留空则保持不变。 | host 是已保存 URL 的主机名（数据）；与无 host 版是两个 key | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:172` |
+| `{count} waiting to be sent.` | {count} 条待发送。 | pending=待发送；条对应通知 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:209` |
+| `Nothing has been sent to this webhook yet.` | 尚未向此 webhook 发送任何通知。 | 空态模板「尚未X」 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:21` |
+| `Last notification delivered {when}.` | 最近一次通知已于 {when} 投递。 | last notification delivered | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:23` |
+| `an error` | 发生错误 | an error：作为失败原因的外层兜底词，嵌在「失败：{reason}」里 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:28` |
+| `Last attempt {when} failed with {reason}; it will be retried.` | 最近一次尝试（{when}）失败：{reason}，将会重试。 | 两个占位逐字保留；retrying 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:30` |
+| `Last attempt {when} failed with {reason} and was not retried.` | 最近一次尝试（{when}）失败：{reason}，未重试。 | 同上，not retried 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:31` |
+| `Saving Teams settings…` | 正在保存 Teams 设置… | 进行态（§1.4） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:215` |
+| `Save Teams settings` | 保存 Teams 设置 | 按钮 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:215` |
+| `Save a webhook URL first` | 请先保存 webhook URL | 按钮 disabled 时的 title 提示 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:221` |
+| `Sending test…` | 正在发送测试… | 进行态（§1.4） | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:224` |
+| `Send test notification` | 发送测试通知 | 按钮；send test notification | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:224` |
+| `Loading Teams settings…` | 正在加载 Teams 设置… | §1.4 加载句式 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:229` |
+| `Add a Teams webhook URL before enabling notifications.` | 启用通知前，请先添加 Teams webhook URL。 | 前置条件校验提示 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:66` |
+| `You do not have permission to view Teams notification settings.` | 您没有查看 Teams 通知设置的权限。 | 403 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:56` |
+| `Could not load Teams notification settings.` | 无法加载 Teams 通知设置。 | §1.4 错误句模板 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:57` |
+| `You do not have permission to change Teams notification settings.` | 您没有更改 Teams 通知设置的权限。 | 403 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:86` |
+| `Check the Teams webhook URL, rule IDs and connector types.` | 请检查 Teams webhook URL、规则 ID 与连接器类型。 | 422 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:88` |
+| `Could not save Teams notification settings.` | 无法保存 Teams 通知设置。 | §1.4 错误句模板 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:89` |
+| `Teams notification settings saved` | Teams 通知设置已保存 | toast 成就句 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:83` |
+| `Test notification sent to Teams` | 测试通知已发送到 Teams | toast 成就句 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:101` |
+| `Teams did not accept the test notification ({reason}).` | Teams 未接收测试通知（{reason}）。 | did not accept=未接收；reason 是服务端返回或 `no response` | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:104` |
+| `no response` | 无响应 | no response：作为 reason 传入的兜底词 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:105` |
+| `Save a Teams webhook URL before sending a test.` | 请先保存 Teams webhook URL，再发送测试。 | 409 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:111` |
+| `You do not have permission to send a Teams test notification.` | 您没有发送 Teams 测试通知的权限。 | 403 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:113` |
+| `Could not send the test notification.` | 无法发送测试通知。 | §1.4 错误句模板 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:114` |
 
 ---
 

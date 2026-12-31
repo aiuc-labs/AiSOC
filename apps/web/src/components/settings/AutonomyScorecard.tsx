@@ -59,6 +59,7 @@ import type {
   AutonomyEffective,
   AutonomyGrant,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 export type AutonomyPosture = 'copilot' | 'autopilot';
 
@@ -139,8 +140,11 @@ export function computeScorecard(actions: AutonomyActionPolicy[]): AutonomyScore
 }
 
 /** A rate as a percentage, or the words that mean there was no denominator. */
-export function formatRate(value: number | null | undefined): string {
-  return value === null || value === undefined ? 'not measured' : `${(value * 100).toFixed(1)}%`;
+export function formatRate(
+  value: number | null | undefined,
+  t: (s: string, values?: Record<string, string | number>) => string = (s) => s,
+): string {
+  return value === null || value === undefined ? t('not measured') : `${(value * 100).toFixed(1)}%`;
 }
 
 export interface TrackRecordSummary {
@@ -192,18 +196,29 @@ export function summariseTrackRecord(agreement: AgreementResponse | null | undef
 }
 
 /** The sentence beside the posture badge. */
-export function postureSummary(card: AutonomyScorecardData): string {
+export function postureSummary(
+  card: AutonomyScorecardData,
+  t: (s: string, values?: Record<string, string | number>) => string = (s) => s,
+): string {
   if (card.posture === 'autopilot') {
-    return `${card.highBlastAuto} high-blast action${card.highBlastAuto === 1 ? '' : 's'} auto-execute — review carefully.`;
+    return card.highBlastAuto === 1
+      ? t('{count} high-blast action auto-execute — review carefully.', {
+          count: card.highBlastAuto,
+        })
+      : t('{count} high-blast actions auto-execute — review carefully.', {
+          count: card.highBlastAuto,
+        });
   }
   // Two different claims, and conflating them is how this card went wrong
   // before. "No tier ever runs these unattended" is a property of the
   // contracts and survives a tier change; "nothing does today" is a reading of
   // the current setting and does not.
   if (card.highBlastTotal > 0 && card.highBlastNeverAuto === card.highBlastTotal) {
-    return 'High- and critical-blast actions always require a human — no autonomy tier executes them unattended.';
+    return t(
+      'High- and critical-blast actions always require a human — no autonomy tier executes them unattended.',
+    );
   }
-  return 'Nothing here reaches a vendor without a human at the current autonomy tier.';
+  return t('Nothing here reaches a vendor without a human at the current autonomy tier.');
 }
 
 export function AutonomyScorecard({
@@ -220,16 +235,17 @@ export function AutonomyScorecard({
   const card = computeScorecard(actions);
   const isCopilot = card.posture === 'copilot';
   const record = summariseTrackRecord(agreement);
+  const t2 = useT2();
 
   return (
     <div
       className="rounded-lg border border-gray-800 bg-gray-950/40 p-4"
       role="group"
-      aria-label="Autonomy posture scorecard"
+      aria-label={t2('Autonomy posture scorecard')}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-wide text-gray-500">Current posture</p>
+          <p className="text-xs uppercase tracking-wide text-gray-500">{t2('Current posture')}</p>
           <div className="mt-1 flex items-center gap-2">
             <span
               className={clsx(
@@ -239,24 +255,28 @@ export function AutonomyScorecard({
                   : 'bg-amber-500/10 text-amber-300 ring-amber-500/30',
               )}
             >
-              {isCopilot ? 'Copilot' : 'Autopilot'}
+              {isCopilot ? t2('Copilot') : t2('Autopilot')}
             </span>
-            <span className="text-xs text-gray-400">{postureSummary(card)}</span>
+            <span className="text-xs text-gray-400">{postureSummary(card, t2)}</span>
           </div>
         </div>
         <dl className="flex gap-4 text-right">
-          <Stat label="Actions" value={card.total} />
-          <Stat label="Auto-exec" value={card.autoExecuting} />
+          <Stat label={t2('Actions')} value={card.total} />
+          <Stat label={t2('Auto-exec')} value={card.autoExecuting} />
           {card.unimplemented > 0 ? (
-            <Stat label="No executor" value={card.unimplemented} hint="advisory only" />
+            <Stat
+              label={t2('No executor')}
+              value={card.unimplemented}
+              hint={t2('advisory only')}
+            />
           ) : null}
-          <Stat label="Overridden" value={card.overridden} />
+          <Stat label={t2('Overridden')} value={card.overridden} />
         </dl>
       </div>
 
       <EffectiveControl effective={effective} />
 
-      <div className="mt-4 flex flex-wrap gap-2" aria-label="Actions by blast radius">
+      <div className="mt-4 flex flex-wrap gap-2" aria-label={t2('Actions by blast radius')}>
         {(Object.entries(card.byBlast) as [AutonomyBlastRadius, number][])
           .filter(([, n]) => n > 0)
           .map(([blast, n]) => (
@@ -289,28 +309,34 @@ const TIER_SOURCE_LABEL: Record<string, string> = {
 };
 
 function EffectiveControl({ effective }: { effective?: AutonomyEffective | null }) {
+  const t2 = useT2();
   if (!effective) return null;
-  const source = TIER_SOURCE_LABEL[effective.tier_source] ?? effective.tier_source;
+  const source = t2(TIER_SOURCE_LABEL[effective.tier_source] ?? effective.tier_source);
 
   return (
     <div className="mt-3 rounded-lg border border-gray-800 bg-gray-950/60 p-3">
-      <p className="text-[11px] uppercase tracking-wide text-gray-500">What gates execution</p>
+      <p className="text-[11px] uppercase tracking-wide text-gray-500">
+        {t2('What gates execution')}
+      </p>
       <p className="mt-1 text-xs text-gray-300">
-        Autonomy tier{' '}
+        {t2('Autonomy tier')}{' '}
         <span className="font-mono text-gray-100">{effective.tier_label}</span>{' '}
         <span className="text-gray-500">({source})</span>.{' '}
         {effective.max_automatic_impact === null
-          ? 'This tier executes nothing without a human, not even a read.'
-          : `Without a human it executes up to ${effective.max_automatic_impact.replace('_', ' ')} impact, and only where the action's own contract allows it.`}
+          ? t2('This tier executes nothing without a human, not even a read.')
+          : t2(
+              "Without a human it executes up to {impact} impact, and only where the action's own contract allows it.",
+              { impact: effective.max_automatic_impact.replace('_', ' ') },
+            )}
       </p>
       {effective.thresholds_are_advisory ? (
         <p className="mt-2 text-[11px] text-amber-300/80">{effective.advisory_note}</p>
       ) : null}
       {effective.unimplemented_actions.length > 0 ? (
         <p className="mt-2 text-[11px] text-gray-500">
-          No executor is registered for{' '}
-          <span className="font-mono">{effective.unimplemented_actions.join(', ')}</span>. Thresholds
-          for these change nothing.
+          {t2('No executor is registered for')}{' '}
+          <span className="font-mono">{effective.unimplemented_actions.join(', ')}</span>
+          {t2('. Thresholds for these change nothing.')}
         </p>
       ) : null}
     </div>
@@ -328,11 +354,14 @@ function EffectiveControl({ effective }: { effective?: AutonomyEffective | null 
  * away is more interesting than one that was never held.
  */
 function EarnedAutonomy({ grants }: { grants: AutonomyGrant[] }) {
+  const t2 = useT2();
   if (grants.length === 0) return null;
 
   return (
     <div className="mt-4 border-t border-gray-800 pt-3">
-      <p className="text-[11px] uppercase tracking-wide text-gray-500">Autonomy granted</p>
+      <p className="text-[11px] uppercase tracking-wide text-gray-500">
+        {t2('Autonomy granted')}
+      </p>
       <ul className="mt-2 space-y-1.5">
         {grants.map((grant) => (
           <li key={grant.id} className="flex flex-wrap items-baseline gap-2 text-sm">
@@ -350,17 +379,17 @@ function EarnedAutonomy({ grants }: { grants: AutonomyGrant[] }) {
               )}
             >
               {grant.state === 'demoted'
-                ? 'demoted'
+                ? t2('demoted')
                 : grant.is_override
-                  ? 'operator override'
-                  : 'earned'}
+                  ? t2('operator override')
+                  : t2('earned')}
             </span>
             <span className="text-[11px] text-gray-500">
               {grant.state === 'demoted'
-                ? grant.demoted_reason || 'the evidence no longer supports it'
+                ? grant.demoted_reason || t2('the evidence no longer supports it')
                 : grant.is_override
-                  ? grant.override_reason || 'no reason recorded'
-                  : 'met every threshold on its own'}
+                  ? grant.override_reason || t2('no reason recorded')
+                  : t2('met every threshold on its own')}
             </span>
           </li>
         ))}
@@ -370,11 +399,13 @@ function EarnedAutonomy({ grants }: { grants: AutonomyGrant[] }) {
 }
 
 function TrackRecord({ record }: { record: TrackRecordSummary | null }) {
+  const t2 = useT2();
   if (record === null || !record.measured) {
     return (
       <p className="mt-4 border-t border-gray-800 pt-3 text-xs text-gray-500">
-        No measured track record yet. Enable shadow mode for an alert class and the agent&apos;s
-        verdicts will be scored against your analysts&apos; own closures, here and in the source SIEM.
+        {t2(
+          "No measured track record yet. Enable shadow mode for an alert class and the agent's verdicts will be scored against your analysts' own closures, here and in the source SIEM.",
+        )}
       </p>
     );
   }
@@ -382,32 +413,43 @@ function TrackRecord({ record }: { record: TrackRecordSummary | null }) {
   return (
     <div className="mt-4 border-t border-gray-800 pt-3">
       <p className="text-[11px] uppercase tracking-wide text-gray-500">
-        Measured track record, last {record.windowDays} days
+        {t2('Measured track record, last {days} days', { days: record.windowDays })}
       </p>
       <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
         <Stat
-          label="Agreement"
-          value={formatRate(record.agreement)}
-          hint={`${record.answered} answered`}
+          label={t2('Agreement')}
+          value={formatRate(record.agreement, t2)}
+          hint={t2('{count} answered', { count: record.answered })}
         />
         <Stat
-          label="Recall on malicious"
-          value={formatRate(record.maliciousRecall)}
-          hint={`${record.maliciousSupport} true positives`}
+          label={t2('Recall on malicious')}
+          value={formatRate(record.maliciousRecall, t2)}
+          hint={t2('{count} true positives', { count: record.maliciousSupport })}
         />
-        <Stat label="Abstained" value={formatRate(record.abstention)} hint={`${record.labelled} labelled`} />
         <Stat
-          label="Sample"
+          label={t2('Abstained')}
+          value={formatRate(record.abstention, t2)}
+          hint={t2('{count} labelled', { count: record.labelled })}
+        />
+        <Stat
+          label={t2('Sample')}
           /* Counts, not a percentage. On a card where every other figure is a
              percentage, "47%" would be read as a fifth accuracy number. */
           value={`${record.labelled} / ${record.decisionsNeeded}`}
-          hint={`${record.maliciousSupport} / ${record.maliciousNeeded} malicious`}
+          hint={t2('{support} / {needed} malicious', {
+            support: record.maliciousSupport,
+            needed: record.maliciousNeeded,
+          })}
         />
       </dl>
       <p className="mt-2 text-[11px] text-gray-500">
-        Most recent {record.recentAnswered} answered: {formatRate(record.recentAgreement)} agreement.
-        Shown apart from the window because a decline that began this week is still
-        absorbed by a month of earlier agreement.
+        {t2(
+          'Most recent {count} answered: {rate} agreement. Shown apart from the window because a decline that began this week is still absorbed by a month of earlier agreement.',
+          {
+            count: record.recentAnswered,
+            rate: formatRate(record.recentAgreement, t2),
+          },
+        )}
       </p>
     </div>
   );

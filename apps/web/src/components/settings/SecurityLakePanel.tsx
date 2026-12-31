@@ -13,6 +13,7 @@
 import { useState } from "react";
 import useSWR, { mutate } from "swr";
 import { apiFetch, apiHeaders } from "@/lib/api";
+import { useT2 } from "@/components/i18n/useT2";
 
 export const SECURITY_LAKE_SETTINGS_URL = "/api/v1/security-lake/settings";
 export const SECURITY_LAKE_DELIVERIES_URL = "/api/v1/security-lake/deliveries";
@@ -51,6 +52,7 @@ const input =
   "w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100 placeholder-gray-600 focus:border-blue-500 focus:outline-none";
 
 export function SecurityLakePanel() {
+  const t2 = useT2();
   const settings = useSWR<LakeSettings>(SECURITY_LAKE_SETTINGS_URL, getJson);
   const deliveries = useSWR<{ items: Delivery[] }>(SECURITY_LAKE_DELIVERIES_URL, getJson);
   const [draft, setDraft] = useState<
@@ -87,13 +89,15 @@ export function SecurityLakePanel() {
       const detail = await res.json().catch(() => null);
       setMessage(
         res.status === 403
-          ? "Changing this needs settings:write."
-          : `Not saved: ${typeof detail?.detail === "string" ? detail.detail : res.status}`
+          ? t2("Changing this needs settings:write.")
+          : t2("Not saved: {reason}", {
+              reason: typeof detail?.detail === "string" ? detail.detail : res.status,
+            })
       );
       return;
     }
     setDraft({});
-    setMessage("Saved.");
+    setMessage(t2("Saved."));
     void mutate(SECURITY_LAKE_SETTINGS_URL);
   }
 
@@ -106,7 +110,11 @@ export function SecurityLakePanel() {
       headers: apiHeaders(),
     });
     setBusy(false);
-    setMessage(res.ok ? "Delivery ran." : `Delivery did not run (${res.status}).`);
+    setMessage(
+      res.ok
+        ? t2("Delivery ran.")
+        : t2("Delivery did not run ({status}).", { status: res.status })
+    );
     void mutate(SECURITY_LAKE_DELIVERIES_URL);
     void mutate(SECURITY_LAKE_SETTINGS_URL);
   }
@@ -123,29 +131,33 @@ export function SecurityLakePanel() {
           Amazon Security Lake
         </h3>
         <p className="text-gray-500 mt-1">
-          Deliver AiSOC findings to a Security Lake custom source as OCSF 1.3 Detection Findings in
-          Parquet. Use the location, provider role and external ID Security Lake gave you when you
-          registered the source.
+          {t2(
+            "Deliver AiSOC findings to a Security Lake custom source as OCSF 1.3 Detection Findings in Parquet. Use the location, provider role and external ID Security Lake gave you when you registered the source."
+          )}
         </p>
       </div>
 
       {settings.error ? (
         <p className="text-red-400">
-          Could not load the Security Lake settings ({String(settings.error.message)}).
+          {t2("Could not load the Security Lake settings ({detail}).", {
+            detail: String(settings.error.message),
+          })}
         </p>
       ) : !current ? null : (
         <>
           <p className="text-gray-300">
-            {current.enabled ? "Delivering" : "Off"}
+            {current.enabled ? t2("Delivering") : t2("Off")}
             {current.lastExportedAt
-              ? `, delivered up to ${new Date(current.lastExportedAt).toLocaleString()}`
+              ? t2(", delivered up to {when}", {
+                  when: new Date(current.lastExportedAt).toLocaleString(),
+                })
               : current.enabled
-                ? ", nothing delivered yet"
+                ? t2(", nothing delivered yet")
                 : ""}
           </p>
           <div className="grid gap-2 md:grid-cols-2">
             <label className="space-y-1">
-              <span className="text-gray-400">Source location</span>
+              <span className="text-gray-400">{t2("Source location")}</span>
               <input
                 className={input}
                 placeholder="s3://aws-security-data-lake-…/ext/aisoc/"
@@ -154,7 +166,7 @@ export function SecurityLakePanel() {
               />
             </label>
             <label className="space-y-1">
-              <span className="text-gray-400">Region</span>
+              <span className="text-gray-400">{t2("Region")}</span>
               <input
                 className={input}
                 placeholder="us-east-1"
@@ -163,7 +175,7 @@ export function SecurityLakePanel() {
               />
             </label>
             <label className="space-y-1">
-              <span className="text-gray-400">Account (partition value)</span>
+              <span className="text-gray-400">{t2("Account (partition value)")}</span>
               <input
                 className={input}
                 placeholder="external"
@@ -172,7 +184,7 @@ export function SecurityLakePanel() {
               />
             </label>
             <label className="space-y-1">
-              <span className="text-gray-400">Provider role ARN</span>
+              <span className="text-gray-400">{t2("Provider role ARN")}</span>
               <input
                 className={input}
                 placeholder="arn:aws:iam::…:role/…"
@@ -181,7 +193,7 @@ export function SecurityLakePanel() {
               />
             </label>
             <label className="space-y-1">
-              <span className="text-gray-400">External ID</span>
+              <span className="text-gray-400">{t2("External ID")}</span>
               <input
                 className={input}
                 value={value("externalId")}
@@ -189,18 +201,18 @@ export function SecurityLakePanel() {
               />
             </label>
             <label className="space-y-1">
-              <span className="text-gray-400">Access key and secret (only outside AWS)</span>
+              <span className="text-gray-400">{t2("Access key and secret (only outside AWS)")}</span>
               <div className="flex gap-2">
                 <input
                   className={input}
-                  placeholder={current.keysStored ? "stored" : "access key"}
+                  placeholder={current.keysStored ? t2("stored") : t2("access key")}
                   value={draft.accessKey ?? ""}
                   onChange={(e) => setDraft({ ...draft, accessKey: e.target.value })}
                 />
                 <input
                   className={input}
                   type="password"
-                  placeholder={current.keysStored ? "stored" : "secret"}
+                  placeholder={current.keysStored ? t2("stored") : t2("secret")}
                   value={draft.secretKey ?? ""}
                   onChange={(e) => setDraft({ ...draft, secretKey: e.target.value })}
                 />
@@ -214,7 +226,7 @@ export function SecurityLakePanel() {
               onClick={() => void save(true)}
               className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
             >
-              Save and deliver
+              {t2("Save and deliver")}
             </button>
             {current.enabled && (
               <>
@@ -224,7 +236,7 @@ export function SecurityLakePanel() {
                   onClick={() => void save(false)}
                   className="rounded-lg bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-200 disabled:opacity-50"
                 >
-                  Turn off
+                  {t2("Turn off")}
                 </button>
                 <button
                   type="button"
@@ -232,7 +244,7 @@ export function SecurityLakePanel() {
                   onClick={() => void runNow()}
                   className="rounded-lg bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-200 disabled:opacity-50"
                 >
-                  Deliver now
+                  {t2("Deliver now")}
                 </button>
               </>
             )}
@@ -243,21 +255,23 @@ export function SecurityLakePanel() {
 
       {deliveries.error ? (
         <p className="text-red-400">
-          Could not load the delivery log ({String(deliveries.error.message)}).
+          {t2("Could not load the delivery log ({detail}).", {
+            detail: String(deliveries.error.message),
+          })}
         </p>
       ) : deliveries.data && items.length === 0 ? (
-        <p className="text-gray-500">Nothing has been delivered.</p>
+        <p className="text-gray-500">{t2("Nothing has been delivered.")}</p>
       ) : items.length > 0 ? (
         <ul className="divide-y divide-gray-800">
           {items.map((d) => (
             <li key={d.id} className="py-2 flex flex-wrap gap-3">
               <span className={d.status === "delivered" ? "text-emerald-300" : "text-red-400"}>
-                {d.status}
+                {d.status === "delivered" ? t2("Delivered") : t2("Failed")}
               </span>
               {d.eventDay && <span className="text-gray-400">{d.eventDay}</span>}
               {d.status === "delivered" ? (
                 <>
-                  <span className="text-gray-300">{d.rows} findings</span>
+                  <span className="text-gray-300">{t2("{rows} findings", { rows: d.rows })}</span>
                   <span className="text-gray-500 break-all">{d.objectKey}</span>
                 </>
               ) : (

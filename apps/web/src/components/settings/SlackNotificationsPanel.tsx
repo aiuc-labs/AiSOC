@@ -4,9 +4,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import toast from 'react-hot-toast';
 
 import { ApiError, slackNotificationsApi, type AlertSeverity, type SlackNotificationSettings } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import { Field, Toggle, inputClass } from './formPrimitives';
 
 export function SlackNotificationsPanel() {
+  const t2 = useT2();
   const [settings, setSettings] = useState<SlackNotificationSettings>();
   const [url, setUrl] = useState('');
   const [remove, setRemove] = useState(false);
@@ -18,17 +20,17 @@ export function SlackNotificationsPanel() {
     slackNotificationsApi.get(controller.signal).then(setSettings, (err: unknown) => {
       if (controller.signal.aborted) return;
       setError(err instanceof ApiError && err.status === 403
-        ? 'You do not have permission to view Slack notification settings.'
-        : 'Could not load Slack notification settings.');
+        ? t2('You do not have permission to view Slack notification settings.')
+        : t2('Could not load Slack notification settings.'));
     });
     return () => controller.abort();
-  }, []);
+  }, [t2]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!settings) return;
     if (settings.enabled && !settings.webhook_configured && !url.trim()) {
-      setError('Add a Slack webhook URL before enabling notifications.');
+      setError(t2('Add a Slack webhook URL before enabling notifications.'));
       return;
     }
     setSaving(true);
@@ -43,13 +45,13 @@ export function SlackNotificationsPanel() {
       setSettings(saved);
       setUrl('');
       setRemove(false);
-      toast.success('Slack notification settings saved');
+      toast.success(t2('Slack notification settings saved'));
     } catch (err) {
       setError(err instanceof ApiError && err.status === 403
-        ? 'You do not have permission to change Slack notification settings.'
+        ? t2('You do not have permission to change Slack notification settings.')
         : err instanceof ApiError && err.status === 422
-          ? 'Check the Slack incoming webhook URL and settings.'
-          : 'Could not save Slack notification settings.');
+          ? t2('Check the Slack incoming webhook URL and settings.')
+          : t2('Could not save Slack notification settings.'));
     } finally {
       setSaving(false);
     }
@@ -57,40 +59,39 @@ export function SlackNotificationsPanel() {
 
   return (
     <section aria-labelledby="slack-notifications-title" className="space-y-3 rounded-lg border border-gray-800 bg-gray-950/40 p-4">
-      <h2 id="slack-notifications-title" className="text-sm font-medium text-gray-200">Slack notifications</h2>
+      <h2 id="slack-notifications-title" className="text-sm font-medium text-gray-200">{t2('Slack notifications')}</h2>
       <p className="text-xs text-gray-500">
-        Send workspace alerts to the channel selected when you created the Slack incoming webhook.
-        These settings are separate from per-device Web Push.
+        {t2('Send workspace alerts to the channel selected when you created the Slack incoming webhook. These settings are separate from per-device Web Push.')}
       </p>
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
       {settings ? (
         <form onSubmit={save}>
           <fieldset disabled={saving} className="space-y-3">
             <Toggle
-              label="Enable Slack alert notifications"
+              label={t2('Enable Slack alert notifications')}
               checked={settings.enabled}
               onChange={(enabled) => {
                 if (enabled) setRemove(false);
                 setSettings({ ...settings, enabled });
               }}
             />
-            <Field label="Minimum Slack alert severity" hint="Alerts at or above this severity notify Slack.">
+            <Field label={t2('Minimum Slack alert severity')} hint={t2('Alerts at or above this severity notify Slack.')}>
               <select
-                aria-label="Minimum Slack alert severity"
+                aria-label={t2('Minimum Slack alert severity')}
                 className={inputClass()}
                 value={settings.minimum_severity}
                 onChange={(e) => setSettings({ ...settings, minimum_severity: e.target.value as AlertSeverity })}
               >
-                <option value="critical">Critical only</option>
-                <option value="high">High and above</option>
-                <option value="medium">Medium and above</option>
-                <option value="low">Low and above</option>
-                <option value="info">All severities</option>
+                <option value="critical">{t2('Critical only')}</option>
+                <option value="high">{t2('High and above')}</option>
+                <option value="medium">{t2('Medium and above')}</option>
+                <option value="low">{t2('Low and above')}</option>
+                <option value="info">{t2('All severities')}</option>
               </select>
             </Field>
-            <Field label="Slack webhook URL" hint={settings.webhook_configured ? 'Webhook saved. Leave blank to keep it.' : 'No webhook saved.'}>
+            <Field label={t2('Slack webhook URL')} hint={settings.webhook_configured ? t2('Webhook saved. Leave blank to keep it.') : t2('No webhook saved.')}>
               <input
-                aria-label="Slack webhook URL"
+                aria-label={t2('Slack webhook URL')}
                 className={inputClass()}
                 type="password"
                 autoComplete="off"
@@ -113,15 +114,15 @@ export function SlackNotificationsPanel() {
                     }
                   }}
                 />
-                Remove saved webhook
+                {t2('Remove saved webhook')}
               </label>
             )}
             <button type="submit" className="rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800 disabled:opacity-50">
-              {saving ? 'Saving Slack settings…' : 'Save Slack settings'}
+              {saving ? t2('Saving Slack settings…') : t2('Save Slack settings')}
             </button>
           </fieldset>
         </form>
-      ) : !error && <p role="status" className="text-sm text-gray-500">Loading Slack settings…</p>}
+      ) : !error && <p role="status" className="text-sm text-gray-500">{t2('Loading Slack settings…')}</p>}
     </section>
   );
 }

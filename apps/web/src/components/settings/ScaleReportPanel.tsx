@@ -10,6 +10,7 @@
 
 import useSWR from "swr";
 import { apiFetch, apiHeaders } from "@/lib/api";
+import { useT2 } from "@/components/i18n/useT2";
 
 export const SCALE_REPORT_URL = "/api/v1/performance/scale-report";
 
@@ -45,8 +46,8 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-function show(figure: Figure, unit: string): string {
-  if (figure.value === undefined || (!figure.measured && !figure.modeled)) return "Not measured";
+function show(figure: Figure, unit: string, notMeasured: string): string {
+  if (figure.value === undefined || (!figure.measured && !figure.modeled)) return notMeasured;
   return `${figure.value.toLocaleString()} ${unit}`;
 }
 
@@ -55,7 +56,9 @@ function runName(path?: string): string {
 }
 
 export function ScaleReportPanel() {
+  const t2 = useT2();
   const { data, error } = useSWR<ScaleReport>(SCALE_REPORT_URL, getJson);
+  const notMeasured = t2("Not measured");
 
   return (
     <section
@@ -64,24 +67,29 @@ export function ScaleReportPanel() {
     >
       <div>
         <h3 id="scale-report-heading" className="text-base font-semibold text-gray-100">
-          Scale report
+          {t2("Scale report")}
         </h3>
         <p className="text-gray-500 mt-1">
-          Built from the committed performance runs. Each figure names the run it came from. Not a
-          service-level objective.
+          {t2(
+            "Built from the committed performance runs. Each figure names the run it came from. Not a service-level objective."
+          )}
         </p>
       </div>
       {error ? (
-        <p className="text-red-400">Could not load the scale report ({String(error.message)}).</p>
+        <p className="text-red-400">
+          {t2("Could not load the scale report ({detail}).", { detail: String(error.message) })}
+        </p>
       ) : !data ? null : (
         <>
-          <p className="text-gray-400">Latest run: {data.latest_measured_at.slice(0, 10)}</p>
+          <p className="text-gray-400">
+            {t2("Latest run: {when}", { when: data.latest_measured_at.slice(0, 10) })}
+          </p>
           <table className="w-full text-left">
             <thead className="text-gray-500">
               <tr>
-                <th className="py-1">Deployment</th>
-                <th>Highest ingest</th>
-                <th>Highest pipeline</th>
+                <th className="py-1">{t2("Deployment")}</th>
+                <th>{t2("Highest ingest")}</th>
+                <th>{t2("Highest pipeline")}</th>
                 <th>Steady p95</th>
               </tr>
             </thead>
@@ -90,13 +98,13 @@ export function ScaleReportPanel() {
                 <tr key={key} className="border-t border-gray-800 text-gray-200">
                   <td className="py-1">{h.label}</td>
                   <td title={runName(h.highest_ingest_accepted_eps.run)}>
-                    {show(h.highest_ingest_accepted_eps, "events/s")}
+                    {show(h.highest_ingest_accepted_eps, t2("events/s"), notMeasured)}
                   </td>
                   <td title={runName(h.highest_pipeline_eps.run)}>
-                    {show(h.highest_pipeline_eps, "events/s")}
+                    {show(h.highest_pipeline_eps, t2("events/s"), notMeasured)}
                   </td>
                   <td title={runName(h.steady_latency_p95_ms.run)}>
-                    {show(h.steady_latency_p95_ms, "ms")}
+                    {show(h.steady_latency_p95_ms, t2("ms"), notMeasured)}
                   </td>
                 </tr>
               ))}
@@ -104,16 +112,20 @@ export function ScaleReportPanel() {
           </table>
           <div className="space-y-1 text-gray-300">
             <p>
-              Storage: {show(data.cost.storage_usd_per_raw_tb, "USD per raw TB")}
+              {t2("Storage: {value}", {
+                value: show(data.cost.storage_usd_per_raw_tb, t2("USD per raw TB"), notMeasured),
+              })}
               {data.cost.storage_usd_per_raw_tb.modeled && (
                 <span className="text-gray-500">
                   {" "}
-                  (modeled from reference list prices, not measured)
+                  {t2("(modeled from reference list prices, not measured)")}
                 </span>
               )}
             </p>
             <p>
-              Compute per GB ingested: {show(data.cost.compute_usd_per_gb_ingested, "USD")}
+              {t2("Compute per GB ingested: {value}", {
+                value: show(data.cost.compute_usd_per_gb_ingested, t2("USD"), notMeasured),
+              })}
               {data.cost.compute_usd_per_gb_ingested.reason && (
                 <span className="text-gray-500">
                   {" "}
@@ -122,9 +134,11 @@ export function ScaleReportPanel() {
               )}
             </p>
             <p>
-              Reference hardware ({data.reference_hardware.profile.vcpus} vCPU,{" "}
-              {data.reference_hardware.profile.memory_gib} GiB):{" "}
-              {data.reference_hardware.measured ? "Measured" : "Not measured"}
+              {t2("Reference hardware ({vcpus} vCPU, {memory} GiB):", {
+                vcpus: data.reference_hardware.profile.vcpus,
+                memory: data.reference_hardware.profile.memory_gib,
+              })}{" "}
+              {data.reference_hardware.measured ? t2("Measured") : notMeasured}
               {data.reference_hardware.reason && (
                 <span className="text-gray-500"> ({data.reference_hardware.reason})</span>
               )}

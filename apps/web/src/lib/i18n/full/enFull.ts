@@ -1316,6 +1316,530 @@ export const enFull = {
   'Never||usage': 'Never',
   // source: apps/web/src/components/settings/ScimTokensPanel.tsx:293
   Rotate: 'Rotate',
+  // ─── B1d: settings remaining panels ─────────────────────────────────────────
+  //
+  // The eight settings panels B1c left behind. Four shapes matter here:
+  //
+  // * **sentence fragments** — `", delivered up to {when}"`, `"). Both switches have
+  //   to be on before anything is swept."` — keep their leading punctuation: the
+  //   English break is around `<code>`, so the Chinese break is in the same place.
+  // * **sentences reached through a variable** — `postureSummary(card, t2)`,
+  //   `formatRate(value, t2)`, `describeLastAttempt(settings, t2)`, the
+  //   `TIER_SOURCE_LABEL` map and `validate()` reasons. The literal lives beside
+  //   the helper and the `source:` line points at it, not at the render site.
+  // * **`blast` is the short form of blast radius** — `blast: {radius}` and
+  //   `high-blast` read 「影响」, the full phrase reads 「影响范围」 (GLOSSARY §5 P-17).
+  // * **units and the tier name are not registered** — `events/s`, `ms`, `USD` and
+  //   `Autopilot` render from the component itself (GLOSSARY §6.10, §1.2.1); see
+  //   §3.1e for why they carry no entry rather than a Latin one.
+  // ── SecurityLakePanel ───────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:204
+  'Access key and secret (only outside AWS)': 'Access key and secret (only outside AWS)',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:178
+  'Account (partition value)': 'Account (partition value)',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:151
+  ', delivered up to {when}': ', delivered up to {when}',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:155
+  ', nothing delivered yet': ', nothing delivered yet',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:135
+  'Deliver AiSOC findings to a Security Lake custom source as OCSF 1.3 Detection Findings in Parquet. Use the location, provider role and external ID Security Lake gave you when you registered the source.':
+    'Deliver AiSOC findings to a Security Lake custom source as OCSF 1.3 Detection Findings in Parquet. Use the location, provider role and external ID Security Lake gave you when you registered the source.',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:149
+  Delivering: 'Delivering',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:142
+  'Could not load the Security Lake settings ({detail}).':
+    'Could not load the Security Lake settings ({detail}).',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:160
+  'Source location': 'Source location',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:196
+  'External ID': 'External ID',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:187
+  'Provider role ARN': 'Provider role ARN',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:208
+  'access key': 'access key',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:215
+  secret: 'secret',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:208
+  //   also: apps/web/src/components/settings/SecurityLakePanel.tsx:215
+  stored: 'stored',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:229
+  'Save and deliver': 'Save and deliver',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:239
+  'Turn off': 'Turn off',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:247
+  'Deliver now': 'Deliver now',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:115
+  'Delivery ran.': 'Delivery ran.',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:116
+  'Delivery did not run ({status}).': 'Delivery did not run ({status}).',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:258
+  'Could not load the delivery log ({detail}).': 'Could not load the delivery log ({detail}).',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:263
+  'Nothing has been delivered.': 'Nothing has been delivered.',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:269
+  Delivered: 'Delivered',
+  // source: apps/web/src/components/settings/SecurityLakePanel.tsx:274
+  '{rows} findings': '{rows} findings',
+  // ── ArchiveIcebergPanel ─────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:72
+  'Archive as an Iceberg table': 'Archive as an Iceberg table',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:76
+  'Each verified month of the archive is added to an Apache Iceberg table in your bucket, so any Iceberg engine can read it without AiSOC.':
+    'Each verified month of the archive is added to an Apache Iceberg table in your bucket, so any Iceberg engine can read it without AiSOC.',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:49
+  'This needs settings:write.': 'This needs settings:write.',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:50
+  'Not registered: {reason}': 'Not registered: {reason}',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:58
+  'Added {months}.': 'Added {months}.',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:59
+  'Every verified month is already in the table.': 'Every verified month is already in the table.',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:82
+  'Could not load the Iceberg table ({detail}).': 'Could not load the Iceberg table ({detail}).',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:89
+  '{months} months, {rows} rows': '{months} months, {rows} rows',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:94
+  ', last added {when}': ', last added {when}',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:100
+  'Metadata:': 'Metadata:',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:104
+  'Read it:': 'Read it:',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:110
+  'No table yet: it is created when the first archived month is verified.':
+    'No table yet: it is created when the first archived month is verified.',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:115
+  'Last commit failed: {detail}': 'Last commit failed: {detail}',
+  // source: apps/web/src/components/settings/ArchiveIcebergPanel.tsx:123
+  'Add verified months now': 'Add verified months now',
+  // ── ScaleReportPanel ────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:70
+  'Scale report': 'Scale report',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:74
+  'Built from the committed performance runs. Each figure names the run it came from. Not a service-level objective.':
+    'Built from the committed performance runs. Each figure names the run it came from. Not a service-level objective.',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:80
+  'Could not load the scale report ({detail}).': 'Could not load the scale report ({detail}).',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:85
+  'Latest run: {when}': 'Latest run: {when}',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:90
+  Deployment: 'Deployment',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:91
+  'Highest ingest': 'Highest ingest',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:92
+  'Highest pipeline': 'Highest pipeline',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:121
+  '(modeled from reference list prices, not measured)':
+    '(modeled from reference list prices, not measured)',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:115
+  'Storage: {value}': 'Storage: {value}',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:116
+  'USD per raw TB': 'USD per raw TB',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:126
+  'Compute per GB ingested: {value}': 'Compute per GB ingested: {value}',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:137
+  'Reference hardware ({vcpus} vCPU, {memory} GiB):':
+    'Reference hardware ({vcpus} vCPU, {memory} GiB):',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:141
+  Measured: 'Measured',
+  // source: apps/web/src/components/settings/ScaleReportPanel.tsx:61
+  'Not measured': 'Not measured',
+  // ── RetroHuntSettings ───────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:97
+  'Retro-hunt sweeps': 'Retro-hunt sweeps',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:100
+  'When a new indicator arrives, look back over your history for anything that already matched it. Off until you ask, because a sweep reads your past events.':
+    'When a new indicator arrives, look back over your history for anything that already matched it. Off until you ask, because a sweep reads your past events.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:115
+  'Sweep my history when new intel arrives': 'Sweep my history when new intel arrives',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:118
+  'Your operator must also have started the retro-hunt consumer (':
+    'Your operator must also have started the retro-hunt consumer (',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:120
+  '). Both switches have to be on before anything is swept.':
+    '). Both switches have to be on before anything is swept.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:134
+  'Also sweep my connected SIEMs': 'Also sweep my connected SIEMs',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:137
+  'Separate from the switch above because it is a separate cost: sweeping the AiSOC lake is free to you, and sweeping a connected SIEM may bill you per query.':
+    'Separate from the switch above because it is a separate cost: sweeping the AiSOC lake is free to you, and sweeping a connected SIEM may bill you per query.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:144
+  'Look back': 'Look back',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:159
+  'days (1–{max}; the column enforces the same bound)':
+    'days (1–{max}; the column enforces the same bound)',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:165
+  'Your sweep budget': 'Your sweep budget',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:168
+  'Set by your operator, not here: it is the ceiling on what one tenant can cost the deployment.':
+    'Set by your operator, not here: it is the ceiling on what one tenant can cost the deployment.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:172
+  'This hour': 'This hour',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:174
+  //   also: apps/web/src/components/settings/RetroHuntSettings.tsx:178
+  '{used} of {max}': '{used} of {max}',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:176
+  Today: 'Today',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:180
+  'Declined for budget': 'Declined for budget',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:187
+  '{count} sweep has been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.':
+    '{count} sweep has been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:188
+  '{count} sweeps have been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.':
+    '{count} sweeps have been declined because a budget was exhausted. Surfaced because the symptom otherwise is silence, which looks identical to a feed with nothing to report.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:57
+  'Could not save.': 'Could not save.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:68
+  'Reading retro-hunt settings…': 'Reading retro-hunt settings…',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:75
+  'Could not read retro-hunt settings': 'Could not read retro-hunt settings',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:79
+  'The settings endpoint did not answer.': 'The settings endpoint did not answer.',
+  // source: apps/web/src/components/settings/RetroHuntSettings.tsx:86
+  'Try again': 'Try again',
+  // ── AutonomyScorecard ───────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:244
+  'Autonomy posture scorecard': 'Autonomy posture scorecard',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:248
+  'Current posture': 'Current posture',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:258
+  Copilot: 'Copilot',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:265
+  'Auto-exec': 'Auto-exec',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:268
+  'No executor': 'No executor',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:270
+  'advisory only': 'advisory only',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:273
+  Overridden: 'Overridden',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:279
+  'Actions by blast radius': 'Actions by blast radius',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:319
+  'What gates execution': 'What gates execution',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:322
+  'Autonomy tier': 'Autonomy tier',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:306
+  'set for this tenant': 'set for this tenant',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:307
+  'deployment default': 'deployment default',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:308
+  'policy unreadable — held at the conservative floor':
+    'policy unreadable — held at the conservative floor',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:326
+  'This tier executes nothing without a human, not even a read.':
+    'This tier executes nothing without a human, not even a read.',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:328
+  "Without a human it executes up to {impact} impact, and only where the action's own contract allows it.":
+    "Without a human it executes up to {impact} impact, and only where the action's own contract allows it.",
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:337
+  'No executor is registered for': 'No executor is registered for',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:339
+  '. Thresholds for these change nothing.': '. Thresholds for these change nothing.',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:363
+  'Autonomy granted': 'Autonomy granted',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:382
+  demoted: 'demoted',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:384
+  'operator override': 'operator override',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:385
+  earned: 'earned',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:389
+  'the evidence no longer supports it': 'the evidence no longer supports it',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:391
+  'no reason recorded': 'no reason recorded',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:392
+  'met every threshold on its own': 'met every threshold on its own',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:407
+  "No measured track record yet. Enable shadow mode for an alert class and the agent's verdicts will be scored against your analysts' own closures, here and in the source SIEM.":
+    "No measured track record yet. Enable shadow mode for an alert class and the agent's verdicts will be scored against your analysts' own closures, here and in the source SIEM.",
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:416
+  'Measured track record, last {days} days': 'Measured track record, last {days} days',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:420
+  Agreement: 'Agreement',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:422
+  '{count} answered': '{count} answered',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:425
+  'Recall on malicious': 'Recall on malicious',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:427
+  '{count} true positives': '{count} true positives',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:430
+  Abstained: 'Abstained',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:432
+  '{count} labelled': '{count} labelled',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:435
+  Sample: 'Sample',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:439
+  '{support} / {needed} malicious': '{support} / {needed} malicious',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:447
+  'Most recent {count} answered: {rate} agreement. Shown apart from the window because a decline that began this week is still absorbed by a month of earlier agreement.':
+    'Most recent {count} answered: {rate} agreement. Shown apart from the window because a decline that began this week is still absorbed by a month of earlier agreement.',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:147
+  'not measured': 'not measured',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:205
+  '{count} high-blast action auto-execute — review carefully.':
+    '{count} high-blast action auto-execute — review carefully.',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:208
+  '{count} high-blast actions auto-execute — review carefully.':
+    '{count} high-blast actions auto-execute — review carefully.',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:218
+  'High- and critical-blast actions always require a human — no autonomy tier executes them unattended.':
+    'High- and critical-blast actions always require a human — no autonomy tier executes them unattended.',
+  // source: apps/web/src/components/settings/AutonomyScorecard.tsx:221
+  'Nothing here reaches a vendor without a human at the current autonomy tier.':
+    'Nothing here reaches a vendor without a human at the current autonomy tier.',
+  // ── AutonomyPolicy ──────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:130
+  'Per-action confidence thresholds, and the autonomy tier that decides what actually runs without a human.':
+    'Per-action confidence thresholds, and the autonomy tier that decides what actually runs without a human.',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:150
+  'How tiers map': 'How tiers map',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:153
+  '≥ auto': '≥ auto',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:153
+  'agent executes the action silently': 'agent executes the action silently',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:156
+  'review … auto': 'review … auto',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:157
+  'queues for an analyst to approve': 'queues for an analyst to approve',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:160
+  'escalation … review': 'escalation … review',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:160
+  'pages on-call': 'pages on-call',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:163
+  '< escalation': '< escalation',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:163
+  'agent refuses': 'agent refuses',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:170
+  'These thresholds are advisory. Nothing in the response path reads':
+    'These thresholds are advisory. Nothing in the response path reads',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:175
+  "today — whether a verb reaches a vendor unattended is decided by the autonomy tier above and by the action's own capability contract.":
+    "today — whether a verb reaches a vendor unattended is decided by the autonomy tier above and by the action's own capability contract.",
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:179
+  'Defaults are loaded from': 'Defaults are loaded from',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:183
+  '. Tenant overrides written here are stored in': '. Tenant overrides written here are stored in',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:200
+  'Could not load autonomy policy': 'Could not load autonomy policy',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:206
+  'No actions registered': 'No actions registered',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:208
+  'No agent actions are registered for this tenant yet. Once the agent runs, this view will show every action it has attempted.':
+    'No agent actions are registered for this tenant yet. Once the agent runs, this view will show every action it has attempted.',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:301
+  'tenant override': 'tenant override',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:305
+  default: 'default',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:315
+  'no executor': 'no executor',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:319
+  'runs unattended': 'runs unattended',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:323
+  'human approves': 'human approves',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:341
+  'blast: {radius}': 'blast: {radius}',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:351
+  'Last updated {when}': 'Last updated {when}',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:358
+  'by {actor}': 'by {actor}',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:360
+  '— “{reason}”': '— “{reason}”',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:377
+  'Reset to default': 'Reset to default',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:377
+  'Resetting…': 'Resetting…',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:385
+  Escalation: 'Escalation',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:387
+  'Below this confidence the agent refuses.': 'Below this confidence the agent refuses.',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:394
+  Review: 'Review',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:396
+  'At or above this, the agent queues for analyst review.':
+    'At or above this, the agent queues for analyst review.',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:403
+  Auto: 'Auto',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:405
+  'At or above this, the agent executes silently.': 'At or above this, the agent executes silently.',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:427
+  Reason: 'Reason',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:429
+  '(optional — appears in audit log)': '(optional — appears in audit log)',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:435
+  'e.g. "Lower auto threshold during incident response window"':
+    'e.g. "Lower auto threshold during incident response window"',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:452
+  Discard: 'Discard',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:465
+  'Save thresholds': 'Save thresholds',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:529
+  '{label} threshold': '{label} threshold',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:533
+  'default {value}': 'default {value}',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:275
+  'Could not save thresholds': 'Could not save thresholds',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:292
+  'Could not reset thresholds': 'Could not reset thresholds',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:270
+  '{action} thresholds saved': '{action} thresholds saved',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:287
+  '{action} reverted to default': '{action} reverted to default',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:81
+  'auto must be between 0 and 1': 'auto must be between 0 and 1',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:83
+  'review must be between 0 and 1': 'review must be between 0 and 1',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:85
+  'escalation must be between 0 and 1': 'escalation must be between 0 and 1',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:87
+  'review must be ≤ auto': 'review must be ≤ auto',
+  // source: apps/web/src/components/settings/AutonomyPolicy.tsx:89
+  'escalation must be ≤ review': 'escalation must be ≤ review',
+  // ── SlackNotificationsPanel ─────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:62
+  'Slack notifications': 'Slack notifications',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:64
+  'Send workspace alerts to the channel selected when you created the Slack incoming webhook. These settings are separate from per-device Web Push.':
+    'Send workspace alerts to the channel selected when you created the Slack incoming webhook. These settings are separate from per-device Web Push.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:71
+  'Enable Slack alert notifications': 'Enable Slack alert notifications',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:78
+  //   also: apps/web/src/components/settings/SlackNotificationsPanel.tsx:80
+  'Minimum Slack alert severity': 'Minimum Slack alert severity',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:78
+  'Alerts at or above this severity notify Slack.': 'Alerts at or above this severity notify Slack.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:89
+  //   also: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:149
+  'All severities': 'All severities',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:86
+  //   also: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:146
+  'High and above': 'High and above',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:92
+  //   also: apps/web/src/components/settings/SlackNotificationsPanel.tsx:94
+  'Slack webhook URL': 'Slack webhook URL',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:92
+  //   also: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:175
+  'Webhook saved. Leave blank to keep it.': 'Webhook saved. Leave blank to keep it.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:92
+  //   also: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:176
+  'No webhook saved.': 'No webhook saved.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:117
+  //   also: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:202
+  'Remove saved webhook': 'Remove saved webhook',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:121
+  'Saving Slack settings…': 'Saving Slack settings…',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:121
+  'Save Slack settings': 'Save Slack settings',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:125
+  'Loading Slack settings…': 'Loading Slack settings…',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:33
+  'Add a Slack webhook URL before enabling notifications.':
+    'Add a Slack webhook URL before enabling notifications.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:23
+  'You do not have permission to view Slack notification settings.':
+    'You do not have permission to view Slack notification settings.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:24
+  'Could not load Slack notification settings.': 'Could not load Slack notification settings.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:51
+  'You do not have permission to change Slack notification settings.':
+    'You do not have permission to change Slack notification settings.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:53
+  'Check the Slack incoming webhook URL and settings.':
+    'Check the Slack incoming webhook URL and settings.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:54
+  'Could not save Slack notification settings.': 'Could not save Slack notification settings.',
+  // source: apps/web/src/components/settings/SlackNotificationsPanel.tsx:48
+  'Slack notification settings saved': 'Slack notification settings saved',
+  // ── TeamsNotificationsPanel ─────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:122
+  'Microsoft Teams notifications': 'Microsoft Teams notifications',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:124
+  'Post matching alerts to a Teams channel as soon as they are raised, whether or not a case is opened. Create a Workflows webhook in the channel and paste its URL here. Notifications never change an alert or a case.':
+    'Post matching alerts to a Teams channel as soon as they are raised, whether or not a case is opened. Create a Workflows webhook in the channel and paste its URL here. Notifications never change an alert or a case.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:131
+  'Enable Teams alert notifications': 'Enable Teams alert notifications',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:138
+  //   also: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:140
+  'Minimum Teams alert severity': 'Minimum Teams alert severity',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:138
+  'Alerts at or above this severity notify Teams, including an alert raised to it later.':
+    'Alerts at or above this severity notify Teams, including an alert raised to it later.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:152
+  'Detection rules': 'Detection rules',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:152
+  'Rule IDs, separated by commas. Leave blank for any rule.':
+    'Rule IDs, separated by commas. Leave blank for any rule.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:154
+  'Teams detection rules': 'Teams detection rules',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:160
+  'Connector types': 'Connector types',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:160
+  'Source connector types, such as fortigate, separated by commas. Leave blank for any source.':
+    'Source connector types, such as fortigate, separated by commas. Leave blank for any source.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:162
+  'Teams connector types': 'Teams connector types',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:169
+  //   also: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:179
+  'Teams webhook URL': 'Teams webhook URL',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:172
+  'Webhook saved ({host}). Leave blank to keep it.': 'Webhook saved ({host}). Leave blank to keep it.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:209
+  '{count} waiting to be sent.': '{count} waiting to be sent.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:21
+  'Nothing has been sent to this webhook yet.': 'Nothing has been sent to this webhook yet.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:23
+  'Last notification delivered {when}.': 'Last notification delivered {when}.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:28
+  'an error': 'an error',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:30
+  'Last attempt {when} failed with {reason}; it will be retried.':
+    'Last attempt {when} failed with {reason}; it will be retried.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:31
+  'Last attempt {when} failed with {reason} and was not retried.':
+    'Last attempt {when} failed with {reason} and was not retried.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:215
+  'Saving Teams settings…': 'Saving Teams settings…',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:215
+  'Save Teams settings': 'Save Teams settings',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:221
+  'Save a webhook URL first': 'Save a webhook URL first',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:224
+  'Sending test…': 'Sending test…',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:224
+  'Send test notification': 'Send test notification',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:229
+  'Loading Teams settings…': 'Loading Teams settings…',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:66
+  'Add a Teams webhook URL before enabling notifications.':
+    'Add a Teams webhook URL before enabling notifications.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:56
+  'You do not have permission to view Teams notification settings.':
+    'You do not have permission to view Teams notification settings.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:57
+  'Could not load Teams notification settings.': 'Could not load Teams notification settings.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:86
+  'You do not have permission to change Teams notification settings.':
+    'You do not have permission to change Teams notification settings.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:88
+  'Check the Teams webhook URL, rule IDs and connector types.':
+    'Check the Teams webhook URL, rule IDs and connector types.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:89
+  'Could not save Teams notification settings.': 'Could not save Teams notification settings.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:83
+  'Teams notification settings saved': 'Teams notification settings saved',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:101
+  'Test notification sent to Teams': 'Test notification sent to Teams',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:104
+  'Teams did not accept the test notification ({reason}).':
+    'Teams did not accept the test notification ({reason}).',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:105
+  'no response': 'no response',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:111
+  'Save a Teams webhook URL before sending a test.': 'Save a Teams webhook URL before sending a test.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:113
+  'You do not have permission to send a Teams test notification.':
+    'You do not have permission to send a Teams test notification.',
+  // source: apps/web/src/components/settings/TeamsNotificationsPanel.tsx:114
+  'Could not send the test notification.': 'Could not send the test notification.',
 
 } as const;
 
