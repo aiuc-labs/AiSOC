@@ -8,6 +8,8 @@
 
 import { useState } from 'react';
 
+import { useT2 } from '@/components/i18n/useT2';
+
 type Operator = 'equals' | 'contains' | 'startswith' | 'endswith';
 
 interface Condition {
@@ -66,6 +68,7 @@ export function SimpleRuleBuilder({
 }: {
   onGenerate: (sigma: string) => void;
 }) {
+  const t2 = useT2();
   const [title, setTitle] = useState('');
   const [product, setProduct] = useState('windows');
   const [category, setCategory] = useState('process_creation');
@@ -82,7 +85,7 @@ export function SimpleRuleBuilder({
   return (
     <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-900/40 p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-200">No-code builder</h3>
+        <h3 className="text-sm font-medium text-gray-200">{t2('No-code builder')}</h3>
         <button
           type="button"
           onClick={() =>
@@ -92,7 +95,7 @@ export function SimpleRuleBuilder({
           }
           className="rounded-md bg-blue-600/80 px-3 py-1.5 text-xs font-medium text-white"
         >
-          Generate Sigma
+          {t2('Generate Sigma')}
         </button>
       </div>
 
@@ -100,19 +103,19 @@ export function SimpleRuleBuilder({
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Rule title"
+          placeholder={t2('Rule title')}
           className="col-span-2 rounded-md border border-gray-800 bg-gray-950 px-2 py-1.5 text-xs text-gray-200 outline-none focus:border-blue-500/60"
         />
         <input
           value={product}
           onChange={(e) => setProduct(e.target.value)}
-          placeholder="log source product (e.g. windows)"
+          placeholder={t2('log source product (e.g. windows)')}
           className="rounded-md border border-gray-800 bg-gray-950 px-2 py-1.5 text-xs text-gray-200 outline-none focus:border-blue-500/60"
         />
         <input
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          placeholder="category (e.g. process_creation)"
+          placeholder={t2('category (e.g. process_creation)')}
           className="rounded-md border border-gray-800 bg-gray-950 px-2 py-1.5 text-xs text-gray-200 outline-none focus:border-blue-500/60"
         />
       </div>
@@ -123,7 +126,7 @@ export function SimpleRuleBuilder({
             <input
               value={c.field}
               onChange={(e) => update(i, { field: e.target.value })}
-              placeholder="field"
+              placeholder={t2('field')}
               className="w-1/3 rounded-md border border-gray-800 bg-gray-950 px-2 py-1.5 text-xs text-gray-200 outline-none focus:border-blue-500/60"
             />
             <select
@@ -135,14 +138,14 @@ export function SimpleRuleBuilder({
             >
               {OPERATORS.map((op) => (
                 <option key={op.id} value={op.id}>
-                  {op.label}
+                  {t2(op.label)}
                 </option>
               ))}
             </select>
             <input
               value={c.value}
               onChange={(e) => update(i, { value: e.target.value })}
-              placeholder="value"
+              placeholder={t2('value')}
               className="flex-1 rounded-md border border-gray-800 bg-gray-950 px-2 py-1.5 text-xs text-gray-200 outline-none focus:border-blue-500/60"
             />
             {conditions.length > 1 && (
@@ -152,7 +155,7 @@ export function SimpleRuleBuilder({
                   setConditions((prev) => prev.filter((_, idx) => idx !== i))
                 }
                 className="rounded-md border border-gray-800 px-2 py-1.5 text-xs text-gray-400 hover:text-red-400"
-                aria-label="Remove condition"
+                aria-label={t2('Remove condition')}
               >
                 ×
               </button>
@@ -170,7 +173,7 @@ export function SimpleRuleBuilder({
             }
             className="rounded-md border border-gray-800 px-2 py-1 text-xs text-gray-300 hover:border-blue-500/60"
           >
-            + Add condition
+            {t2('+ Add condition')}
           </button>
           <select
             value={level}
@@ -186,8 +189,9 @@ export function SimpleRuleBuilder({
         </div>
       </div>
       <p className="text-[11px] text-gray-600">
-        Generates a Sigma rule (all conditions ANDed) into the editor — then
-        test, backtest, and propose it through the governed lifecycle.
+        {t2(
+          'Generates a Sigma rule (all conditions ANDed) into the editor — then test, backtest, and propose it through the governed lifecycle.',
+        )}
       </p>
     </div>
   );

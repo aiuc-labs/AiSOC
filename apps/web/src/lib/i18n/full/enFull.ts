@@ -729,6 +729,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/SettingsView.tsx:2084
   'License': 'License',
   // source: apps/web/src/components/settings/SettingsView.tsx:2085
+  // also: apps/web/src/components/detections/ExecutableGapPanel.tsx:75
   'Source': 'Source',
   // source: apps/web/src/components/settings/SettingsView.tsx:2090
   'AiSOC is community-driven. Issues, ideas, and PRs welcome on GitHub. See the': 'AiSOC is community-driven. Issues, ideas, and PRs welcome on GitHub. See the',
@@ -2811,6 +2812,376 @@ export const enFull = {
   // source: apps/web/src/components/detections/RuleTuningView.tsx:581
   'Confidence': 'Confidence',
 
+  // ─── B2c: detection ops & builder panels ───────────────────────────────────
+  // ── RuleNoisePanel.tsx ────────────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:26
+  'Rule noise': 'Rule noise',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:29
+  'Fires and decided false-positive rate per rule over the last {windowDays} days. A rule is a suppression candidate at 90% or more false positives over at least 10 decided alerts, with no true positive.': 'Fires and decided false-positive rate per rule over the last {windowDays} days. A rule is a suppression candidate at 90% or more false positives over at least 10 decided alerts, with no true positive.',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:51
+  'Could not load rule noise': 'Could not load rule noise',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:59
+  'No rule raised an alert in this window.': 'No rule raised an alert in this window.',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:65
+  'Fires': 'Fires',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:66
+  'Decided': 'Decided',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:67
+  'False positive rate': 'False positive rate',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:68
+  // also: apps/web/src/components/detections/RuleNoisePanel.tsx:68
+  // also: apps/web/src/components/detections/DriftInbox.tsx:283
+  // also: apps/web/src/components/detections/SiemContentView.tsx:152
+  'Last fired': 'Last fired',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:91
+  'Suppression candidate': 'Suppression candidate',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:39
+  '{fires} fires · {candidates} suppression candidate': '{fires} fires · {candidates} suppression candidate',
+  // source: apps/web/src/components/detections/RuleNoisePanel.tsx:40
+  '{fires} fires · {candidates} suppression candidates': '{fires} fires · {candidates} suppression candidates',
+
+  // ── RuleExceptions.tsx ────────────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:52
+  'Suggestions and types come from recent alerts.': 'Suggestions and types come from recent alerts.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:53
+  'No recent fields found. Enter fields manually.': 'No recent fields found. Enter fields manually.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:58
+  'Suggestions unavailable. Enter fields and types manually.': 'Suggestions unavailable. Enter fields and types manually.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:110
+  'Enter an exception name and reason before saving.': 'Enter an exception name and reason before saving.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:112
+  'Enter an exception name before saving.': 'Enter an exception name before saving.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:113
+  'Enter a reason before saving.': 'Enter a reason before saving.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:121
+  'Enter a distinct field and a value for every condition.': 'Enter a distinct field and a value for every condition.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:127
+  'Enter a whole number within the safe integer range.': 'Enter a whole number within the safe integer range.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:130
+  'Choose true or false for {field}.': 'Choose true or false for {field}.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:146
+  '{matched} of {scanned} recent alerts matched.': '{matched} of {scanned} recent alerts matched.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:150
+  'No alerts for this rule in the last 30 days.': 'No alerts for this rule in the last 30 days.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:164
+  'Exception request failed.': 'Exception request failed.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:172
+  'Rule exceptions': 'Rule exceptions',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:177
+  'Exceptions': 'Exceptions',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:180
+  '{count} suppressed': '{count} suppressed',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:195
+  'Loading field suggestions…': 'Loading field suggestions…',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:199
+  'Add exception': 'Add exception',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:204
+  'Suppress this rule for this tenant when all conditions in any one exception match. Changes apply on the next engine refresh.': 'Suppress this rule for this tenant when all conditions in any one exception match. Changes apply on the next engine refresh.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:221
+  '{count} live matches suppressed': '{count} live matches suppressed',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:231
+  'Added by {name}': 'Added by {name}',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:233
+  'Expiration: {when}': 'Expiration: {when}',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:236
+  'Never expires': 'Never expires',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:242
+  'Exception name (required to save)': 'Exception name (required to save)',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:247
+  // also: apps/web/src/components/detections/RuleExceptions.tsx:248
+  'Exception name': 'Exception name',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:255
+  'Reason (required to save)': 'Reason (required to save)',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:261
+  'Reason for suppressing alerts': 'Reason for suppressing alerts',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:269
+  'Exact matches only.': 'Exact matches only.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:284
+  'Field {index}': 'Field {index}',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:285
+  'Field': 'Field',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:291
+  // also: apps/web/src/components/detections/SimpleRuleBuilder.tsx:22
+  'equals': 'equals',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:294
+  'Type {index}': 'Type {index}',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:305
+  // also: apps/web/src/components/detections/RuleExceptions.tsx:316
+  'Value {index}': 'Value {index}',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:309
+  'Choose…': 'Choose…',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:317
+  'Value': 'Value',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:326
+  'Remove condition {index}': 'Remove condition {index}',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:337
+  'Multiple types observed. Choose the type in your event.': 'Multiple types observed. Choose the type in your event.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:351
+  'Add condition': 'Add condition',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:354
+  'Expires (local time, optional)': 'Expires (local time, optional)',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:363
+  'Preview checks up to 500 recent alerts for this rule over the last 30 days.': 'Preview checks up to 500 recent alerts for this rule over the last 30 days.',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:368
+  'Preview impact': 'Preview impact',
+  // source: apps/web/src/components/detections/RuleExceptions.tsx:375
+  'Save exception': 'Save exception',
+
+  // ── RuleFixturesPanel.tsx ─────────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:43
+  'The event must be a JSON object.': 'The event must be a JSON object.',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:57
+  'Could not add the fixture.': 'Could not add the fixture.',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:70
+  'Could not remove the fixture.': 'Could not remove the fixture.',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:76
+  'Loading fixtures…': 'Loading fixtures…',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:80
+  "Couldn't load this rule's fixtures.": "Couldn't load this rule's fixtures.",
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:94
+  'Rule fixtures': 'Rule fixtures',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:97
+  '{positive} true-positive · {negative} benign': '{positive} true-positive · {negative} benign',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:104
+  'not measured: add a true-positive fixture': 'not measured: add a true-positive fixture',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:106
+  'the saved rule passes all of them': 'the saved rule passes all of them',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:109
+  'the saved rule fails: {reason}': 'the saved rule fails: {reason}',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:110
+  'see below': 'see below',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:116
+  'Add a benign fixture before this rule can be enabled.': 'Add a benign fixture before this rule can be enabled.',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:135
+  'must fire': 'must fire',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:135
+  'must not fire': 'must not fire',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:137
+  'unlabelled': 'unlabelled',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:141
+  'passes': 'passes',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:143
+  'fired': 'fired',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:144
+  'did not fire': 'did not fire',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:152
+  'Remove fixture {label}': 'Remove fixture {label}',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:165
+  'Fixture kind': 'Fixture kind',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:177
+  'True positive': 'True positive',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:177
+  'Benign': 'Benign',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:184
+  'Label (what this event is)': 'Label (what this event is)',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:185
+  'Fixture label': 'Fixture label',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:192
+  'Fixture event (JSON)': 'Fixture event (JSON)',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:202
+  'Adding…': 'Adding…',
+  // source: apps/web/src/components/detections/RuleFixturesPanel.tsx:202
+  'Add fixture': 'Add fixture',
+
+  // ── DriftInbox.tsx ────────────────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/DriftInbox.tsx:110
+  "Couldn't load drift inbox": "Couldn't load drift inbox",
+  // source: apps/web/src/components/detections/DriftInbox.tsx:128
+  'Nothing here can be judged yet': 'Nothing here can be judged yet',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:129
+  'No rules need attention': 'No rules need attention',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:133
+  'Every scored rule is healthy. {count} rules loaded by the detection engine carry no confidence, false-positive rate or trigger history, so drift cannot be assessed for them — this is not a clean bill of health for those rules.': 'Every scored rule is healthy. {count} rules loaded by the detection engine carry no confidence, false-positive rate or trigger history, so drift cannot be assessed for them — this is not a clean bill of health for those rules.',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:137
+  'Every active rule is firing on schedule with healthy confidence and a tolerable false-positive rate. Drop back into the rule list to author new coverage.': 'Every active rule is firing on schedule with healthy confidence and a tolerable false-positive rate. Drop back into the rule list to author new coverage.',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:152
+  'Need attention': 'Need attention',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:157
+  'High FP rate': 'High FP rate',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:162
+  'Low confidence': 'Low confidence',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:167
+  'Stale': 'Stale',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:200
+  'No rules in this bucket': 'No rules in this bucket',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:201
+  'Switch to another bucket to see rules that need attention.': 'Switch to another bucket to see rules that need attention.',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:226
+  'never': 'never',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:71
+  'High FP': 'High FP',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:72
+  'Low conf.': 'Low conf.',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:45
+  'False-positive rate is above the tuning gate. Tune the rule or raise its confidence threshold.': 'False-positive rate is above the tuning gate. Tune the rule or raise its confidence threshold.',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:51
+  'Rule confidence has decayed. Either re-tune against fresh telemetry or retire it.': 'Rule confidence has decayed. Either re-tune against fresh telemetry or retire it.',
+  // source: apps/web/src/components/detections/DriftInbox.tsx:57
+  'Rule is enabled but has not fired recently. Confirm coverage is still relevant.': 'Rule is enabled but has not fired recently. Confirm coverage is still relevant.',
+
+  // ── ExecutableGapPanel.tsx ────────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/ExecutableGapPanel.tsx:48
+  'Rules the engine runs': 'Rules the engine runs',
+  // source: apps/web/src/components/detections/ExecutableGapPanel.tsx:51
+  'A rule runs once it is compiled and, if imported, replayed through its connector and watched to fire. That proves it is reachable, not that it detects an attack.': 'A rule runs once it is compiled and, if imported, replayed through its connector and watched to fire. That proves it is reachable, not that it detects an attack.',
+  // source: apps/web/src/components/detections/ExecutableGapPanel.tsx:58
+  'Could not load the rule counts ({reason}).': 'Could not load the rule counts ({reason}).',
+  // source: apps/web/src/components/detections/ExecutableGapPanel.tsx:63
+  '{executable} of {onDisk} rules on disk run; {notExecutable} do not yet.': '{executable} of {onDisk} rules on disk run; {notExecutable} do not yet.',
+  // source: apps/web/src/components/detections/ExecutableGapPanel.tsx:76
+  'Run': 'Run',
+  // source: apps/web/src/components/detections/ExecutableGapPanel.tsx:77
+  'Not yet': 'Not yet',
+  // source: apps/web/src/components/detections/ExecutableGapPanel.tsx:78
+  'Main reason': 'Main reason',
+
+  // ── SimpleRuleBuilder.tsx ─────────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:98
+  'Generate Sigma': 'Generate Sigma',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:106
+  'Rule title': 'Rule title',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:112
+  'log source product (e.g. windows)': 'log source product (e.g. windows)',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:118
+  'category (e.g. process_creation)': 'category (e.g. process_creation)',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:129
+  'field': 'field',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:148
+  'value': 'value',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:158
+  'Remove condition': 'Remove condition',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:176
+  '+ Add condition': '+ Add condition',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:192
+  'Generates a Sigma rule (all conditions ANDed) into the editor — then test, backtest, and propose it through the governed lifecycle.': 'Generates a Sigma rule (all conditions ANDed) into the editor — then test, backtest, and propose it through the governed lifecycle.',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:23
+  'contains': 'contains',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:24
+  'starts with': 'starts with',
+  // source: apps/web/src/components/detections/SimpleRuleBuilder.tsx:25
+  'ends with': 'ends with',
+
+  // ── SiemContentView.tsx ───────────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/SiemContentView.tsx:65
+  'request failed': 'request failed',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:84
+  'Refreshed from {count} source(s)': 'Refreshed from {count} source(s)',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:88
+  'refresh failed': 'refresh failed',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:95
+  'Loading SIEM content…': 'Loading SIEM content…',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:101
+  'SIEM content unavailable': 'SIEM content unavailable',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:102
+  'The API could not be reached: {reason}. Nothing is shown rather than something invented.': 'The API could not be reached: {reason}. Nothing is shown rather than something invented.',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:114
+  'SIEM content': 'SIEM content',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:116
+  'Read-only inventory of the detection content your SIEM runs, with outcomes this platform attributed.': 'Read-only inventory of the detection content your SIEM runs, with outcomes this platform attributed.',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:128
+  'Refresh inventory': 'Refresh inventory',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:135
+  'No SIEM content in the inventory': 'No SIEM content in the inventory',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:136
+  'Connect a Splunk or Elastic connector under Integrations, then refresh. The Sentinel and QRadar legs plug into the same seam and are tracked follow-ups.': 'Connect a Splunk or Elastic connector under Integrations, then refresh. The Sentinel and QRadar legs plug into the same seam and are tracked follow-ups.',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:147
+  'Kind': 'Kind',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:148
+  'Vendor state': 'Vendor state',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:150
+  'Attributed alerts': 'Attributed alerts',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:153
+  'Content v': 'Content v',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:168
+  'could not check': 'could not check',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:170
+  'enabled': 'enabled',
+  // source: apps/web/src/components/detections/SiemContentView.tsx:182
+  'of {count}': 'of {count}',
+
+  // ── ContributorLeaderboard.tsx ────────────────────────────────────────────────
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:79
+  'Detection rule contributors': 'Detection rule contributors',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:82
+  'Community members and teams that contribute Sigma rules, platform-native detections, and cross-platform translations to the open-source detection corpus.': 'Community members and teams that contribute Sigma rules, platform-native detections, and cross-platform translations to the open-source detection corpus.',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:93
+  'Contribute a rule': 'Contribute a rule',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:117
+  '{count}+ rules': '{count}+ rules',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:127
+  'Sort by': 'Sort by',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:139
+  'Rule count': 'Rule count',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:179
+  'rules': 'rules',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:190
+  'The community leaderboard grows as detection rule PRs are merged.': 'The community leaderboard grows as detection rule PRs are merged.',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:193
+  'Submit your first rule using the': 'Submit your first rule using the',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:200
+  'detection rule PR template': 'detection rule PR template',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:202
+  'and earn your first badge.': 'and earn your first badge.',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:209
+  'Corpus:': 'Corpus:',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:216
+  '{count} executable rules across {categories} categories': '{count} executable rules across {categories} categories',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:223
+  'Badge tiers update as PRs are merged.': 'Badge tiers update as PRs are merged.',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:32
+  'Platinum': 'Platinum',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:33
+  'Gold': 'Gold',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:34
+  'Silver': 'Silver',
+  // source: apps/web/src/components/detections/ContributorLeaderboard.tsx:35
+  'Bronze': 'Bronze',
+
+  // ── CommunityPrecisionPanel.tsx ───────────────────────────────────────────────
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:62
+  'no verdicts': 'no verdicts',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:77
+  'Not saved ({status}).': 'Not saved ({status}).',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:96
+  'Rule precision, here and across deployments': 'Rule precision, here and across deployments',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:99
+  "Precision is valid detections over valid detections plus false positives, from your analysts' verdicts. Opting in shares counts for shipped rules only, never your own rules, alert content or entities.": "Precision is valid detections over valid detections plus false positives, from your analysts' verdicts. Opting in shares counts for shipped rules only, never your own rules, alert content or entities.",
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:107
+  'Could not load the sharing setting ({reason}).': 'Could not load the sharing setting ({reason}).',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:115
+  "Share this tenant's verdict counts on shipped rules": "Share this tenant's verdict counts on shipped rules",
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:119
+  'Exchanged with {collector}': 'Exchanged with {collector}',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:121
+  ', last read {when}': ', last read {when}',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:124
+  ', not yet read': ', not yet read',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:125
+  'This deployment is not connected to a community collector, so nothing is exchanged.': 'This deployment is not connected to a community collector, so nothing is exchanged.',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:131
+  'Last publish failed: {reason}': 'Last publish failed: {reason}',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:141
+  'What this tenant contributes ({count} rules)': 'What this tenant contributes ({count} rules)',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:144
+  'Summed with other opted-in tenants here; a rule is sent only with {count} or more verdicts in total.': 'Summed with other opted-in tenants here; a rule is sent only with {count} or more verdicts in total.',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:152
+  '{rule}: {decided} decided, {valid} valid, {falsePositives} false positive': '{rule}: {decided} decided, {valid} valid, {falsePositives} false positive',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:169
+  'Could not load rule precision ({reason}).': 'Could not load rule precision ({reason}).',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:174
+  'No rule has fired in the last 30 days.': 'No rule has fired in the last 30 days.',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:180
+  'Here': 'Here',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:181
+  'Across deployments': 'Across deployments',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:191
+  '({count} decided)': '({count} decided)',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:198
+  '({deployments} deployments, {decided} decided)': '({deployments} deployments, {decided} decided)',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:203
+  'not published': 'not published',
+  // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:204
+  'your own rule, not pooled': 'your own rule, not pooled',
 } as const;
 
 export type EnFull = typeof enFull;

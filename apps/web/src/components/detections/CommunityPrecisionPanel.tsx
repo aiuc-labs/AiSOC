@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import useSWR, { mutate } from "swr";
+import { useT2 } from "@/components/i18n/useT2";
 import { apiFetch, apiHeaders } from "@/lib/api";
 
 export const SHARING_URL = "/api/v1/community/precision/sharing";
@@ -50,15 +51,15 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-function pct(value: number | null): string {
-  return value === null ? "no verdicts" : `${Math.round(value * 100)}%`;
-}
-
 export function CommunityPrecisionPanel() {
+  const t2 = useT2();
   const sharing = useSWR<Sharing>(SHARING_URL, getJson);
   const preview = useSWR<{ rules: PreviewRule[] }>(PREVIEW_URL, getJson);
   const rules = useSWR<{ communityFetchedAt: string | null; items: RuleRow[] }>(RULES_URL, getJson);
   const [message, setMessage] = useState<string | null>(null);
+
+  const pct = (value: number | null): string =>
+    value === null ? t2("no verdicts") : `${Math.round(value * 100)}%`;
 
   async function toggle() {
     if (!sharing.data) return;
@@ -71,7 +72,9 @@ export function CommunityPrecisionPanel() {
     });
     if (!res.ok) {
       setMessage(
-        res.status === 403 ? "Changing this needs settings:write." : `Not saved (${res.status}).`
+        res.status === 403
+          ? t2("Changing this needs settings:write.")
+          : t2("Not saved ({status}).", { status: res.status })
       );
       return;
     }
@@ -90,36 +93,43 @@ export function CommunityPrecisionPanel() {
     >
       <div>
         <h2 id="community-precision-heading" className="text-lg font-semibold text-gray-100">
-          Rule precision, here and across deployments
+          {t2("Rule precision, here and across deployments")}
         </h2>
         <p className="text-gray-500 mt-1">
-          Precision is valid detections over valid detections plus false positives, from your
-          analysts&apos; verdicts. Opting in shares counts for shipped rules only, never your own
-          rules, alert content or entities.
+          {t2(
+            "Precision is valid detections over valid detections plus false positives, from your analysts' verdicts. Opting in shares counts for shipped rules only, never your own rules, alert content or entities."
+          )}
         </p>
       </div>
 
       {sharing.error ? (
         <p className="text-red-400">
-          Could not load the sharing setting ({String(sharing.error.message)}).
+          {t2("Could not load the sharing setting ({reason}).", {
+            reason: String(sharing.error.message),
+          })}
         </p>
       ) : sharing.data ? (
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-gray-300">
             <input type="checkbox" checked={sharing.data.enabled} onChange={() => void toggle()} />
-            Share this tenant&apos;s verdict counts on shipped rules
+            {t2("Share this tenant's verdict counts on shipped rules")}
           </label>
           <p className="text-gray-500">
             {sharing.data.collectorUrl
-              ? `Exchanged with ${sharing.data.collectorUrl}${
-                  sharing.data.lastFetchedAt
-                    ? `, last read ${new Date(sharing.data.lastFetchedAt).toLocaleString()}`
-                    : ", not yet read"
-                }`
-              : "This deployment is not connected to a community collector, so nothing is exchanged."}
+              ? t2("Exchanged with {collector}", { collector: sharing.data.collectorUrl }) +
+                (sharing.data.lastFetchedAt
+                  ? t2(", last read {when}", {
+                      when: new Date(sharing.data.lastFetchedAt).toLocaleString(),
+                    })
+                  : t2(", not yet read"))
+              : t2(
+                  "This deployment is not connected to a community collector, so nothing is exchanged."
+                )}
           </p>
           {sharing.data.lastPublishError && (
-            <p className="text-amber-300">Last publish failed: {sharing.data.lastPublishError}</p>
+            <p className="text-amber-300">
+              {t2("Last publish failed: {reason}", { reason: sharing.data.lastPublishError })}
+            </p>
           )}
         </div>
       ) : null}
@@ -128,17 +138,26 @@ export function CommunityPrecisionPanel() {
       {preview.data && (
         <details className="text-gray-400">
           <summary className="cursor-pointer">
-            What this tenant contributes ({previewRules.length} rules)
+            {t2("What this tenant contributes ({count} rules)", { count: previewRules.length })}
           </summary>
           <p className="mt-1 text-gray-500">
-            Summed with other opted-in tenants here; a rule is sent only with {floor} or more
-            verdicts in total.
+            {t2(
+              "Summed with other opted-in tenants here; a rule is sent only with {count} or more verdicts in total.",
+              { count: floor }
+            )}
           </p>
           <ul className="mt-1">
             {previewRules.map((r) => (
               <li key={r.rule}>
-                {r.rule}: {r.decided} decided, {r.validDetections} valid, {r.falsePositives} false
-                positive
+                {t2(
+                  "{rule}: {decided} decided, {valid} valid, {falsePositives} false positive",
+                  {
+                    rule: r.rule,
+                    decided: r.decided,
+                    valid: r.validDetections,
+                    falsePositives: r.falsePositives,
+                  }
+                )}
               </li>
             ))}
           </ul>
@@ -147,17 +166,19 @@ export function CommunityPrecisionPanel() {
 
       {rules.error ? (
         <p className="text-red-400">
-          Could not load rule precision ({String(rules.error.message)}).
+          {t2("Could not load rule precision ({reason}).", {
+            reason: String(rules.error.message),
+          })}
         </p>
       ) : rules.data && items.length === 0 ? (
-        <p className="text-gray-500">No rule has fired in the last 30 days.</p>
+        <p className="text-gray-500">{t2("No rule has fired in the last 30 days.")}</p>
       ) : items.length > 0 ? (
         <table className="w-full text-left">
           <thead className="text-gray-500">
             <tr>
-              <th className="py-1 font-medium">Rule</th>
-              <th className="py-1 font-medium">Here</th>
-              <th className="py-1 font-medium">Across deployments</th>
+              <th className="py-1 font-medium">{t2("Rule")}</th>
+              <th className="py-1 font-medium">{t2("Here")}</th>
+              <th className="py-1 font-medium">{t2("Across deployments")}</th>
             </tr>
           </thead>
           <tbody>
@@ -165,14 +186,22 @@ export function CommunityPrecisionPanel() {
               <tr key={r.ruleId} className="border-t border-gray-800">
                 <td className="py-1 text-gray-200">{r.ruleName ?? r.ruleId}</td>
                 <td className="py-1 text-gray-300">
-                  {pct(r.precision)} <span className="text-gray-500">({r.decided} decided)</span>
+                  {pct(r.precision)}{" "}
+                  <span className="text-gray-500">
+                    {t2("({count} decided)", { count: r.decided })}
+                  </span>
                 </td>
                 <td className="py-1 text-gray-300">
                   {r.community
-                    ? `${pct(r.community.precision)} (${r.community.deployments} deployments, ${r.community.decided} decided)`
+                    ? pct(r.community.precision) +
+                      " " +
+                      t2("({deployments} deployments, {decided} decided)", {
+                        deployments: r.community.deployments,
+                        decided: r.community.decided,
+                      })
                     : r.communityKey
-                      ? "not published"
-                      : "your own rule, not pooled"}
+                      ? t2("not published")
+                      : t2("your own rule, not pooled")}
                 </td>
               </tr>
             ))}

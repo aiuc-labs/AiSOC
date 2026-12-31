@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
+import { useT2 } from '@/components/i18n/useT2';
 import {
   DETECTION_CATEGORIES,
   EXECUTABLE_DETECTION_COUNT,
@@ -19,11 +20,19 @@ interface Contributor {
   badge: 'platinum' | 'gold' | 'silver' | 'bronze';
 }
 
-const BADGE_STYLES: Record<Contributor['badge'], { bg: string; text: string; border: string; label: string }> = {
-  platinum: { bg: 'bg-violet-500/10', text: 'text-violet-300', border: 'border-violet-500/30', label: 'Platinum' },
-  gold:     { bg: 'bg-amber-500/10',  text: 'text-amber-300',  border: 'border-amber-500/30',  label: 'Gold' },
-  silver:   { bg: 'bg-gray-400/10',   text: 'text-gray-300',   border: 'border-gray-400/30',   label: 'Silver' },
-  bronze:   { bg: 'bg-orange-500/10',  text: 'text-orange-300', border: 'border-orange-500/30', label: 'Bronze' },
+const BADGE_STYLES: Record<Contributor['badge'], { bg: string; text: string; border: string }> = {
+  platinum: { bg: 'bg-violet-500/10', text: 'text-violet-300', border: 'border-violet-500/30' },
+  gold:     { bg: 'bg-amber-500/10',  text: 'text-amber-300',  border: 'border-amber-500/30' },
+  silver:   { bg: 'bg-gray-400/10',   text: 'text-gray-300',   border: 'border-gray-400/30' },
+  bronze:   { bg: 'bg-orange-500/10',  text: 'text-orange-300', border: 'border-orange-500/30' },
+};
+
+/** Badge tiers, spelled for display before they are translated. */
+const BADGE_LABEL: Record<Contributor['badge'], string> = {
+  platinum: 'Platinum',
+  gold: 'Gold',
+  silver: 'Silver',
+  bronze: 'Bronze',
 };
 
 // The core row is the executable corpus, read from the generated artefact
@@ -39,16 +48,17 @@ const CORE_CONTRIBUTORS: Contributor[] = [
   },
 ];
 
-const BADGE_THRESHOLDS: { tier: Contributor['badge']; min: number; label: string }[] = [
-  { tier: 'platinum', min: 50, label: '50+ rules' },
-  { tier: 'gold',     min: 20, label: '20+ rules' },
-  { tier: 'silver',   min: 10, label: '10+ rules' },
-  { tier: 'bronze',   min: 1,  label: '1+ rules' },
+const BADGE_THRESHOLDS: { tier: Contributor['badge']; min: number }[] = [
+  { tier: 'platinum', min: 50 },
+  { tier: 'gold',     min: 20 },
+  { tier: 'silver',   min: 10 },
+  { tier: 'bronze',   min: 1 },
 ];
 
 type SortKey = 'rules' | 'name';
 
 export function ContributorLeaderboard() {
+  const t2 = useT2();
   const [sortBy, setSortBy] = useState<SortKey>('rules');
 
   const sorted = useMemo(() => {
@@ -66,12 +76,12 @@ export function ContributorLeaderboard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 className="text-xl font-semibold tracking-tight text-white">
-            Detection rule contributors
+            {t2('Detection rule contributors')}
           </h3>
           <p className="mt-2 max-w-2xl text-sm text-gray-400">
-            Community members and teams that contribute Sigma rules,
-            platform-native detections, and cross-platform translations to
-            the open-source detection corpus.
+            {t2(
+              'Community members and teams that contribute Sigma rules, platform-native detections, and cross-platform translations to the open-source detection corpus.',
+            )}
           </p>
         </div>
         <a
@@ -80,7 +90,7 @@ export function ContributorLeaderboard() {
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-400"
         >
-          Contribute a rule
+          {t2('Contribute a rule')}
           <svg
             viewBox="0 0 20 20"
             className="h-3.5 w-3.5"
@@ -101,9 +111,11 @@ export function ContributorLeaderboard() {
               className={`rounded-lg border ${s.border} ${s.bg} p-3 text-center`}
             >
               <div className={`text-xs font-bold uppercase tracking-wider ${s.text}`}>
-                {s.label}
+                {t2(BADGE_LABEL[t.tier])}
               </div>
-              <div className="mt-1 text-[10px] text-gray-400">{t.label}</div>
+              <div className="mt-1 text-[10px] text-gray-400">
+                {t2('{count}+ rules', { count: t.min })}
+              </div>
             </div>
           );
         })}
@@ -112,7 +124,7 @@ export function ContributorLeaderboard() {
       <div className="mt-6">
         <div className="flex items-center gap-3 border-b border-white/5 pb-3">
           <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Sort by
+            {t2('Sort by')}
           </span>
           {(['rules', 'name'] as SortKey[]).map((key) => (
             <button
@@ -124,7 +136,7 @@ export function ContributorLeaderboard() {
                   : 'text-gray-500 hover:text-gray-300'
               }`}
             >
-              {key === 'rules' ? 'Rule count' : 'Name'}
+              {key === 'rules' ? t2('Rule count') : t2('Name')}
             </button>
           ))}
         </div>
@@ -148,7 +160,7 @@ export function ContributorLeaderboard() {
                     <span
                       className={`rounded-full border ${s.border} ${s.bg} px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.text}`}
                     >
-                      {s.label}
+                      {t2(BADGE_LABEL[c.badge])}
                     </span>
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1.5">
@@ -164,7 +176,7 @@ export function ContributorLeaderboard() {
                 </div>
                 <div className="text-right">
                   <span className="text-lg font-bold text-white">{c.rules}</span>
-                  <span className="ml-1 text-xs text-gray-500">rules</span>
+                  <span className="ml-1 text-xs text-gray-500">{t2('rules')}</span>
                 </div>
               </div>
             );
@@ -175,38 +187,40 @@ export function ContributorLeaderboard() {
       {sorted.length <= 1 && (
         <div className="mt-6 rounded-lg border border-dashed border-white/10 bg-black/20 p-6 text-center">
           <p className="text-sm text-gray-400">
-            The community leaderboard grows as detection rule PRs are merged.
+            {t2('The community leaderboard grows as detection rule PRs are merged.')}
           </p>
           <p className="mt-1 text-xs text-gray-500">
-            Submit your first rule using the{' '}
+            {t2('Submit your first rule using the')}{' '}
             <a
               href={CONTRIBUTE_URL}
               target="_blank"
               rel="noreferrer"
               className="underline decoration-dotted hover:text-gray-300"
             >
-              detection rule PR template
+              {t2('detection rule PR template')}
             </a>{' '}
-            and earn your first badge.
+            {t2('and earn your first badge.')}
           </p>
         </div>
       )}
 
       <div className="mt-6 flex items-center justify-between border-t border-white/5 pt-4">
         <p className="text-xs text-gray-500">
-          Corpus:{' '}
+          {t2('Corpus:')}{' '}
           <a
             href={DETECTIONS_URL}
             target="_blank"
             rel="noreferrer"
             className="underline decoration-dotted hover:text-gray-300"
           >
-            {sorted.reduce((sum, c) => sum + c.rules, 0).toLocaleString()} executable rules
-            across {[...new Set(sorted.flatMap((c) => c.categories))].length} categories
+            {t2('{count} executable rules across {categories} categories', {
+              count: sorted.reduce((sum, c) => sum + c.rules, 0).toLocaleString(),
+              categories: [...new Set(sorted.flatMap((c) => c.categories))].length,
+            })}
           </a>
         </p>
         <p className="text-xs text-gray-500">
-          Badge tiers update as PRs are merged.
+          {t2('Badge tiers update as PRs are merged.')}
         </p>
       </div>
     </div>

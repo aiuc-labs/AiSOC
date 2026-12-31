@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT2 } from "@/components/i18n/useT2";
 import { apiRequest } from "@/lib/api";
 
 type Entry = {
@@ -19,6 +20,7 @@ const input =
 const button = "rounded border border-gray-700 px-3 py-1.5 hover:bg-gray-800 disabled:opacity-50";
 
 export function RuleExceptions({ ruleId }: { ruleId: string }) {
+  const t2 = useT2();
   const url = `/api/v1/rules/${ruleId}/exceptions`;
   const [entries, setEntries] = useState<Entry[]>();
   const [editing, setEditing] = useState(false);
@@ -47,18 +49,19 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
         setHints(fields);
         setHintStatus(
           Object.keys(fields).length
-            ? "Suggestions and types come from recent alerts."
-            : "No recent fields found. Enter fields manually."
+            ? t2("Suggestions and types come from recent alerts.")
+            : t2("No recent fields found. Enter fields manually.")
         );
       },
       () => {
-        if (active) setHintStatus("Suggestions unavailable. Enter fields and types manually.");
+        if (active)
+          setHintStatus(t2("Suggestions unavailable. Enter fields and types manually."));
       }
     );
     return () => {
       active = false;
     };
-  }, [editing, url]);
+  }, [editing, t2, url]);
 
   useEffect(() => {
     let active = true;
@@ -104,10 +107,10 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
       if (mode === "save" && (!name.trim() || !reason.trim())) {
         throw new Error(
           !name.trim() && !reason.trim()
-            ? "Enter an exception name and reason before saving."
+            ? t2("Enter an exception name and reason before saving.")
             : !name.trim()
-              ? "Enter an exception name before saving."
-              : "Enter a reason before saving."
+              ? t2("Enter an exception name before saving.")
+              : t2("Enter a reason before saving.")
         );
       }
       const conditions: Entry["conditions"] = Object.create(null);
@@ -115,16 +118,16 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
         const type = fieldType(row);
         const field = row.field.trim();
         if (!field || !row.value.trim() || field in conditions) {
-          throw new Error("Enter a distinct field and a value for every condition.");
+          throw new Error(t2("Enter a distinct field and a value for every condition."));
         }
         if (
           type === "Integer" &&
           (!/^-?\d+$/.test(row.value) || !Number.isSafeInteger(Number(row.value)))
         ) {
-          throw new Error("Enter a whole number within the safe integer range.");
+          throw new Error(t2("Enter a whole number within the safe integer range."));
         }
         if (type === "Boolean" && !["true", "false"].includes(row.value)) {
-          throw new Error(`Choose true or false for ${field}.`);
+          throw new Error(t2("Choose true or false for {field}.", { field }));
         }
         conditions[field] =
           type === "Integer"
@@ -140,8 +143,11 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
         });
         setPreview(
           result.scanned
-            ? `${result.matched} of ${result.scanned} recent alerts matched.`
-            : "No alerts for this rule in the last 30 days."
+            ? t2("{matched} of {scanned} recent alerts matched.", {
+                matched: result.matched,
+                scanned: result.scanned,
+              })
+            : t2("No alerts for this rule in the last 30 days.")
         );
       } else {
         const body = JSON.stringify({
@@ -155,7 +161,7 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
         reset();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Exception request failed.");
+      setError(err instanceof Error ? err.message : t2("Exception request failed."));
     } finally {
       setBusy(false);
     }
@@ -163,16 +169,19 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
 
   return (
     <section
-      aria-label="Rule exceptions"
+      aria-label={t2("Rule exceptions")}
       className="space-y-3 rounded-lg border border-gray-800 p-4 text-xs text-gray-300"
     >
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-medium text-white">
-          Exceptions
+          {t2("Exceptions")}
           {entries && entries.length > 0 && (
             <span className="ml-2 text-sky-300">
-              {entries.reduce((sum, entry) => sum + entry.suppressed_count, 0).toLocaleString()}{" "}
-              suppressed
+              {t2("{count} suppressed", {
+                count: entries
+                  .reduce((sum, entry) => sum + entry.suppressed_count, 0)
+                  .toLocaleString(),
+              })}
             </span>
           )}
         </h3>
@@ -183,17 +192,18 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
             disabled={busy}
             onClick={() => {
               setHints({});
-              setHintStatus("Loading field suggestions…");
+              setHintStatus(t2("Loading field suggestions…"));
               setEditing(true);
             }}
           >
-            Add exception
+            {t2("Add exception")}
           </button>
         )}
       </div>
       <p>
-        Suppress this rule for this tenant when all conditions in any one exception match. Changes
-        apply on the next engine refresh.
+        {t2(
+          "Suppress this rule for this tenant when all conditions in any one exception match. Changes apply on the next engine refresh."
+        )}
       </p>
       {entries?.map((entry) => (
         <div key={entry.id} className="space-y-1 break-words border-t border-gray-800 pt-2">
@@ -201,14 +211,16 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
             type="button"
             className={`${button} float-right`}
             disabled={busy}
-            aria-label={`Remove ${entry.name}`}
+            aria-label={t2("Remove {name}", { name: entry.name })}
             onClick={() => void submit("remove", entry.id)}
           >
-            Remove
+            {t2("Remove")}
           </button>
           <strong>{entry.name}</strong> · {entry.reason}
           <p className="text-sky-300">
-            {entry.suppressed_count.toLocaleString()} live matches suppressed
+            {t2("{count} live matches suppressed", {
+              count: entry.suppressed_count.toLocaleString(),
+            })}
           </p>
           <p className="font-mono">
             {Object.entries(entry.conditions)
@@ -216,42 +228,46 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
               .join(" AND ")}
           </p>
           <p>
-            Added by {entry.created_by} ·{" "}
+            {t2("Added by {name}", { name: entry.created_by })} ·{" "}
             {entry.expires_at
-              ? `Expiration: ${new Date(entry.expires_at).toLocaleString()}`
-              : "Never expires"}
+              ? t2("Expiration: {when}", {
+                  when: new Date(entry.expires_at).toLocaleString(),
+                })
+              : t2("Never expires")}
           </p>
         </div>
       ))}
       {editing && (
         <fieldset disabled={busy} className="flex min-w-0 flex-col gap-2">
-          <label htmlFor={`${listId}-name`}>Exception name (required to save)</label>
+          <label htmlFor={`${listId}-name`}>{t2("Exception name (required to save)")}</label>
           <input
             id={`${listId}-name`}
             maxLength={256}
             className={input}
-            aria-label="Exception name"
-            placeholder="Exception name"
+            aria-label={t2("Exception name")}
+            placeholder={t2("Exception name")}
             value={name}
             onChange={(e) => {
               setName(e.target.value);
               setError("");
             }}
           />
-          <label htmlFor={`${listId}-reason`}>Reason (required to save)</label>
+          <label htmlFor={`${listId}-reason`}>{t2("Reason (required to save)")}</label>
           <input
             id={`${listId}-reason`}
             maxLength={256}
             className={input}
-            aria-label="Reason"
-            placeholder="Reason for suppressing alerts"
+            aria-label={t2("Reason")}
+            placeholder={t2("Reason for suppressing alerts")}
             value={reason}
             onChange={(e) => {
               setReason(e.target.value);
               setError("");
             }}
           />
-          <p>Exact matches only. {hintStatus}</p>
+          <p>
+            {t2("Exact matches only.")} {hintStatus}
+          </p>
           <datalist id={listId}>
             {Object.keys(hints)
               .sort()
@@ -265,17 +281,17 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
             <div className="flex flex-wrap items-center gap-2" key={i}>
               <input
                 className={`${input} flex-1`}
-                aria-label={`Field ${i + 1}`}
-                placeholder="Field"
+                aria-label={t2("Field {index}", { index: i + 1 })}
+                placeholder={t2("Field")}
                 list={listId}
                 autoComplete="off"
                 value={row.field}
                 onChange={(e) => change(i, { field: e.target.value, type: "", value: "" })}
               />
-              <span>equals</span>
+              <span>{t2("equals")}</span>
               <select
                 className={input}
-                aria-label={`Type ${i + 1}`}
+                aria-label={t2("Type {index}", { index: i + 1 })}
                 value={fieldType(row)}
                 onChange={(e) => change(i, { type: e.target.value, value: "" })}
               >
@@ -286,19 +302,19 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
               {fieldType(row) === "Boolean" ? (
                 <select
                   className={input}
-                  aria-label={`Value ${i + 1}`}
+                  aria-label={t2("Value {index}", { index: i + 1 })}
                   value={row.value}
                   onChange={(e) => change(i, { value: e.target.value })}
                 >
-                  <option value="">Choose…</option>
+                  <option value="">{t2("Choose…")}</option>
                   <option>true</option>
                   <option>false</option>
                 </select>
               ) : (
                 <input
                   className={`${input} flex-1`}
-                  aria-label={`Value ${i + 1}`}
-                  placeholder="Value"
+                  aria-label={t2("Value {index}", { index: i + 1 })}
+                  placeholder={t2("Value")}
                   value={row.value}
                   onChange={(e) => change(i, { value: e.target.value })}
                 />
@@ -307,7 +323,7 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
                 <button
                   type="button"
                   className={button}
-                  aria-label={`Remove condition ${i + 1}`}
+                  aria-label={t2("Remove condition {index}", { index: i + 1 })}
                   onClick={() => {
                     setRows(rows.filter((_, index) => index !== i));
                     setPreview("");
@@ -317,7 +333,9 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
                 </button>
               )}
               {hints[row.field.trim()] === "Mixed" && (
-                <p className="w-full">Multiple types observed. Choose the type in your event.</p>
+                <p className="w-full">
+                  {t2("Multiple types observed. Choose the type in your event.")}
+                </p>
               )}
             </div>
           ))}
@@ -330,10 +348,10 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
               setPreview("");
             }}
           >
-            Add condition
+            {t2("Add condition")}
           </button>
           <label>
-            Expires (local time, optional){" "}
+            {t2("Expires (local time, optional)")}{" "}
             <input
               className={input}
               type="datetime-local"
@@ -341,21 +359,23 @@ export function RuleExceptions({ ruleId }: { ruleId: string }) {
               onChange={(e) => setExpiry(e.target.value)}
             />
           </label>
-          <p>Preview checks up to 500 recent alerts for this rule over the last 30 days.</p>
+          <p>
+            {t2("Preview checks up to 500 recent alerts for this rule over the last 30 days.")}
+          </p>
           {preview && <p role="status">{preview}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" className={button} onClick={() => void submit("preview")}>
-              Preview impact
+              {t2("Preview impact")}
             </button>
             <button
               type="button"
               className={`${button} bg-sky-800 text-white`}
               onClick={() => void submit("save")}
             >
-              Save exception
+              {t2("Save exception")}
             </button>
             <button type="button" className={button} onClick={reset}>
-              Cancel
+              {t2("Cancel")}
             </button>
           </div>
         </fieldset>

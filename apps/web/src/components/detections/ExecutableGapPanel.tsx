@@ -9,6 +9,7 @@
  */
 
 import useSWR from "swr";
+import { useT2 } from "@/components/i18n/useT2";
 import { apiFetch, apiHeaders } from "@/lib/api";
 
 export const EXECUTABLE_GAP_URL = "/api/v1/marketplace/executable-gap";
@@ -35,6 +36,7 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 export function ExecutableGapPanel() {
+  const t2 = useT2();
   const { data, error } = useSWR<Gap>(EXECUTABLE_GAP_URL, getJson);
   return (
     <section
@@ -43,28 +45,37 @@ export function ExecutableGapPanel() {
     >
       <div>
         <h2 id="executable-gap-heading" className="text-lg font-semibold text-gray-100">
-          Rules the engine runs
+          {t2("Rules the engine runs")}
         </h2>
         <p className="text-gray-500 mt-1">
-          A rule runs once it is compiled and, if imported, replayed through its connector and
-          watched to fire. That proves it is reachable, not that it detects an attack.
+          {t2(
+            "A rule runs once it is compiled and, if imported, replayed through its connector and watched to fire. That proves it is reachable, not that it detects an attack.",
+          )}
         </p>
       </div>
       {error ? (
-        <p className="text-red-400">Could not load the rule counts ({String(error.message)}).</p>
+        <p className="text-red-400">
+          {t2("Could not load the rule counts ({reason}).", { reason: String(error.message) })}
+        </p>
       ) : !data ? null : (
         <>
           <p className="text-gray-300">
-            {data.executable.toLocaleString()} of {data.onDisk.toLocaleString()} rules on disk run;{" "}
-            {data.notExecutable.toLocaleString()} do not yet.
+            {t2(
+              "{executable} of {onDisk} rules on disk run; {notExecutable} do not yet.",
+              {
+                executable: data.executable.toLocaleString(),
+                onDisk: data.onDisk.toLocaleString(),
+                notExecutable: data.notExecutable.toLocaleString(),
+              },
+            )}
           </p>
           <table className="w-full text-left">
             <thead className="text-gray-500">
               <tr>
-                <th className="py-1 font-medium">Source</th>
-                <th className="py-1 font-medium">Run</th>
-                <th className="py-1 font-medium">Not yet</th>
-                <th className="py-1 font-medium">Main reason</th>
+                <th className="py-1 font-medium">{t2("Source")}</th>
+                <th className="py-1 font-medium">{t2("Run")}</th>
+                <th className="py-1 font-medium">{t2("Not yet")}</th>
+                <th className="py-1 font-medium">{t2("Main reason")}</th>
               </tr>
             </thead>
             <tbody>

@@ -23,6 +23,7 @@ import { clsx } from 'clsx';
 import { formatDistanceToNow } from 'date-fns';
 
 import { detectionApi, type DetectionDrift, type DetectionDriftEntry } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -75,6 +76,7 @@ const FILTER_LABEL: Record<(typeof ALL_ISSUES)[number], string> = {
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function DriftInbox() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR<DetectionDrift>(
     'detection:drift',
     () => detectionApi.drift(),
@@ -105,8 +107,8 @@ export function DriftInbox() {
   if (error) {
     return (
       <ErrorState
-        title="Couldn't load drift inbox"
-        description="The detection service didn't respond. Try reloading once it's back."
+        title={t2("Couldn't load drift inbox")}
+        description={t2("The detection service didn't respond. Try reloading once it's back.")}
         error={error as Error}
         onRetry={() => mutate()}
       />
@@ -123,13 +125,18 @@ export function DriftInbox() {
       <EmptyState
         title={
           unscored > 0
-            ? 'Nothing here can be judged yet'
-            : 'No rules need attention'
+            ? t2('Nothing here can be judged yet')
+            : t2('No rules need attention')
         }
         description={
           unscored > 0
-            ? `Every scored rule is healthy. ${unscored.toLocaleString()} rules loaded by the detection engine carry no confidence, false-positive rate or trigger history, so drift cannot be assessed for them — this is not a clean bill of health for those rules.`
-            : 'Every active rule is firing on schedule with healthy confidence and a tolerable false-positive rate. Drop back into the rule list to author new coverage.'
+            ? t2(
+                'Every scored rule is healthy. {count} rules loaded by the detection engine carry no confidence, false-positive rate or trigger history, so drift cannot be assessed for them — this is not a clean bill of health for those rules.',
+                { count: unscored.toLocaleString() },
+              )
+            : t2(
+                'Every active rule is firing on schedule with healthy confidence and a tolerable false-positive rate. Drop back into the rule list to author new coverage.',
+              )
         }
       />
     );
@@ -142,22 +149,22 @@ export function DriftInbox() {
       {/* Summary strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryCard
-          label="Need attention"
+          label={t2('Need attention')}
           value={summary.total}
           tone={summary.total > 0 ? 'warning' : 'neutral'}
         />
         <SummaryCard
-          label="High FP rate"
+          label={t2('High FP rate')}
           value={summary.highFpRate}
           tone={summary.highFpRate > 0 ? 'critical' : 'neutral'}
         />
         <SummaryCard
-          label="Low confidence"
+          label={t2('Low confidence')}
           value={summary.lowConfidence}
           tone={summary.lowConfidence > 0 ? 'warning' : 'neutral'}
         />
         <SummaryCard
-          label="Stale"
+          label={t2('Stale')}
           value={summary.stale}
           tone={summary.stale > 0 ? 'info' : 'neutral'}
         />
@@ -177,7 +184,7 @@ export function DriftInbox() {
                 : 'text-gray-400 hover:text-gray-200',
             )}
           >
-            {FILTER_LABEL[opt]}
+            {t2(FILTER_LABEL[opt])}
             {opt !== 'all' && (
               <span className="ml-1.5 text-gray-500">
                 ({issueCount(data.entries, opt as IssueId)})
@@ -190,8 +197,8 @@ export function DriftInbox() {
       {/* Entries */}
       {filtered.length === 0 ? (
         <EmptyState
-          title="No rules in this bucket"
-          description="Switch to another bucket to see rules that need attention."
+          title={t2('No rules in this bucket')}
+          description={t2('Switch to another bucket to see rules that need attention.')}
         />
       ) : (
         <ul className="space-y-2">
@@ -213,9 +220,10 @@ interface DriftRowProps {
 }
 
 function DriftRow({ entry }: DriftRowProps) {
+  const t2 = useT2();
   const lastFired = entry.lastTriggeredAt
     ? formatDistanceToNow(new Date(entry.lastTriggeredAt), { addSuffix: true })
-    : 'never';
+    : t2('never');
   return (
     <Link
       href={`/detection/${entry.ruleId}`}
@@ -228,7 +236,7 @@ function DriftRow({ entry }: DriftRowProps) {
             'inline-flex h-2 w-2 rounded-full',
             entry.enabled ? 'bg-emerald-400' : 'bg-gray-600',
           )}
-          title={entry.enabled ? 'Enabled' : 'Disabled'}
+          title={entry.enabled ? t2('Enabled') : t2('Disabled')}
         />
 
         {/* Body */}
@@ -243,13 +251,13 @@ function DriftRow({ entry }: DriftRowProps) {
               return (
                 <span
                   key={issueId}
-                  title={meta.description}
+                  title={t2(meta.description)}
                   className={clsx(
                     'rounded-md px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide',
                     meta.badge,
                   )}
                 >
-                  {meta.label}
+                  {t2(meta.label)}
                 </span>
               );
             })}
@@ -259,20 +267,20 @@ function DriftRow({ entry }: DriftRowProps) {
             suppressHydrationWarning
           >
             <span>
-              Confidence{' '}
+              {t2('Confidence')}{' '}
               <span className="font-mono text-gray-300">
                 {Math.round(entry.confidence)}
               </span>
               {' / 100'}
             </span>
             <span>
-              FP rate{' '}
+              {t2('FP rate')}{' '}
               <span className="font-mono text-gray-300">
                 {(entry.fpRate * 100).toFixed(1)}%
               </span>
             </span>
             <span>
-              Last fired{' '}
+              {t2('Last fired')}{' '}
               <span className="text-gray-400">{lastFired}</span>
               {entry.daysSinceTriggered != null && (
                 <span className="text-gray-600">

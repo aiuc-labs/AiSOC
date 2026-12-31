@@ -475,7 +475,7 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 | `Build` | 构建 | 直译兜底（构建来源一行） | `apps/web/src/components/settings/SettingsView.tsx:2083` |
 | `Self-hosted • Docker Compose` | 自托管 • Docker Compose | Docker Compose 是产品名（§6.8）；`•` 原样 | `apps/web/src/components/settings/SettingsView.tsx:2083` |
 | `License` | 许可证 | 直译兜底 | `apps/web/src/components/settings/SettingsView.tsx:2084` |
-| `Source` | 源码 | 直译兜底（源码地址一行） | `apps/web/src/components/settings/SettingsView.tsx:2085` |
+| `Source` | 来源 | 两处语义面：`SettingsView.tsx:2085` 是版本／构建／许可证一行的仓库链接（「来源」读得通），`ExecutableGapPanel.tsx:75` 是规则来源列（单元格 `splunk-imports`／`endpoint`，「源码」读不通）。§4.2 判据 2（存在通用译法＝「来源」）成立、判据 4 也要求通用条目先于 ctx，故不开 ctx、只把通用条目值由「源码」修订为「来源」；与 §3.2b 已定版的小写 `source`＝来源同词 | `apps/web/src/components/settings/SettingsView.tsx:2085`、`apps/web/src/components/detections/ExecutableGapPanel.tsx:75` |
 | `AiSOC is community-driven. Issues, ideas, and PRs welcome on GitHub. See the` | AiSOC 由社区驱动。欢迎在 GitHub 上提交问题、想法与 PR。请参阅 | 链接前的片段（末尾「See the」与链接同一句，不带句号）；PR 保留缩写 | `apps/web/src/components/settings/SettingsView.tsx:2090` |
 | `contributing guide` | 贡献指南 | 链接文字；CONTRIBUTING.md 的中文叫法 | `apps/web/src/components/settings/SettingsView.tsx:2098` |
 | `to get started.` | 开始使用。 | 链接后的片段；中文把「to get started」写成「开始使用」 | `apps/web/src/components/settings/SettingsView.tsx:2100` |
@@ -1245,6 +1245,267 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Reset filters` | 重置筛选 | §3.6 既有条目（与 `Clear filters` 两个 key，中文也分开）；本批补登 | `apps/web/src/components/detections/RuleTuningView.tsx:547` |
 | `Confidence` | 置信度 | §3.2 既有条目（置信度，不写「可信度」以免与 trust 混）；本批补登 | `apps/web/src/components/detections/RuleTuningView.tsx:581` |
 
+
+#### 3.2c 批次 B2c：detections 作业面板与构建器（173 条，2026-12-31）
+
+本批是 detections 区的收官批，整文件接线 `components/detections/`
+下最后九个文件：噪声面板 `RuleNoisePanel.tsx`（11 条）、规则例外
+`RuleExceptions.tsx`（41 条）、样例事件 `RuleFixturesPanel.tsx`（27
+条）、漂移收件箱 `DriftInbox.tsx`（17 条）、可执行缺口
+`ExecutableGapPanel.tsx`（7 条）、无代码构建器
+`SimpleRuleBuilder.tsx`（12 条）、SIEM 内容
+`SiemContentView.tsx`（18 条）、贡献者榜
+`ContributorLeaderboard.tsx`（18 条）、社区精确率
+`CommunityPrecisionPanel.tsx`（22 条），九文件 173 条，低于单批 250
+条闸门。
+
+条数构成：173 = 159 条 `t2('…')` 字面量直取 + 2 条三元表达式分支（`RuleNoisePanel.tsx:39`／`:40`，fires 单复数孪生）+ 12 条 `t2(常量[...])` 动态取词的显示词（`High FP`／`Low conf.`／三条 `ISSUE_META` 说明／`contains`／`starts with`／`ends with`／`Platinum`~`Bronze` 四枚徽章名）；另复用 18 条既有 key 的调用点，不重复登记。`enFull.ts`／`zhFull.ts` 由 1147 条增至 1320 条。
+
+登记口径：
+
+- **本区定版值全部落地**：P-04 规则侧 `Stale`=长期未触发 与它那句「已启用但近期未触发」的说明、
+  P-12 `Rule fixtures`=规则样例事件／`benign fixture`=良性样例事件、P-13 `Precision`=精确率；
+  §3.2 既有的 `Fires`／`Decided`／`False positive rate`／`Last fired`／`Suppression candidate`／
+  `Rule exceptions`、§3.6 的 `Run`，本批一律照抄，不另立中文。
+- **模板串改 `values` 插值**：`${...}` 模板一律改成 `{name}` 占位 + `values`，`enFull` 里的 key
+  是带占位符的整句（`{fires} fires · {candidates} suppression candidate`），中文侧占位逐字保留。
+- **单复数孪生**：`{fires} fires · {candidates} suppression candidate`／`… candidates` 是两个英文 key，
+  中文不分单复数、两行同值；`{count} executable rules across {categories} categories` 同理合并成
+  `{count}+ rules` 一条模板（原先是四个字面量 `50+ rules`／`20+ rules`／`10+ rules`／`1+ rules`）。
+- **数字在独立 span 里的只登记单位词**：`rules`（`ContributorLeaderboard.tsx:179`）只翻单位，
+  数字本身是另一段带样式的节点，整句不可能是一个 key（与 B2a 的 `rule selected` 同一处理）。
+- **按元素拆句**：`Submit your first rule using the` + 内联链接 + `and earn your first badge.` 切成三段，
+  链接文字 `detection rule PR template` 单列一条（§1.3：元素把句子切开，key 就只能是被切开的几段）。
+- **小写形态照抄、不合并 key**：`enabled`／`disabled`／`could not check`／`never`／`field`／`value`／`rules`／
+  `request failed` 是组件里实际渲染的小写词，按 §1.3「大小写逐字」各自成 key，不与 `Enabled`／`Field`
+  等另一写法合并；中文可取同一个词。
+- **定义域里的枚举先映射成显示词再取词**：`ISSUE_META`／`FILTER_LABEL`（`DriftInbox.tsx:41`、`:69`）、
+  `OPERATORS`（`SimpleRuleBuilder.tsx:21`）、`BADGE_LABEL`（`ContributorLeaderboard.tsx:31`）四个模块级
+  常量保存的是显示词，`t2(常量[...])` 在渲染处取词，入库的是这些显示词（`High FP`／`Low conf.`／
+  `contains`／`Platinum` …），不是 API 的小写枚举值。
+- **关闭一个旧冲突**：`Stale` 的裸条目在此成立（规则侧面），连接器侧的「过期」留到 B5 走 ctx，
+  本批不提前加 ctx（§4.2 第 4 条：通用条目已存在时不许用 ctx 压过它）。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Rule noise` | 规则噪声 | 直译兜底（noise=噪声，与告警侧「噪声清扫」同词根） | `apps/web/src/components/detections/RuleNoisePanel.tsx:26` |
+| `Fires and decided false-positive rate per rule over the last {windowDays} days. A rule is a suppression candidate at 90% or more false positives over at least 10 decided alerts, with no true positive.` | 近 {windowDays} 天内每条规则的触发次数与已研判误报率。某条规则若误报率达到 90% 及以上、已研判告警不少于 10 条且没有真阳性，即为抑制候选项。 | §3.2 既有条目（Fires=触发次数、False positive rate=误报率、Suppression candidate=抑制候选项）+ §5 P-03（false positive=误报、true positive=真阳性） | `apps/web/src/components/detections/RuleNoisePanel.tsx:29` |
+| `Could not load rule noise` | 无法加载规则噪声 | §1.4 错误句模板 | `apps/web/src/components/detections/RuleNoisePanel.tsx:51` |
+| `No rule raised an alert in this window.` | 该时间窗内没有任何规则触发告警。 | 空态直译兜底（window=时间窗） | `apps/web/src/components/detections/RuleNoisePanel.tsx:59` |
+| `Fires` | 触发次数 | §3.2 既有条目（列头三字） | `apps/web/src/components/detections/RuleNoisePanel.tsx:65` |
+| `Decided` | 已研判 | §3.2 既有条目（官方 untriaged=未研判 的反向取值） | `apps/web/src/components/detections/RuleNoisePanel.tsx:66` |
+| `False positive rate` | 误报率 | §3.2 既有条目 | `apps/web/src/components/detections/RuleNoisePanel.tsx:67` |
+| `Last fired` | 最近触发 | §3.2 既有条目（rule fires=规则触发） | `apps/web/src/components/detections/RuleNoisePanel.tsx:68` |
+| `Suppression candidate` | 抑制候选项 | §3.2 既有条目（徽标与同页列头同一句） | `apps/web/src/components/detections/RuleNoisePanel.tsx:91` |
+| `{fires} fires · {candidates} suppression candidate` | {fires} 次触发 · {candidates} 条抑制候选项 | 统计行的三元分支；§3.2 既有条目 Fires=触发次数、Suppression candidate=抑制候选项；两个占位逐字保留，`·` 原样（§1.2.8） | `apps/web/src/components/detections/RuleNoisePanel.tsx:39` |
+| `{fires} fires · {candidates} suppression candidates` | {fires} 次触发 · {candidates} 条抑制候选项 | 上条的单复数孪生：arg 是三元表达式（`:39` `:40`），单复数两个 key 各登一行、中文不分单复数同值 | `apps/web/src/components/detections/RuleNoisePanel.tsx:40` |
+| `Suggestions and types come from recent alerts.` | 建议与类型取自最近的告警。 | 直译兜底（提示条，说明字段建议的来源） | `apps/web/src/components/detections/RuleExceptions.tsx:52` |
+| `No recent fields found. Enter fields manually.` | 未找到最近的字段。请手动输入字段。 | 空态 + 出路句式（§1.4） | `apps/web/src/components/detections/RuleExceptions.tsx:53` |
+| `Suggestions unavailable. Enter fields and types manually.` | 建议不可用。请手动输入字段与类型。 | §1.4 错误句模板 + 出路 | `apps/web/src/components/detections/RuleExceptions.tsx:58` |
+| `Enter an exception name and reason before saving.` | 保存前请填写例外名称与原因。 | 校验提示直译兜底 | `apps/web/src/components/detections/RuleExceptions.tsx:110` |
+| `Enter an exception name before saving.` | 保存前请填写例外名称。 | 校验提示直译兜底 | `apps/web/src/components/detections/RuleExceptions.tsx:112` |
+| `Enter a reason before saving.` | 保存前请填写原因。 | 校验提示直译兜底 | `apps/web/src/components/detections/RuleExceptions.tsx:113` |
+| `Enter a distinct field and a value for every condition.` | 每个条件都要填写互不相同的字段和值。 | 校验提示直译兜底（distinct=互不相同） | `apps/web/src/components/detections/RuleExceptions.tsx:121` |
+| `Enter a whole number within the safe integer range.` | 请输入安全整数范围内的整数。 | 校验提示直译兜底（safe integer 是程序员的整数上界，不译成「安全」） | `apps/web/src/components/detections/RuleExceptions.tsx:127` |
+| `Choose true or false for {field}.` | 请为 {field} 选择 true 或 false。 | 布尔字段的校验提示；`true`/`false` 是写入条件的取值，原样保留（§6.3） | `apps/web/src/components/detections/RuleExceptions.tsx:130` |
+| `{matched} of {scanned} recent alerts matched.` | 最近 {scanned} 条告警中有 {matched} 条匹配。 | 预览结果；两个占位逐字保留 | `apps/web/src/components/detections/RuleExceptions.tsx:146` |
+| `No alerts for this rule in the last 30 days.` | 最近 30 天内没有该规则的告警。 | 空态直译兜底 | `apps/web/src/components/detections/RuleExceptions.tsx:150` |
+| `Exception request failed.` | 例外请求失败。 | §1.4 错误句模板（动词失败的兜底） | `apps/web/src/components/detections/RuleExceptions.tsx:164` |
+| `Rule exceptions` | 规则例外 | §3.2 既有条目（区块 aria-label） | `apps/web/src/components/detections/RuleExceptions.tsx:172` |
+| `Exceptions` | 例外 | 直译兜底（本区块标题，与 aria-label 的「规则例外」分工） | `apps/web/src/components/detections/RuleExceptions.tsx:177` |
+| `{count} suppressed` | {count} 条已抑制 | 标题旁的抑制计数；量词取「条」 | `apps/web/src/components/detections/RuleExceptions.tsx:180` |
+| `Loading field suggestions…` | 正在加载字段建议… | §1.4 加载句式 | `apps/web/src/components/detections/RuleExceptions.tsx:195` |
+| `Add exception` | 添加例外 | 直译兜底（同页 Add suppression=添加抑制 的平行说法） | `apps/web/src/components/detections/RuleExceptions.tsx:199` |
+| `Suppress this rule for this tenant when all conditions in any one exception match. Changes apply on the next engine refresh.` | 当任一例外中的全部条件都匹配时，为本租户抑制该规则。更改将在下一次引擎刷新时生效。 | 说明句直译兜底；tenant=租户（§2）、suppress=抑制（§3.2） | `apps/web/src/components/detections/RuleExceptions.tsx:204` |
+| `{count} live matches suppressed` | {count} 条实时匹配已抑制 | 计数句；live matches=实时匹配 | `apps/web/src/components/detections/RuleExceptions.tsx:221` |
+| `Added by {name}` | 添加人：{name} | 署名行；name 是操作人账号（数据） | `apps/web/src/components/detections/RuleExceptions.tsx:231` |
+| `Expiration: {when}` | 到期时间：{when} | 字段行；expiry 取「到期」（与 §4.1 `Never||expiry`=永不过期 同面） | `apps/web/src/components/detections/RuleExceptions.tsx:233` |
+| `Never expires` | 永不过期 | 与 §4.1 `Never||expiry`=永不过期 同面（本句是裸句子，不加 ctx） | `apps/web/src/components/detections/RuleExceptions.tsx:236` |
+| `Exception name (required to save)` | 例外名称（保存时必填） | 字段标签；括号说明随句翻译 | `apps/web/src/components/detections/RuleExceptions.tsx:242` |
+| `Exception name` | 例外名称 | 同一字段的 aria-label 与占位提示（两个调用点同一句） | `apps/web/src/components/detections/RuleExceptions.tsx:247` |
+| `Reason (required to save)` | 原因（保存时必填） | 字段标签 | `apps/web/src/components/detections/RuleExceptions.tsx:255` |
+| `Reason for suppressing alerts` | 抑制告警的原因 | 占位提示；suppress=抑制（§3.2） | `apps/web/src/components/detections/RuleExceptions.tsx:261` |
+| `Exact matches only.` | 仅精确匹配。 | 说明句（本区块条件只做等值匹配） | `apps/web/src/components/detections/RuleExceptions.tsx:269` |
+| `Field {index}` | 字段 {index} | 按行编号的 aria-label；占位逐字保留 | `apps/web/src/components/detections/RuleExceptions.tsx:284` |
+| `Field` | 字段 | 占位提示（与带编号的 aria-label 是两个 key） | `apps/web/src/components/detections/RuleExceptions.tsx:285` |
+| `equals` | 等于 | 条件行的运算符显示词；写入条件的是字段与值，运算符只是人读的说明，与「包含／开头是／结尾是」成组 | `apps/web/src/components/detections/RuleExceptions.tsx:291` |
+| `Type {index}` | 类型 {index} | 按行编号的 aria-label | `apps/web/src/components/detections/RuleExceptions.tsx:294` |
+| `Value {index}` | 值 {index} | 按行编号的 aria-label（布尔与文本两个分支共用） | `apps/web/src/components/detections/RuleExceptions.tsx:305` |
+| `Choose…` | 请选择… | 空选项；`…` 原样（§1.2.8） | `apps/web/src/components/detections/RuleExceptions.tsx:309` |
+| `Value` | 值 | 占位提示（与带编号的 aria-label 是两个 key） | `apps/web/src/components/detections/RuleExceptions.tsx:317` |
+| `Remove condition {index}` | 移除条件 {index} | 按行编号的 aria-label；remove=移除（§3.6） | `apps/web/src/components/detections/RuleExceptions.tsx:326` |
+| `Multiple types observed. Choose the type in your event.` | 观察到多种类型。请按您的事件选择类型。 | 提示句；「您」按 §1.1.1 | `apps/web/src/components/detections/RuleExceptions.tsx:337` |
+| `Add condition` | 添加条件 | 按钮直译兜底 | `apps/web/src/components/detections/RuleExceptions.tsx:351` |
+| `Expires (local time, optional)` | 到期时间（本地时间，可选） | 字段标签；local time=本地时间 | `apps/web/src/components/detections/RuleExceptions.tsx:354` |
+| `Preview checks up to 500 recent alerts for this rule over the last 30 days.` | 预览会在最近 30 天内最多检查该规则的 500 条告警。 | 说明句直译兜底 | `apps/web/src/components/detections/RuleExceptions.tsx:363` |
+| `Preview impact` | 预览影响 | 按钮（preview=预览、impact=影响） | `apps/web/src/components/detections/RuleExceptions.tsx:368` |
+| `Save exception` | 保存例外 | 按钮；官方 `common.save`=保存 | `apps/web/src/components/detections/RuleExceptions.tsx:375` |
+| `The event must be a JSON object.` | 事件必须是一个 JSON 对象。 | 校验提示；`JSON` 原样（§6.3 同类的技术词） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:43` |
+| `Could not add the fixture.` | 无法添加样例事件。 | §1.4 错误句模板 + fixture=样例事件（§5 P-12） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:57` |
+| `Could not remove the fixture.` | 无法移除样例事件。 | §1.4 错误句模板 + §5 P-12 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:70` |
+| `Loading fixtures…` | 正在加载样例事件… | §1.4 加载句式 + §5 P-12 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:76` |
+| `Couldn't load this rule's fixtures.` | 无法加载该规则的样例事件。 | §1.4 错误句模板 + §5 P-12；`&apos;` 解码一次（§6.5） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:80` |
+| `Rule fixtures` | 规则样例事件 | §5 P-12 定版（fixtures=样例事件）；区块 aria-label | `apps/web/src/components/detections/RuleFixturesPanel.tsx:94` |
+| `{positive} true-positive · {negative} benign` | {positive} 条真阳性 · {negative} 条正常行为 | 计数行；true positive=真阳性、benign=正常行为（§5 P-03） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:97` |
+| `not measured: add a true-positive fixture` | 未实测：请添加一条真阳性样例事件 | 照应同页 `not measured`=未实测（不写成「空」或 0，§1.4 补充条）+ §5 P-03/P-12 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:104` |
+| `the saved rule passes all of them` | 已保存的规则全部通过 | 评测结果句；saved rule=已保存的规则 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:106` |
+| `the saved rule fails: {reason}` | 已保存的规则未通过：{reason} | 评测结果句；reason 为空时回落到 `see below` | `apps/web/src/components/detections/RuleFixturesPanel.tsx:109` |
+| `see below` | 见下文 | 回落短语（失败原因见下方） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:110` |
+| `Add a benign fixture before this rule can be enabled.` | 启用该规则前请先添加一条良性样例事件。 | §5 P-12（fixture=样例事件、benign=良性，与 P-03 的 Benign=正常行为 同词根） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:116` |
+| `must fire` | 必须触发 | 样例事件徽标；fires=触发（§3.2） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:135` |
+| `must not fire` | 不得触发 | 同上（成对的两个 key，英文不改写） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:135` |
+| `unlabelled` | 未标注 | 标签缺省的占位 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:137` |
+| `passes` | 通过 | 评测结果徽标；与 fails=未通过 成对 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:141` |
+| `fired` | 已触发 | 评测结果徽标（该样例事件触发了规则） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:143` |
+| `did not fire` | 未触发 | 同上（成对的第三个取值） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:144` |
+| `Remove fixture {label}` | 移除样例事件 {label} | 删除按钮的 aria-label；§5 P-12 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:152` |
+| `Fixture kind` | 样例事件类型 | 分段控件的 aria-label；kind=类型（与正/负样例并列） | `apps/web/src/components/detections/RuleFixturesPanel.tsx:165` |
+| `True positive` | 真阳性 | §5 P-03 定版 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:177` |
+| `Benign` | 正常行为 | §5 P-03 定版 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:177` |
+| `Label (what this event is)` | 标签（这条事件是什么） | 输入框占位；括号内是说明句 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:184` |
+| `Fixture label` | 样例事件标签 | 输入框 aria-label；§5 P-12 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:185` |
+| `Fixture event (JSON)` | 样例事件（JSON） | 输入框 aria-label；§5 P-12 + `JSON` 原样 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:192` |
+| `Adding…` | 添加中… | 进行态（§1.4）；`…` 原样 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:202` |
+| `Add fixture` | 添加样例事件 | 按钮；§5 P-12 | `apps/web/src/components/detections/RuleFixturesPanel.tsx:202` |
+| `Couldn't load drift inbox` | 无法加载漂移收件箱 | §1.4 错误句模板 + drift=漂移（§3.2）、inbox=收件箱 | `apps/web/src/components/detections/DriftInbox.tsx:110` |
+| `Nothing here can be judged yet` | 暂无可判定的内容 | 空态标题（有规则但都缺评分依据，§1.4 补充条：不许写成「空」） | `apps/web/src/components/detections/DriftInbox.tsx:128` |
+| `No rules need attention` | 没有需要关注的规则 | 空态标题（规则都健康） | `apps/web/src/components/detections/DriftInbox.tsx:129` |
+| `Every scored rule is healthy. {count} rules loaded by the detection engine carry no confidence, false-positive rate or trigger history, so drift cannot be assessed for them — this is not a clean bill of health for those rules.` | 每条已评分的规则都正常。检测引擎已加载的 {count} 条规则没有置信度、误报率或触发历史，因此无法评估它们的漂移——这不代表那些规则状态良好。 | 空态说明；破折号按 §1.2.9 写「——」，末尾「不是健康证明」这层不许丢（§1.4 补充条） | `apps/web/src/components/detections/DriftInbox.tsx:133` |
+| `Every active rule is firing on schedule with healthy confidence and a tolerable false-positive rate. Drop back into the rule list to author new coverage.` | 每条生效规则都按计划触发，置信度正常，误报率也在可接受范围内。可回到规则列表编写新的覆盖。 | 空态说明；active rule=生效规则（§3.2）、false-positive rate=误报率 | `apps/web/src/components/detections/DriftInbox.tsx:137` |
+| `Need attention` | 需要关注 | 摘要卡标签（待处理规则的计数） | `apps/web/src/components/detections/DriftInbox.tsx:152` |
+| `High FP rate` | 误报率高 | §3.2 既有条目（同一句在筛选与摘要卡两处渲染） | `apps/web/src/components/detections/DriftInbox.tsx:157` |
+| `Low confidence` | 置信度低 | 直译兜底（confidence=置信度，§3.2） | `apps/web/src/components/detections/DriftInbox.tsx:162` |
+| `Stale` | 长期未触发 | §5 P-04 定版（规则侧 stale=长期未触发；连接器侧的「过期」在 B5 走 ctx） | `apps/web/src/components/detections/DriftInbox.tsx:167` |
+| `No rules in this bucket` | 该分类下没有规则 | 空态标题；bucket=分类（筛选桶） | `apps/web/src/components/detections/DriftInbox.tsx:200` |
+| `Switch to another bucket to see rules that need attention.` | 切换到其他分类可查看需要关注的规则。 | 空态说明；出路句式（§1.4） | `apps/web/src/components/detections/DriftInbox.tsx:201` |
+| `never` | 从未 | 最近触发时间的取值位（小写 key 与 `Never` 系列是两个 key）；与 §4.1 `Never||usage`=从未 同面 | `apps/web/src/components/detections/DriftInbox.tsx:226` |
+| `Rules the engine runs` | 引擎运行的规则 | 标题直译兜底（executable=引擎实际加载，§3.2 `Executable rules`=可执行规则） | `apps/web/src/components/detections/ExecutableGapPanel.tsx:48` |
+| `A rule runs once it is compiled and, if imported, replayed through its connector and watched to fire. That proves it is reachable, not that it detects an attack.` | 规则在编译后即可运行；如果是导入的规则，还会经其连接器回放并观察是否触发。这只能说明规则可达，不能说明它能检测到攻击。 | 说明句；connector=连接器（§2）、imported=已导入（§3.2）；末句「诚实性」不许弱化 | `apps/web/src/components/detections/ExecutableGapPanel.tsx:51` |
+| `Could not load the rule counts ({reason}).` | 无法加载规则计数（{reason}）。 | §1.4 错误句模板；reason 是接口给出的原文 | `apps/web/src/components/detections/ExecutableGapPanel.tsx:58` |
+| `{executable} of {onDisk} rules on disk run; {notExecutable} do not yet.` | 磁盘上的 {onDisk} 条规则中有 {executable} 条可运行；{notExecutable} 条尚不可运行。 | 计数句；三个占位逐字保留、量词取「条」 | `apps/web/src/components/detections/ExecutableGapPanel.tsx:63` |
+| `Run` | 运行 | §3.6 既有条目（列头） | `apps/web/src/components/detections/ExecutableGapPanel.tsx:76` |
+| `Not yet` | 尚未运行 | §1.4「尚未…」句式（列头，与可运行数并列） | `apps/web/src/components/detections/ExecutableGapPanel.tsx:77` |
+| `Main reason` | 主要原因 | 列头直译兜底 | `apps/web/src/components/detections/ExecutableGapPanel.tsx:78` |
+| `Generate Sigma` | 生成 Sigma | 按钮；`Sigma` 是检测语言名，保留原文（§6.3） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:98` |
+| `Rule title` | 规则标题 | 输入框占位 | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:106` |
+| `log source product (e.g. windows)` | 日志源产品（例如 windows） | 占位提示；`windows` 是 logsource 的 product 取值，原样（§6.3） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:112` |
+| `category (e.g. process_creation)` | 类别（例如 process_creation） | 占位提示；`process_creation` 是 logsource 的 category 取值，原样（§6.3） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:118` |
+| `field` | 字段 | 占位提示（小写形态，与 `Field` 是两个 key） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:129` |
+| `value` | 值 | 占位提示（小写形态，与 `Value` 是两个 key） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:148` |
+| `Remove condition` | 移除条件 | 按钮的 aria-label | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:158` |
+| `+ Add condition` | + 添加条件 | 按钮；`+` 是符号原样（§6.10） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:176` |
+| `Generates a Sigma rule (all conditions ANDed) into the editor — then test, backtest, and propose it through the governed lifecycle.` | 生成一条 Sigma 规则（所有条件以 AND 连接）并放入编辑器——随后即可测试、回测，并通过受管控的生命周期提交提案。 | 说明句；`Sigma`/`AND` 是检测语言与连接符，原样（§6.3）；backtest=回测（§3.2） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:192` |
+| `request failed` | 请求失败 | §1.4 错误句兜底（小写形态，来自 catch） | `apps/web/src/components/detections/SiemContentView.tsx:65` |
+| `Refreshed from {count} source(s)` | 已从 {count} 个来源刷新 | toast；`source(s)` 的英文单复数在这里是一个 key，中文不分单复数 | `apps/web/src/components/detections/SiemContentView.tsx:84` |
+| `refresh failed` | 刷新失败 | §1.4 错误句兜底 | `apps/web/src/components/detections/SiemContentView.tsx:88` |
+| `Loading SIEM content…` | 正在加载 SIEM 内容… | §1.4 加载句式；`SIEM` 原样（§1.2） | `apps/web/src/components/detections/SiemContentView.tsx:95` |
+| `SIEM content unavailable` | SIEM 内容不可用 | 错误态标题（§1.4） | `apps/web/src/components/detections/SiemContentView.tsx:101` |
+| `The API could not be reached: {reason}. Nothing is shown rather than something invented.` | 无法访问 API：{reason}。此处宁可不显示内容，也不虚构。 | 错误态说明；`API` 原样（§1.2）；末句是诚实性声明，不许弱化 | `apps/web/src/components/detections/SiemContentView.tsx:102` |
+| `SIEM content` | SIEM 内容 | 页面标题 | `apps/web/src/components/detections/SiemContentView.tsx:114` |
+| `Read-only inventory of the detection content your SIEM runs, with outcomes this platform attributed.` | 您的 SIEM 所运行的检测内容清单（只读），并附带本平台归因的结果。 | 页面说明；read-only=只读、attributed=归因 | `apps/web/src/components/detections/SiemContentView.tsx:116` |
+| `Refresh inventory` | 刷新清单 | 按钮；refresh=刷新（§3.6） | `apps/web/src/components/detections/SiemContentView.tsx:128` |
+| `No SIEM content in the inventory` | 清单中没有 SIEM 内容 | 空态标题 | `apps/web/src/components/detections/SiemContentView.tsx:135` |
+| `Connect a Splunk or Elastic connector under Integrations, then refresh. The Sentinel and QRadar legs plug into the same seam and are tracked follow-ups.` | 在集成下接入 Splunk 或 Elastic 连接器后刷新。Sentinel 与 QRadar 两条支路接入同一接口，属已跟踪的后续工作。 | 空态说明；Splunk／Elastic／Sentinel／QRadar 是产品名，原样（§6.8）；Integrations=集成、connector=连接器（§2） | `apps/web/src/components/detections/SiemContentView.tsx:136` |
+| `Kind` | 类型 | 列头（规则类型） | `apps/web/src/components/detections/SiemContentView.tsx:147` |
+| `Vendor state` | 厂商状态 | 列头；vendor=厂商（state 取「状态」） | `apps/web/src/components/detections/SiemContentView.tsx:148` |
+| `Attributed alerts` | 已归因告警 | 列头；alert=告警（§2） | `apps/web/src/components/detections/SiemContentView.tsx:150` |
+| `Content v` | 内容版本 | 列头；`v` 是内容版本号的前缀，中文取「版本」以免与单元格里的 `v3` 重复 | `apps/web/src/components/detections/SiemContentView.tsx:153` |
+| `could not check` | 无法检查 | 厂商启用态的三取值之一（小写形态），与 enabled／disabled 成组 | `apps/web/src/components/detections/SiemContentView.tsx:168` |
+| `enabled` | 已启用 | 厂商启用态（小写形态的显示词，与 §3.6 `Enable`=启用 同词根） | `apps/web/src/components/detections/SiemContentView.tsx:170` |
+| `of {count}` | 共 {count} 条 | 误报率的分母（`12.3% of 34` → `12.3% 共 34 条`）；占位逐字保留 | `apps/web/src/components/detections/SiemContentView.tsx:182` |
+| `Detection rule contributors` | 检测规则贡献者 | 标题；detection rule=检测规则（§3.2） | `apps/web/src/components/detections/ContributorLeaderboard.tsx:79` |
+| `Community members and teams that contribute Sigma rules, platform-native detections, and cross-platform translations to the open-source detection corpus.` | 向开源检测语料贡献 Sigma 规则、平台原生检测与跨平台转换的社区成员与团队。 | 说明句；`Sigma` 原样（§6.3）、native=原生（§3.2）；open-source 的「开源」不进 §6.8 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:82` |
+| `Contribute a rule` | 贡献规则 | 链接按钮 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:93` |
+| `{count}+ rules` | {count}+ 条规则 | 徽章档位的门槛；`+` 是符号原样（§6.10），量词取「条」 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:117` |
+| `Sort by` | 排序方式 | 排序控件标签 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:127` |
+| `Rule count` | 规则数 | 排序项（按规则数排序） | `apps/web/src/components/detections/ContributorLeaderboard.tsx:139` |
+| `rules` | 条规则 | 计数后的单位（数字在独立加粗 span 里，整句不可能是一个 key） | `apps/web/src/components/detections/ContributorLeaderboard.tsx:179` |
+| `The community leaderboard grows as detection rule PRs are merged.` | 随着检测规则 PR 被合并，社区排行榜会逐步增长。 | 空态说明；`PR` 原样 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:190` |
+| `Submit your first rule using the` | 提交第一条规则时使用 | 空态句围绕内联链接切断的第一段（§1.3） | `apps/web/src/components/detections/ContributorLeaderboard.tsx:193` |
+| `detection rule PR template` | 检测规则 PR 模板 | 链接文本；`PR` 原样 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:200` |
+| `and earn your first badge.` | 并赢得您的第一枚徽章。 | 空态句的第二段；「您」按 §1.1.1 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:202` |
+| `Corpus:` | 语料： | 页脚标签；corpus=语料（§6.1 语境里规则语料） | `apps/web/src/components/detections/ContributorLeaderboard.tsx:209` |
+| `{count} executable rules across {categories} categories` | {count} 条可执行规则，覆盖 {categories} 个类别 | 页脚计数句；executable=可执行（§3.2）；两个占位逐字保留 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:216` |
+| `Badge tiers update as PRs are merged.` | 徽章等级随 PR 合并而更新。 | 页脚说明；`PR` 原样 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:223` |
+| `no verdicts` | 暂无研判结论 | 精确率为空时的取值；verdict=研判结论（§5 P-02） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:62` |
+| `Not saved ({status}).` | 未保存（{status}）。 | 保存失败的兜底；status 是 HTTP 状态码 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:77` |
+| `Rule precision, here and across deployments` | 规则精确率：本部署与跨部署 | 区块标题；precision=精确率（§5 P-13） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:96` |
+| `Precision is valid detections over valid detections plus false positives, from your analysts' verdicts. Opting in shares counts for shipped rules only, never your own rules, alert content or entities.` | 精确率是有效检出数除以有效检出数加误报数，数据来自您分析师的研判结论。选择加入后只会共享已发布规则的计数，绝不包含您自己的规则、告警内容或实体。 | §5 P-13 定义句（precision=精确率）；verdict=研判结论（§5 P-02）、false positive=误报（§5 P-03）；`&apos;` 解码一次（§6.5）；句尾的隐私边界不许弱化 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:99` |
+| `Could not load the sharing setting ({reason}).` | 无法加载共享设置（{reason}）。 | §1.4 错误句模板 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:107` |
+| `Share this tenant's verdict counts on shipped rules` | 共享本租户对已发布规则的研判计数 | 复选框标签；tenant=租户（§2）、verdict=研判结论（§5 P-02）、shipped=已发布 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:115` |
+| `Exchanged with {collector}` | 与 {collector} 交换数据 | 采集器地址行的第一段（后面接「最近读取」或「尚未读取」） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:119` |
+| `, last read {when}` | ，最近读取于 {when} | 采集器地址行的第二段；前导逗号属英文原句（§1.3） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:121` |
+| `, not yet read` | ，尚未读取 | 上一条的另一个分支（同一句的第二段，两个 key） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:124` |
+| `This deployment is not connected to a community collector, so nothing is exchanged.` | 本部署未连接社区收集器，因此不交换任何内容。 | 说明句；collector=收集器（与「采集器」同词，本句用「收集器」指社区侧服务） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:125` |
+| `Last publish failed: {reason}` | 上次发布失败：{reason} | 发布失败的说明；reason 是后端给出的原文（数据） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:131` |
+| `What this tenant contributes ({count} rules)` | 本租户贡献的内容（{count} 条规则） | 折叠区标题；计数占位逐字保留 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:141` |
+| `Summed with other opted-in tenants here; a rule is sent only with {count} or more verdicts in total.` | 在此与其它已选择加入的租户汇总；某条规则的研判总数达到 {count} 条或以上时才会发送。 | 说明句；opted-in=已选择加入、verdict=研判结论（§5 P-02） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:144` |
+| `{rule}: {decided} decided, {valid} valid, {falsePositives} false positive` | {rule}：{decided} 条已研判，{valid} 条有效，{falsePositives} 条误报 | 预览清单的一行；四个占位逐字保留；decided=已研判（§3.2）、false positive=误报（§5 P-03） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:152` |
+| `Could not load rule precision ({reason}).` | 无法加载规则精确率（{reason}）。 | §1.4 错误句模板 + §5 P-13 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:169` |
+| `No rule has fired in the last 30 days.` | 最近 30 天内没有规则触发。 | 空态直译兜底（fires=触发，§3.2） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:174` |
+| `Here` | 本部署 | 列头（与「跨部署」成对，指本租户所在部署的统计） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:180` |
+| `Across deployments` | 跨部署 | 列头（pooled 口径，与「本部署」成对） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:181` |
+| `({count} decided)` | （{count} 条已研判） | 括号注计数；占位逐字保留 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:191` |
+| `({deployments} deployments, {decided} decided)` | （{deployments} 个部署，{decided} 条已研判） | 跨部署单元格的括号注；两个占位逐字保留 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:198` |
+| `not published` | 未发布 | 跨部署列的空态（该规则未发布到社区）→ 不是 0 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:203` |
+| `your own rule, not pooled` | 您自己的规则，不参与汇总 | 跨部署列的空态（自有规则不进汇总池） | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:204` |
+| `High FP` | 误报率高 | 筛选按钮的短标签（§3.2 `High FP rate`=误报率高 的同义短写）；FILTER_LABEL 映射后取词 | `apps/web/src/components/detections/DriftInbox.tsx:71` |
+| `Low conf.` | 置信度低 | 筛选按钮的短标签（`Low confidence`=置信度低 的缩写形态，英文不改写） | `apps/web/src/components/detections/DriftInbox.tsx:72` |
+| `False-positive rate is above the tuning gate. Tune the rule or raise its confidence threshold.` | 误报率高于调优门槛。请调优该规则，或提高其置信度阈值。 | ISSUE_META 的徽标说明；tuning gate=调优门槛（§3.2a gate=门槛）、confidence threshold=置信度阈值 | `apps/web/src/components/detections/DriftInbox.tsx:45` |
+| `Rule confidence has decayed. Either re-tune against fresh telemetry or retire it.` | 规则置信度已衰减。请基于最新遥测重新调优，或将其退役。 | ISSUE_META 的徽标说明；tune=调优（§2）、retire=退役（与 B2b 同词） | `apps/web/src/components/detections/DriftInbox.tsx:51` |
+| `Rule is enabled but has not fired recently. Confirm coverage is still relevant.` | 规则已启用但近期未触发。请确认该覆盖是否仍然适用。 | §5 P-04（规则侧 stale 的说明句，取「长期未触发」这一面） | `apps/web/src/components/detections/DriftInbox.tsx:57` |
+| `contains` | 包含 | 条件运算符的显示词（写入 Sigma 的是 id 里的字段修正符，label 只供人读）；与「等于／开头是／结尾是」成组 | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:23` |
+| `starts with` | 开头是 | 同上（对应 Sigma 的 startswith 修正符，修正符本身不翻） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:24` |
+| `ends with` | 结尾是 | 同上（对应 endswith） | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:25` |
+| `Platinum` | 白金 | 徽章档位名（社区贡献等级），按贵金属直译 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:32` |
+| `Gold` | 黄金 | 同上 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:33` |
+| `Silver` | 白银 | 同上 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:34` |
+| `Bronze` | 青铜 | 同上 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:35` |
+
+**复用既有 key（18 条，不重复登记）**：
+
+| 英文 | 已定版中文 | 本批调用点 |
+|---|---|---|
+| `Rule` | 规则 | `apps/web/src/components/detections/RuleNoisePanel.tsx:64、SiemContentView.tsx:145、CommunityPrecisionPanel.tsx:179` |
+| `not measured` | 未实测 | `apps/web/src/components/detections/RuleNoisePanel.tsx:99、SiemContentView.tsx:186` |
+| `Remove {name}` | 移除“{name}” | `apps/web/src/components/detections/RuleExceptions.tsx:214` |
+| `Remove` | 移除 | `apps/web/src/components/detections/RuleExceptions.tsx:217、RuleFixturesPanel.tsx:154` |
+| `Reason` | 原因 | `apps/web/src/components/detections/RuleExceptions.tsx:260` |
+| `Cancel` | 取消 | `apps/web/src/components/detections/RuleExceptions.tsx:378` |
+| `Enabled` | 已启用 | `apps/web/src/components/detections/DriftInbox.tsx:239` |
+| `Disabled` | 已停用 | `apps/web/src/components/detections/DriftInbox.tsx:239` |
+| `Confidence` | 置信度 | `apps/web/src/components/detections/DriftInbox.tsx:270` |
+| `FP rate` | 误报率 | `apps/web/src/components/detections/DriftInbox.tsx:277、SiemContentView.tsx:151` |
+| `Name` | 姓名 | `apps/web/src/components/detections/ContributorLeaderboard.tsx:139` |
+| `All` | 全部 | `apps/web/src/components/detections/DriftInbox.tsx:187（FILTER_LABEL 的动态取词）` |
+| `No-code builder` | 无代码构建器 | `apps/web/src/components/detections/SimpleRuleBuilder.tsx:88` |
+| `Refreshing…` | 正在刷新… | `apps/web/src/components/detections/SiemContentView.tsx:128` |
+| `disabled` | 已停用 | `apps/web/src/components/detections/SiemContentView.tsx:172（小写形态）` |
+| `The detection service didn't respond. Try reloading once it's back.` | 检测服务没有响应。待其恢复后请重新加载。 | `apps/web/src/components/detections/DriftInbox.tsx:111` |
+| `Changing this needs settings:write.` | 更改此项需要 settings:write 权限。 | `apps/web/src/components/detections/CommunityPrecisionPanel.tsx:76` |
+| `Source` | 来源 | `apps/web/src/components/detections/ExecutableGapPanel.tsx:75（B1b 登记的通用条目，本批修订为「来源」后此处复用）` |
+
+**豁免与待确认**：
+
+- **不包 `t2`（禁区）**：`SimpleRuleBuilder.tsx` 的 `title: Untitled detection` 与 `status: experimental`
+  （生成的 Sigma 正文）、logsource 的 `windows`／`process_creation` 取值、`level` 五档小写值、
+  `RuleFixturesPanel.tsx:196` 的 JSON 占位（`{"event_name": "ConsoleLogin", …}`）、`RuleExceptions.tsx`
+  类型下拉的 `Text`／`Integer`／`Boolean` 与 `true`／`false`（`fieldType()` 与接口出的字段建议逐字比对这些
+  取值）、`SiemContentView.tsx` 的 `ATT&CK` 表头与 `v{version}` 版本号、`Detections` 区的规则名与实体值。
+- **列头 `Source` 复用通用条目，语义面在词条上统一**：`ExecutableGapPanel.tsx:75` 的 `Source` 是规则
+  来源列（单元格是 `splunk-imports`／`endpoint` 一类），与 B1b 登记的 `Source`（`SettingsView.tsx:2085`
+  的源码地址格）同形不同义。§4.2 第 4 条本来禁止用 ctx 压过已存在的通用条目，第 2 条判据又指出「来源」
+  两处都读得通，因此不开 ctx：把 §3.1c 的通用条目由「源码」修订为「来源」（依据列已同步），本处直接复用，
+  `enFull.ts` 的 `also:` 注释登记了两个调用点。
+
+动态取词（`t2(常量[...])`，字面量不在 `t2(` 里，调用点扫描看不见）共 6 处，涉及显示词 17 个去重，其中 15 个本批新增登记、`All`／`equals` 两个沿用既有词条：
+
+- `DriftInbox.tsx:187 t2(FILTER_LABEL[opt]) → All / High FP / Low conf. / Stale`
+- `DriftInbox.tsx:254 t2(meta.description) → 三条 ISSUE_META 说明句`
+- `DriftInbox.tsx:260 t2(meta.label) → High FP rate / Low confidence / Stale`
+- `SimpleRuleBuilder.tsx:141 t2(op.label) → equals / contains / starts with / ends with`
+- `ContributorLeaderboard.tsx:114 t2(BADGE_LABEL[t.tier]) → Platinum / Gold / Silver / Bronze`
+- `ContributorLeaderboard.tsx:163 t2(BADGE_LABEL[c.badge]) → 同上`
 ### 3.3 cases（28 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |

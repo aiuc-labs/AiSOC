@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useT2 } from '@/components/i18n/useT2';
 import { EmptyState, EmptyStateIcons } from '@/components/ui/EmptyState';
 import { apiFetch } from '@/lib/api';
 
@@ -37,6 +38,7 @@ interface HealthRule {
 }
 
 export function SiemContentView() {
+  const t2 = useT2();
   const [inventory, setInventory] = useState<InventoryRule[]>([]);
   const [health, setHealth] = useState<HealthRule[]>([]);
   const [note, setNote] = useState<string>('');
@@ -60,11 +62,11 @@ export function SiemContentView() {
       setNote(inventoryBody.note ?? '');
       setHealth((await healthResp.json()).rules ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'request failed');
+      setError(err instanceof Error ? err.message : t2('request failed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t2]);
 
   useEffect(() => {
     void load();
@@ -79,24 +81,28 @@ export function SiemContentView() {
       if (body.note) {
         toast(body.note);
       } else {
-        toast.success(`Refreshed from ${body.sources?.length ?? 0} source(s)`);
+        toast.success(t2('Refreshed from {count} source(s)', { count: body.sources?.length ?? 0 }));
       }
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'refresh failed');
+      toast.error(err instanceof Error ? err.message : t2('refresh failed'));
     } finally {
       setRefreshing(false);
     }
   };
 
-  if (loading) return <div className="p-8 text-sm text-slate-400">Loading SIEM content…</div>;
+  if (loading)
+    return <div className="p-8 text-sm text-slate-400">{t2('Loading SIEM content…')}</div>;
 
   if (error) {
     return (
       <EmptyState
         icon={EmptyStateIcons.alert}
-        title="SIEM content unavailable"
-        description={`The API could not be reached: ${error}. Nothing is shown rather than something invented.`}
+        title={t2('SIEM content unavailable')}
+        description={t2(
+          'The API could not be reached: {reason}. Nothing is shown rather than something invented.',
+          { reason: error },
+        )}
       />
     );
   }
@@ -105,10 +111,12 @@ export function SiemContentView() {
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-slate-100">SIEM content</h1>
+          <h1 className="text-lg font-semibold text-slate-100">{t2('SIEM content')}</h1>
           <p className="text-sm text-slate-400">
-            Read-only inventory of the detection content your SIEM runs, with outcomes this
-            platform attributed. {note}
+            {t2(
+              'Read-only inventory of the detection content your SIEM runs, with outcomes this platform attributed.',
+            )}{' '}
+            {note}
           </p>
         </div>
         <button
@@ -117,30 +125,32 @@ export function SiemContentView() {
           disabled={refreshing}
           className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-700 disabled:opacity-50"
         >
-          {refreshing ? 'Refreshing…' : 'Refresh inventory'}
+          {refreshing ? t2('Refreshing…') : t2('Refresh inventory')}
         </button>
       </div>
 
       {inventory.length === 0 ? (
         <EmptyState
           icon={EmptyStateIcons.search}
-          title="No SIEM content in the inventory"
-          description="Connect a Splunk or Elastic connector under Integrations, then refresh. The Sentinel and QRadar legs plug into the same seam and are tracked follow-ups."
+          title={t2('No SIEM content in the inventory')}
+          description={t2(
+            'Connect a Splunk or Elastic connector under Integrations, then refresh. The Sentinel and QRadar legs plug into the same seam and are tracked follow-ups.',
+          )}
         />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-800">
           <table className="min-w-full text-sm">
             <thead className="bg-slate-900 text-left text-xs uppercase tracking-wide text-slate-400">
               <tr>
-                <th className="px-3 py-2">Rule</th>
+                <th className="px-3 py-2">{t2('Rule')}</th>
                 <th className="px-3 py-2">SIEM</th>
-                <th className="px-3 py-2">Kind</th>
-                <th className="px-3 py-2">Vendor state</th>
+                <th className="px-3 py-2">{t2('Kind')}</th>
+                <th className="px-3 py-2">{t2('Vendor state')}</th>
                 <th className="px-3 py-2">ATT&CK</th>
-                <th className="px-3 py-2">Attributed alerts</th>
-                <th className="px-3 py-2">FP rate</th>
-                <th className="px-3 py-2">Last fired</th>
-                <th className="px-3 py-2">Content v</th>
+                <th className="px-3 py-2">{t2('Attributed alerts')}</th>
+                <th className="px-3 py-2">{t2('FP rate')}</th>
+                <th className="px-3 py-2">{t2('Last fired')}</th>
+                <th className="px-3 py-2">{t2('Content v')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800 bg-slate-950/50">
@@ -155,11 +165,11 @@ export function SiemContentView() {
                     <td className="px-3 py-2">{rule.kind}</td>
                     <td className="px-3 py-2">
                       {rule.enabled === null ? (
-                        <span className="text-slate-500">could not check</span>
+                        <span className="text-slate-500">{t2('could not check')}</span>
                       ) : rule.enabled ? (
-                        <span className="text-emerald-400">enabled</span>
+                        <span className="text-emerald-400">{t2('enabled')}</span>
                       ) : (
-                        <span className="text-slate-500">disabled</span>
+                        <span className="text-slate-500">{t2('disabled')}</span>
                       )}
                     </td>
                     <td className="px-3 py-2 font-mono text-xs">{rule.attack.join(', ') || '—'}</td>
@@ -168,10 +178,12 @@ export function SiemContentView() {
                       {h && h.false_positive.rate !== null ? (
                         <span>
                           {(h.false_positive.rate * 100).toFixed(1)}%{' '}
-                          <span className="text-slate-500">of {h.false_positive.denominator}</span>
+                          <span className="text-slate-500">
+                            {t2('of {count}', { count: h.false_positive.denominator })}
+                          </span>
                         </span>
                       ) : (
-                        <span className="text-slate-500">not measured</span>
+                        <span className="text-slate-500">{t2('not measured')}</span>
                       )}
                     </td>
                     <td className="px-3 py-2">

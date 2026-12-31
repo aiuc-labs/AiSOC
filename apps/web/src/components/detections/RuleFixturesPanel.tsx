@@ -16,6 +16,7 @@ import { useCallback, useState } from 'react';
 import useSWR from 'swr';
 import { clsx } from 'clsx';
 
+import { useT2 } from '@/components/i18n/useT2';
 import { ApiError, apiErrorDetail, ruleFixturesApi, type RuleFixture } from '@/lib/api';
 
 function reasonOf(err: unknown, fallback: string): string {
@@ -25,6 +26,7 @@ function reasonOf(err: unknown, fallback: string): string {
 }
 
 export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR(['rule-fixtures', ruleId], () => ruleFixturesApi.list(ruleId));
   const [kind, setKind] = useState<RuleFixture['kind']>('positive');
   const [label, setLabel] = useState('');
@@ -38,11 +40,11 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
     try {
       parsed = JSON.parse(event);
     } catch {
-      setFailure('The event must be a JSON object.');
+      setFailure(t2('The event must be a JSON object.'));
       return;
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      setFailure('The event must be a JSON object.');
+      setFailure(t2('The event must be a JSON object.'));
       return;
     }
     setBusy(true);
@@ -52,11 +54,11 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
       setLabel('');
       await mutate();
     } catch (err) {
-      setFailure(reasonOf(err, 'Could not add the fixture.'));
+      setFailure(reasonOf(err, t2('Could not add the fixture.')));
     } finally {
       setBusy(false);
     }
-  }, [event, kind, label, mutate, ruleId]);
+  }, [event, kind, label, mutate, ruleId, t2]);
 
   const remove = useCallback(
     async (id: string) => {
@@ -65,17 +67,17 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
         await ruleFixturesApi.remove(ruleId, id);
         await mutate();
       } catch (err) {
-        setFailure(reasonOf(err, 'Could not remove the fixture.'));
+        setFailure(reasonOf(err, t2('Could not remove the fixture.')));
       }
     },
-    [mutate, ruleId],
+    [mutate, ruleId, t2],
   );
 
-  if (isLoading) return <p className="text-xs text-gray-500">Loading fixtures…</p>;
+  if (isLoading) return <p className="text-xs text-gray-500">{t2('Loading fixtures…')}</p>;
   if (error) {
     return (
       <p className="text-xs text-red-400" role="alert">
-        Couldn&apos;t load this rule&apos;s fixtures.
+        {t2("Couldn't load this rule's fixtures.")}
       </p>
     );
   }
@@ -89,21 +91,30 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
   };
 
   return (
-    <div className="space-y-3" aria-label="Rule fixtures">
+    <div className="space-y-3" aria-label={t2('Rule fixtures')}>
       <p className="text-xs">
         <span className="text-gray-300">
-          {data?.positive ?? 0} true-positive · {data?.negative ?? 0} benign
+          {t2('{positive} true-positive · {negative} benign', {
+            positive: data?.positive ?? 0,
+            negative: data?.negative ?? 0,
+          })}
         </span>
         {' · '}
         {evaluation === null ? (
-          <span className="text-gray-500">not measured: add a true-positive fixture</span>
+          <span className="text-gray-500">{t2('not measured: add a true-positive fixture')}</span>
         ) : evaluation.passed ? (
-          <span className="text-emerald-400">the saved rule passes all of them</span>
+          <span className="text-emerald-400">{t2('the saved rule passes all of them')}</span>
         ) : (
-          <span className="text-red-400">the saved rule fails: {evaluation.reason || 'see below'}</span>
+          <span className="text-red-400">
+            {t2('the saved rule fails: {reason}', {
+              reason: evaluation.reason || t2('see below'),
+            })}
+          </span>
         )}
         {(data?.positive ?? 0) > 0 && (data?.negative ?? 0) === 0 && (
-          <span className="block text-amber-300">Add a benign fixture before this rule can be enabled.</span>
+          <span className="block text-amber-300">
+            {t2('Add a benign fixture before this rule can be enabled.')}
+          </span>
         )}
       </p>
 
@@ -121,12 +132,16 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
                         f.kind === 'positive' ? 'bg-amber-500/10 text-amber-300' : 'bg-sky-500/10 text-sky-300',
                       )}
                     >
-                      {f.kind === 'positive' ? 'must fire' : 'must not fire'}
+                      {f.kind === 'positive' ? t2('must fire') : t2('must not fire')}
                     </span>
-                    <span className="text-gray-300">{f.label || 'unlabelled'}</span>
+                    <span className="text-gray-300">{f.label || t2('unlabelled')}</span>
                     {outcome && (
                       <span className={outcome.ok ? 'text-emerald-400' : 'text-red-400'}>
-                        {outcome.ok ? 'passes' : outcome.fired ? 'fired' : 'did not fire'}
+                        {outcome.ok
+                          ? t2('passes')
+                          : outcome.fired
+                            ? t2('fired')
+                            : t2('did not fire')}
                       </span>
                     )}
                   </span>
@@ -134,9 +149,9 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
                     type="button"
                     onClick={() => void remove(f.id)}
                     className="text-gray-500 hover:text-red-300"
-                    aria-label={`Remove fixture ${f.label || f.id}`}
+                    aria-label={t2('Remove fixture {label}', { label: f.label || f.id })}
                   >
-                    Remove
+                    {t2('Remove')}
                   </button>
                 </div>
                 <code className="mt-1 block truncate font-mono text-[11px] text-gray-500">{JSON.stringify(f.event)}</code>
@@ -147,7 +162,7 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
       )}
 
       <div className="space-y-2 rounded-md border border-gray-800 p-2">
-        <div role="group" aria-label="Fixture kind" className="flex gap-1">
+        <div role="group" aria-label={t2('Fixture kind')} className="flex gap-1">
           {(['positive', 'negative'] as const).map((k) => (
             <button
               key={k}
@@ -159,22 +174,22 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
                 kind === k ? 'bg-gray-700 text-gray-100' : 'text-gray-400 hover:bg-gray-800',
               )}
             >
-              {k === 'positive' ? 'True positive' : 'Benign'}
+              {k === 'positive' ? t2('True positive') : t2('Benign')}
             </button>
           ))}
         </div>
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="Label (what this event is)"
-          aria-label="Fixture label"
+          placeholder={t2('Label (what this event is)')}
+          aria-label={t2('Fixture label')}
           className="w-full rounded-md border border-gray-800 bg-gray-950 px-2 py-1 text-xs text-gray-200"
         />
         <textarea
           value={event}
           onChange={(e) => setEvent(e.target.value)}
           placeholder='{"event_name": "ConsoleLogin", "user_type": "Root"}'
-          aria-label="Fixture event (JSON)"
+          aria-label={t2('Fixture event (JSON)')}
           rows={3}
           className="w-full rounded-md border border-gray-800 bg-gray-950 px-2 py-1 font-mono text-xs text-gray-200"
         />
@@ -184,7 +199,7 @@ export function RuleFixturesPanel({ ruleId }: { ruleId: string }) {
           onClick={() => void add()}
           className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
         >
-          {busy ? 'Adding…' : 'Add fixture'}
+          {busy ? t2('Adding…') : t2('Add fixture')}
         </button>
       </div>
 
