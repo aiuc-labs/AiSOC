@@ -19,6 +19,7 @@ import useSWR from 'swr';
 import { costsApi } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useT2 } from '@/components/i18n/useT2';
 
 const WINDOW_DAYS = 7;
 
@@ -35,6 +36,7 @@ function formatCompact(value: number): string {
 }
 
 export function AgentThroughputPanel() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR(
     `ops-agent-cost:${WINDOW_DAYS}`,
     () => costsApi.dashboard({ window_days: WINDOW_DAYS }),
@@ -65,10 +67,12 @@ export function AgentThroughputPanel() {
     >
       <div className="px-4 py-3">
         <h2 id="ops-agent-heading" className="text-sm font-medium text-gray-300">
-          Agent throughput and spend
+          {t2('Agent throughput and spend')}
         </h2>
         <p className="mt-0.5 text-[11px] text-gray-500">
-          Recorded token usage from the last {WINDOW_DAYS} days of investigation runs.
+          {t2('Recorded token usage from the last {days} days of investigation runs.', {
+            days: WINDOW_DAYS,
+          })}
         </p>
       </div>
 
@@ -76,7 +80,7 @@ export function AgentThroughputPanel() {
         <div className="m-4 h-28 animate-pulse rounded bg-gray-800/40" />
       ) : error ? (
         <ErrorState
-          title="Agent telemetry unavailable"
+          title={t2('Agent telemetry unavailable')}
           error={error}
           onRetry={() => {
             void mutate();
@@ -85,18 +89,21 @@ export function AgentThroughputPanel() {
         />
       ) : !headline || headline.total_runs === 0 ? (
         <EmptyState
-          title="No agent runs in this window"
-          description={`Nothing has been investigated in the last ${WINDOW_DAYS} days, so there is no token usage to report.`}
+          title={t2('No agent runs in this window')}
+          description={t2(
+            'Nothing has been investigated in the last {days} days, so there is no token usage to report.',
+            { days: WINDOW_DAYS },
+          )}
           className="m-4"
         />
       ) : (
         <div className="space-y-4 px-4 pb-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Runs" value={headline.total_runs.toLocaleString()} />
-            <Stat label="LLM calls" value={formatCompact(headline.total_calls)} />
-            <Stat label="Tokens" value={formatCompact(headline.total_tokens)} />
+            <Stat label={t2('Runs')} value={headline.total_runs.toLocaleString()} />
+            <Stat label={t2('LLM calls')} value={formatCompact(headline.total_calls)} />
+            <Stat label={t2('Tokens')} value={formatCompact(headline.total_tokens)} />
             <Stat
-              label="Measured spend"
+              label={t2('Measured spend')}
               value={anyMeasured ? formatUsd(headline.total_cost_usd) : '—'}
             />
           </div>
@@ -106,20 +113,26 @@ export function AgentThroughputPanel() {
               would invent one. */}
           {anyMeasured && headline.avg_cost_per_run_usd != null ? (
             <p className="text-[11px] text-gray-500">
-              {`${formatUsd(headline.avg_cost_per_run_usd)} per run on average, measured over ${measuredCalls.toLocaleString()} calls.`}
+              {t2('{cost} per run on average, measured over {calls} calls.', {
+                cost: formatUsd(headline.avg_cost_per_run_usd),
+                calls: measuredCalls.toLocaleString(),
+              })}
             </p>
           ) : (
             <p className="text-[11px] text-gray-500">
               {estimatedCalls > 0
-                ? `Spend not measured — the gateway reported no cost. List price for the models involved is ~${formatUsd(headline.estimated_cost_usd)}.`
-                : 'Spend not measured: no call in this window reported a cost.'}
+                ? t2(
+                    'Spend not measured — the gateway reported no cost. List price for the models involved is ~{cost}.',
+                    { cost: formatUsd(headline.estimated_cost_usd) },
+                  )
+                : t2('Spend not measured: no call in this window reported a cost.')}
             </p>
           )}
 
           {byModel.length > 0 && (
             <div>
               <p className="mb-2 text-[11px] uppercase tracking-wider text-gray-500">
-                By model
+                {t2('By model')}
               </p>
               <ul className="space-y-2">
                 {byModel.map((m) => (
@@ -129,13 +142,15 @@ export function AgentThroughputPanel() {
                         {m.model}
                       </span>
                       <span className="shrink-0 text-[11px] text-gray-500">
-                        {`${m.runs} runs · ${
-                          (m.measured_call_count ?? 0) > 0
-                            ? formatUsd(m.total_cost_usd)
-                            : (m.estimated_call_count ?? 0) > 0
-                              ? `~${formatUsd(m.estimated_cost_usd)} est.`
-                              : 'cost not measured'
-                        }`}
+                        {t2('{runs} runs · {cost}', {
+                          runs: m.runs,
+                          cost:
+                            (m.measured_call_count ?? 0) > 0
+                              ? formatUsd(m.total_cost_usd)
+                              : (m.estimated_call_count ?? 0) > 0
+                                ? t2('~{cost} est.', { cost: formatUsd(m.estimated_cost_usd) })
+                                : t2('cost not measured'),
+                        })}
                       </span>
                     </div>
                     {anyMeasured && (

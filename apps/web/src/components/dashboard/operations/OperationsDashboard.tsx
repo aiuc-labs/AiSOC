@@ -26,6 +26,7 @@
  * plausible numbers.
  */
 
+import { useT2 } from '@/components/i18n/useT2';
 import { FunnelKpiBar } from '../FunnelKpiBar';
 import { PipelineHealth } from '../PipelineHealth';
 import { ConnectorFleetPanel } from './ConnectorFleetPanel';
@@ -37,14 +38,16 @@ import { DetectionCoveragePanel } from './DetectionCoveragePanel';
 import { AgreementPanel } from './AgreementPanel';
 
 export function OperationsDashboard() {
+  const t2 = useT2();
+
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-xl font-semibold text-gray-100">SOC operations</h1>
+        <h1 className="text-xl font-semibold text-gray-100">{t2('SOC operations')}</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Whether the detection pipeline is working, independent of whether it is
-          finding anything. Every panel is driven by a live API response; a panel
-          with no data says so rather than showing a placeholder.
+          {t2(
+            'Whether the detection pipeline is working, independent of whether it is finding anything. Every panel is driven by a live API response; a panel with no data says so rather than showing a placeholder.',
+          )}
         </p>
       </header>
 

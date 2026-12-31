@@ -2491,7 +2491,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Find this event in the source console` | 在源控制台中找到此事件 | `:1358` 的 `full_log` 外链说明；source console=源控制台（厂商自己的控制台，不写「来源控制台」）；`full_log` 字段名本身原样（§6.11） | `apps/web/src/components/alerts/AlertDetailView.tsx:1358` |
 | `Raw event data copied` | 已复制原始事件数据 | `:163` 的 toast 成功态；copied 完成态取「已复制」；raw event data=原始事件数据 | `apps/web/src/components/alerts/AlertDetailView.tsx:163` |
 | `Could not copy raw event data. Select and copy the JSON manually.` | 无法复制原始事件数据。请手动选中并复制 JSON。 | §1.4 无法X + 建议句；`JSON` 保留原文（§1.2.1）；`:165` 的 toast 失败态（`copyRawEvent` 的第二参 `t2`，偏差 D6） | `apps/web/src/components/alerts/AlertDetailView.tsx:165` |
-### 3.5 dashboard（26 条）
+### 3.5 dashboard（125 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -2504,14 +2504,14 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Alert yield` | 告警产出率 | 行业惯例（yield=产出率，与「产量」区分） | `apps/web/src/components/dashboard/EfficiencyReport.tsx:146` |
 | `Pipeline Health` | 处理管道健康 | 行业惯例（pipeline 在数据面固定「管道」；本页说明句也用它） | `apps/web/src/components/dashboard/PipelineHealth.tsx:233` |
 | `Ingest → normalize → fuse → correlate → alert` | 接入 → 归一化 → 融合 → 关联 → 告警 | 行业惯例（normalize=归一化、fuse=融合、correlate=关联） | `apps/web/src/components/dashboard/PipelineHealth.tsx:236` |
-| `Rejected events` | 被拒事件 | 直译兜底（管道拒收，不是「拒绝访问」） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:40` |
-| `Dead-letter counts unavailable` | 死信计数不可用 | 行业惯例（dead-letter queue 固定「死信队列」） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:57` |
-| `Nothing waiting on a human` | 无人在等待处理的事项 | 直译兜底（本面板的「空」就是这句，保留「不需要人介入」的意思） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:100` |
-| `Connector fleet` | 连接器总览 | connector=连接器；fleet 中文不写「舰队」，取「总览」 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:107` |
-| `Alert posture` | 告警态势 | 行业惯例（posture=态势，与官方「安全态势」一致） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:86` |
-| `Detection coverage` | 检测覆盖 | 官方 `nav.mitreCoverage` 的「覆盖」 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:75` |
-| `Thinnest tactics` | 覆盖最薄弱的战术 | MITRE tactic=战术 + thinnest=最薄弱 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:151` |
-| `Agent throughput and spend` | 智能体吞吐与花费 | agent=智能体；spend 在本产品指 LLM 花费 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:68` |
+| `Rejected events` | 被拒事件 | 直译兜底（管道拒收，不是「拒绝访问」） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:42` |
+| `Dead-letter counts unavailable` | 死信计数不可用 | 行业惯例（dead-letter queue 固定「死信队列」） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:59` |
+| `Nothing waiting on a human` | 无人在等待处理的事项 | 直译兜底（本面板的「空」就是这句，保留「不需要人介入」的意思） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:115` |
+| `Connector fleet` | 连接器总览 | connector=连接器；fleet 中文不写「舰队」，取「总览」 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:125` |
+| `Alert posture` | 告警态势 | 行业惯例（posture=态势，与官方「安全态势」一致） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:88` |
+| `Detection coverage` | 检测覆盖 | 官方 `nav.mitreCoverage` 的「覆盖」 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:77` |
+| `Thinnest tactics` | 覆盖最薄弱的战术 | MITRE tactic=战术 + thinnest=最薄弱 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:158` |
+| `Agent throughput and spend` | 智能体吞吐与花费 | agent=智能体；spend 在本产品指 LLM 花费 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:70` |
 | `SOC Performance Metrics` | SOC 绩效指标 | 行业惯例（SOC 保留原文） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:314` |
 | `Severity Breakdown` | 严重级别分布 | 官方 `alerts.severity` = 「严重级别」 | `apps/web/src/components/dashboard/DashboardView.tsx:859` |
 | `Top MITRE ATT&CK Tactics` | MITRE ATT&CK 主要战术 | 专有名保留 + tactic=战术 | `apps/web/src/components/dashboard/DashboardView.tsx:891` |
@@ -2524,6 +2524,127 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Welcome to AiSOC` | 欢迎使用 AiSOC | 直译兜底（产品名保留） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:83` |
 | `Open the sample case →` | 打开示例案件 → | `Open` 的动作义取「打开」（§4）、箭头保留 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:69` |
 | `Connect a source` | 连接数据源 | 官方 `alerts.emptyHint` 用「连接数据源」 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:59` |
+
+#### 3.5a 批次 B5a：SOC 运营仪表板 operations 面板（99 条，2026-12-31）
+
+本批整文件接线 `components/dashboard/operations/` 下八个非测试组件：`OperationsDashboard.tsx`（2 条）、`ConnectorFleetPanel.tsx`（18）、`AlertPosturePanel.tsx`（15）、`AgreementPanel.tsx`（21）、`AgentThroughputPanel.tsx`（14）、`DetectionCoveragePanel.tsx`（9）、`RejectedEventsPanel.tsx`（6）、`ResponseActionsPanel.tsx`（14），合计登记 99 条。该目录的测试文件不在本批范围内。
+
+事实链（`b5a_verify.py` 逐 `t2` 调用点口径，落库前运行）：实测 wired **115** = 本批新增 **99** + 复用已登记 **16**（`Healthy`、`Degraded`、`Failed`、`Disabled`、`{count} events`、`Total`、`not measured`、`Agreement`、`Recall on malicious`、`Abstained`、`Sample`、`~{cost} est.`、`cost not measured`、`Techniques covered`、`Active rules`、`{count} disabled`）；`UNCOVERED = 0`、`STALE-TSV = 0`、`TSV-NOT-IN-SOURCE = 0`、`PLACEHOLDER-BAD = 0`（8 文件全部），落库后用 `b5a_post_landing.py` 复核 99 行双侧齐全、译文漂移 0。另 **3 处按禁区豁免**（§6.4 线上枚举值：`severity` 与 `status` 两个字面量，共三处引用——`:28` 的 `BreakdownFilter` 类型字面量、`:162` 的 `filter="severity"`、`:169` 的 `filter="status"`），不计入 wired，只在泄漏扫描里作为豁免项出现。
+
+§3.5 标题计数沿用 §3.4 起的「批次累计新增」记账法：26 + 99 = **125**。99 条全新；16 条复用与 3 处豁免不计入。该口径按批次计数、不与首轮表的预留行去重；§3.5 首轮表标题（26）与表内实际 29 行数据行之间的 3 行差额在本单之前就存在，本单未改动它。
+
+口径要点（与下文各行一一对应）：
+
+- **表外词先补表**：本批遇到的表外词全部先在 §5 P-23 定版（`Tokens`=Token 数、`labelled`=已标注、`Sample capped`=样本已截断、`Spend not measured`=成本未计量、`list price`=标价、`dead-letter`=死信、`containment`=遏制 等），再据此校准 TSV。其中 `Tokens` 一条同时写明 token 的两义（凭据义=令牌、LLM 计量义=Token 保留原文），`cost`/`spend` 的分工（成本／花费）也在同一段定下。
+- **§3.5 首轮表 8 行的来源列已按接线后行号刷新**（接线使这八个文件移位）：`Rejected events` :40→:42、`Dead-letter counts unavailable` :57→:59、`Nothing waiting on a human` :100→:115、`Connector fleet` :107→:125、`Alert posture` :86→:88、`Detection coverage` :75→:77、`Thinnest tactics` :151→:158、`Agent throughput and spend` :68→:70；逐条用「该行必须含该字面量」复核，mismatch=0。
+- **D5 同屏异词收敛（只改中文，不改接线）**：①「成本未计量」概念统一——`Spend not measured` 两个新键取「成本未计量」，与既有 `cost not measured`=成本未计量 一致（`zhFull.ts` 的 `Tokens / cost`=Token 数 / 成本 也确认 cost=成本）；②`Active rules` 概念统一「生效规则」，故本批三处散文的 `enabled rule` 由「启用规则」改「生效规则」，与既有 `Active rules`=生效规则 及 `Every active rule is firing…`=每条生效规则… 同词；③`~{cost} est.` 一律 `~{cost}（估算）`（既有键的原值，候选「约 {cost}（估算）」弃用）。三处收敛都落在既有词条或本批新键上，没有新增键、没有改键。
+- **D6**：本批唯一一处 `corpus` 取「语料」，不用「语料库」，与 `zhFull.ts` 的 `compiled corpus`=已编译语料 一致。
+- **D3 两行量词带汉字**：`{label}: {count}` 与 `{have} of {need}` 都是占位符 + 标点的纯格式串，按「优先自然带汉字」定为 `{label}：{count} 条` 与 `{have} / {need} 条`（前者的 `{label}` 是 `humanise(key)` 的枚举原值，后者的两个占位符同单位），因此 `check_i18n_full.py` 的 [7] 没有新增豁免：`ALLOW_NON_CJK_KEYS` 仍是 0 条、`ALLOW_NON_CJK_VALUES` 仍是既有的 1 条（句末句号）。
+- **D1 导出 helper 的可选 `t2`**：`formatStaleness`、`formatWaitingFor`、`formatRate`、`formatProgress` 各加一个 `t2: Translator = t2En` 形参（B4b `describeQueueFailure` 的同一模式），单测不带 locale provider 直接调用时仍返回英文原句，测试零改动。
+- **未翻译的字段值**（§6.4/§6.6）：`{label}: {count}` 的 `{label}`（`humanise(key)` 的 severe/处置枚举名）、`/responder/approvals`（路由）、`{count}` 与 `{cost}`（调用处已格式化，§1.2.3）、`SIEM`。
+- **禁区未包**（§6 逐条）：`ATT&CK`（§6.2）、`SIEM`（§6.8）、`LLM`（§1.2.1，保留原文）、`·`/`<`/`/`/`~`（§6.10）、`severity`/`status` 两个线上枚举值（§6.4，见上文豁免）。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `SOC operations` | SOC 运营 | 官方 `nav.socOperations`=「SOC 运营」（§2）；`:46` 的 `h1` | `apps/web/src/components/dashboard/operations/OperationsDashboard.tsx:46` |
+| `Whether the detection pipeline is working, independent of whether it is finding anything. Every panel is driven by a live API response; a panel with no data says so rather than showing a placeholder.` | 检测管道是否在正常工作，与它是否发现了任何东西无关。每个面板都由实时 API 响应驱动；没有数据的面板会直接说明这一点，而不是显示一个占位符。 | `:49` 的分区说明；pipeline=管道（§3.5 首轮表 `Pipeline Health`=处理管道健康）；placeholder=占位符（`zhFull.ts` 无先例，本批取通行译法）；分号照原文（§1.2.8） | `apps/web/src/components/dashboard/operations/OperationsDashboard.tsx:49` |
+| `Never synced` | 从未同步 | §5 P-05 五态之一「从未同步」；`:46` 的 `STATE_STYLE.unproven.label`，由 `:85` 渲染 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:46` |
+| `never synced` | 从未同步 | 上条的小写变体（§1.3 大小写两键、中文同串）；`:54` 的 `formatStaleness` 首分支 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:54` |
+| `{missed} intervals behind` | 落后 {missed} 个轮询间隔 | §5 P-23 `interval`=轮询间隔；`:61`；`{missed}` 是 `toFixed(1)` 的串（`:56`），渲染成「落后 1.5 个轮询间隔」 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:61` |
+| `sync time unknown` | 同步时间未知 | §5 P-23；`:65` 的 `seconds_since_sync === null` 兜底；不写「未知的同步时间」，保持等宽栏的短形状 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:65` |
+| `synced just now` | 刚刚完成同步 | §5 P-23 `synced`=完成同步；`:66` 的 `< 90s` 分支；补出「完成」是因为「刚刚同步」会被读成进行时 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:66` |
+| `synced {minutes}m ago` | {minutes} 分钟前完成同步 | `:67`；`{minutes}m` 的 `m` 归并进「分钟」（§6.10 单位取中文），不直译 `m` | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:67` |
+| `synced {hours}h ago` | {hours} 小时前完成同步 | `:68`；同上去单位后缀 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:68` |
+| `synced {days}d ago` | {days} 天前完成同步 | `:69`；同上去单位后缀 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:69` |
+| ` · {count} errors` |  · {count} 个错误 | `:95` 的句内追加片；**键首的前导空格与 `·` 原样**（§6.10），删掉会与同行的 `{count} events` 粘成「12 个事件·1 个错误」 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:95` |
+| `Connector fleet` | 连接器总览 | §3.5 首轮表逐字一致（`fleet` 不写「舰队」取「总览」）；`:125` 的 `h2` | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:125` |
+| `Staleness measured against each connector's own poll cadence.` | 按各连接器自身的轮询节奏衡量过期程度。 | §5 P-04 `stale`=过期；§5 P-23 `poll cadence`=轮询节奏；`:128`；JSX 写的是 `&apos;`，键是解码后的句子（§1.3） | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:128` |
+| `{count} need attention` | {count} 个需关注 | `:146` 的徽标；`need attention` 取「需关注」（`zhFull.ts` 的 `Rules that need attention`=需要关注的规则 是同根长形）；`{count}` 是 failed + degraded（`:115`） | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:146` |
+| `All {count} sources reporting` | 全部 {count} 个数据源上报正常 | `:147` 的绿色徽标；source=数据源（官方 `alerts.emptyHint`=连接数据源）；`:131-135` 的注释说明零连接器时不显示这句 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:147` |
+| `Fleet health unavailable` | 连接器总览健康状态不可用 | §1.4 错误态「X 不可用」；`:156` 的 `ErrorState.title`；fleet=总览（本段第 12 条） | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:156` |
+| `Connector staleness is unknown right now. Treat a quiet alert queue as unexplained until this recovers.` | 当前无法确定连接器的过期情况。在它恢复之前，请把安静的告警队列视为原因不明。 | `:158` 的 `ErrorState.description`；staleness=过期情况（P-04）；`Treat … as unexplained`=视为原因不明（不写「当作未解释」）；保留「请把…」的建议语气 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:158` |
+| `No connectors configured` | 尚未配置连接器 | §1.4 空态「尚未…」；`:168`；configured=配置 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:168` |
+| `Nothing is feeding the pipeline yet, so an empty alert queue is expected.` | 目前还没有任何数据接入管道，因此告警队列为空是正常现象。 | §1.4 空态说明；feed=接入；expected 取「正常现象」而不是「预期」，避免与 `Expected activity`=预期活动 撞词 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:170` |
+| `Connect a source` | 连接数据源 | §3.5 首轮表逐字一致（官方 `alerts.emptyHint` 用「连接数据源」）；`:177` 的空态动作 | `apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:177` |
+| `Alert posture` | 告警态势 | §3.5 首轮表逐字一致；`:88` 的 `h2` | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:88` |
+| `Current distribution. A snapshot, not a trend — no endpoint buckets disposition over time.` | 当前分布。这是一次快照，而不是趋势——没有任何接口按时间对处置结论分桶统计。 | `:92` 的分区说明；disposition=处置结论（§5 P-02）、snapshot=快照、buckets=分桶统计；「不是趋势」用破折号承接（§1.2.9） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:92` |
+| `Alert statistics unavailable` | 告警统计不可用 | §1.4 不可用模板；`:101`；alert statistics=告警统计 | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:101` |
+| `No alerts recorded` | 尚无告警记录 | §1.4 空态「尚无…」；`:110` | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:110` |
+| `Severity and disposition counts populate once the pipeline promotes its first alert.` | 管道产出第一条告警后，严重级别与处置结论的计数才会出现。 | `:112` 的空态说明；promote 取「产出」（§3.2 `Promoted`=已提升 的同词根，此处指管道把事件提升成告警）；severity=严重级别（官方 `alerts.severity`） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:112` |
+| `View all {count} alerts` | 查看全部 {count} 条告警 | `:121` 的 `aria-label`；view=查看（§3.6 动词面）；量词「条」（§2） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:121` |
+| `View {count} alerts created in the last 24 hours` | 查看最近 24 小时创建的 {count} 条告警 | `:131` 的 `aria-label`；`created_within_hours=24` 的 URL 参数不译（§6.6），只译可读句 | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:131` |
+| `View {count} critical open alerts` | 查看 {count} 条严重未结告警 | `:143` 的 `aria-label`；critical=严重、open=未结（§5 P-19 的状态面用「未结」） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:143` |
+| `New (24h)` | 新增（24 小时） | `:136` 的统计卡小标题；`24h` 展开成「24 小时」（§6.10 单位取中文）；括号全角（§1.2.8） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:136` |
+| `Critical open` | 严重未结 | `:148`；与同排 `New (24h)`=新增（24 小时）对称，严重 + 未结 | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:148` |
+| `By severity` | 按严重级别 | `:161` 的分组标题；by=按（`zhFull.ts` 的 `By model`/`By source` 同句式） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:161` |
+| `By disposition` | 按处置结论 | `:168`；disposition=处置结论（§5 P-02） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:168` |
+| `No breakdown reported.` | 未报告分布明细。 | `:198` 的空分布态；report=报告，取「未报告分布明细」；句末全角句号（§1.2.8） | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:198` |
+| `View {count} {label} alerts` | 查看 {count} 条 {label} 告警 | `:211`/`:230` 的 `aria-label`；`{label}` 是下条 `humanise(key)` 的枚举值（§6.4），仍是英文原值 | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:211` |
+| `{label}: {count}` | {label}：{count} 条 | `:217` 的 `title` 与 `:220` 的 `sr-only`；**D3**：加量词「条」而不是只换冒号——`{label}` 是 `humanise(key)` 的严重级别/处置枚举名（§6.4 原值），量词让「Critical：12 条」在中文里成句 | `apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:217` |
+| `{have} of {need}` | {have} / {need} 条 | `:63` 的 `formatProgress`；**D3**：`{have}`/`{need}` 是样本数与阈值（`:143` 传 `w.labelled` 与 `thresholds.min_decisions`），两者同单位，`{have} / {need} 条` 读作「47 / 100 条」；导出 helper 的第二参是 `t2: Translator = t2En`（D1） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:63` |
+| `Agreement unavailable` | 一致率不可用 | §5 P-14 `agreement`=一致率；§1.4 不可用模板；`:78` 的 `ErrorState.title` | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:78` |
+| `The autonomy policy endpoint did not answer, so no figures are shown. An agreement rate that is silently stale is worse than none.` | 自主性策略接口没有应答，因此不显示任何数字。一个悄悄过期的一致率，比没有更糟。 | `:80`；autonomy policy=自主性策略（`zhFull.ts` 的 `autonomy tier`=自主性层级）；stale=过期（P-04）；「悄悄过期的一致率，比没有更糟」保留原对比 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:80` |
+| `Loading agreement…` | 正在加载一致率… | §1.4 进行态「正在X…」；`:91`；`…` 原样（§1.2.8） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:91` |
+| `No graded decisions yet` | 尚无已评分判定 | §1.4 空态「尚无…」；`:102`；graded=已评分（`:98` 的 `resolved === 0` 是判据） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:102` |
+| `Agreement is measured on alerts the agent triaged in shadow mode and an analyst later closed. Enable shadow mode for an alert class in Settings, then close some alerts as usual.` | 一致率基于智能体在影子模式下研判、且分析师随后已结案的告警来衡量。请在“设置”中为某一类告警启用影子模式，然后照常结案一些告警。 | `:104`；§5 P-14 一致率 + `shadow mode`=影子模式（`zhFull.ts` 有 `Enable shadow mode for an alert class` 的先例）；`Settings` 取「设置」（官方 `nav.settings`），引号全角（§1.2.7） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:104` |
+| `{agreed} of {answered} answered` | 已应答 {answered} 条，其中一致 {agreed} 条 | `:117`；`of` 改成「已应答 N 条，其中一致 M 条」的中文语序，避免「N / M 已应答」的歧义 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:117` |
+| `{caught} of {support} true positives` | {caught} / {support} 条真阳性 | `:126`；§5 P-03 真阳性；`{caught}`/`{support}` 同单位，用 `/` 连读 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:126` |
+| `{count} of {total} labelled` | 已标注 {count} / {total} 条 | `:135`；`labelled`=已标注（§5 P-23，复用 `zhFull.ts` 的 `{count} labelled`=已标注 {count} 条 口径）；`{count}` 是弃权数、`{total}` 是已标注总数 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:135` |
+| `{progress} malicious` | 恶意样本 {progress} | `:144`；`{progress}` 是整串（`:145` 传 `formatProgress(...)`），中文只补「恶意样本」前缀；malicious=恶意（§3.4 `malicious`=恶意） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:144` |
+| `Last {days} days. {count} closure carried no disposition this platform can name and is excluded from every rate above.` | 最近 {days} 天。有 {count} 条结案没有本平台能命名的处置结论，已从上述所有比率中排除。 | `:154` 的单数分支（`w.unlabeled === 1`）；closure=结案（`zhFull.ts` 的 `Resolution saved`=结案意见已保存 同词根）；「本平台能命名」= this platform can name | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:154` |
+| `Last {days} days. {count} closures carried no disposition this platform can name and are excluded from every rate above.` | 最近 {days} 天。有 {count} 条结案没有本平台能命名的处置结论，已从上述所有比率中排除。 | 上条的复数键（§1.3 两键同译）；`:155` | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:155` |
+| `Most recent {count} decision` | 最近 {count} 条判定 | `:164`；decision=判定（§5 P-14 的判定面）；量词「条」 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:164` |
+| `Most recent {count} decisions` | 最近 {count} 条判定 | 上条的复数键（§1.3 同译）；`:165` | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:165` |
+| `Agreement {agreement} ({agreed} of {answered}), recall {recall} ({caught} of {support}).` | 一致率 {agreement}（已应答 {answered} 条，一致 {agreed} 条），召回率 {recall}（{support} 条真阳性中命中 {caught} 条）。 | `:171`；一句同时带两个率：一致率（P-14）与召回率（§5 P-13 `recall`=召回率）；括号里两个 `of` 各自展开，不写成「M of N」直译 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:171` |
+| `Scored apart from the window, because a decline that started this week is still absorbed by a month of earlier agreement.` | 与时间窗分开评分，因为本周才开始的下降，仍会被此前一个月的一致率掩盖。 | `:184`；window=时间窗（`zhFull.ts` 的 `in this window`=此时间窗内 先例）；scored apart from the window=与时间窗分开评分 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:184` |
+| `By alert class` | 按告警类别 | `:189`；alert class=告警类别（`zhFull.ts` 的 `an alert class`=某一类告警） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:189` |
+| `By source` | 按来源 | `:190`；source=来源（`zhFull.ts` 的 `Source`=来源） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:190` |
+| `Agreement with analysts` | 与分析师的一致率 | §5 P-14；`:204` 的 `aria-label` 与 `:207` 的 `h2` 同键同译；analyst=分析师 | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:204` |
+| `Measured on shadow decisions your analysts have since closed, here or in the source SIEM.` | 基于您的分析师此后已结案的影子判定来衡量，无论是在此处还是在源 SIEM 中结案。 | `:210`；shadow decisions=影子判定（影子模式句先例）；SIEM 保留原文（§6.8） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:210` |
+| `{rate} · {answered} answered` | {rate} · 已应答 {answered} 条 | `:259` 的分布行；`{rate}` 是 `formatRate` 的「67.5%」或「未实测」；`·` 原样（§6.10） | `apps/web/src/components/dashboard/operations/AgreementPanel.tsx:259` |
+| `Agent throughput and spend` | 智能体吞吐与花费 | §3.5 首轮表逐字一致；`:70` 的 `h2`；spend=花费（§5 P-23：spend=花费、cost=成本，两个不同面） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:70` |
+| `Recorded token usage from the last {days} days of investigation runs.` | 最近 {days} 天调查运行中记录的 token 用量。 | `:73`；§5 P-23 的 `token`（LLM 计量义）保留原文，句中小写 `token usage` 取「token 用量」；investigation run=调查运行 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:73` |
+| `Agent telemetry unavailable` | 智能体遥测不可用 | §1.4 不可用模板；`:83`；telemetry=遥测（`zhFull.ts` 的 `Normalised telemetry`=归一化后的遥测数据） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:83` |
+| `No agent runs in this window` | 此时间窗内没有智能体运行记录 | §1.4 空态；`:92`；window=时间窗；run=运行记录 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:92` |
+| `Nothing has been investigated in the last {days} days, so there is no token usage to report.` | 最近 {days} 天没有进行任何调查，因此没有可报告的 token 用量。 | `:94`；「没有任何调查」承接 investigate；token usage 见上条 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:94` |
+| `Runs` | 运行次数 | `:102` 的 `Stat` 标签；与「运行记录」同根，短标签取「运行次数」以对齐同排 `LLM calls`=LLM 调用次数 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:102` |
+| `LLM calls` | LLM 调用次数 | `:103`；§3.5 首轮表有 `LLM Calls`=LLM 调用次数（`SOCMetricsDashboard` 面），本处小写复数形态单列一键；`LLM` 保留原文（§1.2.1） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:103` |
+| `Tokens` | Token 数 | §5 P-23：LLM 计量义取「Token 数」，复用 `zhFull.ts` 的 `Tokens / cost`=Token 数 / 成本 先例；凭据义一律「令牌」（`zhFull.ts` 的 `Long-lived tokens`=长期令牌） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:104` |
+| `Measured spend` | 实测花费 | §5 P-23 `spend`=花费、`measured`=实测（`zhFull.ts` 的 `not measured`=未实测 同根）；`:106`；无实测时该卡显示 `—`（`:107`） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:106` |
+| `{cost} per run on average, measured over {calls} calls.` | 平均每次运行 {cost}，基于 {calls} 次实测调用。 | `:116`；`{cost}`/`{calls}` 都是调用处格式化好的串（§1.2.3 不让词条碰数字）；measured over=基于…实测调用 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:116` |
+| `Spend not measured — the gateway reported no cost. List price for the models involved is ~{cost}.` | 成本未计量——网关没有报告成本。所涉模型的标价约为 {cost}。 | `:125` 的「有估算无实测」分支；§5 P-23：`Spend not measured`=成本未计量、`list price`=标价、`~{cost}` 原样（§6.10）；**D5** 收敛：同一概念全批一律「成本未计量」，句内 `no cost` 同取「成本」 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:125` |
+| `Spend not measured: no call in this window reported a cost.` | 成本未计量：此时间窗内没有任何调用报告成本。 | `:128` 的「无任何调用上报成本」分支；同 D5 取值；冒号全角（§1.2.8） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:128` |
+| `By model` | 按模型 | `:135` 的分组标题；model 是别名原值（`:141`） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:135` |
+| `{runs} runs · {cost}` | {runs} 次运行 · {cost} | `:145`；`{cost}` 三元里含 `~{cost} est.`=~{cost}（估算）与 `cost not measured`=成本未计量（两个既有键复用）；`·` 原样（§6.10） | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:145` |
+| `Detection coverage` | 检测覆盖 | §3.5 首轮表逐字一致；`:77` 的 `h2` | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:77` |
+| `Techniques with at least one enabled rule. A disabled rule covers nothing.` | 至少有一条生效规则的技术。被停用的规则不覆盖任何内容。 | `:80`；**D5** 收敛：`Active rules` 概念一律「生效规则」，故 `enabled rule` 取「生效规则」；disabled=停用；technique=技术 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:80` |
+| `Coverage unavailable` | 覆盖情况不可用 | §1.4 不可用模板；`:88`；coverage=覆盖情况（`zhFull.ts` 的 `Loading coverage…`=正在加载覆盖情况…） | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:88` |
+| `No detection rules loaded` | 尚未加载检测规则 | §1.4 空态「尚未…」；`:97`；detection rule=检测规则（官方 `nav.detectionRules`） | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:97` |
+| `Coverage is computed from the rules this tenant has enabled.` | 覆盖情况根据此租户已生效的规则计算。 | `:98`；`has enabled` 取「已生效」（D5）；tenant=租户（`zhFull.ts` 的 `this tenant`=此租户） | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:98` |
+| `Browse detection rules` | 浏览检测规则 | `:104` 的空态动作；browse=浏览 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:104` |
+| `{percent}% of the {total} techniques your rules reference have an enabled rule — coverage of your own corpus, not of ATT&CK.` | 您规则所引用的 {total} 项技术中，有 {percent}% 拥有生效的规则——这是对您自有语料的覆盖，而不是对 ATT&CK 的覆盖。 | `:148`；`{percent}`/`{total}` 由调用处算出（`:149`）；D5：`enabled rule`=生效规则；**D6**：`corpus`=语料（`zhFull.ts` 的 `compiled corpus`=已编译语料 口径），不用「语料库」；`ATT&CK` 原样（§6.2） | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:148` |
+| `Thinnest tactics` | 覆盖最薄弱的战术 | §3.5 首轮表逐字一致；`:158`；thinnest=最薄弱 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:158` |
+| `{covered}/{total} covered` | {covered}/{total} 项已覆盖 | `:165`；两个占位符都是整数（`:166-167`）；`/` 原样（§6.10）；covered=已覆盖 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:165` |
+| `Rejected events` | 被拒事件 | §3.5 首轮表逐字一致；`:42` 的 `h2`；与 `zhFull.ts` 的 `Rejected`=已拒绝 是两个面（一个事件类名、一个动作结果） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:42` |
+| `Last {hours} hours, grouped by reason.` | 最近 {hours} 小时，按原因分组。 | `:45`；grouped by reason=按原因分组；`{hours}` 是 `WINDOW_HOURS` | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:45` |
+| `Dead-letter counts unavailable` | 死信计数不可用 | §3.5 首轮表逐字一致；§5 P-23 `dead-letter`=死信（行业固定叫法「死信队列」的词根）；`:59` | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:59` |
+| `Nothing rejected` | 没有事件被拒 | §1.4 空态；`:68`；不写「没有东西被拒绝」 | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:68` |
+| `Every event the pipeline received in the last {hours} hours was accepted.` | 最近 {hours} 小时内管道收到的每个事件都已被接受。 | `:70`；accepted=已被接受；pipeline=管道 | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:70` |
+| `Sample capped; counts above are complete for the window.` | 样本已截断；上述计数对该时间窗仍然是完整的。 | §5 P-23 `Sample capped`=样本已截断；`:95` 的 `data.truncated` 分支；后半句保留原对照（截断的是样本，不是计数） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:95` |
+| `waiting` | 等待中 | `:55` 的 `created_at` 不可解析兜底；`formatWaitingFor` 的 `now` 有默认值、`t2: Translator = t2En`（D1） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:55` |
+| `waiting <1m` | 等待 <1 分钟 | `:57`；`<1m` 展开成「<1 分钟」（§6.10），`<` 原样 | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:57` |
+| `waiting {minutes}m` | 等待 {minutes} 分钟 | `:58`；去单位后缀（同上） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:58` |
+| `waiting {hours}h` | 等待 {hours} 小时 | `:59`；同上 | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:59` |
+| `waiting {days}d` | 等待 {days} 天 | `:60`；同上 | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:60` |
+| `Actions awaiting approval` | 待审批动作 | `:86` 的 `h2`；approval=审批（`zhFull.ts` 的 `Agent approvals`=智能体审批 先例） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:86` |
+| `Containment the agent has proposed and paused on.` | 智能体已提出并暂停等待确认的遏制动作。 | `:89`；containment=遏制（§5 P-23，复用 `Contained`=已遏制）；proposed and paused on=已提出并暂停等待确认 | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:89` |
+| `{count} pending` | {count} 条待审批 | `:94` 的徽标；pending=待审批（与标题「待审批动作」同根） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:94` |
+| `Approval queue unavailable` | 审批队列不可用 | §1.4 不可用模板；`:103`；approval queue=审批队列（`zhFull.ts` 的 `analyst approve`=分析师审批队列） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:103` |
+| `Pending containment actions cannot be listed. Check /responder/approvals directly.` | 无法列出待审批的遏制动作。请直接查看 /responder/approvals。 | `:105`；遏制见第 92 条；`/responder/approvals` 是路由原样（§6.6） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:105` |
+| `Nothing waiting on a human` | 无人在等待处理的事项 | §3.5 首轮表逐字一致；`:115` | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:115` |
+| `No response action is currently paused for approval.` | 当前没有因等待审批而暂停的响应动作。 | §1.4 空态说明；response action=响应动作；paused for approval=因等待审批而暂停 | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:116` |
+| `Review all {count} in the approvals queue` | 在审批队列中查看全部 {count} 条 | `:158`；review=查看（§3.6）；`{count}` 取 `data.total`（`:159`） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:158` |
+| `Open the approvals queue` | 打开审批队列 | `:161`；open=打开（§3.4d `Open full ledger →`=打开完整台账） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:161` |
 
 ### 3.6 通用 UI 动词与句式（33 条）
 
@@ -3358,6 +3479,30 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 以上 18 条全部落进 B4d 的 85 条词条里，逐条出处见 §3.4d。
 
 ---
+
+### P-23 SOC 运营仪表板的表外词（18 条）与 cost/spend 的分工
+
+**定版（2026-12-31）：`Tokens`=Token 数；`labelled`=已标注；`Sample capped`=样本已截断；`Spend not measured`=成本未计量；`list price`=标价；`dead-letter`=死信；`containment`=遏制；`spend`=花费／`cost`=成本；`staleness`=过期程度；`poll cadence`=轮询节奏；`interval`（轮询语境）=轮询间隔；`synced`=完成同步；`throughput`=吞吐；`telemetry`=遥测；`graded decision`=已评分判定；`shadow decision`=影子判定；`closure`=结案；`enabled rule`=生效规则。**
+
+18 条是 B5a 批次（`apps/web/src/components/dashboard/operations/` 八个组件，99 条词条）遇到的表外词，在 `zhFull.ts` 与 §3 表里都没有逐字先例（只有词根同源的邻条）。§3.5 首轮表已经定版的 `fleet`=总览、`posture`=态势、`technique`=技术、`tactic`=战术、`dead-letter queue`=死信队列 不再重复立词，直接沿用。逐条依据链如下，行号是落库后的最终行号。
+
+- **`Tokens`=Token 数**（`AgentThroughputPanel.tsx:104` 的 `Stat` 标签，值来自 `headline.total_tokens`）。**同一个词在本产品有两个面，中文必须分开**：凭据义一律「令牌」（`zhFull.ts:241` 的 `Long-lived tokens used by pipelines, forwarders, and webhooks.`=供流水线、转发器与 Webhook 使用的长期令牌。），LLM 计量义保留原文并加量词，取「Token 数」，复用 `zhFull.ts:1959` 的 `Tokens / cost`=Token 数 / 成本。不写「令牌数」：这里的 token 是模型的计量单位，不是凭据。
+- **`labelled`=已标注**（`AgreementPanel.tsx:135` 的 `{count} of {total} labelled`）。复用 `zhFull.ts:810` 的 `{count} labelled`=已标注 {count} 条 的口径，故整句写成「已标注 {count} / {total} 条」——把既有词条的前缀「已标注」保留在句首，而不是写成「{count} / {total} 条已标注」，两处同屏读起来才是一句话。
+- **`Sample capped`=样本已截断**（`RejectedEventsPanel.tsx:95` 的 `data.truncated` 分支）。`cap` 在这里是服务端对样本量的截断（同文件 `:93` 的 `data?.truncated`），不是「上限」；`zhFull.ts:1108` 的 `{used} of {max}`=已用 {used}，上限 {max} 是配额面，不用。后半句「上述计数对该时间窗仍然是完整的」保留原句的对照：截断的是样本，不是计数。
+- **`Spend not measured`=成本未计量**（`AgentThroughputPanel.tsx:125`/`:128` 两个键）。复用 `zhFull.ts:1974` 的 `cost not measured`=成本未计量，与 `zhFull.ts:1959` 的 `Tokens / cost`=Token 数 / 成本 确认 cost=成本；`measured` 沿用 `zhFull.ts:815` 的 `not measured`=未实测 的「计量/实测」词族。**D5 收敛**：同一概念全批一律「成本未计量」，句内的 `no cost` 也取「成本」（「网关没有报告成本」），不再出现「花费未测量」「费用」等同屏异词。
+- **`list price`=标价**（`AgentThroughputPanel.tsx:125` 的 `List price for the models involved is ~{cost}.`）。语义是模型的官方牌价，取「标价」；`~{cost}` 的 `~` 原样（§6.10），整键与 `zhFull.ts:1973` 的 `~{cost} est.`=~{cost}（估算）同族。**已知差异**：`zhFull.ts:741` 的 `(modeled from reference list prices, not measured)`=（按参考目录价估算，非实测）把同一事物叫「目录价」；那是成本口径说明、这里是模型标价行，属跨页面两种措辞，本批不改既有键，已登记为遗留（见批次卡）。
+- **`dead-letter`=死信**（`RejectedEventsPanel.tsx:59` 的 `Dead-letter counts unavailable`）。§3.5 首轮表已定「dead-letter queue 固定『死信队列』」，本批沿用词根取「死信」；不写「死信队列计数」——这里数的是进了死信队列的事件条数。
+- **`containment`=遏制**（`ResponseActionsPanel.tsx:89` 的 `Containment the agent has proposed and paused on.`、`:105` 的 `Pending containment actions cannot be listed.`）。复用 `zhFull.ts:1571` 的 `Contained`=已遏制；「res 遏制」是响应侧的固定动作名，与处置结论（§5 P-02）不同层。
+- **`spend`=花费／`cost`=成本（分工）**。`spend` 是「平台花了多少」的产品面（`AgentThroughputPanel.tsx:70` 的 `Agent throughput and spend`=智能体吞吐与花费、`:106` 的 `Measured spend`=实测花费），`cost` 是「一次调用值多少」的计量面（`Tokens / cost`=Token 数 / 成本、`cost not measured`=成本未计量）。两者不互换：换成同一个词会让「花费未计量」与「成本未计量」变成两条同义键。
+- **`staleness`=过期程度**（`ConnectorFleetPanel.tsx:128` 的 `Staleness measured against each connector's own poll cadence.`、`:158` 的 `Connector staleness is unknown right now.`）。§5 P-04 定 `stale`=过期（不取「陈旧」），名词面取「过期程度/过期情况」。**注意与规则面的 `Stale`=长期未触发（`zhFull.ts` 的 `Stale`）分开**：那是规则长期没触发，这里是连接器数据不新鲜。
+- **`poll cadence`=轮询节奏／`interval`=轮询间隔**（`:128`、`:61` 的 `{missed} intervals behind`=落后 {missed} 个轮询间隔）。`cadence` 在 `zhFull.ts` 只有 `Fixed 1s cadence per step`=每步固定 1 秒节奏（录屏语境），本处是连接器的拉取周期，取「轮询节奏」并给 `interval` 配上量词「个」；`:58-60` 的注释说明为何按节奏而不是按分钟计量。
+- **`synced`=完成同步**（`:66-69` 的 `synced just now`/`synced {minutes}m ago` 等四个键，`:54` 的 `never synced`=从未同步）。`zhFull.ts` 的 `Last sync`=最近同步、`Synced to your user profile`=会同步到您的用户资料 都是「同步」；本组补出「完成」是因为「刚刚同步」会被读成进行时。`{minutes}m`/`{hours}h`/`{days}d` 的单位后缀归并进中文（§6.10）。
+- **`throughput`=吞吐／`telemetry`=遥测**（`:70` 的 `Agent throughput and spend`、`:83` 的 `Agent telemetry unavailable`）。`telemetry`=遥测已有先例（`zhFull.ts:219` 的 `Manage the connectors that stream telemetry into AiSOC.`=管理向 AiSOC 传输遥测数据的连接器。）；`throughput` 无先例，取行业固定叫法「吞吐」，与「花费」并列不改词序。
+- **`graded decision`=已评分判定／`shadow decision`=影子判定／`closure`=结案**（`AgreementPanel.tsx:102` 的 `No graded decisions yet`、`:210` 的 `shadow decisions`、`:154`/`:155` 的 `closure`）。「评分」沿用 `zhFull.ts` 的 `Every scored rule`=每条已评分 的词根；影子判定来自 `zhFull.ts` 的 `Enable shadow mode for an alert class …`（影子模式）句；`closure` 取「结案」，与 `zhFull.ts:1558` 的 `Resolution saved`=结案意见已保存 同族（§5 P-02 的 `Resolution`=结案意见）。
+- **`enabled rule`=生效规则（D5 收敛）**（`DetectionCoveragePanel.tsx:80`、`:98`、`:148` 三处散文）。同屏的指标卡就是 `Active rules`=生效规则（`zhFull.ts:1349`），且 `zhFull.ts` 的 `Every active rule is firing on schedule…`=每条生效规则都按计划触发… 也是「生效规则」；故散文的「启用规则」改「生效规则」，全批一个词。`enable` 作为**动作**仍译「启用」（`AgreementPanel.tsx:104` 的 `Enable shadow mode`=启用影子模式，与官方 `zhFull.ts` 的 `Enabled`=已启用 一致）。
+- **`corpus`=语料（D6 收敛）**（`DetectionCoveragePanel.tsx:148` 的 `coverage of your own corpus`）。按 `zhFull.ts` 的 `compiled corpus`=已编译语料（`:998`）与 `Corpus:`=语料：的口径取「语料」，不用「语料库」。
+
+以上词条全部落进 B5a 的 99 条里（不另立词条），逐条出处与行号见 §3.5a。
 
 ## 6. 反例与禁区
 

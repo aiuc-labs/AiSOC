@@ -23,6 +23,14 @@ import { clsx } from 'clsx';
 import { responderApi, type ApprovalRequest } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { t2 as translateFull } from '@/lib/i18n/full';
+import { useT2 } from '@/components/i18n/useT2';
+
+/** The translator shape `t2` hands to the helpers below. */
+type Translator = (s: string, values?: Record<string, string | number>) => string;
+
+/** English binding for the exported helpers, which the unit tests call with no locale. */
+const t2En: Translator = (s, values) => translateFull('en', s, values);
 
 const RISK_STYLE: Record<ApprovalRequest['risk_level'], string> = {
   critical: 'bg-red-500/10 text-red-300 border-red-500/30',
@@ -38,17 +46,22 @@ const RISK_ORDER: ReadonlyArray<ApprovalRequest['risk_level']> = [
   'low',
 ];
 
-export function formatWaitingFor(createdAt: string, now: number = Date.now()): string {
+export function formatWaitingFor(
+  createdAt: string,
+  now: number = Date.now(),
+  t2: Translator = t2En,
+): string {
   const started = new Date(createdAt).getTime();
-  if (!Number.isFinite(started)) return 'waiting';
+  if (!Number.isFinite(started)) return t2('waiting');
   const secs = Math.max(0, Math.round((now - started) / 1000));
-  if (secs < 60) return 'waiting <1m';
-  if (secs < 3600) return `waiting ${Math.round(secs / 60)}m`;
-  if (secs < 86_400) return `waiting ${Math.round(secs / 3600)}h`;
-  return `waiting ${Math.round(secs / 86_400)}d`;
+  if (secs < 60) return t2('waiting <1m');
+  if (secs < 3600) return t2('waiting {minutes}m', { minutes: Math.round(secs / 60) });
+  if (secs < 86_400) return t2('waiting {hours}h', { hours: Math.round(secs / 3600) });
+  return t2('waiting {days}d', { days: Math.round(secs / 86_400) });
 }
 
 export function ResponseActionsPanel() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR(
     'ops-pending-approvals',
     () => responderApi.listApprovals({ status: 'pending', page_size: 25 }),
@@ -70,15 +83,15 @@ export function ResponseActionsPanel() {
       <div className="flex items-baseline justify-between px-4 py-3">
         <div>
           <h2 id="ops-approvals-heading" className="text-sm font-medium text-gray-300">
-            Actions awaiting approval
+            {t2('Actions awaiting approval')}
           </h2>
           <p className="mt-0.5 text-[11px] text-gray-500">
-            Containment the agent has proposed and paused on.
+            {t2('Containment the agent has proposed and paused on.')}
           </p>
         </div>
         {data && data.total > 0 && (
           <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">
-            {`${data.total} pending`}
+            {t2('{count} pending', { count: data.total })}
           </span>
         )}
       </div>
@@ -87,8 +100,10 @@ export function ResponseActionsPanel() {
         <div className="m-4 h-20 animate-pulse rounded bg-gray-800/40" />
       ) : error ? (
         <ErrorState
-          title="Approval queue unavailable"
-          description="Pending containment actions cannot be listed. Check /responder/approvals directly."
+          title={t2('Approval queue unavailable')}
+          description={t2(
+            'Pending containment actions cannot be listed. Check /responder/approvals directly.',
+          )}
           error={error}
           onRetry={() => {
             void mutate();
@@ -97,8 +112,8 @@ export function ResponseActionsPanel() {
         />
       ) : sorted.length === 0 ? (
         <EmptyState
-          title="Nothing waiting on a human"
-          description="No response action is currently paused for approval."
+          title={t2('Nothing waiting on a human')}
+          description={t2('No response action is currently paused for approval.')}
           className="m-4"
         />
       ) : (
@@ -128,7 +143,7 @@ export function ResponseActionsPanel() {
                     </span>
                   </span>
                   <span className="shrink-0 text-[11px] text-gray-500">
-                    {formatWaitingFor(item.created_at)}
+                    {formatWaitingFor(item.created_at, Date.now(), t2)}
                   </span>
                 </Link>
               </li>
@@ -140,8 +155,10 @@ export function ResponseActionsPanel() {
               className="text-xs text-blue-400 underline underline-offset-2 hover:text-blue-300"
             >
               {sorted.length > 6
-                ? `Review all ${data?.total ?? sorted.length} in the approvals queue`
-                : 'Open the approvals queue'}
+                ? t2('Review all {count} in the approvals queue', {
+                    count: data?.total ?? sorted.length,
+                  })
+                : t2('Open the approvals queue')}
             </Link>
           </div>
         </>

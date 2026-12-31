@@ -16,10 +16,12 @@ import useSWR from 'swr';
 import { operationsApi } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useT2 } from '@/components/i18n/useT2';
 
 const WINDOW_HOURS = 24;
 
 export function RejectedEventsPanel() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR(
     `ops-dead-letters:${WINDOW_HOURS}`,
     () => operationsApi.deadLetters({ hours: WINDOW_HOURS, limit: 50 }),
@@ -37,10 +39,10 @@ export function RejectedEventsPanel() {
       <div className="flex items-baseline justify-between px-4 py-3">
         <div>
           <h2 id="ops-dlq-heading" className="text-sm font-medium text-gray-300">
-            Rejected events
+            {t2('Rejected events')}
           </h2>
           <p className="mt-0.5 text-[11px] text-gray-500">
-            Last {WINDOW_HOURS} hours, grouped by reason.
+            {t2('Last {hours} hours, grouped by reason.', { hours: WINDOW_HOURS })}
           </p>
         </div>
         {data && (
@@ -54,7 +56,7 @@ export function RejectedEventsPanel() {
         <div className="m-4 h-20 animate-pulse rounded bg-gray-800/40" />
       ) : error ? (
         <ErrorState
-          title="Dead-letter counts unavailable"
+          title={t2('Dead-letter counts unavailable')}
           error={error}
           onRetry={() => {
             void mutate();
@@ -63,8 +65,11 @@ export function RejectedEventsPanel() {
         />
       ) : data && data.total === 0 ? (
         <EmptyState
-          title="Nothing rejected"
-          description={`Every event the pipeline received in the last ${WINDOW_HOURS} hours was accepted.`}
+          title={t2('Nothing rejected')}
+          description={t2(
+            'Every event the pipeline received in the last {hours} hours was accepted.',
+            { hours: WINDOW_HOURS },
+          )}
           className="m-4"
         />
       ) : (
@@ -87,7 +92,7 @@ export function RejectedEventsPanel() {
           ))}
           {data?.truncated && (
             <li className="pt-1 text-[11px] text-gray-600">
-              Sample capped; counts above are complete for the window.
+              {t2('Sample capped; counts above are complete for the window.')}
             </li>
           )}
         </ul>

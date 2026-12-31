@@ -32,12 +32,25 @@
 import useSWR from 'swr';
 import { clsx } from 'clsx';
 import { autonomyPolicyApi, type AgreementScope } from '@/lib/api';
+import { t2 as translateFull } from '@/lib/i18n/full';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useT2 } from '@/components/i18n/useT2';
+
+/** The translator shape `t2` hands to the helpers below. */
+type Translator = (s: string, values?: Record<string, string | number>) => string;
+
+/** English binding for the exported helpers, which the unit tests call with no locale. */
+const t2En: Translator = (s, values) => translateFull('en', s, values);
 
 /** A rate as a percentage, or the words that mean there was no denominator. */
-export function formatRate(value: number | null | undefined): string {
-  return value === null || value === undefined ? 'not measured' : `${(value * 100).toFixed(1)}%`;
+export function formatRate(
+  value: number | null | undefined,
+  t2: Translator = t2En,
+): string {
+  return value === null || value === undefined
+    ? t2('not measured')
+    : `${(value * 100).toFixed(1)}%`;
 }
 
 /**
@@ -46,11 +59,12 @@ export function formatRate(value: number | null | undefined): string {
  * "47 of 100" tells an operator to keep measuring. "47%" invites them to read
  * it as an accuracy figure, on a panel where every other percentage is one.
  */
-export function formatProgress(have: number, need: number): string {
-  return `${have} of ${need}`;
+export function formatProgress(have: number, need: number, t2: Translator = t2En): string {
+  return t2('{have} of {need}', { have, need });
 }
 
 export function AgreementPanel() {
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR(
     'ops-shadow-agreement',
     () => autonomyPolicyApi.agreement(),
@@ -61,8 +75,10 @@ export function AgreementPanel() {
     return (
       <Shell>
         <ErrorState
-          title="Agreement unavailable"
-          description="The autonomy policy endpoint did not answer, so no figures are shown. An agreement rate that is silently stale is worse than none."
+          title={t2('Agreement unavailable')}
+          description={t2(
+            'The autonomy policy endpoint did not answer, so no figures are shown. An agreement rate that is silently stale is worse than none.',
+          )}
           error={error}
         />
       </Shell>
@@ -72,7 +88,7 @@ export function AgreementPanel() {
   if (isLoading || !data) {
     return (
       <Shell>
-        <p className="text-sm text-gray-500">Loading agreement…</p>
+        <p className="text-sm text-gray-500">{t2('Loading agreement…')}</p>
       </Shell>
     );
   }
@@ -83,11 +99,10 @@ export function AgreementPanel() {
     return (
       <Shell>
         <EmptyState
-          title="No graded decisions yet"
-          description={
-            'Agreement is measured on alerts the agent triaged in shadow mode and an analyst later closed. ' +
-            'Enable shadow mode for an alert class in Settings, then close some alerts as usual.'
-          }
+          title={t2('No graded decisions yet')}
+          description={t2(
+            'Agreement is measured on alerts the agent triaged in shadow mode and an analyst later closed. Enable shadow mode for an alert class in Settings, then close some alerts as usual.',
+          )}
         />
       </Shell>
     );
@@ -97,56 +112,82 @@ export function AgreementPanel() {
     <Shell>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Metric
-          label="Agreement"
-          value={formatRate(w.agreement_rate)}
-          detail={`${w.agreed} of ${w.answered} answered`}
+          label={t2('Agreement')}
+          value={formatRate(w.agreement_rate, t2)}
+          detail={t2('{agreed} of {answered} answered', {
+            agreed: w.agreed,
+            answered: w.answered,
+          })}
           meets={meets(w.agreement_rate, thresholds.min_agreement)}
         />
         <Metric
-          label="Recall on malicious"
-          value={formatRate(w.malicious_recall)}
-          detail={`${w.malicious_caught} of ${w.malicious_support} true positives`}
+          label={t2('Recall on malicious')}
+          value={formatRate(w.malicious_recall, t2)}
+          detail={t2('{caught} of {support} true positives', {
+            caught: w.malicious_caught,
+            support: w.malicious_support,
+          })}
           meets={meets(w.malicious_recall, thresholds.min_malicious_recall)}
         />
         <Metric
-          label="Abstained"
-          value={formatRate(w.abstention_rate)}
-          detail={`${w.abstained} of ${w.labelled} labelled`}
+          label={t2('Abstained')}
+          value={formatRate(w.abstention_rate, t2)}
+          detail={t2('{count} of {total} labelled', { count: w.abstained, total: w.labelled })}
           /* The only metric here where lower is better: an agent can lift its
              agreement rate by declining the hard cases, and this is the column
              where that shows up. */
           meets={w.abstention_rate === null ? null : w.abstention_rate <= thresholds.max_abstention_rate}
         />
         <Metric
-          label="Sample"
-          value={formatProgress(w.labelled, thresholds.min_decisions)}
-          detail={`${formatProgress(w.malicious_support, thresholds.min_malicious)} malicious`}
+          label={t2('Sample')}
+          value={formatProgress(w.labelled, thresholds.min_decisions, t2)}
+          detail={t2('{progress} malicious', {
+            progress: formatProgress(w.malicious_support, thresholds.min_malicious, t2),
+          })}
           meets={w.labelled >= thresholds.min_decisions && w.malicious_support >= thresholds.min_malicious}
         />
       </dl>
 
       <p className="mt-3 text-xs text-gray-500">
-        Last {thresholds.window_days} days. {w.unlabeled} closure
-        {w.unlabeled === 1 ? '' : 's'} carried no disposition this platform can name and
-        {w.unlabeled === 1 ? ' is' : ' are'} excluded from every rate above.
+        {t2(
+          w.unlabeled === 1
+            ? 'Last {days} days. {count} closure carried no disposition this platform can name and is excluded from every rate above.'
+            : 'Last {days} days. {count} closures carried no disposition this platform can name and are excluded from every rate above.',
+          { days: thresholds.window_days, count: w.unlabeled },
+        )}
       </p>
 
       <div className="mt-4 rounded-md border border-gray-800 bg-gray-950/60 p-3">
         <p className="text-[11px] uppercase tracking-wide text-gray-500">
-          Most recent {recent.labelled} decision{recent.labelled === 1 ? '' : 's'}
+          {t2(
+            recent.labelled === 1
+              ? 'Most recent {count} decision'
+              : 'Most recent {count} decisions',
+            { count: recent.labelled },
+          )}
         </p>
         <p className="mt-1 text-sm text-gray-300">
-          Agreement {formatRate(recent.agreement_rate)} ({recent.agreed} of {recent.answered}), recall{' '}
-          {formatRate(recent.malicious_recall)} ({recent.malicious_caught} of {recent.malicious_support}).
+          {t2(
+            'Agreement {agreement} ({agreed} of {answered}), recall {recall} ({caught} of {support}).',
+            {
+              agreement: formatRate(recent.agreement_rate, t2),
+              agreed: recent.agreed,
+              answered: recent.answered,
+              recall: formatRate(recent.malicious_recall, t2),
+              caught: recent.malicious_caught,
+              support: recent.malicious_support,
+            },
+          )}
         </p>
         <p className="mt-1 text-xs text-gray-500">
-          Scored apart from the window, because a decline that started this week is still
-          absorbed by a month of earlier agreement.
+          {t2(
+            'Scored apart from the window, because a decline that started this week is still absorbed by a month of earlier agreement.',
+          )}
         </p>
       </div>
 
-      <Breakdown title="By alert class" rows={data.by_alert_class} />
-      <Breakdown title="By source" rows={data.by_source} />
+      <Breakdown title={t2('By alert class')} rows={data.by_alert_class} />
+      <Breakdown title={t2('By source')} rows={data.by_source} />
     </Shell>
   );
 }
@@ -156,15 +197,18 @@ function meets(value: number | null, floor: number): boolean | null {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const t2 = useT2();
   return (
     <section
       className="rounded-lg border border-gray-800 bg-gray-950/40 p-4"
-      aria-label="Agreement with analysts"
+      aria-label={t2('Agreement with analysts')}
     >
       <header className="mb-3">
-        <h2 className="text-sm font-semibold text-gray-100">Agreement with analysts</h2>
+        <h2 className="text-sm font-semibold text-gray-100">{t2('Agreement with analysts')}</h2>
         <p className="mt-0.5 text-xs text-gray-500">
-          Measured on shadow decisions your analysts have since closed, here or in the source SIEM.
+          {t2(
+            'Measured on shadow decisions your analysts have since closed, here or in the source SIEM.',
+          )}
         </p>
       </header>
       {children}
@@ -202,6 +246,7 @@ function Metric({
 }
 
 function Breakdown({ title, rows }: { title: string; rows: AgreementScope[] }) {
+  const t2 = useT2();
   if (rows.length === 0) return null;
   return (
     <div className="mt-4">
@@ -211,7 +256,10 @@ function Breakdown({ title, rows }: { title: string; rows: AgreementScope[] }) {
           <li key={row.key} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
             <span className="truncate text-gray-300">{row.key}</span>
             <span className="shrink-0 font-mono text-xs tabular-nums text-gray-400">
-              {formatRate(row.window.agreement_rate)} · {row.window.answered} answered
+              {t2('{rate} · {answered} answered', {
+                rate: formatRate(row.window.agreement_rate, t2),
+                answered: row.window.answered,
+              })}
             </span>
           </li>
         ))}

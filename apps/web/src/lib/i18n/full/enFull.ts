@@ -4749,6 +4749,206 @@ export const enFull = {
   'Raw event data copied': 'Raw event data copied',
   // source: apps/web/src/components/alerts/AlertDetailView.tsx:165
   'Could not copy raw event data. Select and copy the JSON manually.': 'Could not copy raw event data. Select and copy the JSON manually.',
+
+  // ── batch B5a: the SOC operations dashboard (2026-12-31)
+  // source: apps/web/src/components/dashboard/operations/OperationsDashboard.tsx:46
+  'SOC operations': 'SOC operations',
+  // source: apps/web/src/components/dashboard/operations/OperationsDashboard.tsx:49
+  'Whether the detection pipeline is working, independent of whether it is finding anything. Every panel is driven by a live API response; a panel with no data says so rather than showing a placeholder.': 'Whether the detection pipeline is working, independent of whether it is finding anything. Every panel is driven by a live API response; a panel with no data says so rather than showing a placeholder.',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:46
+  'Never synced': 'Never synced',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:54
+  'never synced': 'never synced',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:61
+  '{missed} intervals behind': '{missed} intervals behind',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:65
+  'sync time unknown': 'sync time unknown',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:66
+  'synced just now': 'synced just now',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:67
+  'synced {minutes}m ago': 'synced {minutes}m ago',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:68
+  'synced {hours}h ago': 'synced {hours}h ago',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:69
+  'synced {days}d ago': 'synced {days}d ago',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:95
+  ' · {count} errors': ' · {count} errors',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:125
+  'Connector fleet': 'Connector fleet',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:128
+  "Staleness measured against each connector's own poll cadence.": "Staleness measured against each connector's own poll cadence.",
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:146
+  '{count} need attention': '{count} need attention',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:147
+  'All {count} sources reporting': 'All {count} sources reporting',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:156
+  'Fleet health unavailable': 'Fleet health unavailable',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:158
+  'Connector staleness is unknown right now. Treat a quiet alert queue as unexplained until this recovers.': 'Connector staleness is unknown right now. Treat a quiet alert queue as unexplained until this recovers.',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:168
+  'No connectors configured': 'No connectors configured',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:170
+  'Nothing is feeding the pipeline yet, so an empty alert queue is expected.': 'Nothing is feeding the pipeline yet, so an empty alert queue is expected.',
+  // source: apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:177
+  'Connect a source': 'Connect a source',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:88
+  'Alert posture': 'Alert posture',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:92
+  'Current distribution. A snapshot, not a trend — no endpoint buckets disposition over time.': 'Current distribution. A snapshot, not a trend — no endpoint buckets disposition over time.',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:101
+  'Alert statistics unavailable': 'Alert statistics unavailable',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:110
+  'No alerts recorded': 'No alerts recorded',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:112
+  'Severity and disposition counts populate once the pipeline promotes its first alert.': 'Severity and disposition counts populate once the pipeline promotes its first alert.',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:121
+  'View all {count} alerts': 'View all {count} alerts',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:131
+  'View {count} alerts created in the last 24 hours': 'View {count} alerts created in the last 24 hours',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:143
+  'View {count} critical open alerts': 'View {count} critical open alerts',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:136
+  'New (24h)': 'New (24h)',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:148
+  'Critical open': 'Critical open',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:161
+  'By severity': 'By severity',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:168
+  'By disposition': 'By disposition',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:198
+  'No breakdown reported.': 'No breakdown reported.',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:211
+  'View {count} {label} alerts': 'View {count} {label} alerts',
+  // source: apps/web/src/components/dashboard/operations/AlertPosturePanel.tsx:217
+  '{label}: {count}': '{label}: {count}',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:63
+  '{have} of {need}': '{have} of {need}',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:78
+  'Agreement unavailable': 'Agreement unavailable',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:80
+  'The autonomy policy endpoint did not answer, so no figures are shown. An agreement rate that is silently stale is worse than none.': 'The autonomy policy endpoint did not answer, so no figures are shown. An agreement rate that is silently stale is worse than none.',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:91
+  'Loading agreement…': 'Loading agreement…',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:102
+  'No graded decisions yet': 'No graded decisions yet',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:104
+  'Agreement is measured on alerts the agent triaged in shadow mode and an analyst later closed. Enable shadow mode for an alert class in Settings, then close some alerts as usual.': 'Agreement is measured on alerts the agent triaged in shadow mode and an analyst later closed. Enable shadow mode for an alert class in Settings, then close some alerts as usual.',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:117
+  '{agreed} of {answered} answered': '{agreed} of {answered} answered',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:126
+  '{caught} of {support} true positives': '{caught} of {support} true positives',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:135
+  '{count} of {total} labelled': '{count} of {total} labelled',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:144
+  '{progress} malicious': '{progress} malicious',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:154
+  'Last {days} days. {count} closure carried no disposition this platform can name and is excluded from every rate above.': 'Last {days} days. {count} closure carried no disposition this platform can name and is excluded from every rate above.',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:155
+  'Last {days} days. {count} closures carried no disposition this platform can name and are excluded from every rate above.': 'Last {days} days. {count} closures carried no disposition this platform can name and are excluded from every rate above.',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:164
+  'Most recent {count} decision': 'Most recent {count} decision',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:165
+  'Most recent {count} decisions': 'Most recent {count} decisions',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:171
+  'Agreement {agreement} ({agreed} of {answered}), recall {recall} ({caught} of {support}).': 'Agreement {agreement} ({agreed} of {answered}), recall {recall} ({caught} of {support}).',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:184
+  'Scored apart from the window, because a decline that started this week is still absorbed by a month of earlier agreement.': 'Scored apart from the window, because a decline that started this week is still absorbed by a month of earlier agreement.',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:189
+  'By alert class': 'By alert class',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:190
+  'By source': 'By source',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:204
+  'Agreement with analysts': 'Agreement with analysts',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:210
+  'Measured on shadow decisions your analysts have since closed, here or in the source SIEM.': 'Measured on shadow decisions your analysts have since closed, here or in the source SIEM.',
+  // source: apps/web/src/components/dashboard/operations/AgreementPanel.tsx:259
+  '{rate} · {answered} answered': '{rate} · {answered} answered',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:70
+  'Agent throughput and spend': 'Agent throughput and spend',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:73
+  'Recorded token usage from the last {days} days of investigation runs.': 'Recorded token usage from the last {days} days of investigation runs.',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:83
+  'Agent telemetry unavailable': 'Agent telemetry unavailable',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:92
+  'No agent runs in this window': 'No agent runs in this window',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:94
+  'Nothing has been investigated in the last {days} days, so there is no token usage to report.': 'Nothing has been investigated in the last {days} days, so there is no token usage to report.',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:102
+  'Runs': 'Runs',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:103
+  'LLM calls': 'LLM calls',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:104
+  'Tokens': 'Tokens',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:106
+  'Measured spend': 'Measured spend',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:116
+  '{cost} per run on average, measured over {calls} calls.': '{cost} per run on average, measured over {calls} calls.',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:125
+  'Spend not measured — the gateway reported no cost. List price for the models involved is ~{cost}.': 'Spend not measured — the gateway reported no cost. List price for the models involved is ~{cost}.',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:128
+  'Spend not measured: no call in this window reported a cost.': 'Spend not measured: no call in this window reported a cost.',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:135
+  'By model': 'By model',
+  // source: apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:145
+  '{runs} runs · {cost}': '{runs} runs · {cost}',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:77
+  'Detection coverage': 'Detection coverage',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:80
+  'Techniques with at least one enabled rule. A disabled rule covers nothing.': 'Techniques with at least one enabled rule. A disabled rule covers nothing.',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:88
+  'Coverage unavailable': 'Coverage unavailable',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:97
+  'No detection rules loaded': 'No detection rules loaded',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:98
+  'Coverage is computed from the rules this tenant has enabled.': 'Coverage is computed from the rules this tenant has enabled.',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:104
+  'Browse detection rules': 'Browse detection rules',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:148
+  '{percent}% of the {total} techniques your rules reference have an enabled rule — coverage of your own corpus, not of ATT&CK.': '{percent}% of the {total} techniques your rules reference have an enabled rule — coverage of your own corpus, not of ATT&CK.',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:158
+  'Thinnest tactics': 'Thinnest tactics',
+  // source: apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:165
+  '{covered}/{total} covered': '{covered}/{total} covered',
+  // source: apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:42
+  'Rejected events': 'Rejected events',
+  // source: apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:45
+  'Last {hours} hours, grouped by reason.': 'Last {hours} hours, grouped by reason.',
+  // source: apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:59
+  'Dead-letter counts unavailable': 'Dead-letter counts unavailable',
+  // source: apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:68
+  'Nothing rejected': 'Nothing rejected',
+  // source: apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:70
+  'Every event the pipeline received in the last {hours} hours was accepted.': 'Every event the pipeline received in the last {hours} hours was accepted.',
+  // source: apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:95
+  'Sample capped; counts above are complete for the window.': 'Sample capped; counts above are complete for the window.',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:55
+  'waiting': 'waiting',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:57
+  'waiting <1m': 'waiting <1m',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:58
+  'waiting {minutes}m': 'waiting {minutes}m',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:59
+  'waiting {hours}h': 'waiting {hours}h',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:60
+  'waiting {days}d': 'waiting {days}d',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:86
+  'Actions awaiting approval': 'Actions awaiting approval',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:89
+  'Containment the agent has proposed and paused on.': 'Containment the agent has proposed and paused on.',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:94
+  '{count} pending': '{count} pending',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:103
+  'Approval queue unavailable': 'Approval queue unavailable',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:105
+  'Pending containment actions cannot be listed. Check /responder/approvals directly.': 'Pending containment actions cannot be listed. Check /responder/approvals directly.',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:115
+  'Nothing waiting on a human': 'Nothing waiting on a human',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:116
+  'No response action is currently paused for approval.': 'No response action is currently paused for approval.',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:158
+  'Review all {count} in the approvals queue': 'Review all {count} in the approvals queue',
+  // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:161
+  'Open the approvals queue': 'Open the approvals queue',
 } as const;
 
 export type EnFull = typeof enFull;
