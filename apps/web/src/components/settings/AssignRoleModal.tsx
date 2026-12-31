@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { rbacApi, type RbacRole, type TenantUser } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 interface AssignRoleModalProps {
   user: TenantUser;
@@ -24,6 +25,7 @@ interface AssignRoleModalProps {
  * target's next request; no re-login is required.
  */
 export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAssigned }: AssignRoleModalProps) {
+  const t = useT2();
   const [selected, setSelected] = useState<string>(user.role);
   const [reason, setReason] = useState('');
   const [confirmAdmin, setConfirmAdmin] = useState(false);
@@ -40,10 +42,15 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
     setError(null);
     try {
       const res = await rbacApi.setPrimaryRole(user.id, selected, reason.trim());
-      toast.success(`${user.email} is now ${res.role_name} — effective on their next request.`);
+      toast.success(
+        t('{email} is now {role} — effective on their next request.', {
+          email: user.email,
+          role: res.role_name,
+        }),
+      );
       onAssigned();
     } catch (e) {
-      const msg = (e as Error).message || 'Role assignment failed';
+      const msg = (e as Error).message || t('Role assignment failed');
       setError(msg);
       toast.error(msg);
     } finally {
@@ -57,10 +64,10 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
         className="w-full max-w-md rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-base font-semibold text-gray-100">Assign role</h3>
+        <h3 className="text-base font-semibold text-gray-100">{t('Assign role')}</h3>
         <p className="mt-1 text-sm text-gray-400">
           {user.username} · {user.email}
-          {!user.is_active && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] uppercase text-amber-300">disabled — assignments refused</span>}
+          {!user.is_active && <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] uppercase text-amber-300">{t('disabled — assignments refused')}</span>}
         </p>
 
         {error && (
@@ -70,7 +77,7 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
         )}
 
         <label className="mt-4 block text-xs font-semibold uppercase tracking-wide text-gray-500" htmlFor="assign-role-select">
-          Role
+          {t('Role')}
         </label>
         <select
           id="assign-role-select"
@@ -85,7 +92,7 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
           {roles.map((r) => (
             <option key={r.id} value={r.name}>
               {r.name}
-              {r.is_sso_default ? ' — SSO default' : ''}
+              {r.is_sso_default ? t(' — SSO default') : ''}
             </option>
           ))}
         </select>
@@ -94,7 +101,7 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
         )}
 
         <label className="mt-4 block text-xs font-semibold uppercase tracking-wide text-gray-500" htmlFor="assign-role-reason">
-          Reason (required, audited)
+          {t('Reason (required, audited)')}
         </label>
         <textarea
           id="assign-role-reason"
@@ -102,7 +109,7 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
           onChange={(e) => setReason(e.target.value)}
           rows={2}
           maxLength={500}
-          placeholder="Why is this role changing? Stored in the audit log with actor, target, old and new role."
+          placeholder={t('Why is this role changing? Stored in the audit log with actor, target, old and new role.')}
           className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100 placeholder-gray-600 focus:border-indigo-500 focus:outline-none"
         />
 
@@ -110,21 +117,23 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
           <label className="mt-3 flex items-start gap-2 rounded-lg border border-amber-800/60 bg-amber-950/30 px-3 py-2 text-sm text-amber-200">
             <input type="checkbox" checked={confirmAdmin} onChange={(e) => setConfirmAdmin(e.target.checked)} className="mt-0.5" />
             <span>
-              Granting <strong>admin</strong> confers full control of this workspace, including user, role, SSO and
-              audit management. Confirm you intend this.
+              {t(
+                'Granting admin confers full control of this workspace, including user, role, SSO and audit management. Confirm you intend this.',
+              )}
             </span>
           </label>
         )}
         {demotingLastAdmin && (
           <p className="mt-3 rounded-lg border border-red-900/60 bg-red-950/40 px-3 py-2 text-sm text-red-300" role="alert">
-            You are the only active admin. Promote another admin before changing your own role — the server refuses
-            this request (409) and the break-glass account is the last door.
+            {t(
+              'You are the only active admin. Promote another admin before changing your own role — the server refuses this request (409) and the break-glass account is the last door.',
+            )}
           </p>
         )}
 
         <div className="mt-5 flex justify-end gap-3">
           <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -132,7 +141,11 @@ export function AssignRoleModal({ user, roles, isSelf, adminCount, onClose, onAs
             disabled={!canSave}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {saving ? 'Assigning…' : selected === user.role ? 'Role unchanged' : `Assign ${selected}`}
+            {saving
+              ? t('Assigning…')
+              : selected === user.role
+              ? t('Role unchanged')
+              : t('Assign {role}', { role: selected })}
           </button>
         </div>
       </div>

@@ -130,7 +130,7 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 来源列格式：`apps/web/src/...:行号`，取自本卡自写扫描脚本（进程目录 `glossary_scan.py`，扫 JSX 文本节点、
 `title=`/`aria-label=`/`placeholder=`/`label=` 等带标签属性、以及 `label:`/`description:` 一类对象字面量）。
 
-### 3.1 settings（27 条）
+### 3.1 settings（106 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -166,6 +166,92 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 | `Abstained` | 弃权 | 行业惯例（与「升级」「复核」并列的判定结果） | `apps/web/src/components/settings/AutonomyScorecard.tsx:398` |
 | `Could not load the retention policy` | 无法加载保留策略 | 官方已定版：`zhFull` 已录入同一句 | `apps/web/src/components/settings/RetentionPanel.tsx:152` |
 | `No connectors yet` | 尚无连接器 | 空态模板 + connector=连接器 | `apps/web/src/components/settings/SettingsView.tsx:962` |
+
+#### 3.1b 批次 B1a：用户与角色核心页（74 条，2026-12-31）
+
+本批只接线 `UsersView.tsx` 与 `AssignRoleModal.tsx`（含两者共用的 `formPrimitives.tsx`——它全是透传属性、
+零硬编码文案）。`SettingsView.tsx` 整文件留到 B1b：本轮逐文件扫描结果为 SettingsView 约 225 条、
+UsersView 60 条、AssignRoleModal 14 条、formPrimitives 0 条，合计约 299 条，超出单批 250 条闸门；
+按「不把一个文件拆成两半接线」的口径，把最大的 SettingsView 整文件挪出，本批落 74 条。
+
+口径要点（与下文各行一一对应）：
+
+- **状态词与动作词分开**：`active`/`Active`/`disabled`/`Disabled` = 「已启用」/「已停用」，
+  而 `Enable`/`Disable`（§3.6 已定版）仍是「启用」/「停用」。同一页既能读「已停用」状态，也能点「停用」，不靠猜。
+- **单复数两个英文 key、一个中文**：`Save {count} role` / `roles`、`{count} member` / `members`。
+  sentence-key 模型下这是两个条目，不是重复（英文侧不许改，中文侧按中文习惯不区分单复数）。
+- **破折号**一律按 §1.2.9 写「——」；箭头 `→`/`←` 原样保留（§6.10）。
+- **`admin` 保持英文**：它是角色标识（§6 数据），出现在中文句里只作宾语，不译。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Assign role` | 分配角色 | 直译兜底（role=角色，与官方 `nav.rolesPermissions`=「角色与权限」同词） | `apps/web/src/components/settings/AssignRoleModal.tsx:67` |
+| `Edit roles` / `Edit role` | 编辑角色 / 编辑角色 | 直译兜底；复数与单数是两个英文 key（弹窗标题与行内按钮），中文同词 | `apps/web/src/components/settings/UsersView.tsx:138`、`:482` |
+| `Role` | 角色 | 直译兜底 | `apps/web/src/components/settings/AssignRoleModal.tsx:80` |
+| `Role(s)` | 角色 | 直译兜底；括号复数在中文无对应，取单数 | `apps/web/src/components/settings/UsersView.tsx:445` |
+| `Roles (multi-select — permissions merge)` | 角色（多选——权限合并） | 破折号「——」；multi-select=多选 | `apps/web/src/components/settings/UsersView.tsx:155` |
+| `Reason (required, audited)` | 原因（必填，记录审计） | 行业惯例：审计留痕的必填理由写「原因」 | `apps/web/src/components/settings/AssignRoleModal.tsx:104`、`UsersView.tsx:203` |
+| `A reason is required.` | 必须填写原因。 | 直译兜底（与上一条同面：标签说「必填」，报错说「必须填写」） | `apps/web/src/components/settings/UsersView.tsx:303` |
+| `Why is this role changing? Stored in the audit log with actor, target, old and new role.` | 为何更改此角色？该说明会连同操作人、目标对象及新旧角色写入审计日志。 | 官方 `nav.auditLog`=「审计日志」；actor=操作人 | `apps/web/src/components/settings/AssignRoleModal.tsx:112` |
+| `Why are these roles changing? Stored in the audit log with actor, target, old and new roles.` | 为何更改这些角色？该说明会连同操作人、目标对象及新旧角色写入审计日志。 | 同上（复数形式是另一个 key） | `apps/web/src/components/settings/UsersView.tsx:211` |
+| `Granting admin confers full control of this workspace, including user, role, SSO and audit management. Confirm you intend this.` | 授予 admin 即赋予本工作区完全控制权，包括用户、角色、SSO 与审计管理。请确认您确实要这样做。 | `admin` 是角色标识（§6 数据）保留原文；SSO 按 §1.2 保留 | `apps/web/src/components/settings/AssignRoleModal.tsx:120` |
+| `Granting admin confers full control of this workspace — users, roles, SSO and audit. Confirm you intend this.` | 授予 admin 即赋予本工作区完全控制权——用户、角色、SSO 与审计。请确认您确实要这样做。 | 同上；本句英文比上一句短，是两个 key，中文各自整句 | `apps/web/src/components/settings/UsersView.tsx:219` |
+| `You are the only active admin. Promote another admin before changing your own role — the server refuses this request (409) and the break-glass account is the last door.` | 您是唯一处于启用状态的管理员。请在更改自己的角色之前先提升另一名管理员——服务器会拒绝该请求（409），而应急账号是最后一道门。 | break-glass account=应急账号（行业惯例）；`409` 是状态码原样保留 | `apps/web/src/components/settings/AssignRoleModal.tsx:128` |
+| `You appear to be removing your own admin role. If you are the last active admin the server will refuse this with a 409 — promote another admin first.` | 您似乎正在移除自己的管理员角色。如果您是最后一个处于启用状态的管理员，服务器将以 409 拒绝该请求——请先提升另一名管理员。 | 同上；措辞比上一条弱（appear to=似乎） | `apps/web/src/components/settings/UsersView.tsx:227` |
+| `Role unchanged` | 角色未更改 | 直译兜底（按钮禁用态的原因） | `apps/web/src/components/settings/AssignRoleModal.tsx:147` |
+| `No changes` | 未做更改 | 直译兜底（同上的保存态） | `apps/web/src/components/settings/UsersView.tsx:246` |
+| `Select at least one role.` | 请至少选择一个角色。 | 直译兜底（沿用「请」句式） | `apps/web/src/components/settings/UsersView.tsx:192` |
+| `system` | 系统 | 行业惯例：内置角色徽标，取两字 | `apps/web/src/components/settings/UsersView.tsx:175` |
+| `SSO default` | SSO 默认 | 直译兜底；`SSO` 按 §1.2 保留 | `apps/web/src/components/settings/UsersView.tsx:178` |
+| ` — SSO default`（含前导空格） | ` —— SSO 默认` | 同上；`<option>` 后缀带的那个空格属于英文原句，两侧都保留 | `apps/web/src/components/settings/AssignRoleModal.tsx:95` |
+| `disabled — assignments refused` | 已停用——拒绝分配角色 | 状态词取「已停用」（见本节开头）；破折号「——」 | `apps/web/src/components/settings/AssignRoleModal.tsx:70`、`UsersView.tsx:143` |
+| `active` / `Active` | 已启用 | 状态取「已启用」，与动作「启用」分开 | `apps/web/src/components/settings/UsersView.tsx:58`、`:406` |
+| `disabled` / `Disabled` | 已停用 | 同上 | `apps/web/src/components/settings/UsersView.tsx:63`、`:407` |
+| `All roles` | 全部角色 | 直译兜底（筛选默认项，取「全部」而非「所有」以对齐官方 `All severities`=「全部严重级别」） | `apps/web/src/components/settings/UsersView.tsx:395` |
+| `Any status` | 任意状态 | 直译兜底 | `apps/web/src/components/settings/UsersView.tsx:405` |
+| `Search` | 搜索 | 官方 `common.search`=「搜索」 | `apps/web/src/components/settings/UsersView.tsx:410` |
+| `Search name or email…` | 搜索姓名或邮箱… | 同上；`…` 原样（§1.2.8） | `apps/web/src/components/settings/UsersView.tsx:387` |
+| `Name` | 姓名 | 本页是人员姓名列；**注意**：API keys 面板的 `Name` 是「名称」，B1b 接线那一面必须走 ctx（`Name||object`），不能复用本条 | `apps/web/src/components/settings/UsersView.tsx:442` |
+| `Email` | 电子邮箱 | 行业惯例（列头与个人资料字段同面，一份译法） | `apps/web/src/components/settings/UsersView.tsx:443` |
+| `Status` | 状态 | 官方 `alerts.status`=「状态」 | `apps/web/src/components/settings/UsersView.tsx:444` |
+| `Provider` | 提供方 | identity provider=「身份提供方」，列头取「提供方」 | `apps/web/src/components/settings/UsersView.tsx:446` |
+| `Last login` | 最近登录 | 直译兜底（对照 §3.2 `Last fired`=「最近触发」的「最近+动词」句式） | `apps/web/src/components/settings/UsersView.tsx:447` |
+| `Created` | 创建时间 | 直译兜底（列头加「时间」以区别于动作） | `apps/web/src/components/settings/UsersView.tsx:448` |
+| `Actions` | 操作 | 行业惯例（表格末列） | `apps/web/src/components/settings/UsersView.tsx:449` |
+| `You cannot delete your own account` | 您不能删除自己的账号 | 直译兜底（`title` 属性，不带句号） | `apps/web/src/components/settings/UsersView.tsx:507` |
+| `You cannot delete your own account. Disable it instead.` | 您不能删除自己的账号。请改为停用。 | 同上的完整句版本——两个 key，中文各自完整 | `apps/web/src/components/settings/UsersView.tsx:326` |
+| `Permanently delete this member` | 永久删除此成员 | 直译兜底（member=成员，与页面 `Members`=「成员」同词） | `apps/web/src/components/settings/UsersView.tsx:507` |
+| `The user list could not be loaded.` | 无法加载用户列表。 | §1.4 错误句模板 | `apps/web/src/components/settings/UsersView.tsx:420` |
+| `Unknown error` | 未知错误 | 官方 `common.unknown`=「未知」+ error=错误 | `apps/web/src/components/settings/UsersView.tsx:421` |
+| `Retry` | 重试 | 官方 `common.retry` | `apps/web/src/components/settings/UsersView.tsx:423` |
+| `No users match these filters.` | 没有用户符合这些筛选条件。 | 官方 `mssp.noMatch` 句式 | `apps/web/src/components/settings/UsersView.tsx:430` |
+| `This is an empty result set, not a load failure — the server answered successfully.` | 这是空结果集，不是加载失败——服务器已成功应答。 | §1.1.3「先承认现象、再说明原因」+ §1.4「不许把未知写成空」 | `apps/web/src/components/settings/UsersView.tsx:432` |
+| `Role change failed` | 无法更改角色 | §1.4 错误句（无法+动词） | `apps/web/src/components/settings/UsersView.tsx:124` |
+| `Role assignment failed` | 无法分配角色 | 同上 | `apps/web/src/components/settings/AssignRoleModal.tsx:53` |
+| `← Prev` | ← 上一页 | 箭头原样（§6.10）；`Prev`/`Next` 取「上一页/下一页」 | `apps/web/src/components/settings/UsersView.tsx:529` |
+| `Next →` | 下一页 → | 同上 | `apps/web/src/components/settings/UsersView.tsx:540` |
+| `Saving…` / `Assigning…` | 保存中… / 正在分配… | 进行时句式（§1.4 同族）；两词各一条 | `apps/web/src/components/settings/UsersView.tsx:244`、`AssignRoleModal.tsx:145` |
+
+模板串（`values` 插值，值只放数据，不放文案）：
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `{email} is now {role} — effective on their next request.` | {email} 现为 {role}——对其下一次请求生效。 | 占位符逐字保留；role 是服务端返回的角色名（数据） | `apps/web/src/components/settings/AssignRoleModal.tsx:46` |
+| `Assign {role}` | 分配 {role} | 同上（按钮带角色名） | `apps/web/src/components/settings/AssignRoleModal.tsx:148` |
+| `Save {count} role` / `Save {count} roles` | 保存 {count} 个角色 | 单复数两个 key，中文一条口径；量词取「个」 | `apps/web/src/components/settings/UsersView.tsx:248`、`:249` |
+| `{count} member` / `{count} members` | {count} 名成员 | 同上；人员量词取「名」（对齐官方 `涉及 {count} 个客户` 之外的「人」用量词） | `apps/web/src/components/settings/UsersView.tsx:414` |
+| `{from}–{to} of {total}` | 第 {from}–{to} 条，共 {total} 条 | 分页区间；范围连字符 `–` 原样，`of` 拆成「共…条」 | `apps/web/src/components/settings/UsersView.tsx:532` |
+| `{email} → {roles}. Their active sessions were revoked; the new permissions apply on their next sign-in.` | {email} → {roles}。其活动会话已被撤销；新权限将在其下次登录时生效。 | 箭头原样（§6.10）；roles 是角色标识拼接（数据） | `apps/web/src/components/settings/UsersView.tsx:116` |
+| `{email} enabled` | {email} 已启用 | 状态词「已启用」（见本节开头） | `apps/web/src/components/settings/UsersView.tsx:309` |
+| `{email} disabled — cannot log in; role preserved, active sessions revoked.` | {email} 已停用——无法登录；角色保留，活动会话已撤销。 | 同上 + 破折号「——」 | `apps/web/src/components/settings/UsersView.tsx:310` |
+| `{email} deleted — sessions revoked, audit written.` | {email} 已删除——会话已撤销，审计已写入。 | 同上 | `apps/web/src/components/settings/UsersView.tsx:344` |
+| `Reason to enable {email} (audited):` / `Reason to disable {email} (audited):` | 启用 {email} 的原因（记录审计）：/ 停用 {email} 的原因（记录审计）： | 浏览器 `prompt` 文案，保留英文的结尾冒号；动作词按 §3.6（启用/停用） | `apps/web/src/components/settings/UsersView.tsx:299`、`:300` |
+| `Reason to PERMANENTLY DELETE {email} (audited):` | 永久删除 {email} 的原因（记录审计）： | 同上；英文全大写是原句的强调，中文不另加大写概念、「永久」已足够 | `apps/web/src/components/settings/UsersView.tsx:329` |
+| `This removes the account for good (audit history is kept). Type the email to confirm:` | 这将永久移除该账号（审计历史会保留）。请输入邮箱以确认： | 直译兜底；`for good`=永久 | `apps/web/src/components/settings/UsersView.tsx:334` |
+| `Confirmation email did not match. Nothing was deleted.` | 确认邮箱不匹配，未删除任何内容。 | §1.1.3（先说现象再说结果） | `apps/web/src/components/settings/UsersView.tsx:337` |
+| `Delete {email}? SSO users will be re-provisioned as viewer at next login.` | 删除 {email}？SSO 用户将在下次登录时按查看者角色重新预配。 | viewer=查看者（官方角色名保留英文，中文只译其职能）；预配见 §3.1 `SCIM provisioning` | `apps/web/src/components/settings/UsersView.tsx:340` |
+| `Could not enable this member.` / `Could not disable this member.` | 无法启用此成员。/ 无法停用此成员。 | §1.4 错误句模板，两个 key | `apps/web/src/components/settings/UsersView.tsx:314` |
+| `Could not delete this member.` | 无法删除此成员。 | 同上 | `apps/web/src/components/settings/UsersView.tsx:347` |
 
 ### 3.2 detections（30 条）
 
