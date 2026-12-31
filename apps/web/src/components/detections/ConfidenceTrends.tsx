@@ -28,6 +28,7 @@ import {
   type ConfidenceRuleEntry,
   type TacticConfidence,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -84,6 +85,7 @@ const SEVERITY_BADGE: Record<string, string> = {
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function ConfidenceTrends() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR<DetectionConfidence>(
     'detection:confidence',
     () => detectionApi.confidence(),
@@ -112,8 +114,8 @@ export function ConfidenceTrends() {
   if (error) {
     return (
       <ErrorState
-        title="Couldn't load confidence trends"
-        description="The detection service didn't respond. Try reloading once it's back."
+        title={t2("Couldn't load confidence trends")}
+        description={t2("The detection service didn't respond. Try reloading once it's back.")}
         error={error as Error}
         onRetry={() => mutate()}
       />
@@ -128,11 +130,16 @@ export function ConfidenceTrends() {
     const unscored = data?.summary.unscored ?? 0;
     return (
       <EmptyState
-        title={unscored > 0 ? 'No rule has been scored yet' : 'No rules yet'}
+        title={unscored > 0 ? t2('No rule has been scored yet') : t2('No rules yet')}
         description={
           unscored > 0
-            ? `${unscored.toLocaleString()} rules are loaded by the detection engine and none carries a confidence score — the compiled corpus records a rule's logic, severity and ATT&CK mapping and nothing operational. Set a confidence on a rule, or author your own, and it appears here.`
-            : 'Once you author or import a few detection rules, this view tracks how confident the library is per MITRE tactic and surfaces the weakest rules to tune first.'
+            ? t2(
+                "{count} rules are loaded by the detection engine and none carries a confidence score — the compiled corpus records a rule's logic, severity and ATT&CK mapping and nothing operational. Set a confidence on a rule, or author your own, and it appears here.",
+                { count: unscored.toLocaleString() },
+              )
+            : t2(
+                'Once you author or import a few detection rules, this view tracks how confident the library is per MITRE tactic and surfaces the weakest rules to tune first.',
+              )
         }
       />
     );
@@ -149,45 +156,47 @@ export function ConfidenceTrends() {
           label="Avg confidence"
           value={`${summary.avgConfidence}/100`}
           tone={summaryTone.text}
-          hint={`Active ${summary.avgConfidenceActive}/100`}
+          hint={t2('Active {value}/100', { value: summary.avgConfidenceActive })}
         />
         <SummaryCard
           label="Median"
           value={`${summary.medianConfidence}/100`}
           tone="text-gray-100"
-          hint={`${summary.totalRules} rule${summary.totalRules === 1 ? '' : 's'}`}
+          hint={t2(summary.totalRules === 1 ? '{count} rule' : '{count} rules', {
+            count: summary.totalRules,
+          })}
         />
         <SummaryCard
           label="Active rules"
           value={String(summary.activeRules)}
           tone="text-gray-100"
-          hint={`${summary.totalRules - summary.activeRules} disabled`}
+          hint={t2('{count} disabled', { count: summary.totalRules - summary.activeRules })}
         />
         <SummaryCard
           label="Below trust gate"
           value={String(summary.lowConfidence)}
           tone={summary.lowConfidence > 0 ? 'text-amber-300' : 'text-gray-100'}
-          hint="< 60/100 confidence"
+          hint={t2('< 60/100 confidence')}
         />
       </div>
 
       {/* Histogram */}
       <section
-        aria-label="Confidence distribution"
+        aria-label={t2('Confidence distribution')}
         className="rounded-lg border border-gray-800 bg-gray-900/40 p-4"
       >
         <header className="flex items-baseline justify-between">
           <h2 className="text-sm font-semibold text-gray-100">
-            Confidence distribution
+            {t2('Confidence distribution')}
           </h2>
           <span className="text-[11px] uppercase tracking-wide text-gray-500">
-            Active rules shown stacked on enabled rules
+            {t2('Active rules shown stacked on enabled rules')}
           </span>
         </header>
         <p className="mt-1 text-xs text-gray-500">
-          Where the rule library sits today on the 0–100 confidence scale.
-          Bars fill more darkly with their <em>active</em> share so a tall
-          but pale bar means many disabled rules in that band.
+          {t2('Where the rule library sits today on the 0–100 confidence scale. Bars fill more darkly with their')}{' '}
+          <em>{t2('active')}</em>{' '}
+          {t2('share so a tall but pale bar means many disabled rules in that band.')}
         </p>
         <div className="mt-4 grid grid-cols-4 gap-3">
           {buckets.map((bucket) => (
@@ -202,28 +211,26 @@ export function ConfidenceTrends() {
 
       {/* Per-tactic averages */}
       <section
-        aria-label="Average confidence by MITRE tactic"
+        aria-label={t2('Average confidence by MITRE tactic')}
         className="rounded-lg border border-gray-800 bg-gray-900/40 p-4"
       >
         <header className="flex items-baseline justify-between">
           <h2 className="text-sm font-semibold text-gray-100">
-            Confidence by MITRE tactic
+            {t2('Confidence by MITRE tactic')}
           </h2>
           <span className="text-[11px] uppercase tracking-wide text-gray-500">
-            Lower bars = tuning priority
+            {t2('Lower bars = tuning priority')}
           </span>
         </header>
         <p className="mt-1 text-xs text-gray-500">
-          Each row averages the confidence of every rule whose primary
-          MITRE tactic falls in that column. Faded portion of each bar
-          shows the gap between all rules and the *active* rules — wide
-          gaps mean low-confidence rules have been disabled but never
-          retired.
+          {t2(
+            'Each row averages the confidence of every rule whose primary MITRE tactic falls in that column. Faded portion of each bar shows the gap between all rules and the *active* rules — wide gaps mean low-confidence rules have been disabled but never retired.',
+          )}
         </p>
         <ul className="mt-4 space-y-2.5">
           {tactics.length === 0 ? (
             <li className="text-xs text-gray-500">
-              No rules tagged with a MITRE tactic yet.
+              {t2('No rules tagged with a MITRE tactic yet.')}
             </li>
           ) : (
             tactics.map((tactic) => (
@@ -260,6 +267,7 @@ interface HistogramBarProps {
 }
 
 function HistogramBar({ bucket, maxCount }: HistogramBarProps) {
+  const t2 = useT2();
   // Use the bucket midpoint as the tone signal so visual color tracks
   // confidence rather than count.
   const mid = (bucket.floor + bucket.ceil) / 2;
@@ -273,7 +281,11 @@ function HistogramBar({ bucket, maxCount }: HistogramBarProps) {
         <div
           className="relative w-full max-w-[3.5rem] overflow-hidden rounded-t-md bg-gray-800/60"
           style={{ height: `${Math.max(totalPct, bucket.count > 0 ? 4 : 0)}%` }}
-          aria-label={`${bucket.count} rules between ${bucket.label} confidence, ${bucket.activeCount} active`}
+          aria-label={t2('{count} rules between {range} confidence, {active} active', {
+            count: bucket.count,
+            range: bucket.label,
+            active: bucket.activeCount,
+          })}
         >
           <div
             className={clsx('absolute bottom-0 left-0 right-0', tone.bar)}
@@ -290,7 +302,7 @@ function HistogramBar({ bucket, maxCount }: HistogramBarProps) {
         </div>
         {bucket.activeCount !== bucket.count && (
           <div className="text-[10px] text-gray-500">
-            {bucket.activeCount} active
+            {t2('{count} active', { count: bucket.activeCount })}
           </div>
         )}
       </div>
@@ -303,13 +315,14 @@ interface TacticBarProps {
 }
 
 function TacticBar({ tactic }: TacticBarProps) {
+  const t2 = useT2();
   const tone = toneForConfidence(tactic.avgConfidence);
   const total = Math.max(0, Math.min(100, tactic.avgConfidence));
   const active = Math.max(0, Math.min(100, tactic.avgConfidenceActive));
   return (
     <li className="grid grid-cols-[10rem_1fr_5rem] items-center gap-3">
       <div className="truncate text-xs font-medium text-gray-300">
-        {humanizeTactic(tactic.tactic)}
+        {t2(humanizeTactic(tactic.tactic))}
       </div>
       <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-gray-800/70">
         <div
@@ -329,7 +342,10 @@ function TacticBar({ tactic }: TacticBarProps) {
         </span>
         <span className="text-gray-600">/100</span>
         <div className="text-[10px] text-gray-500">
-          {tactic.activeRules}/{tactic.rules} active
+          {t2('{active}/{total} active', {
+            active: tactic.activeRules,
+            total: tactic.rules,
+          })}
         </div>
       </div>
     </li>
@@ -344,19 +360,20 @@ interface RuleListProps {
 }
 
 function RuleList({ title, subtitle, tone, entries }: RuleListProps) {
+  const t2 = useT2();
   const headerTone =
     tone === 'critical' ? 'text-rose-200' : 'text-emerald-200';
   return (
     <section
-      aria-label={title}
+      aria-label={t2(title)}
       className="rounded-lg border border-gray-800 bg-gray-900/40 p-4"
     >
       <header>
-        <h2 className={clsx('text-sm font-semibold', headerTone)}>{title}</h2>
-        <p className="mt-1 text-xs text-gray-500">{subtitle}</p>
+        <h2 className={clsx('text-sm font-semibold', headerTone)}>{t2(title)}</h2>
+        <p className="mt-1 text-xs text-gray-500">{t2(subtitle)}</p>
       </header>
       {entries.length === 0 ? (
-        <p className="mt-4 text-xs text-gray-500">No rules to show.</p>
+        <p className="mt-4 text-xs text-gray-500">{t2('No rules to show.')}</p>
       ) : (
         <ul className="mt-3 divide-y divide-gray-800/80">
           {entries.map((entry) => (
@@ -375,6 +392,7 @@ interface RuleListRowProps {
 }
 
 function RuleListRow({ entry }: RuleListRowProps) {
+  const t2 = useT2();
   const tone = toneForConfidence(entry.confidence);
   return (
     <Link
@@ -386,7 +404,7 @@ function RuleListRow({ entry }: RuleListRowProps) {
           'inline-flex h-2 w-2 shrink-0 rounded-full',
           entry.enabled ? 'bg-emerald-400' : 'bg-gray-600',
         )}
-        title={entry.enabled ? 'Enabled' : 'Disabled'}
+        title={entry.enabled ? t2('Enabled') : t2('Disabled')}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -410,7 +428,7 @@ function RuleListRow({ entry }: RuleListRowProps) {
             <span>{humanizeTactic(entry.primaryTactic)}</span>
           )}
           <span>
-            FP rate{' '}
+            {t2('FP rate')}{' '}
             <span className="font-mono text-gray-400">
               {(entry.fpRate * 100).toFixed(1)}%
             </span>
@@ -437,10 +455,11 @@ interface SummaryCardProps {
 }
 
 function SummaryCard({ label, value, hint, tone }: SummaryCardProps) {
+  const t2 = useT2();
   return (
     <div className="rounded-lg border border-gray-800 bg-gray-900/40 px-3 py-2.5">
       <div className="text-[11px] uppercase tracking-wide text-gray-500">
-        {label}
+        {t2(label)}
       </div>
       <div className={clsx('mt-1 font-mono text-xl font-semibold', tone)}>
         {value}

@@ -17,6 +17,7 @@ import {
   type DetectionProposal,
   type DetectionProposalStatus,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -49,13 +50,16 @@ function fmtPct(n?: number): string {
  * "everything was rejected".
  */
 function ProposalMetricsStrip() {
+  const t2 = useT2();
   const { data, error } = useSWR('detection-proposal-metrics', () =>
     detectionProposalsApi.metrics(),
   );
   if (error) {
     return (
       <div className="rounded-lg border border-gray-800 bg-gray-900/40 px-4 py-3 text-xs text-gray-500">
-        Proposal metrics unavailable ({String((error as Error).message ?? error)}).
+        {t2('Proposal metrics unavailable ({reason}).', {
+          reason: String((error as Error).message ?? error),
+        })}
       </div>
     );
   }
@@ -64,10 +68,13 @@ function ProposalMetricsStrip() {
   const acc = data.acceptance;
   const lat = data.decision_latency_hours;
   const noise = data.backtest_noise;
+  const medianLatency = lat.median;
+  const p90Latency = lat.p90;
+  const medianHitRate = noise.median_hit_rate;
 
   const tile = (label: string, value: string, sub: string) => (
     <div className="flex-1 min-w-[160px] rounded-lg border border-gray-800 bg-gray-900/40 px-4 py-3">
-      <div className="text-[11px] uppercase tracking-wide text-gray-500">{label}</div>
+      <div className="text-[11px] uppercase tracking-wide text-gray-500">{t2(label)}</div>
       <div className="mt-0.5 text-lg font-semibold text-gray-100">{value}</div>
       <div className="text-[11px] text-gray-500">{sub}</div>
     </div>
@@ -77,26 +84,35 @@ function ProposalMetricsStrip() {
     <div className="flex flex-wrap gap-3" data-testid="proposal-metrics">
       {tile(
         'Acceptance',
-        acc.rate === null ? 'not measured' : fmtPct(acc.rate),
+        acc.rate === null ? t2('not measured') : fmtPct(acc.rate),
         acc.rate === null
           ? acc.not_measured ?? ''
-          : `${acc.accepted} accepted / ${acc.decided} decided`,
+          : t2('{accepted} accepted / {decided} decided', {
+              accepted: acc.accepted,
+              decided: acc.decided,
+            }),
       )}
       {tile(
         'Decision latency',
-        lat.median === null ? 'not measured' : `${lat.median}h median`,
-        lat.median === null
+        medianLatency === null ? t2('not measured') : t2('{hours}h median', { hours: medianLatency }),
+        medianLatency === null || p90Latency === null
           ? lat.not_measured ?? ''
-          : `p90 ${lat.p90}h over ${lat.decided} decided`,
+          : t2('p90 {p90}h over {decided} decided', {
+              p90: p90Latency,
+              decided: lat.decided,
+            }),
       )}
       {tile(
         'Backtest noise',
-        noise.median_hit_rate === null ? 'not measured' : fmtPct(noise.median_hit_rate),
-        noise.median_hit_rate === null
+        medianHitRate === null ? t2('not measured') : fmtPct(medianHitRate),
+        medianHitRate === null
           ? noise.not_measured ?? ''
-          : `median would-fire rate · max ${fmtPct(noise.max_hit_rate ?? undefined)} · ${noise.proposals_with_backtest} backtested`,
+          : t2('median would-fire rate · max {max} · {count} backtested', {
+              max: fmtPct(noise.max_hit_rate ?? undefined),
+              count: noise.proposals_with_backtest,
+            }),
       )}
-      {tile('Gap → proposal', 'not measured', data.gap_to_proposal.not_measured)}
+      {tile('Gap → proposal', t2('not measured'), data.gap_to_proposal.not_measured)}
     </div>
   );
 }
@@ -107,13 +123,16 @@ function ProposalMetricsStrip() {
  * rule are different authorities.
  */
 function CoverageGapsPanel() {
+  const t2 = useT2();
   const { data, error } = useSWR('detection-coverage-gaps', () =>
     detectionProposalsApi.coverageGaps(8),
   );
   if (error) {
     return (
       <div className="rounded-lg border border-gray-800 bg-gray-900/40 px-4 py-3 text-xs text-gray-500">
-        Coverage gaps unavailable ({String((error as Error).message ?? error)}).
+        {t2('Coverage gaps unavailable ({reason}).', {
+          reason: String((error as Error).message ?? error),
+        })}
       </div>
     );
   }
@@ -126,12 +145,19 @@ function CoverageGapsPanel() {
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-medium text-gray-200">
-          Where your connected sources lack rules
+          {t2('Where your connected sources lack rules')}
         </h2>
         <span className="text-[11px] text-gray-500">
-          {data.total_gaps} gap{data.total_gaps === 1 ? '' : 's'} ranked over{' '}
-          {data.connected_connectors.length} connected source
-          {data.connected_connectors.length === 1 ? '' : 's'}
+          {t2(data.total_gaps === 1 ? '{count} gap' : '{count} gaps', {
+            count: data.total_gaps,
+          })}
+          {t2(' ranked over ')}
+          {t2(
+            data.connected_connectors.length === 1
+              ? '{count} connected source'
+              : '{count} connected sources',
+            { count: data.connected_connectors.length },
+          )}
         </span>
       </div>
       {data.gaps.length === 0 ? (
@@ -153,9 +179,12 @@ function CoverageGapsPanel() {
               <Link
                 href="/detection/new"
                 className="shrink-0 rounded border border-blue-800 px-2 py-1 text-[11px] text-blue-300 hover:bg-blue-900/30"
-                title={`Open the rule editor. This gap: ${g.product} / ${g.family}.`}
+                title={t2('Open the rule editor. This gap: {product} / {family}.', {
+                  product: g.product,
+                  family: g.family,
+                })}
               >
-                Open rule editor
+                {t2('Open rule editor')}
               </Link>
             </li>
           ))}
@@ -166,6 +195,7 @@ function CoverageGapsPanel() {
 }
 
 export function DetectionProposalsView() {
+  const t2 = useT2();
   const [filter, setFilter] = useState<DetectionProposalStatus | 'all'>('all');
 
   const { data, error, isLoading, mutate } = useSWR(
@@ -193,7 +223,9 @@ export function DetectionProposalsView() {
     const negatives = (p.negative_fixtures ?? []) as Array<Record<string, unknown>>;
     if (positives.length === 0) {
       toast.error(
-        'This proposal carries no positive fixtures, so there is nothing to prove it fires on. Add one before approving.',
+        t2(
+          'This proposal carries no positive fixtures, so there is nothing to prove it fires on. Add one before approving.',
+        ),
       );
       return false;
     }
@@ -206,7 +238,9 @@ export function DetectionProposalsView() {
     } catch (err) {
       console.warn('Candidate-rule evaluation failed', err);
       toast.error(
-        'The candidate rule did not pass its own fixtures: it must fire on every positive and stay silent on every negative.',
+        t2(
+          'The candidate rule did not pass its own fixtures: it must fire on every positive and stay silent on every negative.',
+        ),
       );
       return false;
     }
@@ -224,11 +258,11 @@ export function DetectionProposalsView() {
     }
     try {
       await detectionProposalsApi.decide(p.id, { decision });
-      toast.success(decision === 'approve' ? 'Approved' : 'Rejected');
+      toast.success(decision === 'approve' ? t2('Approved') : t2('Rejected'));
       mutate();
     } catch (err) {
       console.warn(`Decide ${decision} failed`, err);
-      toast.error(`Could not ${decision} proposal`);
+      toast.error(decision === 'approve' ? t2('Could not approve proposal') : t2('Could not reject proposal'));
     }
   };
 
@@ -241,24 +275,24 @@ export function DetectionProposalsView() {
       if (result?.github_pr_url) {
         toast.success(
           <span>
-            Promoted to active rule —{' '}
+            {t2('Promoted to active rule —')}{' '}
             <a
               href={result.github_pr_url}
               target="_blank"
               rel="noopener noreferrer"
               className="underline"
             >
-              Open PR
+              {t2('Open PR')}
             </a>
           </span>,
         );
       } else {
-        toast.success('Promoted to active rule');
+        toast.success(t2('Promoted to active rule'));
       }
       mutate();
     } catch (err) {
       console.warn('Promote failed', err);
-      toast.error('Promote blocked — check eval gate');
+      toast.error(t2('Promote blocked — check eval gate'));
     }
   };
 
@@ -267,15 +301,16 @@ export function DetectionProposalsView() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-gray-100">
-            Detection proposals
+            {t2('Detection proposals')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-gray-500">
-            Detection-as-code lifecycle. Every proposal is graded by{' '}
+            {t2('Detection-as-code lifecycle. Every proposal is graded by')}{' '}
             <code className="rounded bg-gray-800 px-1 py-0.5 text-xs text-gray-300">
               run_evals.py
             </code>{' '}
-            and a ≥ 1pp MITRE accuracy regression vs. the active baseline
-            blocks promotion to a live rule.
+            {t2(
+              'and a ≥ 1pp MITRE accuracy regression vs. the active baseline blocks promotion to a live rule.',
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -283,7 +318,7 @@ export function DetectionProposalsView() {
             href="/detection"
             className="rounded-md border border-gray-800 px-3 py-2 text-sm text-gray-300 hover:bg-gray-800"
           >
-            ← Active rules
+            {t2('← Active rules')}
           </Link>
         </div>
       </div>
@@ -306,7 +341,7 @@ export function DetectionProposalsView() {
                 : 'border-gray-800 text-gray-400 hover:bg-gray-800/50',
             )}
           >
-            {opt === 'all' ? 'All' : STATUS_COPY[opt].label}
+            {opt === 'all' ? t2('All') : t2(STATUS_COPY[opt].label)}
           </button>
         ))}
       </div>
@@ -319,15 +354,17 @@ export function DetectionProposalsView() {
         </div>
       ) : error ? (
         <ErrorState
-          title="Couldn't load proposals"
-          description="The detection-as-code service didn't respond."
+          title={t2("Couldn't load proposals")}
+          description={t2("The detection-as-code service didn't respond.")}
           error={error}
           onRetry={() => mutate()}
         />
       ) : proposals.length === 0 ? (
         <EmptyState
-          title="No proposals yet"
-          description="Proposals appear here as soon as someone POSTs to /api/v1/detection-proposals or imports a detection from the catalog with the eval gate enabled."
+          title={t2('No proposals yet')}
+          description={t2(
+            'Proposals appear here as soon as someone POSTs to /api/v1/detection-proposals or imports a detection from the catalog with the eval gate enabled.',
+          )}
         />
       ) : (
         <ul className="space-y-3">
@@ -345,7 +382,7 @@ export function DetectionProposalsView() {
                         STATUS_COPY[p.status].tone,
                       )}
                     >
-                      {STATUS_COPY[p.status].label}
+                      {t2(STATUS_COPY[p.status].label)}
                     </span>
                     <h3 className="truncate text-base font-medium text-gray-100">
                       {p.name}
@@ -361,9 +398,10 @@ export function DetectionProposalsView() {
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                     <span suppressHydrationWarning>
-                      Updated{' '}
-                      {formatDistanceToNow(new Date(p.updated_at), {
-                        addSuffix: true,
+                      {t2('Updated {when}', {
+                        when: formatDistanceToNow(new Date(p.updated_at), {
+                          addSuffix: true,
+                        }),
                       })}
                     </span>
                     {p.mitre_techniques?.length > 0 && (
@@ -373,19 +411,19 @@ export function DetectionProposalsView() {
                   {p.eval_result && 'candidate' in p.eval_result && (
                     <div className="mt-3 grid grid-cols-2 gap-3 rounded-md border border-gray-800 bg-gray-950/60 p-3 text-xs sm:grid-cols-4">
                       <div>
-                        <div className="text-gray-500">Candidate MITRE</div>
+                        <div className="text-gray-500">{t2('Candidate MITRE')}</div>
                         <div className="font-mono text-gray-200">
                           {fmtPct(p.eval_result.candidate?.mitre_accuracy)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-gray-500">Baseline MITRE</div>
+                        <div className="text-gray-500">{t2('Baseline MITRE')}</div>
                         <div className="font-mono text-gray-200">
                           {fmtPct(p.eval_result.baseline?.mitre_accuracy)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-gray-500">Regression</div>
+                        <div className="text-gray-500">{t2('Regression')}</div>
                         <div
                           className={clsx(
                             'font-mono',
@@ -400,7 +438,7 @@ export function DetectionProposalsView() {
                         </div>
                       </div>
                       <div>
-                        <div className="text-gray-500">Gate</div>
+                        <div className="text-gray-500">{t2('Gate')}</div>
                         <div
                           className={clsx(
                             'font-medium',
@@ -409,7 +447,7 @@ export function DetectionProposalsView() {
                               : 'text-red-300',
                           )}
                         >
-                          {p.eval_result.passed ? 'PASS' : 'FAIL'}
+                          {p.eval_result.passed ? t2('PASS') : t2('FAIL')}
                         </div>
                       </div>
                     </div>
@@ -422,13 +460,13 @@ export function DetectionProposalsView() {
                         onClick={() => decide(p, 'approve')}
                         className="rounded-md bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/30"
                       >
-                        Approve
+                        {t2('Approve')}
                       </button>
                       <button
                         onClick={() => decide(p, 'reject')}
                         className="rounded-md border border-red-500/40 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/10"
                       >
-                        Reject
+                        {t2('Reject')}
                       </button>
                     </>
                   ) : null}
@@ -437,7 +475,7 @@ export function DetectionProposalsView() {
                       onClick={() => promote(p)}
                       className="rounded-md bg-violet-500/20 px-3 py-1.5 text-xs font-medium text-violet-200 hover:bg-violet-500/30"
                     >
-                      Promote → Active
+                      {t2('Promote → Active')}
                     </button>
                   )}
                   {/* WS-B4: git PR path — Author: Beenu - beenu@cyble.com
@@ -459,7 +497,7 @@ export function DetectionProposalsView() {
                       >
                         <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
                       </svg>
-                      View PR
+                      {t2('View PR')}
                     </a>
                   )}
                 </div>

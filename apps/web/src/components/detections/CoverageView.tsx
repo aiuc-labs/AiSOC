@@ -12,6 +12,7 @@ import {
   type Tactic,
   tacticsFor,
 } from '@/lib/mitreTactics';
+import { useT2 } from '@/components/i18n/useT2';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -61,6 +62,7 @@ const fetcher = (url: string) =>
 // ── Component ───────────────────────────────────────────────────────────────
 
 export function CoverageView() {
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR<MarketplaceIndex>(
     '/marketplace/index.json',
     fetcher,
@@ -76,20 +78,22 @@ export function CoverageView() {
 
   if (isLoading) {
     return (
-      <div className="p-8 text-sm text-gray-400">Loading coverage…</div>
+      <div className="p-8 text-sm text-gray-400">{t2('Loading coverage…')}</div>
     );
   }
 
   if (error || !data?.mitre_coverage || !matrix) {
     return (
       <div className="p-8">
-        <h1 className="text-2xl font-bold text-white">MITRE ATT&CK coverage</h1>
+        <h1 className="text-2xl font-bold text-white">{t2('MITRE ATT&CK coverage')}</h1>
         <p className="mt-3 text-sm text-rose-300">
-          Could not load <code>marketplace/index.json</code>. Run{' '}
+          {t2('Could not load')}{' '}
+          <code>marketplace/index.json</code>
+          {t2('. Run')}{' '}
           <code className="rounded bg-black/40 px-1.5 py-0.5">
             python3 scripts/build_marketplace.py
           </code>{' '}
-          to generate it.
+          {t2('to generate it.')}
         </p>
       </div>
     );
@@ -100,15 +104,17 @@ export function CoverageView() {
   return (
     <div className="p-6 lg:p-8">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold text-white">MITRE ATT&CK coverage</h1>
+        <h1 className="text-2xl font-bold text-white">{t2('MITRE ATT&CK coverage')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-gray-400">
-          Live coverage matrix derived from <code>marketplace/index.json</code>.
-          Counts reflect detection rules and playbooks with at least one
-          mapped MITRE technique. Sub-techniques inherit their parent tactic.
+          {t2('Live coverage matrix derived from')}{' '}
+          <code>marketplace/index.json</code>
+          {t2(
+            '. Counts reflect detection rules and playbooks with at least one mapped MITRE technique. Sub-techniques inherit their parent tactic.',
+          )}
         </p>
         <p className="mt-2 text-sm">
           <Link href="/detection/coverage/ai-threats" className="text-sky-400 hover:underline">
-            AI threat coverage: MITRE ATLAS and the OWASP Top 10 for LLM Applications
+            {t2('AI threat coverage: MITRE ATLAS and the OWASP Top 10 for LLM Applications')}
           </Link>
         </p>
       </header>
@@ -142,6 +148,7 @@ function Summary({
   matrix: BuiltMatrix;
   tierFilter: TierFilter;
 }) {
+  const t2 = useT2();
   const detTotal = stats?.detections ?? 0;
   const detByTier = stats?.detections_by_tier ?? {};
   const quarantined = stats?.quarantined ?? 0;
@@ -160,8 +167,11 @@ function Summary({
           as 493 techniques covered when the executable figure was 391. */}
       <Card label="Techniques tagged" value={coverage.unique_techniques}>
         {tierFilter === 'all'
-          ? 'on executable rules, across all tiers'
-          : `on executable rules in ${TIER_LABEL[tierFilter]} tier (${techShown} shown)`}
+          ? t2('on executable rules, across all tiers')
+          : t2('on executable rules in {tier} tier ({count} shown)', {
+              tier: t2(TIER_LABEL[tierFilter]),
+              count: techShown,
+            })}
       </Card>
 
       {/* The executable figure leads, because this page is called Coverage
@@ -169,11 +179,11 @@ function Summary({
           only counts here after it was replayed through its real connector
           and the real engine and watched to fire. */}
       <Card label="Executable rules" value={EXECUTABLE_DETECTION_COUNT}>
-        loaded by the engine, of {detTotal} on disk
+        {t2('loaded by the engine, of {count} on disk', { count: detTotal })}
       </Card>
 
       <Card label="Rules with MITRE" value={coverage.total_with_mitre}>
-        across the whole library, not only what runs
+        {t2('across the whole library, not only what runs')}
       </Card>
 
       <Card
@@ -198,8 +208,7 @@ function Summary({
       />
 
       <Card label="Not loaded" value={quarantined}>
-        on disk for provenance and coverage mapping; no evaluator here, so they
-        never fire
+        {t2('on disk for provenance and coverage mapping; no evaluator here, so they never fire')}
       </Card>
     </div>
   );
@@ -216,10 +225,11 @@ function Card({
   children?: React.ReactNode;
   breakdown?: React.ReactNode;
 }) {
+  const t2 = useT2();
   return (
     <div className="rounded-lg border border-white/10 bg-surface-card/40 p-4">
       <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-        {label}
+        {t2(label)}
       </div>
       <div className="mt-1 font-mono text-3xl font-bold text-white">{value}</div>
       {children ? (
@@ -239,6 +249,7 @@ function TierFilterBar({
   value: TierFilter;
   onChange: (next: TierFilter) => void;
 }) {
+  const t2 = useT2();
   const opts: { id: TierFilter; label: string }[] = [
     { id: 'all', label: 'All tiers' },
     { id: 'stable', label: 'Native (stable)' },
@@ -259,7 +270,7 @@ function TierFilterBar({
               : 'border-white/10 bg-surface-card/40 text-gray-300 hover:bg-white/5',
           )}
         >
-          {opt.label}
+          {t2(opt.label)}
         </button>
       ))}
     </div>
@@ -269,12 +280,13 @@ function TierFilterBar({
 // ── Legend ──────────────────────────────────────────────────────────────────
 
 function Legend() {
+  const t2 = useT2();
   return (
     <div className="mb-4 flex flex-wrap items-center gap-4 text-[11px] text-gray-400">
-      <span>Heatmap intensity = number of rules covering the technique:</span>
+      <span>{t2('Heatmap intensity = number of rules covering the technique:')}</span>
       <span className="inline-flex items-center gap-1.5">
         <span className="h-3 w-3 rounded border border-white/10 bg-emerald-500/15" />
-        1 rule
+        {t2('1 rule')}
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="h-3 w-3 rounded border border-white/10 bg-emerald-500/35" />
@@ -295,10 +307,11 @@ function Legend() {
 // ── Matrix ──────────────────────────────────────────────────────────────────
 
 function Matrix({ matrix }: { matrix: BuiltMatrix }) {
+  const t2 = useT2();
   if (matrix.tactics.length === 0) {
     return (
       <div className="rounded-lg border border-white/10 bg-surface-card/40 p-6 text-sm text-gray-400">
-        No techniques covered for this tier yet.
+        {t2('No techniques covered for this tier yet.')}
       </div>
     );
   }
@@ -318,6 +331,7 @@ function Matrix({ matrix }: { matrix: BuiltMatrix }) {
 }
 
 function TacticColumn({ column }: { column: BuiltTactic }) {
+  const t2 = useT2();
   return (
     <div className="flex flex-col gap-1.5 rounded-lg border border-white/10 bg-surface-card/30 p-2.5">
       <div className="px-1 pb-1.5">
@@ -328,8 +342,9 @@ function TacticColumn({ column }: { column: BuiltTactic }) {
           {column.tactic.name}
         </div>
         <div className="mt-0.5 text-[10px] text-gray-500">
-          {column.techniques.length} technique
-          {column.techniques.length === 1 ? '' : 's'}
+          {t2(column.techniques.length === 1 ? '{count} technique' : '{count} techniques', {
+            count: column.techniques.length,
+          })}
         </div>
       </div>
       <div className="flex flex-col gap-1">
@@ -342,6 +357,7 @@ function TacticColumn({ column }: { column: BuiltTactic }) {
 }
 
 function TechniqueCell({ technique }: { technique: BuiltTechnique }) {
+  const t2 = useT2();
   const intensity = intensityClass(technique.total);
   return (
     <a
@@ -353,9 +369,10 @@ function TechniqueCell({ technique }: { technique: BuiltTechnique }) {
         'border-white/10',
         intensity,
       )}
-      title={`${technique.id} — ${technique.total} rule${
-        technique.total === 1 ? '' : 's'
-      }`}
+      title={t2(technique.total === 1 ? '{id} — {count} rule' : '{id} — {count} rules', {
+        id: technique.id,
+        count: technique.total,
+      })}
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-mono text-[11px] font-medium text-white/90">

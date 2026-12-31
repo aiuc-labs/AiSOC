@@ -21,6 +21,7 @@ import useSWR from 'swr';
 import { clsx } from 'clsx';
 
 import { detectionApi, type DetectionCoverage } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -51,6 +52,7 @@ function bucketClassFor(active: number, total: number): string {
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function MitreRuleHeatmap() {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR<DetectionCoverage>(
     'detection:coverage',
     () => detectionApi.coverage(),
@@ -93,8 +95,8 @@ export function MitreRuleHeatmap() {
   if (error) {
     return (
       <ErrorState
-        title="Couldn't load detection coverage"
-        description="The detection service didn't respond. Try reloading once it's back."
+        title={t2("Couldn't load detection coverage")}
+        description={t2("The detection service didn't respond. Try reloading once it's back.")}
         error={error as Error}
         onRetry={() => mutate()}
       />
@@ -104,8 +106,10 @@ export function MitreRuleHeatmap() {
   if (!data || data.cells.length === 0) {
     return (
       <EmptyState
-        title="No MITRE-mapped rules yet"
-        description="Once your detection rules carry MITRE ATT&CK tactic and technique tags, they'll appear here grouped by kill-chain phase."
+        title={t2('No MITRE-mapped rules yet')}
+        description={t2(
+          "Once your detection rules carry MITRE ATT&CK tactic and technique tags, they'll appear here grouped by kill-chain phase.",
+        )}
       />
     );
   }
@@ -152,10 +156,12 @@ export function MitreRuleHeatmap() {
               >
                 <header className="border-b border-gray-800 pb-1.5">
                   <div className="truncate text-[11px] font-semibold uppercase tracking-wide text-gray-300">
-                    {humanizeTactic(tactic)}
+                    {t2(humanizeTactic(tactic))}
                   </div>
                   <div className="text-[10px] text-gray-500">
-                    {cells.length} technique{cells.length === 1 ? '' : 's'}
+                    {t2(cells.length === 1 ? '{count} technique' : '{count} techniques', {
+                      count: cells.length,
+                    })}
                   </div>
                 </header>
                 <div className="space-y-1">
@@ -168,9 +174,12 @@ export function MitreRuleHeatmap() {
                       )}
                       title={[
                         cell.techniqueId,
-                        `${cell.activeRules} enabled / ${cell.totalRules} total`,
+                        t2('{active} enabled / {total} total', {
+                          active: cell.activeRules,
+                          total: cell.totalRules,
+                        }),
                         cell.inactiveRules > 0
-                          ? `${cell.inactiveRules} disabled`
+                          ? t2('{count} disabled', { count: cell.inactiveRules })
                           : null,
                       ]
                         .filter(Boolean)
@@ -186,7 +195,7 @@ export function MitreRuleHeatmap() {
                   ))}
                   {cells.length === 0 && (
                     <div className="rounded px-1.5 py-1 text-[10px] italic text-gray-600">
-                      No rules
+                      {t2('No rules')}
                     </div>
                   )}
                 </div>
@@ -198,7 +207,7 @@ export function MitreRuleHeatmap() {
 
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-500">
-        <span className="font-medium text-gray-400">Active rules:</span>
+        <span className="font-medium text-gray-400">{t2('Active rules:')}</span>
         {[...HEAT_BUCKETS]
           .reverse()
           .map((bucket) => (
@@ -209,7 +218,7 @@ export function MitreRuleHeatmap() {
           ))}
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-4 rounded bg-amber-500/15 ring-1 ring-amber-500/30" />
-          tuning gap (rules disabled)
+          {t2('tuning gap (rules disabled)')}
         </span>
       </div>
     </div>
@@ -226,6 +235,7 @@ interface SummaryCardProps {
 }
 
 function SummaryCard({ label, value, suffix, tone }: SummaryCardProps) {
+  const t2 = useT2();
   const toneClass =
     tone === 'positive'
       ? 'text-emerald-300'
@@ -235,7 +245,7 @@ function SummaryCard({ label, value, suffix, tone }: SummaryCardProps) {
   return (
     <div className="rounded-lg border border-gray-800 bg-gray-900/40 px-3 py-2.5">
       <div className="text-[11px] uppercase tracking-wide text-gray-500">
-        {label}
+        {t2(label)}
       </div>
       <div className={clsx('mt-1 font-mono text-xl font-semibold', toneClass)}>
         {value}

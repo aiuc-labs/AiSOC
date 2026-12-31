@@ -717,7 +717,7 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 | `Never||usage` | 从未 | ctx 登记见 §4.1 | `apps/web/src/components/settings/ScimTokensPanel.tsx:283` |
 | `Rotate` | 轮换 | §3.6 | `apps/web/src/components/settings/ScimTokensPanel.tsx:293` |
 
-### 3.2 detections（30 条）
+### 3.2 detections（283 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -938,6 +938,312 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 | `Medium` | 中危 | 官方 `severity.medium`=中危 | `apps/web/src/components/detections/DetectionsView.tsx:143` |
 | `Low` | 低危 | 官方 `severity.low`=低危 | `apps/web/src/components/detections/DetectionsView.tsx:144` |
 | `Info` | 信息 | 官方 `severity.info`=信息（§5 P-06）；卡片徽标可出现第五档 | `apps/web/src/components/detections/DetectionsView.tsx:145` |
+
+#### 3.2b 批次 B2b：detections 目录与覆盖视图（247 条，2026-12-31）
+
+本批整文件接线 `components/detections/` 下剩余的八个视图：社区检测目录 `DetectionCatalog.tsx`（19 条）、
+MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHeatmap.tsx`（14 条）、调优工作台
+`RuleTuningView.tsx`（51 条）、提案队列 `DetectionProposalsView.tsx`（47 条）、AI 威胁覆盖
+`AiThreatCoverageView.tsx`（15 条）、威胁情报缺口 `ThreatInformedView.tsx`（32 条）、置信度面板
+`ConfidenceTrends.tsx`（29 条），八文件 237 条，加 B2a 遗留补登 4 条，先落表 241 行。
+
+派单口径的 243 处登记点已含这 4 条，而且 `Search rules…`（`DetectionCatalog.tsx:329`、
+`RuleTuningView.tsx:483`）与 `Loading coverage…`（`CoverageView.tsx:81`、
+`AiThreatCoverageView.tsx:116`）两个句子各在两个文件出现一次、按 key 只登一行（第二条调用点走
+`also:`），去重后 241 行。收尾复核按调用点复扫，又发现 6 个 key 组件里早已是 `t2(...)` 调用、
+首轮按文件登记时漏项，已在表末补登（见下条），本表最终 247 行、`enFull.ts` 由 900 条增至 1147 条：
+243 登记点 − 2 重复合并 + 6 补登 = 247 行。
+
+登记口径：
+
+- **B2a 遗留补登 4 条在表末**：` — {count} not found`（`DetectionsView.tsx:396`）、
+  `No rules updated — {count} were not found.`（同文件 `:400`）、`Could not update rules`（同文件 `:408`）、
+  `Queue a proposal for evaluation and review`（`RuleEditor.tsx:553`）。B2a 按 150 条批次口径查明后留待本批补齐；
+  末句的中文早在 §3.2 定版为「提交提案以供评估与复核」，本批只是把它落到真实调用行——§3.2 记的 `:525` 与
+  §3.2a 记的 `:550` 都不是 `t2(` 调用点，正确行号是 `:553`。
+- **复用既有 key 4 条，不重复登记**：`Search`（`DetectionCatalog.tsx:336`）、`All severities`、
+  `not measured`（`RuleTuningView.tsx:704`，`DetectionProposalsView.tsx:87`、`:97`、`:107`、`:115`）、
+  `active`（`ConfidenceTrends.tsx:198`）四个句子在此前批次已有词条，本批直接沿用，中文不另立。
+- **B2a 导语订正**：`enFull.ts` 的 B2a 分组导语原文把这批句子一并说成「§3.2 既有条目」，实际其中十二条
+  是更早批次已入库的 key 复用（`Detection rules`、`Enabled`、`Disabled`、`Enable`、`Disable`、`Delete`、
+  `Description`、`Status`、`Created`、`Saving…`、`Not saved: {reason}`、`Name||object`），而
+  `Could not load detection rules`、`No detection rules yet`、`Clear filters`、`Test against a sample event`、
+  `Backtest over history` 五条虽在 §3.2／§3.6 早已定版中文，词条本身是 B2a 首次入库；`Queue a proposal for
+  evaluation and review` 同样定版在前、入库在后（B2b）。导语已按此改写，免得后人误以为这几条在 B2a 之前
+  就已躺在目录里。
+- **两处按元素拆句**（`CoverageView.tsx:90-96`、`:109-113`）：`Could not load ` + `<code>marketplace/index.json</code>` +
+  `. Run ` + `<code>python3 scripts/build_marketplace.py</code>` + ` to generate it.` 切成三段；
+  `Live coverage matrix derived from ` + `<code>marketplace/index.json</code>` + `. Counts reflect … 切成两段。
+  路径与脚本名原样保留（§6.5／§6.6），JSX 供给的空格留在组件里、不进 key（§1.3）。
+- **单复数孪生**：`{count} technique`/`techniques`、`{count} gap`/`gaps`、`{count} rule`/`rules`、
+  `{count} connected source`/`sources`、`{id} — {count} rule`/`rules`、`{count} rule for ATT&CK {id} …`/
+  `{count} rules for ATT&CK {id} …` 各自是两个英文 key；中文不分单复数，每对同值。`1 rule` 这类字面量同理单列。
+- **API 小写枚举先映射成显示词再取词**：`LEVEL_LABEL`（`DetectionCatalog.tsx:47`）把 `informational` 等
+  五个值映射为 `Informational`／`Low`／… 之后再 `t2`，所以入库的是显示词、不是裸小写值；`Informational`
+  =信息按 §5 P-06 与 `Info`=信息 同词。`TIER_LABEL`（`CoverageView.tsx:42`）、提案状态表
+  （`DetectionProposalsView.tsx:29`）、严重度（`RuleTuningView.tsx`）同法；`humanizeTactic()` 的产出与
+  `Unmapped`=未映射 也先落词再 `t2`（`MitreRuleHeatmap.tsx:268`、`ConfidenceTrends.tsx`）。
+- **实体解码一次**：`ATT&amp;CK` 与 `Couldn&apos;t` 进目录时已解码为 `ATT&CK`、`Couldn't`（§6.5）。
+- **`Review stale`=复查长期未触发**（§5 P-04 规则侧口径），不取连接器侧的「过期」。
+- **`Name` 走既有 ctx**：目录排序项 `t2('Name', undefined, 'object')`（`DetectionCatalog.tsx:374`）标的是
+  对象（规则）的名称、不是人的姓名，§4.1 已补登这个位置，没有新增 ctx。
+- **收尾补登 6 条（表末六行）**：`Informational`（`DetectionCatalog.tsx:361`）、
+  `Detection Catalog`（同文件 `:311`）、`Detection proposals`（`DetectionProposalsView.tsx:304`）、
+  `Refresh`（`RuleTuningView.tsx:262`）、`Reset filters`（同文件 `:547`）、`Confidence`（同文件 `:581`）。
+  六条在组件里都是既有的 `t2(...)` 调用，首轮按文件登记时漏项；`Informational` 的中文按 §5 P-06 定版
+  （与 `Info`=信息 同词）。P-06 记的 `DetectionCatalog.tsx:346` 是该文件的产品映射行、不是 `t2(`
+  调用点，正确行号是 `:361`；§3.2 里 `Confidence`／`Detection Catalog`／`Detection proposals` 三行与
+  §3.6 里 `Refresh`／`Reset filters` 两行记的首扫行号同样偏早，本批不动旧行，以本节表末补登的实扫行号为准。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `No content available` | 暂无内容 | 展开详情时后端未返回正文的兜底 | `apps/web/src/components/detections/DetectionCatalog.tsx:130` |
+| `Failed to load rule content.` | 无法加载规则内容。 | §1.4 错误句模板 | `apps/web/src/components/detections/DetectionCatalog.tsx:132` |
+| `No description provided.` | 未提供说明。 | 空描述兜底 | `apps/web/src/components/detections/DetectionCatalog.tsx:153` |
+| `No ratings` | 暂无评分 | 评价数为 0 时的占位 | `apps/web/src/components/detections/DetectionCatalog.tsx:175` |
+| `{count} installs` | {count} 次安装 | 计数占位；安装量量词取「次」 | `apps/web/src/components/detections/DetectionCatalog.tsx:178` |
+| `by {name}` | 作者：{name} | 作者署名；name 是规则作者（数据） | `apps/web/src/components/detections/DetectionCatalog.tsx:198` |
+| `✓ Installed` | ✓ 已安装 | 按钮已完成态；`✓` 原样保留（§6.10） | `apps/web/src/components/detections/DetectionCatalog.tsx:209` |
+| `Install Rule` | 安装规则 | 按钮（无 `✓` 的版本是另一个 key） | `apps/web/src/components/detections/DetectionCatalog.tsx:209` |
+| `Could not load the detection catalog.` | 无法加载检测目录。 | §1.4 错误句模板 | `apps/web/src/components/detections/DetectionCatalog.tsx:276` |
+| `Browse and install community Sigma detection rules for your SOC.` | 浏览并安装社区 Sigma 检测规则，供您的 SOC 使用。 | Sigma 是检测语言名，保留原文（§6.3）；SOC 按 §1.2.1 保留 | `apps/web/src/components/detections/DetectionCatalog.tsx:313` |
+| `{count} rules` | {count} 条规则 | 计数占位；量词取「条」 | `apps/web/src/components/detections/DetectionCatalog.tsx:317` |
+| `Search rules…` | 搜索规则… | 搜索框占位；`…` 原样（§1.2.8）；两个文件同一句，按 key 只登一次 | `apps/web/src/components/detections/DetectionCatalog.tsx:329`、`RuleTuningView.tsx:483` |
+| `All Products` | 全部产品 | 产品筛选首项 | `apps/web/src/components/detections/DetectionCatalog.tsx:345` |
+| `All Levels` | 全部级别 | 级别筛选首项 | `apps/web/src/components/detections/DetectionCatalog.tsx:356` |
+| `Popular` | 热门 | 排序按钮（按安装量） | `apps/web/src/components/detections/DetectionCatalog.tsx:374` |
+| `Top Rated` | 评分最高 | 排序按钮（按评分） | `apps/web/src/components/detections/DetectionCatalog.tsx:374` |
+| `Loading detection catalog…` | 正在加载检测目录… | §1.4 加载句式 + `…` | `apps/web/src/components/detections/DetectionCatalog.tsx:383` |
+| `No detection rules found.` | 未找到检测规则。 | 空结果态（有筛选条件时也走这一句） | `apps/web/src/components/detections/DetectionCatalog.tsx:401` |
+| `Publish rules with` | 发布规则需运行 | 后半截是 CLI 命令（§6.5）不翻，故在行内 `<code>` 前切断 | `apps/web/src/components/detections/DetectionCatalog.tsx:403` |
+| `Loading coverage…` | 正在加载覆盖情况… | §1.4 加载句式；两个文件同一句，按 key 只登一次 | `apps/web/src/components/detections/CoverageView.tsx:81`、`AiThreatCoverageView.tsx:116` |
+| `MITRE ATT&CK coverage` | MITRE ATT&CK 覆盖 | §3.2 既有条目；本批首次入库 | `apps/web/src/components/detections/CoverageView.tsx:88` |
+| `Could not load` | 无法加载 | 拆句之一：反引号路径是独立 `<code>` 节点（§6.6） | `apps/web/src/components/detections/CoverageView.tsx:90` |
+| `. Run` | 。请运行 | 拆句之二；英文句逗号在中文断开处换全角句号 | `apps/web/src/components/detections/CoverageView.tsx:92` |
+| `to generate it.` | 生成该文件。 | 拆句之三 | `apps/web/src/components/detections/CoverageView.tsx:96` |
+| `Live coverage matrix derived from` | 基于以下文件实时生成的覆盖矩阵： | 拆句之一 | `apps/web/src/components/detections/CoverageView.tsx:109` |
+| `. Counts reflect detection rules and playbooks with at least one mapped MITRE technique. Sub-techniques inherit their parent tactic.` | 。计数包含至少映射了一项 MITRE 技术的检测规则与剧本。子技术沿用其父技术的战术。 | 拆句之二；playbook=剧本（§2）、tactic=战术（§3.2） | `apps/web/src/components/detections/CoverageView.tsx:111` |
+| `AI threat coverage: MITRE ATLAS and the OWASP Top 10 for LLM Applications` | AI 威胁覆盖：MITRE ATLAS 与 OWASP LLM 应用 Top 10 | 链接文案；框架名保留原文（§6.2） | `apps/web/src/components/detections/CoverageView.tsx:117` |
+| `Techniques tagged` | 已标记技术 | §3.2 既有条目 | `apps/web/src/components/detections/CoverageView.tsx:168` |
+| `on executable rules, across all tiers` | 统计对象为可执行规则，覆盖全部层级 | 卡片副文；executable=可执行（§3.2） | `apps/web/src/components/detections/CoverageView.tsx:170` |
+| `on executable rules in {tier} tier ({count} shown)` | 统计对象为 {tier} 层的可执行规则（已显示 {count} 项） | `{tier}` 的值由 `TIER_LABEL` 先翻再传，语言侧只放已翻好的层名 | `apps/web/src/components/detections/CoverageView.tsx:171` |
+| `Native` | 原生 | 三档层名之一；与 `Native (stable)`=「原生（稳定）」同词根 | `apps/web/src/components/detections/CoverageView.tsx:42` |
+| `Imported` | 已导入 | §3.2 既有条目 | `apps/web/src/components/detections/CoverageView.tsx:42` |
+| `Community` | 社区 | §3.2 既有条目 | `apps/web/src/components/detections/CoverageView.tsx:42` |
+| `Executable rules` | 可执行规则 | §3.2 既有条目 | `apps/web/src/components/detections/CoverageView.tsx:181` |
+| `loaded by the engine, of {count} on disk` | 由引擎加载，磁盘上共 {count} 条 | 卡片副文；engine=引擎（§3.2a） | `apps/web/src/components/detections/CoverageView.tsx:182` |
+| `Rules with MITRE` | 带 MITRE 标记的规则 | 卡片标题；MITRE 保留原文 | `apps/web/src/components/detections/CoverageView.tsx:185` |
+| `across the whole library, not only what runs` | 统计整个规则库，不限于实际运行的部分 | 卡片副文；library=规则库（§3.2a） | `apps/web/src/components/detections/CoverageView.tsx:186` |
+| `Detection rules on disk` | 磁盘上的检测规则 | 卡片标题 | `apps/web/src/components/detections/CoverageView.tsx:190` |
+| `Not loaded` | 未加载 | 卡片标题（隔离规则的口径） | `apps/web/src/components/detections/CoverageView.tsx:210` |
+| `on disk for provenance and coverage mapping; no evaluator here, so they never fire` | 保存在磁盘上用于溯源与覆盖映射；此处没有评测器，因此它们从不触发 | 卡片副文；provenance=溯源、evaluator=评测器（§3.2a） | `apps/web/src/components/detections/CoverageView.tsx:211` |
+| `All tiers` | 全部层级 | 层级筛选首项；与 `All`=全部 同族 | `apps/web/src/components/detections/CoverageView.tsx:254` |
+| `Native (stable)` | 原生（稳定） | §3.2 既有条目 | `apps/web/src/components/detections/CoverageView.tsx:255` |
+| `Heatmap intensity = number of rules covering the technique:` | 热力图深浅＝覆盖该技术的规则数量： | 图例说明；`=` 换全角「＝」 | `apps/web/src/components/detections/CoverageView.tsx:286` |
+| `1 rule` | 1 条规则 | 图例第一档；数字是文案的一部分，不改成占位符 | `apps/web/src/components/detections/CoverageView.tsx:289` |
+| `No techniques covered for this tier yet.` | 该层级尚无已覆盖的技术。 | 空矩阵 | `apps/web/src/components/detections/CoverageView.tsx:314` |
+| `{count} technique` | {count} 项技术 | 计数占位；单数条，技术量词取「项」 | `apps/web/src/components/detections/CoverageView.tsx:345` |
+| `{count} techniques` | {count} 项技术 | 上条的复数孪生；中文不分单复数 | `apps/web/src/components/detections/CoverageView.tsx:345` |
+| `{id} — {count} rule` | {id}——{count} 条规则 | 单元格 `title`；单数条，破折号「——」 | `apps/web/src/components/detections/CoverageView.tsx:372` |
+| `{id} — {count} rules` | {id}——{count} 条规则 | 上条的复数孪生 | `apps/web/src/components/detections/CoverageView.tsx:372` |
+| `Couldn't load detection coverage` | 无法加载检测覆盖 | ErrorState 标题（§1.4） | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:98` |
+| `The detection service didn't respond. Try reloading once it's back.` | 检测服务没有响应。待其恢复后请重新加载。 | ErrorState 描述；§1.4「先承认现象、再给出路」 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:99` |
+| `No MITRE-mapped rules yet` | 尚无映射到 MITRE 的规则 | 空态标题（§1.4「尚无X」） | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:109` |
+| `Once your detection rules carry MITRE ATT&CK tactic and technique tags, they'll appear here grouped by kill-chain phase.` | 当您的检测规则带上 MITRE ATT&CK 战术与技术标签后，就会按杀伤链阶段分组显示在这里。 | kill-chain phase=杀伤链阶段（§5 P-10）；tactic=战术、technique=技术（§3.2） | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:110` |
+| `Total rules` | 规则总数 | 摘要卡；与 `Total Rules`=规则总数 同译、两个 key | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:124` |
+| `Enabled rules` | 已启用规则 | §3.2 既有条目 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:129` |
+| `Techniques covered` | 已覆盖技术 | §3.2 既有条目 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:134` |
+| `Disabled rules` | 已停用规则 | §3.2 既有条目 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:140` |
+| `Unmapped` | 未映射 | `humanizeTactic` 对未标注战术的兜底 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:268` |
+| `{active} enabled / {total} total` | {active} 条已启用 / 共 {total} 条 | 单元格 `title` 片段；两个占位逐字保留 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:177` |
+| `{count} disabled` | {count} 条已停用 | `title` 片段；与 `Disabled`=已停用 同词 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:182` |
+| `No rules` | 无规则 | 空战术列的占位 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:198` |
+| `Active rules:` | 生效规则： | 图例前缀；冒号改全角 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:210` |
+| `tuning gap (rules disabled)` | 调优缺口（规则已停用） | §3.2 既有条目 | `apps/web/src/components/detections/MitreRuleHeatmap.tsx:221` |
+| `All suggestions` | 全部建议 | 建议筛选首项 | `apps/web/src/components/detections/RuleTuningView.tsx:25` |
+| `Add suppression` | 添加抑制 | §3.2 既有条目 | `apps/web/src/components/detections/RuleTuningView.tsx:27` |
+| `Raise threshold` | 提高阈值 | 建议档：把阈值往上调 | `apps/web/src/components/detections/RuleTuningView.tsx:28` |
+| `Tune confidence` | 调优置信度 | tuning 一律「调优」（§2） | `apps/web/src/components/detections/RuleTuningView.tsx:29` |
+| `Review stale` | 复查长期未触发 | §5 P-04 规则侧 stale=长期未触发；不取「过期」（那是连接器侧） | `apps/web/src/components/detections/RuleTuningView.tsx:30` |
+| `Healthy` | 健康 | 规则健康态；与摘要卡 `Healthy` 是同一个 key | `apps/web/src/components/detections/RuleTuningView.tsx:31` |
+| `Acknowledged "{name}"` | 已确认“{name}” | toast 成就句；引号全角（§1.2.7） | `apps/web/src/components/detections/RuleTuningView.tsx:161` |
+| `Applied "{action}" to "{name}"` | 已将“{action}”应用到“{name}” | toast；`{action}` 是已翻好的动作名 | `apps/web/src/components/detections/RuleTuningView.tsx:162` |
+| `Action failed` | 操作失败 | toast 兜底（§1.4 现象直陈） | `apps/web/src/components/detections/RuleTuningView.tsx:169` |
+| `Dismissed "{name}" from the workbench` | 已将“{name}”从工作台移除 | toast 成就句；workbench=工作台 | `apps/web/src/components/detections/RuleTuningView.tsx:183` |
+| `Dismiss failed` | 移除失败 | toast 兜底；dismiss 在本页是「移除」 | `apps/web/src/components/detections/RuleTuningView.tsx:186` |
+| `Auto-tune enabled on "{name}"` | 已对“{name}”启用自动调优 | toast 成就句；auto-tune=自动调优 | `apps/web/src/components/detections/RuleTuningView.tsx:203` |
+| `Auto-tune disabled on "{name}"` | 已对“{name}”停用自动调优 | toast 成就句的否定面 | `apps/web/src/components/detections/RuleTuningView.tsx:204` |
+| `Toggle failed` | 切换失败 | toast 兜底 | `apps/web/src/components/detections/RuleTuningView.tsx:208` |
+| `Detection Tuning` | 检测调优 | §3.2 既有条目 | `apps/web/src/components/detections/RuleTuningView.tsx:241` |
+| `Live tuning workbench for noisy or under-performing detection rules. Suggestions are scored from real false-positive rates, hit volume, and confidence — no more static dashboards.` | 面向高噪声或表现不佳检测规则的实时调优工作台。建议依据真实误报率、命中量与置信度打分——不再是静态仪表板。 | 误报率（§3.2）、dashboard=仪表板（§2）、破折号「——」 | `apps/web/src/components/detections/RuleTuningView.tsx:243` |
+| `Refreshing…` | 正在刷新… | 进行态（§1.4） | `apps/web/src/components/detections/RuleTuningView.tsx:252` |
+| `Updated {when}` | 更新于 {when} | `{when}` 由 `toLocaleTimeString` 生成（§1.2.3） | `apps/web/src/components/detections/RuleTuningView.tsx:255` |
+| `Couldn't load tuning suggestions` | 无法加载调优建议 | ErrorState 标题（§1.4） | `apps/web/src/components/detections/RuleTuningView.tsx:306` |
+| `The detection tuning service didn't respond. Try again or check the service status.` | 检测调优服务没有响应。请重试或检查服务状态。 | ErrorState 描述；「请」句式 | `apps/web/src/components/detections/RuleTuningView.tsx:307` |
+| `No tuning suggestions right now` | 当前没有调优建议 | 空态标题（健康态） | `apps/web/src/components/detections/RuleTuningView.tsx:321` |
+| `Try clearing filters or widening the search.` | 可尝试清除筛选或放宽搜索条件。 | 空态引导句（筛选态） | `apps/web/src/components/detections/RuleTuningView.tsx:325` |
+| `All enabled rules are within healthy false-positive bounds. We will surface tuning suggestions automatically as the picture changes.` | 所有已启用规则的误报率都在健康区间内。情况变化后，调优建议会自动显示。 | 空态说明；先陈述现状，再说明后续（§1.1.3） | `apps/web/src/components/detections/RuleTuningView.tsx:326` |
+| `Total Rules` | 规则总数 | 摘要卡标签；与 `Total rules`=规则总数 同译、两个 key | `apps/web/src/components/detections/RuleTuningView.tsx:394` |
+| `Avg FP Rate` | 平均误报率 | `FP` 缩写不进中文（§3.2 `High FP rate`=误报率高 同口径） | `apps/web/src/components/detections/RuleTuningView.tsx:399` |
+| `Auto-Tuned` | 已自动调优 | 摘要卡标签 | `apps/web/src/components/detections/RuleTuningView.tsx:421` |
+| `{count} actionable` | {count} 条待处理 | 计数占位；actionable=待处理 | `apps/web/src/components/detections/RuleTuningView.tsx:396` |
+| `{count} noisy rules` | {count} 条噪声规则 | 计数占位；noisy=噪声 | `apps/web/src/components/detections/RuleTuningView.tsx:401` |
+| `{percent}% of population` | 占全量 {percent}% | 计数占位；百分号原样 | `apps/web/src/components/detections/RuleTuningView.tsx:414` |
+| `rules opted in` | 已选择加入的规则 | 自动调优卡的副文 | `apps/web/src/components/detections/RuleTuningView.tsx:423` |
+| `Search rules` | 搜索规则 | 搜索框的 aria-label（无省略号是另一个 key） | `apps/web/src/components/detections/RuleTuningView.tsx:484` |
+| `Filter by suggestion` | 按建议筛选 | `sr-only` 标签 | `apps/web/src/components/detections/RuleTuningView.tsx:489` |
+| `Filter by severity` | 按严重级别筛选 | `sr-only` 标签 | `apps/web/src/components/detections/RuleTuningView.tsx:505` |
+| `Enabled only` | 仅已启用 | 复选框标签 | `apps/web/src/components/detections/RuleTuningView.tsx:527` |
+| `Include dismissed` | 包含已移除 | 复选框标签；dismissed=已移除 | `apps/web/src/components/detections/RuleTuningView.tsx:537` |
+| `Rule` | 规则 | 表头 | `apps/web/src/components/detections/RuleTuningView.tsx:577` |
+| `Suggestion` | 建议 | 表头 | `apps/web/src/components/detections/RuleTuningView.tsx:578` |
+| `FP Rate` | 误报率 | 表头；与行内 `FP rate`=误报率 分开（两个 key） | `apps/web/src/components/detections/RuleTuningView.tsx:579` |
+| `Hits` | 命中次数 | 表头；与 `总命中` 口径同族 | `apps/web/src/components/detections/RuleTuningView.tsx:580` |
+| `Auto-Tune` | 自动调优 | 表头（开关列） | `apps/web/src/components/detections/RuleTuningView.tsx:582` |
+| `Dismissed` | 已移除 | 行内徽标；dismiss 在本页是「移除」 | `apps/web/src/components/detections/RuleTuningView.tsx:653` |
+| ` • last hit {when}` |  • 最近命中 {when} | 行内副文；前导空格与 `•` 原样 | `apps/web/src/components/detections/RuleTuningView.tsx:665` |
+| ` • never fired` |  • 从未触发 | 行内副文（无触发时间） | `apps/web/src/components/detections/RuleTuningView.tsx:668` |
+| `of {count} decided` | 共 {count} 条已研判 | 误报率副文；decided=已研判（§3.2） | `apps/web/src/components/detections/RuleTuningView.tsx:699` |
+| `Toggle auto-tune for {name}` | 切换“{name}”的自动调优 | 开关的 aria-label | `apps/web/src/components/detections/RuleTuningView.tsx:718` |
+| `Rule is already disabled` | 规则已停用 | 按钮禁用态的 `title` | `apps/web/src/components/detections/RuleTuningView.tsx:743` |
+| `Applying…` | 正在应用… | 进行态（§1.4） | `apps/web/src/components/detections/RuleTuningView.tsx:747` |
+| `Acknowledging…` | 正在确认… | 进行态（§1.4） | `apps/web/src/components/detections/RuleTuningView.tsx:756` |
+| `Acknowledge` | 确认 | 行内动作按钮 | `apps/web/src/components/detections/RuleTuningView.tsx:756` |
+| `Dismissing…` | 正在移除… | 进行态（§1.4） | `apps/web/src/components/detections/RuleTuningView.tsx:765` |
+| `Page {page} of {total} • {count} rules` | 第 {page} 页，共 {total} 页 • {count} 条规则 | 分页条；三个占位逐字保留，`•` 原样 | `apps/web/src/components/detections/RuleTuningView.tsx:807` |
+| `Proposed` | 已提出 | 提案状态标签；toast 复用同一 key | `apps/web/src/components/detections/DetectionProposalsView.tsx:29` |
+| `In review` | 复核中 | 提案状态标签；review=复核 | `apps/web/src/components/detections/DetectionProposalsView.tsx:30` |
+| `Eval passed` | 评测通过 | 提案状态标签；eval=评测 | `apps/web/src/components/detections/DetectionProposalsView.tsx:32` |
+| `Eval failed` | 评测未通过 | 提案状态标签 | `apps/web/src/components/detections/DetectionProposalsView.tsx:35` |
+| `Approved` | 已批准 | 提案状态标签；toast 复用同一 key | `apps/web/src/components/detections/DetectionProposalsView.tsx:36` |
+| `Rejected` | 已拒绝 | 提案状态标签；toast 复用同一 key | `apps/web/src/components/detections/DetectionProposalsView.tsx:37` |
+| `Promoted` | 已提升 | 提案状态标签；promote=提升 | `apps/web/src/components/detections/DetectionProposalsView.tsx:38` |
+| `Proposal metrics unavailable ({reason}).` | 提案指标不可用（{reason}）。 | 指标条降级文案；`{reason}` 承接服务端原因 | `apps/web/src/components/detections/DetectionProposalsView.tsx:60` |
+| `Acceptance` | 通过率 | 指标瓦片：已通过/已决策 | `apps/web/src/components/detections/DetectionProposalsView.tsx:86` |
+| `Decision latency` | 决策耗时 | 指标瓦片；latency 取「耗时」（§3.2a `Runtime` 同词） | `apps/web/src/components/detections/DetectionProposalsView.tsx:96` |
+| `Backtest noise` | 回测噪声 | 指标瓦片；backtest=回测（§3.2） | `apps/web/src/components/detections/DetectionProposalsView.tsx:106` |
+| `Gap → proposal` | 缺口 → 提案 | 指标瓦片；箭头原样（§6.10） | `apps/web/src/components/detections/DetectionProposalsView.tsx:115` |
+| `{accepted} accepted / {decided} decided` | 已通过 {accepted} / 已决策 {decided} | 两个占位逐字保留 | `apps/web/src/components/detections/DetectionProposalsView.tsx:90` |
+| `{hours}h median` | 中位数 {hours} 小时 | `h` 展开成「小时」，中文无小时缩写位 | `apps/web/src/components/detections/DetectionProposalsView.tsx:97` |
+| `p90 {p90}h over {decided} decided` | p90 {p90} 小时，共 {decided} 条已决策 | `p90` 是分位名，保留原文；两个占位逐字保留 | `apps/web/src/components/detections/DetectionProposalsView.tsx:100` |
+| `median would-fire rate · max {max} · {count} backtested` | 命中率中位数 · 最高 {max} · {count} 条已回测 | `·` 原样；两个占位逐字保留 | `apps/web/src/components/detections/DetectionProposalsView.tsx:110` |
+| `Coverage gaps unavailable ({reason}).` | 覆盖缺口不可用（{reason}）。 | 缺口面板降级文案 | `apps/web/src/components/detections/DetectionProposalsView.tsx:133` |
+| `Where your connected sources lack rules` | 已连接数据源缺少规则的位置 | 缺口面板标题 | `apps/web/src/components/detections/DetectionProposalsView.tsx:148` |
+| `{count} gap` | {count} 个缺口 | 计数占位；单数条 | `apps/web/src/components/detections/DetectionProposalsView.tsx:151` |
+| `{count} gaps` | {count} 个缺口 | 上条的复数孪生 | `apps/web/src/components/detections/DetectionProposalsView.tsx:151` |
+| ` ranked over ` | ，来自  | 拆句中的介词短语；英文原有前后空格，中文用逗号收束 | `apps/web/src/components/detections/DetectionProposalsView.tsx:154` |
+| `{count} connected source` | {count} 个已连接数据源 | 计数占位；单数条 | `apps/web/src/components/detections/DetectionProposalsView.tsx:155` |
+| `{count} connected sources` | {count} 个已连接数据源 | 上条的复数孪生 | `apps/web/src/components/detections/DetectionProposalsView.tsx:155` |
+| `Open the rule editor. This gap: {product} / {family}.` | 打开规则编辑器。此缺口：{product} / {family}。 | 链接的 `title`；两个占位是数据 | `apps/web/src/components/detections/DetectionProposalsView.tsx:182` |
+| `Open rule editor` | 打开规则编辑器 | 缺口行的行动链接 | `apps/web/src/components/detections/DetectionProposalsView.tsx:187` |
+| `This proposal carries no positive fixtures, so there is nothing to prove it fires on. Add one before approving.` | 此提案没有任何正样例事件，因而无法证明它会被触发。请在批准前添加一条。 | fixtures=样例事件（§5 P-12）；fire=触发 | `apps/web/src/components/detections/DetectionProposalsView.tsx:226` |
+| `The candidate rule did not pass its own fixtures: it must fire on every positive and stay silent on every negative.` | 候选规则未通过自身的样例事件校验：它必须在每条正样例上触发，并在每条负样例上保持静默。 | candidate=候选（§3.2a）、silent=保持静默 | `apps/web/src/components/detections/DetectionProposalsView.tsx:241` |
+| `Could not approve proposal` | 无法批准提案 | 把 `` `${decision}` `` 的英文动词拆成两个 key | `apps/web/src/components/detections/DetectionProposalsView.tsx:265` |
+| `Could not reject proposal` | 无法拒绝提案 | 同上（拒绝分支） | `apps/web/src/components/detections/DetectionProposalsView.tsx:265` |
+| `Promoted to active rule —` | 已提升为生效规则—— | toast 前半句，后半是 PR 链接 | `apps/web/src/components/detections/DetectionProposalsView.tsx:278` |
+| `Open PR` | 打开 PR | toast 内的链接文字 | `apps/web/src/components/detections/DetectionProposalsView.tsx:285` |
+| `Promoted to active rule` | 已提升为生效规则 | 无 PR 时的完整成就句 | `apps/web/src/components/detections/DetectionProposalsView.tsx:290` |
+| `Promote blocked — check eval gate` | 提升被阻断——请检查评测门槛 | toast 错误句；gate=门槛（§3.2a） | `apps/web/src/components/detections/DetectionProposalsView.tsx:295` |
+| `Detection-as-code lifecycle. Every proposal is graded by` | 检测即代码生命周期。每份提案都会由 | 拆句之一：中间是 `<code>run_evals.py</code>`（§6.5 不翻） | `apps/web/src/components/detections/DetectionProposalsView.tsx:307` |
+| `and a ≥ 1pp MITRE accuracy regression vs. the active baseline blocks promotion to a live rule.` | 评测，且相对生效基线的 MITRE 准确率回退 ≥ 1pp 会阻止其提升为实时规则。 | 拆句之二；`≥`/`pp` 原样（§6.10） | `apps/web/src/components/detections/DetectionProposalsView.tsx:311` |
+| `← Active rules` | ← 生效规则 | 返回链接；箭头原样（§6.10） | `apps/web/src/components/detections/DetectionProposalsView.tsx:321` |
+| `Couldn't load proposals` | 无法加载提案 | ErrorState 标题（§1.4） | `apps/web/src/components/detections/DetectionProposalsView.tsx:357` |
+| `The detection-as-code service didn't respond.` | 检测即代码服务没有响应。 | ErrorState 描述 | `apps/web/src/components/detections/DetectionProposalsView.tsx:358` |
+| `No proposals yet` | 尚无提案 | 空态标题（§1.4「尚无X」） | `apps/web/src/components/detections/DetectionProposalsView.tsx:364` |
+| `Proposals appear here as soon as someone POSTs to /api/v1/detection-proposals or imports a detection from the catalog with the eval gate enabled.` | 一旦有人向 /api/v1/detection-proposals 发起 POST，或从目录中导入检测规则并启用评测门槛，提案就会出现在这里。 | 空态说明；路径原样（§6.6） | `apps/web/src/components/detections/DetectionProposalsView.tsx:365` |
+| `Regression` | 回退 | 评测卡：相对基线的回退 | `apps/web/src/components/detections/DetectionProposalsView.tsx:426` |
+| `PASS` | 通过 | 评测门槛结论（与 `FAIL` 成对） | `apps/web/src/components/detections/DetectionProposalsView.tsx:450` |
+| `FAIL` | 未通过 | 评测门槛结论的否定面 | `apps/web/src/components/detections/DetectionProposalsView.tsx:450` |
+| `Approve` | 批准 | 按钮 | `apps/web/src/components/detections/DetectionProposalsView.tsx:463` |
+| `Reject` | 拒绝 | 按钮 | `apps/web/src/components/detections/DetectionProposalsView.tsx:469` |
+| `Promote → Active` | 提升为生效规则 | 按钮；箭头原样保留在英文侧，中文按动宾写法 | `apps/web/src/components/detections/DetectionProposalsView.tsx:478` |
+| `View PR` | 查看 PR | PR 链接 | `apps/web/src/components/detections/DetectionProposalsView.tsx:500` |
+| `Covered` | 已覆盖 | ATLAS/OWASP 条目的覆盖态 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:10` |
+| `Through ATT&CK only` | 仅通过 ATT&CK | 间接覆盖态；`ATT&CK` 保留原文（§6.2） | `apps/web/src/components/detections/AiThreatCoverageView.tsx:11` |
+| `Gap` | 缺口 | 无规则覆盖态 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:12` |
+| `{covered} of {total} covered by a loaded rule` | 已由已加载规则覆盖 {covered}/{total} | 两个占位逐字保留 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:26` |
+| `, {count} only through the ATT&CK technique ATLAS adapts` | ，另有 {count} 项仅通过 ATLAS 所对应的 ATT&CK 技术覆盖 | 条件片段，自带前导逗号 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:31` |
+| `, {count} with no rule.` | ，{count} 项无规则。 | 条件片段的收尾句 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:35` |
+| `{count} rule for ATT&CK {id}; none written for AI systems.` | 针对 ATT&CK {id} 有 {count} 条规则；尚无面向 AI 系统的规则。 | 单数条；`{id}` 是技术编号（§6.2） | `apps/web/src/components/detections/AiThreatCoverageView.tsx:62` |
+| `{count} rules for ATT&CK {id}; none written for AI systems.` | 针对 ATT&CK {id} 有 {count} 条规则；尚无面向 AI 系统的规则。 | 上条的复数孪生 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:62` |
+| `Not loaded: {names}` | 未加载：{names} | 未加载规则名单；`{names}` 是逗号拼接的数据 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:72` |
+| `AI threat coverage` | AI 威胁覆盖 | §3.2 既有条目；本批首次入库 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:108` |
+| `Which AI-specific threats the rules AiSOC loads detect. A technique counts as covered only by a loaded rule tagged for it. Coverage that comes only from a generic ATT&CK rule is shown separately.` | AiSOC 加载的规则能检测哪些 AI 专属威胁。一项技术只有在存在为其打标的已加载规则时才算被覆盖。仅由通用 ATT&CK 规则带来的覆盖会单独显示。 | 页面说明；逐句保留「先定义、再交代例外」的结构 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:110` |
+| `Coverage could not be loaded: {reason}` | 无法加载覆盖情况：{reason} | 错误句；`{reason}` 承接 error.message | `apps/web/src/components/detections/AiThreatCoverageView.tsx:119` |
+| `Framework` | 框架 | 单选组的 aria-label | `apps/web/src/components/detections/AiThreatCoverageView.tsx:128` |
+| `Not directly covered only` | 仅显示未被直接覆盖的项 | 复选框标签；按动作读通，不逐词硬译 | `apps/web/src/components/detections/AiThreatCoverageView.tsx:147` |
+| `source` | 来源 | 框架来源链接文字（链接地址不翻，§6.6） | `apps/web/src/components/detections/AiThreatCoverageView.tsx:154` |
+| `Could not save the profile.` | 无法保存威胁画像。 | 保存失败兜底（§1.4） | `apps/web/src/components/detections/ThreatInformedView.tsx:67` |
+| `Threat-informed coverage gaps` | 威胁情报驱动的覆盖缺口 | 页面标题；threat-informed=威胁情报驱动 | `apps/web/src/components/detections/ThreatInformedView.tsx:79` |
+| `The ATT&CK techniques used by threat groups that target your sectors and countries, with no executable detection rule. Groups and their techniques come from MITRE ATT&CK; the sectors and countries they target come from the MISP galaxy. Both are pinned.` | 针对您所在行业与国家/地区的威胁组织所使用的 ATT&CK 技术，且尚无对应的可执行检测规则。组织及其技术来自 MITRE ATT&CK；其针对的行业与国家/地区来自 MISP galaxy。两者均已固定版本。 | 页面说明；`ATT&amp;CK` 解码一次（§6.5）、MISP galaxy 是产品/数据源名（§6.8） | `apps/web/src/components/detections/ThreatInformedView.tsx:81` |
+| `Threat profile` | 威胁画像 | 区块 aria-label | `apps/web/src/components/detections/ThreatInformedView.tsx:87` |
+| `Your threat profile` | 您的威胁画像 | 区块标题；「您」按 §1.1.1 | `apps/web/src/components/detections/ThreatInformedView.tsx:89` |
+| `Couldn't load the threat profile.` | 无法加载威胁画像。 | 错误句（§1.4） | `apps/web/src/components/detections/ThreatInformedView.tsx:100` |
+| `Sectors you operate in` | 您所在的行业 | 画像字段标签 | `apps/web/src/components/detections/ThreatInformedView.tsx:105` |
+| `Countries you operate in` | 您所在的国家/地区 | 画像字段标签（`htmlFor` 指向的可见标签） | `apps/web/src/components/detections/ThreatInformedView.tsx:125` |
+| `Remove {name}` | 移除“{name}” | 已选国家的删除按钮 aria-label | `apps/web/src/components/detections/ThreatInformedView.tsx:134` |
+| `Add a country` | 添加国家/地区 | 输入框占位 | `apps/web/src/components/detections/ThreatInformedView.tsx:143` |
+| `Only countries some profiled group is recorded targeting can be chosen.` | 只能选择已有画像中的组织被记录为针对的国家/地区。 | 可选范围的说明句 | `apps/web/src/components/detections/ThreatInformedView.tsx:166` |
+| `Save profile` | 保存画像 | 按钮（保存中态是另一个 key `Saving…`） | `apps/web/src/components/detections/ThreatInformedView.tsx:176` |
+| `No sector` | 未选择行业 | 画像为空的占位 | `apps/web/src/components/detections/ThreatInformedView.tsx:192` |
+| `No country` | 未选择国家/地区 | 画像为空的占位 | `apps/web/src/components/detections/ThreatInformedView.tsx:193` |
+| `Ranking…` | 正在排序… | 进行态（§1.4） | `apps/web/src/components/detections/ThreatInformedView.tsx:199` |
+| `Couldn't load the ranking.` | 无法加载排序结果。 | 错误句（§1.4） | `apps/web/src/components/detections/ThreatInformedView.tsx:202` |
+| `Summary` | 概要 | 统计格区块的 aria-label | `apps/web/src/components/detections/ThreatInformedView.tsx:208` |
+| `Relevant groups` | 相关组织 | 统计格标签 | `apps/web/src/components/detections/ThreatInformedView.tsx:210` |
+| `Techniques they use` | 它们使用的技术 | 统计格标签 | `apps/web/src/components/detections/ThreatInformedView.tsx:211` |
+| `With an executable rule` | 已有可执行规则 | 统计格标签；executable=可执行（§3.2） | `apps/web/src/components/detections/ThreatInformedView.tsx:212` |
+| `Weighted coverage` | 加权覆盖 | 统计格标签 | `apps/web/src/components/detections/ThreatInformedView.tsx:213` |
+| `{count} of {total} groups have no recorded sector or country and are not ranked for anyone.` | {total} 个组织中有 {count} 个未记录行业或国家/地区，因而不会为任何人排序。 | 盲区声明；两个占位逐字保留 | `apps/web/src/components/detections/ThreatInformedView.tsx:222` |
+| `Ranked techniques` | 已排序技术 | 表格区块的 aria-label | `apps/web/src/components/detections/ThreatInformedView.tsx:229` |
+| `All techniques, gaps first` | 全部技术，缺口优先 | 勾选「同时显示已覆盖」后的标题 | `apps/web/src/components/detections/ThreatInformedView.tsx:233` |
+| `Gaps ({count})` | 缺口（{count}） | 缺口标题；计数占位 | `apps/web/src/components/detections/ThreatInformedView.tsx:234` |
+| `Show covered techniques too` | 同时显示已覆盖的技术 | 复选框标签 | `apps/web/src/components/detections/ThreatInformedView.tsx:238` |
+| `Every technique these groups are recorded using has at least one executable rule.` | 这些组织被记录的每项技术都至少有一条可执行规则。 | 空态说明（表示已覆盖，不是加载失败） | `apps/web/src/components/detections/ThreatInformedView.tsx:243` |
+| `Technique` | 技术 | 表头 | `apps/web/src/components/detections/ThreatInformedView.tsx:250` |
+| `Score` | 分值 | 表头 | `apps/web/src/components/detections/ThreatInformedView.tsx:251` |
+| `Groups using it` | 使用该技术的组织 | 表头 | `apps/web/src/components/detections/ThreatInformedView.tsx:253` |
+| `none` | 无 | 无可执行规则时的单元格值 | `apps/web/src/components/detections/ThreatInformedView.tsx:266` |
+| ` and {count} more` | ，另有 {count} 个 | 组织名单的省略后缀；前导空格属英文原句 | `apps/web/src/components/detections/ThreatInformedView.tsx:270` |
+| `Couldn't load confidence trends` | 无法加载置信度趋势 | ErrorState 标题（§1.4） | `apps/web/src/components/detections/ConfidenceTrends.tsx:117` |
+| `No rule has been scored yet` | 尚无规则被评分 | 空态标题（有规则但都未评分） | `apps/web/src/components/detections/ConfidenceTrends.tsx:133` |
+| `No rules yet` | 尚无规则 | 空态标题（规则库为空） | `apps/web/src/components/detections/ConfidenceTrends.tsx:133` |
+| `{count} rules are loaded by the detection engine and none carries a confidence score — the compiled corpus records a rule's logic, severity and ATT&CK mapping and nothing operational. Set a confidence on a rule, or author your own, and it appears here.` | 检测引擎已加载 {count} 条规则，但没有任何一条带有置信度评分——已编译语料只记录规则的逻辑、严重级别与 ATT&CK 映射，不含运行期信息。为某条规则设置置信度，或自行编写一条，它就会出现在这里。 | 空态说明；「计数占位 + 解释 + 出路」三段保留 | `apps/web/src/components/detections/ConfidenceTrends.tsx:136` |
+| `Once you author or import a few detection rules, this view tracks how confident the library is per MITRE tactic and surfaces the weakest rules to tune first.` | 一旦您编写或导入若干检测规则，本视图会按 MITRE 战术跟踪规则库的置信度，并优先列出最需要调优的弱规则。 | 空态说明；tune=调优（§2） | `apps/web/src/components/detections/ConfidenceTrends.tsx:140` |
+| `Avg confidence` | 平均置信度 | 摘要卡标签 | `apps/web/src/components/detections/ConfidenceTrends.tsx:156` |
+| `Active {value}/100` | 生效规则 {value}/100 | 摘要卡副文；`/100` 是刻度，原样 | `apps/web/src/components/detections/ConfidenceTrends.tsx:159` |
+| `Median` | 中位数 | 摘要卡标签 | `apps/web/src/components/detections/ConfidenceTrends.tsx:162` |
+| `Active rules` | 生效规则 | 摘要卡标签；§3.2 `Active rules` 同词 | `apps/web/src/components/detections/ConfidenceTrends.tsx:170` |
+| `Below trust gate` | 低于信任门槛 | 摘要卡标签；gate=门槛（§3.2a） | `apps/web/src/components/detections/ConfidenceTrends.tsx:176` |
+| `< 60/100 confidence` | 置信度 < 60/100 | 摘要卡副文；`<` 与刻度原样 | `apps/web/src/components/detections/ConfidenceTrends.tsx:179` |
+| `Confidence distribution` | 置信度分布 | 直方图区块标题与 aria-label（同一个 key 两处渲染） | `apps/web/src/components/detections/ConfidenceTrends.tsx:185` |
+| `Active rules shown stacked on enabled rules` | 生效规则叠加显示在已启用规则之上 | 区块副标题（说明堆叠口径） | `apps/web/src/components/detections/ConfidenceTrends.tsx:193` |
+| `Where the rule library sits today on the 0–100 confidence scale. Bars fill more darkly with their` | 规则库目前在 0–100 置信度刻度上的位置。柱条按其 | 拆句之一：中间是 `<em>active</em>` | `apps/web/src/components/detections/ConfidenceTrends.tsx:197` |
+| `share so a tall but pale bar means many disabled rules in that band.` | 占比加深颜色，因此高而浅的柱条意味着该区间有很多已停用规则。 | 拆句之二 | `apps/web/src/components/detections/ConfidenceTrends.tsx:199` |
+| `Average confidence by MITRE tactic` | 按 MITRE 战术统计的平均置信度 | 区块 aria-label | `apps/web/src/components/detections/ConfidenceTrends.tsx:214` |
+| `Confidence by MITRE tactic` | 按 MITRE 战术的置信度 | 区块标题 | `apps/web/src/components/detections/ConfidenceTrends.tsx:219` |
+| `Lower bars = tuning priority` | 柱条越低，越应优先调优 | 区块副标题；`=` 换成中文表述 | `apps/web/src/components/detections/ConfidenceTrends.tsx:222` |
+| `Each row averages the confidence of every rule whose primary MITRE tactic falls in that column. Faded portion of each bar shows the gap between all rules and the *active* rules — wide gaps mean low-confidence rules have been disabled but never retired.` | 每一行取主 MITRE 战术落在该列的所有规则置信度的均值。每根柱条的浅色部分显示全部规则与“生效”规则之间的差距——差距越大，说明低置信度规则被停用了却从未退役。 | 英文用 `*active*` 做强调，中文按 §1.2.7 换成全角引号 | `apps/web/src/components/detections/ConfidenceTrends.tsx:226` |
+| `No rules tagged with a MITRE tactic yet.` | 尚无标记了 MITRE 战术的规则。 | 按战术的空态 | `apps/web/src/components/detections/ConfidenceTrends.tsx:233` |
+| `Lowest confidence` | 置信度最低 | 榜单标题（同时作 aria-label） | `apps/web/src/components/detections/ConfidenceTrends.tsx:246` |
+| `Tune or retire — these rules are dragging the average down.` | 调优或退役——这些规则正在拉低均值。 | 榜单副标题；retire=退役 | `apps/web/src/components/detections/ConfidenceTrends.tsx:247` |
+| `Highest confidence` | 置信度最高 | 榜单标题（同时作 aria-label） | `apps/web/src/components/detections/ConfidenceTrends.tsx:252` |
+| `High-trust rules — copy their tradecraft when you author new coverage.` | 高可信规则——编写新覆盖时可以参考它们的做法。 | 榜单副标题；tradecraft=做法 | `apps/web/src/components/detections/ConfidenceTrends.tsx:253` |
+| `No rules to show.` | 无可显示的规则。 | 榜单空态 | `apps/web/src/components/detections/ConfidenceTrends.tsx:376` |
+| `{count} rules between {range} confidence, {active} active` | {count} 条规则置信度处于 {range} 区间，其中 {active} 条生效 | 直方图柱的 aria-label；三个占位逐字保留 | `apps/web/src/components/detections/ConfidenceTrends.tsx:284` |
+| `{count} active` | {count} 条生效 | 直方图柱下方的生效计数 | `apps/web/src/components/detections/ConfidenceTrends.tsx:305` |
+| `{active}/{total} active` | {active}/{total} 条生效 | 战术条的生效计数；两个占位逐字保留 | `apps/web/src/components/detections/ConfidenceTrends.tsx:345` |
+| `FP rate` | 误报率 | 榜单行的指标名；与表头 `FP Rate` 是两个 key | `apps/web/src/components/detections/ConfidenceTrends.tsx:431` |
+| ` — {count} not found` | ——{count} 条未找到 | 批量结果的差额后缀；英文前导空格不进中文值 | `apps/web/src/components/detections/DetectionsView.tsx:396` |
+| `No rules updated — {count} were not found.` | 未更新任何规则——有 {count} 条未找到。 | 全部命中失败时的 toast | `apps/web/src/components/detections/DetectionsView.tsx:400` |
+| `Could not update rules` | 无法更新规则 | §1.4 错误句模板（复数版本） | `apps/web/src/components/detections/DetectionsView.tsx:408` |
+| `Queue a proposal for evaluation and review` | 提交提案以供评估与复核 | §3.2 定版；B2a 已接线但未入库，本批补登 | `apps/web/src/components/detections/RuleEditor.tsx:553` |
+| `Informational` | 信息 | §5 P-06 定版（`Info`=信息 同词）；首轮行扫漏登，本批补登 | `apps/web/src/components/detections/DetectionCatalog.tsx:361` |
+| `Detection Catalog` | 检测目录 | §3.2 既有条目（官方 `nav.detectionCatalog`）；本批补登 | `apps/web/src/components/detections/DetectionCatalog.tsx:311` |
+| `Detection proposals` | 检测提案 | §3.2 既有条目（detection-as-code 的 proposal 走「提案」）；本批补登 | `apps/web/src/components/detections/DetectionProposalsView.tsx:304` |
+| `Refresh` | 刷新 | §3.6 既有条目（直译兜底）；本批补登 | `apps/web/src/components/detections/RuleTuningView.tsx:262` |
+| `Reset filters` | 重置筛选 | §3.6 既有条目（与 `Clear filters` 两个 key，中文也分开）；本批补登 | `apps/web/src/components/detections/RuleTuningView.tsx:547` |
+| `Confidence` | 置信度 | §3.2 既有条目（置信度，不写「可信度」以免与 trust 混）；本批补登 | `apps/web/src/components/detections/RuleTuningView.tsx:581` |
 
 ### 3.3 cases（28 条）
 
@@ -1389,6 +1695,9 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 - 同语义面的又一处（B2a 补登）：检测规则编辑器右侧的表单分区标签
   `apps/web/src/components/detections/RuleEditor.tsx:960`——`<FormSection label={t2('Name', undefined, 'object')}>`，
   与上面四处同面：标签标的是这个对象（规则）的名称，不是人的姓名。
+- 同语义面的又一处（B2b 补登）：检测目录的排序项
+  `apps/web/src/components/detections/DetectionCatalog.tsx:374`——`t2('Name', undefined, 'object')`，
+  与上面五处同面：排的是目录里规则的名字，不是人的姓名。
 - 理由：API key 的 `Name` 是「这个对象的名称」，而人员列表的 `Name` 是「姓名」——同一英文在两个真实
   位置承载不同语义，且没有通用译法能同时读通（取「名称」读人员列会像字段说明，取「姓名」读密钥名会像
   人名）。裸条目已被 §3.1b 占为「姓名」，本 ctx 只压 API keys 面板这两处，先专后通（`index.ts:61-68`）。

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import clsx from 'clsx';
 import { aiThreatCoverageApi, type AiCoverageFramework, type AiCoverageItem, type AiCoverageStatus } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 const STATUS_LABEL: Record<AiCoverageStatus, string> = {
   covered: 'Covered',
@@ -18,21 +19,31 @@ const STATUS_STYLE: Record<AiCoverageStatus, string> = {
 };
 
 function Summary({ block }: { block: AiCoverageFramework }) {
+  const t2 = useT2();
   const s = block.summary;
   return (
     <p className="text-sm text-gray-300">
-      {s.covered} of {s.total} covered by a loaded rule
-      {s.indirect ? `, ${s.indirect} only through the ATT&CK technique ATLAS adapts` : ''}, {s.gap} with no rule.
+      {t2('{covered} of {total} covered by a loaded rule', {
+        covered: s.covered,
+        total: s.total,
+      })}
+      {s.indirect
+        ? t2(', {count} only through the ATT&CK technique ATLAS adapts', {
+            count: s.indirect,
+          })
+        : ''}
+      {t2(', {count} with no rule.', { count: s.gap })}
     </p>
   );
 }
 
 function ItemCard({ item, parentName }: { item: AiCoverageItem; parentName?: string }) {
+  const t2 = useT2();
   return (
     <li className={clsx('rounded-lg border p-3', STATUS_STYLE[item.status])}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-mono text-xs">{item.id}</span>
-        <span className="text-xs">{STATUS_LABEL[item.status]}</span>
+        <span className="text-xs">{t2(STATUS_LABEL[item.status])}</span>
       </div>
       <p className="mt-1 text-sm font-medium text-white">{parentName ? `${parentName}: ${item.name}` : item.name}</p>
       {item.rules.length > 0 ? (
@@ -48,13 +59,17 @@ function ItemCard({ item, parentName }: { item: AiCoverageItem; parentName?: str
       ) : null}
       {item.status === 'indirect' && item.via_attack ? (
         <p className="mt-2 text-xs">
-          {item.via_attack.loaded_rules} {item.via_attack.loaded_rules === 1 ? 'rule' : 'rules'} for ATT&CK{' '}
-          {item.via_attack.attack_id}; none written for AI systems.
+          {t2(
+            item.via_attack.loaded_rules === 1
+              ? '{count} rule for ATT&CK {id}; none written for AI systems.'
+              : '{count} rules for ATT&CK {id}; none written for AI systems.',
+            { count: item.via_attack.loaded_rules, id: item.via_attack.attack_id },
+          )}
         </p>
       ) : null}
       {item.not_loaded.length > 0 ? (
         <p className="mt-2 text-xs text-amber-300">
-          Not loaded: {item.not_loaded.map((r) => r.name).join(', ')}
+          {t2('Not loaded: {names}', { names: item.not_loaded.map((r) => r.name).join(', ') })}
         </p>
       ) : null}
     </li>
@@ -63,6 +78,7 @@ function ItemCard({ item, parentName }: { item: AiCoverageItem; parentName?: str
 
 /** ATLAS techniques and OWASP LLM risks, with the rules that detect each. */
 export function AiThreatCoverageView() {
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR('ai-threat-coverage', () => aiThreatCoverageApi.get(), {
     shouldRetryOnError: false,
   });
@@ -89,24 +105,27 @@ export function AiThreatCoverageView() {
   return (
     <div className="p-6 lg:p-8">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold text-white">AI threat coverage</h1>
+        <h1 className="text-2xl font-bold text-white">{t2('AI threat coverage')}</h1>
         <p className="mt-2 max-w-3xl text-sm text-gray-400">
-          Which AI-specific threats the rules AiSOC loads detect. A technique counts as covered only by a loaded rule
-          tagged for it. Coverage that comes only from a generic ATT&CK rule is shown separately.
+          {t2(
+            'Which AI-specific threats the rules AiSOC loads detect. A technique counts as covered only by a loaded rule tagged for it. Coverage that comes only from a generic ATT&CK rule is shown separately.',
+          )}
         </p>
       </header>
 
-      {isLoading ? <p className="text-sm text-gray-400">Loading coverage…</p> : null}
+      {isLoading ? <p className="text-sm text-gray-400">{t2('Loading coverage…')}</p> : null}
       {error ? (
         <p role="alert" className="text-sm text-red-300">
-          Coverage could not be loaded: {error instanceof Error ? error.message : String(error)}
+          {t2('Coverage could not be loaded: {reason}', {
+            reason: error instanceof Error ? error.message : String(error),
+          })}
         </p>
       ) : null}
 
       {data && block ? (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div role="radiogroup" aria-label="Framework" className="inline-flex rounded-lg border border-gray-700 p-0.5">
+            <div role="radiogroup" aria-label={t2('Framework')} className="inline-flex rounded-lg border border-gray-700 p-0.5">
               {(['owasp_llm', 'atlas'] as const).map((key) => (
                 <button
                   key={key}
@@ -125,14 +144,14 @@ export function AiThreatCoverageView() {
             </div>
             <label className="flex items-center gap-2 text-xs text-gray-300">
               <input type="checkbox" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} />
-              Not directly covered only
+              {t2('Not directly covered only')}
             </label>
           </div>
           <div className="mb-4">
             <p className="text-xs text-gray-500">
               {block.name} {block.version} ·{' '}
               <a href={block.source} className="hover:underline" rel="noreferrer" target="_blank">
-                source
+                {t2('source')}
               </a>
             </p>
             <Summary block={block} />

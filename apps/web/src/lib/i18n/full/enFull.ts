@@ -1875,11 +1875,18 @@ export const enFull = {
   // * **Entities decoded once.** `rule&rsquo;s` and `&ldquo;Run test&rdquo;`
   //   reached the catalogue as `’` and `“”`, per §6.5.
   //
-  // The detections surface also holds the three entries §3.2 already fixed before
-  // this batch (`Detection rules`, `Could not load detection rules`, `No
-  // detection rules yet`, `Clear filters`, `Test against a sample event`,
-  // `Backtest over history`, `Queue a proposal for evaluation and review`);
-  // their existing entries gained an `also:` line rather than a second key.
+  // Earlier batches had already registered twelve of these sentences for the
+  // settings surfaces, so those entries took an `also:` line for the detections
+  // call site rather than a second key: `Detection rules`, `Enabled`, `Disabled`,
+  // `Enable`, `Disable`, `Delete`, `Description`, `Status`, `Created`,
+  // `Saving…`, `Not saved: {reason}` and `Name||object`. The rest were first
+  // registered here — §3.2 and §3.6 had fixed the Chinese for `Could not load
+  // detection rules`, `No detection rules yet`, `Clear filters`, `Test against a
+  // sample event` and `Backtest over history` before the wiring, but the
+  // catalogue entries are this batch's. §3.2's `Queue a proposal for evaluation
+  // and review` was fixed in advance too and registered one batch later (B2b),
+  // at the line the tooltip actually carries (RuleEditor.tsx:553, not the :525
+  // the glossary recorded when the line numbers were first scanned).
 
   // source: apps/web/src/components/detections/DetectionsView.tsx:165
   'Author, tune, and operate the active rule library.':
@@ -2260,6 +2267,549 @@ export const enFull = {
   // Official `severity.info`; the card badge can carry it even though the picker offers four levels.
   // source: apps/web/src/components/detections/DetectionsView.tsx:145
   'Info': 'Info',
+
+  // ─── B2b: detection catalog & coverage views ────────────────────────────────
+  //
+  // The remaining eight views under `components/detections/`, wired whole: the
+  // community catalog, the MITRE coverage matrix, the rule heatmap, the tuning
+  // workbench, the proposal queue, the AI-threat coverage page, the
+  // threat-informed gaps page and the confidence panel.
+  //
+  // Shapes worth naming before the entries:
+  //
+  // * **Sentences split around inline markup.** Two of them hold a `<code>` node
+  //   mid-sentence — the `marketplace/index.json` path and `run_evals.py` — so
+  //   each registers as its fragments, split at the element, exactly as B2a split
+  //   around the CLI check. The paths themselves stay untranslated (§6.5/§6.6).
+  // * **Plural twins.** `{count} technique`/`techniques`, `{count} gap`/`gaps`,
+  //   `{count} rule`/`rules`, `{count} connected source`/`sources` and
+  //   `{id} — {count} rule`/`rules` are separate keys because they are separate
+  //   strings; Chinese does not inflect, so each pair shares one translation.
+  // * **Wire enums spelled for display.** The level, tier, proposal-status and
+  //   severity maps turn the API's lowercase values into the words the console
+  //   already rendered (`informational` → `Informational`), and the word is then
+  //   an ordinary sentence key — the shape B2a's `SEVERITY_LABEL` established.
+  // * **Entities decoded once.** `ATT&amp;CK` and `Couldn&apos;t` reached the
+  //   catalogue as `ATT&CK` and `Couldn't` (§6.5).
+  // * **One context entry, no new one.** The catalog's `Name` sort option is a
+  //   name, not a person's name, so it reads `t2('Name', undefined, 'object')`
+  //   and reuses the entry B1c created; GLOSSARY §4.1 gained the position.
+  //
+  // The four sentences B2a found and deferred are registered at the end of this
+  // group, under their own comment.
+
+  // ── DetectionCatalog.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:130
+  'No content available': 'No content available',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:132
+  'Failed to load rule content.': 'Failed to load rule content.',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:153
+  'No description provided.': 'No description provided.',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:175
+  'No ratings': 'No ratings',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:178
+  '{count} installs': '{count} installs',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:198
+  'by {name}': 'by {name}',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:209
+  '✓ Installed': '✓ Installed',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:209
+  'Install Rule': 'Install Rule',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:276
+  'Could not load the detection catalog.': 'Could not load the detection catalog.',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:313
+  'Browse and install community Sigma detection rules for your SOC.': 'Browse and install community Sigma detection rules for your SOC.',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:317
+  '{count} rules': '{count} rules',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:329
+  //   also: apps/web/src/components/detections/RuleTuningView.tsx:483
+  'Search rules…': 'Search rules…',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:345
+  'All Products': 'All Products',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:356
+  'All Levels': 'All Levels',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:374
+  'Popular': 'Popular',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:374
+  'Top Rated': 'Top Rated',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:383
+  'Loading detection catalog…': 'Loading detection catalog…',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:401
+  'No detection rules found.': 'No detection rules found.',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:403
+  'Publish rules with': 'Publish rules with',
+  // ── CoverageView.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/CoverageView.tsx:81
+  //   also: apps/web/src/components/detections/AiThreatCoverageView.tsx:116
+  'Loading coverage…': 'Loading coverage…',
+  // source: apps/web/src/components/detections/CoverageView.tsx:88
+  'MITRE ATT&CK coverage': 'MITRE ATT&CK coverage',
+  // Split around the inline <code> path (§6.6): the path stays untranslated.
+  // source: apps/web/src/components/detections/CoverageView.tsx:90
+  'Could not load': 'Could not load',
+  // Second fragment of the same sentence; the trailing space the JSX kept is now an explicit `{' '}`.
+  // source: apps/web/src/components/detections/CoverageView.tsx:92
+  '. Run': '. Run',
+  // Third fragment of the same sentence.
+  // source: apps/web/src/components/detections/CoverageView.tsx:96
+  'to generate it.': 'to generate it.',
+  // Split around the inline <code> path (§6.6).
+  // source: apps/web/src/components/detections/CoverageView.tsx:109
+  'Live coverage matrix derived from': 'Live coverage matrix derived from',
+  // source: apps/web/src/components/detections/CoverageView.tsx:111
+  '. Counts reflect detection rules and playbooks with at least one mapped MITRE technique. Sub-techniques inherit their parent tactic.': '. Counts reflect detection rules and playbooks with at least one mapped MITRE technique. Sub-techniques inherit their parent tactic.',
+  // source: apps/web/src/components/detections/CoverageView.tsx:117
+  'AI threat coverage: MITRE ATLAS and the OWASP Top 10 for LLM Applications': 'AI threat coverage: MITRE ATLAS and the OWASP Top 10 for LLM Applications',
+  // source: apps/web/src/components/detections/CoverageView.tsx:168
+  'Techniques tagged': 'Techniques tagged',
+  // source: apps/web/src/components/detections/CoverageView.tsx:170
+  'on executable rules, across all tiers': 'on executable rules, across all tiers',
+  // source: apps/web/src/components/detections/CoverageView.tsx:171
+  'on executable rules in {tier} tier ({count} shown)': 'on executable rules in {tier} tier ({count} shown)',
+  // source: apps/web/src/components/detections/CoverageView.tsx:42
+  'Native': 'Native',
+  // source: apps/web/src/components/detections/CoverageView.tsx:42
+  'Imported': 'Imported',
+  // source: apps/web/src/components/detections/CoverageView.tsx:42
+  'Community': 'Community',
+  // source: apps/web/src/components/detections/CoverageView.tsx:181
+  'Executable rules': 'Executable rules',
+  // source: apps/web/src/components/detections/CoverageView.tsx:182
+  'loaded by the engine, of {count} on disk': 'loaded by the engine, of {count} on disk',
+  // source: apps/web/src/components/detections/CoverageView.tsx:185
+  'Rules with MITRE': 'Rules with MITRE',
+  // source: apps/web/src/components/detections/CoverageView.tsx:186
+  'across the whole library, not only what runs': 'across the whole library, not only what runs',
+  // source: apps/web/src/components/detections/CoverageView.tsx:190
+  'Detection rules on disk': 'Detection rules on disk',
+  // source: apps/web/src/components/detections/CoverageView.tsx:210
+  'Not loaded': 'Not loaded',
+  // source: apps/web/src/components/detections/CoverageView.tsx:211
+  'on disk for provenance and coverage mapping; no evaluator here, so they never fire': 'on disk for provenance and coverage mapping; no evaluator here, so they never fire',
+  // source: apps/web/src/components/detections/CoverageView.tsx:254
+  'All tiers': 'All tiers',
+  // source: apps/web/src/components/detections/CoverageView.tsx:255
+  'Native (stable)': 'Native (stable)',
+  // source: apps/web/src/components/detections/CoverageView.tsx:286
+  'Heatmap intensity = number of rules covering the technique:': 'Heatmap intensity = number of rules covering the technique:',
+  // source: apps/web/src/components/detections/CoverageView.tsx:289
+  '1 rule': '1 rule',
+  // source: apps/web/src/components/detections/CoverageView.tsx:314
+  'No techniques covered for this tier yet.': 'No techniques covered for this tier yet.',
+  // source: apps/web/src/components/detections/CoverageView.tsx:345
+  '{count} technique': '{count} technique',
+  // source: apps/web/src/components/detections/CoverageView.tsx:345
+  '{count} techniques': '{count} techniques',
+  // source: apps/web/src/components/detections/CoverageView.tsx:372
+  '{id} — {count} rule': '{id} — {count} rule',
+  // source: apps/web/src/components/detections/CoverageView.tsx:372
+  '{id} — {count} rules': '{id} — {count} rules',
+  // ── MitreRuleHeatmap.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:98
+  "Couldn't load detection coverage": "Couldn't load detection coverage",
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:99
+  "The detection service didn't respond. Try reloading once it's back.": "The detection service didn't respond. Try reloading once it's back.",
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:109
+  'No MITRE-mapped rules yet': 'No MITRE-mapped rules yet',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:110
+  "Once your detection rules carry MITRE ATT&CK tactic and technique tags, they'll appear here grouped by kill-chain phase.": "Once your detection rules carry MITRE ATT&CK tactic and technique tags, they'll appear here grouped by kill-chain phase.",
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:124
+  'Total rules': 'Total rules',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:129
+  'Enabled rules': 'Enabled rules',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:134
+  'Techniques covered': 'Techniques covered',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:140
+  'Disabled rules': 'Disabled rules',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:268
+  'Unmapped': 'Unmapped',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:177
+  '{active} enabled / {total} total': '{active} enabled / {total} total',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:182
+  '{count} disabled': '{count} disabled',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:198
+  'No rules': 'No rules',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:210
+  'Active rules:': 'Active rules:',
+  // source: apps/web/src/components/detections/MitreRuleHeatmap.tsx:221
+  'tuning gap (rules disabled)': 'tuning gap (rules disabled)',
+  // ── RuleTuningView.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:25
+  'All suggestions': 'All suggestions',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:27
+  'Add suppression': 'Add suppression',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:28
+  'Raise threshold': 'Raise threshold',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:29
+  'Tune confidence': 'Tune confidence',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:30
+  'Review stale': 'Review stale',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:31
+  'Healthy': 'Healthy',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:161
+  'Acknowledged "{name}"': 'Acknowledged "{name}"',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:162
+  'Applied "{action}" to "{name}"': 'Applied "{action}" to "{name}"',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:169
+  'Action failed': 'Action failed',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:183
+  'Dismissed "{name}" from the workbench': 'Dismissed "{name}" from the workbench',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:186
+  'Dismiss failed': 'Dismiss failed',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:203
+  'Auto-tune enabled on "{name}"': 'Auto-tune enabled on "{name}"',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:204
+  'Auto-tune disabled on "{name}"': 'Auto-tune disabled on "{name}"',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:208
+  'Toggle failed': 'Toggle failed',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:241
+  'Detection Tuning': 'Detection Tuning',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:243
+  'Live tuning workbench for noisy or under-performing detection rules. Suggestions are scored from real false-positive rates, hit volume, and confidence — no more static dashboards.': 'Live tuning workbench for noisy or under-performing detection rules. Suggestions are scored from real false-positive rates, hit volume, and confidence — no more static dashboards.',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:252
+  'Refreshing…': 'Refreshing…',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:255
+  'Updated {when}': 'Updated {when}',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:306
+  "Couldn't load tuning suggestions": "Couldn't load tuning suggestions",
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:307
+  "The detection tuning service didn't respond. Try again or check the service status.": "The detection tuning service didn't respond. Try again or check the service status.",
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:321
+  'No tuning suggestions right now': 'No tuning suggestions right now',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:325
+  'Try clearing filters or widening the search.': 'Try clearing filters or widening the search.',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:326
+  'All enabled rules are within healthy false-positive bounds. We will surface tuning suggestions automatically as the picture changes.': 'All enabled rules are within healthy false-positive bounds. We will surface tuning suggestions automatically as the picture changes.',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:394
+  'Total Rules': 'Total Rules',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:399
+  'Avg FP Rate': 'Avg FP Rate',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:421
+  'Auto-Tuned': 'Auto-Tuned',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:396
+  '{count} actionable': '{count} actionable',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:401
+  '{count} noisy rules': '{count} noisy rules',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:414
+  '{percent}% of population': '{percent}% of population',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:423
+  'rules opted in': 'rules opted in',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:484
+  'Search rules': 'Search rules',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:489
+  'Filter by suggestion': 'Filter by suggestion',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:505
+  'Filter by severity': 'Filter by severity',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:527
+  'Enabled only': 'Enabled only',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:537
+  'Include dismissed': 'Include dismissed',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:577
+  'Rule': 'Rule',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:578
+  'Suggestion': 'Suggestion',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:579
+  'FP Rate': 'FP Rate',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:580
+  'Hits': 'Hits',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:582
+  'Auto-Tune': 'Auto-Tune',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:653
+  'Dismissed': 'Dismissed',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:665
+  ' • last hit {when}': ' • last hit {when}',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:668
+  ' • never fired': ' • never fired',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:699
+  'of {count} decided': 'of {count} decided',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:718
+  'Toggle auto-tune for {name}': 'Toggle auto-tune for {name}',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:743
+  'Rule is already disabled': 'Rule is already disabled',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:747
+  'Applying…': 'Applying…',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:756
+  'Acknowledging…': 'Acknowledging…',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:756
+  'Acknowledge': 'Acknowledge',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:765
+  'Dismissing…': 'Dismissing…',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:807
+  'Page {page} of {total} • {count} rules': 'Page {page} of {total} • {count} rules',
+  // ── DetectionProposalsView.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:29
+  'Proposed': 'Proposed',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:30
+  'In review': 'In review',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:32
+  'Eval passed': 'Eval passed',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:35
+  'Eval failed': 'Eval failed',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:36
+  'Approved': 'Approved',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:37
+  'Rejected': 'Rejected',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:38
+  'Promoted': 'Promoted',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:60
+  'Proposal metrics unavailable ({reason}).': 'Proposal metrics unavailable ({reason}).',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:86
+  'Acceptance': 'Acceptance',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:96
+  'Decision latency': 'Decision latency',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:106
+  'Backtest noise': 'Backtest noise',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:115
+  'Gap → proposal': 'Gap → proposal',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:90
+  '{accepted} accepted / {decided} decided': '{accepted} accepted / {decided} decided',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:97
+  '{hours}h median': '{hours}h median',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:100
+  'p90 {p90}h over {decided} decided': 'p90 {p90}h over {decided} decided',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:110
+  'median would-fire rate · max {max} · {count} backtested': 'median would-fire rate · max {max} · {count} backtested',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:133
+  'Coverage gaps unavailable ({reason}).': 'Coverage gaps unavailable ({reason}).',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:148
+  'Where your connected sources lack rules': 'Where your connected sources lack rules',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:151
+  '{count} gap': '{count} gap',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:151
+  '{count} gaps': '{count} gaps',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:154
+  ' ranked over ': ' ranked over ',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:155
+  '{count} connected source': '{count} connected source',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:155
+  '{count} connected sources': '{count} connected sources',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:182
+  'Open the rule editor. This gap: {product} / {family}.': 'Open the rule editor. This gap: {product} / {family}.',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:187
+  'Open rule editor': 'Open rule editor',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:226
+  'This proposal carries no positive fixtures, so there is nothing to prove it fires on. Add one before approving.': 'This proposal carries no positive fixtures, so there is nothing to prove it fires on. Add one before approving.',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:241
+  'The candidate rule did not pass its own fixtures: it must fire on every positive and stay silent on every negative.': 'The candidate rule did not pass its own fixtures: it must fire on every positive and stay silent on every negative.',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:265
+  'Could not approve proposal': 'Could not approve proposal',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:265
+  'Could not reject proposal': 'Could not reject proposal',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:278
+  'Promoted to active rule —': 'Promoted to active rule —',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:285
+  'Open PR': 'Open PR',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:290
+  'Promoted to active rule': 'Promoted to active rule',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:295
+  'Promote blocked — check eval gate': 'Promote blocked — check eval gate',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:307
+  'Detection-as-code lifecycle. Every proposal is graded by': 'Detection-as-code lifecycle. Every proposal is graded by',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:311
+  'and a ≥ 1pp MITRE accuracy regression vs. the active baseline blocks promotion to a live rule.': 'and a ≥ 1pp MITRE accuracy regression vs. the active baseline blocks promotion to a live rule.',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:321
+  '← Active rules': '← Active rules',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:357
+  "Couldn't load proposals": "Couldn't load proposals",
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:358
+  "The detection-as-code service didn't respond.": "The detection-as-code service didn't respond.",
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:364
+  'No proposals yet': 'No proposals yet',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:365
+  'Proposals appear here as soon as someone POSTs to /api/v1/detection-proposals or imports a detection from the catalog with the eval gate enabled.': 'Proposals appear here as soon as someone POSTs to /api/v1/detection-proposals or imports a detection from the catalog with the eval gate enabled.',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:426
+  'Regression': 'Regression',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:450
+  'PASS': 'PASS',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:450
+  'FAIL': 'FAIL',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:463
+  'Approve': 'Approve',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:469
+  'Reject': 'Reject',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:478
+  'Promote → Active': 'Promote → Active',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:500
+  'View PR': 'View PR',
+  // ── AiThreatCoverageView.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:10
+  'Covered': 'Covered',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:11
+  'Through ATT&CK only': 'Through ATT&CK only',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:12
+  'Gap': 'Gap',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:26
+  '{covered} of {total} covered by a loaded rule': '{covered} of {total} covered by a loaded rule',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:31
+  ', {count} only through the ATT&CK technique ATLAS adapts': ', {count} only through the ATT&CK technique ATLAS adapts',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:35
+  ', {count} with no rule.': ', {count} with no rule.',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:62
+  '{count} rule for ATT&CK {id}; none written for AI systems.': '{count} rule for ATT&CK {id}; none written for AI systems.',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:62
+  '{count} rules for ATT&CK {id}; none written for AI systems.': '{count} rules for ATT&CK {id}; none written for AI systems.',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:72
+  'Not loaded: {names}': 'Not loaded: {names}',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:108
+  'AI threat coverage': 'AI threat coverage',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:110
+  'Which AI-specific threats the rules AiSOC loads detect. A technique counts as covered only by a loaded rule tagged for it. Coverage that comes only from a generic ATT&CK rule is shown separately.': 'Which AI-specific threats the rules AiSOC loads detect. A technique counts as covered only by a loaded rule tagged for it. Coverage that comes only from a generic ATT&CK rule is shown separately.',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:119
+  'Coverage could not be loaded: {reason}': 'Coverage could not be loaded: {reason}',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:128
+  'Framework': 'Framework',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:147
+  'Not directly covered only': 'Not directly covered only',
+  // source: apps/web/src/components/detections/AiThreatCoverageView.tsx:154
+  'source': 'source',
+  // ── ThreatInformedView.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:67
+  'Could not save the profile.': 'Could not save the profile.',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:79
+  'Threat-informed coverage gaps': 'Threat-informed coverage gaps',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:81
+  'The ATT&CK techniques used by threat groups that target your sectors and countries, with no executable detection rule. Groups and their techniques come from MITRE ATT&CK; the sectors and countries they target come from the MISP galaxy. Both are pinned.': 'The ATT&CK techniques used by threat groups that target your sectors and countries, with no executable detection rule. Groups and their techniques come from MITRE ATT&CK; the sectors and countries they target come from the MISP galaxy. Both are pinned.',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:87
+  'Threat profile': 'Threat profile',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:89
+  'Your threat profile': 'Your threat profile',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:100
+  "Couldn't load the threat profile.": "Couldn't load the threat profile.",
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:105
+  'Sectors you operate in': 'Sectors you operate in',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:125
+  'Countries you operate in': 'Countries you operate in',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:134
+  'Remove {name}': 'Remove {name}',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:143
+  'Add a country': 'Add a country',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:166
+  'Only countries some profiled group is recorded targeting can be chosen.': 'Only countries some profiled group is recorded targeting can be chosen.',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:176
+  'Save profile': 'Save profile',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:192
+  'No sector': 'No sector',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:193
+  'No country': 'No country',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:199
+  'Ranking…': 'Ranking…',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:202
+  "Couldn't load the ranking.": "Couldn't load the ranking.",
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:208
+  'Summary': 'Summary',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:210
+  'Relevant groups': 'Relevant groups',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:211
+  'Techniques they use': 'Techniques they use',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:212
+  'With an executable rule': 'With an executable rule',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:213
+  'Weighted coverage': 'Weighted coverage',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:222
+  '{count} of {total} groups have no recorded sector or country and are not ranked for anyone.': '{count} of {total} groups have no recorded sector or country and are not ranked for anyone.',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:229
+  'Ranked techniques': 'Ranked techniques',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:233
+  'All techniques, gaps first': 'All techniques, gaps first',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:234
+  'Gaps ({count})': 'Gaps ({count})',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:238
+  'Show covered techniques too': 'Show covered techniques too',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:243
+  'Every technique these groups are recorded using has at least one executable rule.': 'Every technique these groups are recorded using has at least one executable rule.',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:250
+  'Technique': 'Technique',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:251
+  'Score': 'Score',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:253
+  'Groups using it': 'Groups using it',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:266
+  'none': 'none',
+  // source: apps/web/src/components/detections/ThreatInformedView.tsx:270
+  ' and {count} more': ' and {count} more',
+  // ── ConfidenceTrends.tsx ──────────────────────────────────────────────
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:117
+  "Couldn't load confidence trends": "Couldn't load confidence trends",
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:133
+  'No rule has been scored yet': 'No rule has been scored yet',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:133
+  'No rules yet': 'No rules yet',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:136
+  "{count} rules are loaded by the detection engine and none carries a confidence score — the compiled corpus records a rule's logic, severity and ATT&CK mapping and nothing operational. Set a confidence on a rule, or author your own, and it appears here.": "{count} rules are loaded by the detection engine and none carries a confidence score — the compiled corpus records a rule's logic, severity and ATT&CK mapping and nothing operational. Set a confidence on a rule, or author your own, and it appears here.",
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:140
+  'Once you author or import a few detection rules, this view tracks how confident the library is per MITRE tactic and surfaces the weakest rules to tune first.': 'Once you author or import a few detection rules, this view tracks how confident the library is per MITRE tactic and surfaces the weakest rules to tune first.',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:156
+  'Avg confidence': 'Avg confidence',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:159
+  'Active {value}/100': 'Active {value}/100',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:162
+  'Median': 'Median',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:170
+  'Active rules': 'Active rules',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:176
+  'Below trust gate': 'Below trust gate',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:179
+  '< 60/100 confidence': '< 60/100 confidence',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:185
+  'Confidence distribution': 'Confidence distribution',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:193
+  'Active rules shown stacked on enabled rules': 'Active rules shown stacked on enabled rules',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:197
+  'Where the rule library sits today on the 0–100 confidence scale. Bars fill more darkly with their': 'Where the rule library sits today on the 0–100 confidence scale. Bars fill more darkly with their',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:199
+  'share so a tall but pale bar means many disabled rules in that band.': 'share so a tall but pale bar means many disabled rules in that band.',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:214
+  'Average confidence by MITRE tactic': 'Average confidence by MITRE tactic',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:219
+  'Confidence by MITRE tactic': 'Confidence by MITRE tactic',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:222
+  'Lower bars = tuning priority': 'Lower bars = tuning priority',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:226
+  'Each row averages the confidence of every rule whose primary MITRE tactic falls in that column. Faded portion of each bar shows the gap between all rules and the *active* rules — wide gaps mean low-confidence rules have been disabled but never retired.': 'Each row averages the confidence of every rule whose primary MITRE tactic falls in that column. Faded portion of each bar shows the gap between all rules and the *active* rules — wide gaps mean low-confidence rules have been disabled but never retired.',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:233
+  'No rules tagged with a MITRE tactic yet.': 'No rules tagged with a MITRE tactic yet.',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:246
+  'Lowest confidence': 'Lowest confidence',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:247
+  'Tune or retire — these rules are dragging the average down.': 'Tune or retire — these rules are dragging the average down.',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:252
+  'Highest confidence': 'Highest confidence',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:253
+  'High-trust rules — copy their tradecraft when you author new coverage.': 'High-trust rules — copy their tradecraft when you author new coverage.',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:376
+  'No rules to show.': 'No rules to show.',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:284
+  '{count} rules between {range} confidence, {active} active': '{count} rules between {range} confidence, {active} active',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:305
+  '{count} active': '{count} active',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:345
+  '{active}/{total} active': '{active}/{total} active',
+  // source: apps/web/src/components/detections/ConfidenceTrends.tsx:431
+  'FP rate': 'FP rate',
+
+  // ── B2a leftovers, registered by this batch ─────────────────
+  // source: apps/web/src/components/detections/DetectionsView.tsx:396
+  ' — {count} not found': ' — {count} not found',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:400
+  'No rules updated — {count} were not found.': 'No rules updated — {count} were not found.',
+  // source: apps/web/src/components/detections/DetectionsView.tsx:408
+  'Could not update rules': 'Could not update rules',
+  // source: apps/web/src/components/detections/RuleEditor.tsx:553
+  'Queue a proposal for evaluation and review': 'Queue a proposal for evaluation and review',
+
+  // ── B2b tail: t2() calls the first row-scan missed, registered by this batch ─
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:361
+  'Informational': 'Informational',
+  // source: apps/web/src/components/detections/DetectionCatalog.tsx:311
+  'Detection Catalog': 'Detection Catalog',
+  // source: apps/web/src/components/detections/DetectionProposalsView.tsx:304
+  'Detection proposals': 'Detection proposals',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:262
+  'Refresh': 'Refresh',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:547
+  'Reset filters': 'Reset filters',
+  // source: apps/web/src/components/detections/RuleTuningView.tsx:581
+  'Confidence': 'Confidence',
 
 } as const;
 

@@ -8,6 +8,7 @@ import useSWR from 'swr';
 import { EmptyState, EmptyStateIcons } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useT2 } from '@/components/i18n/useT2';
 import {
   tuningApi,
   type ApplyTuningRequest,
@@ -31,6 +32,16 @@ const SUGGESTION_FILTERS: Array<{ value: 'all' | TuningSuggestion; label: string
 ];
 
 const SEVERITY_FILTERS = ['all', 'critical', 'high', 'medium', 'low', 'info'] as const;
+
+/** The filter's lowercase values, spelled for display before they are translated. */
+const SEVERITY_LABEL: Record<(typeof SEVERITY_FILTERS)[number], string> = {
+  all: 'All severities',
+  critical: 'Critical',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  info: 'Info',
+};
 
 type SeverityFilter = (typeof SEVERITY_FILTERS)[number];
 type SuggestionFilter = 'all' | TuningSuggestion;
@@ -90,6 +101,7 @@ interface RuleTuningViewProps {
 }
 
 export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuningViewProps = {}) {
+  const t2 = useT2();
   const [severity, setSeverity] = useState<SeverityFilter>('all');
   const [suggestion, setSuggestion] = useState<SuggestionFilter>(initialSuggestion);
   const [search, setSearch] = useState('');
@@ -146,18 +158,21 @@ export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuning
         await tuningApi.apply(entry.rule_id, body);
         toast.success(
           action === 'acknowledge'
-            ? `Acknowledged "${entry.name}"`
-            : `Applied "${APPLY_LABEL[action]}" to "${entry.name}"`,
+            ? t2('Acknowledged "{name}"', { name: entry.name })
+            : t2('Applied "{action}" to "{name}"', {
+                action: t2(APPLY_LABEL[action]),
+                name: entry.name,
+              }),
         );
         await mutate();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Action failed';
+        const message = err instanceof Error ? err.message : t2('Action failed');
         toast.error(message);
       } finally {
         setBusy(entry.rule_id, null);
       }
     },
-    [mutate, setBusy],
+    [mutate, setBusy, t2],
   );
 
   const handleDismiss = useCallback(
@@ -165,16 +180,16 @@ export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuning
       setBusy(entry.rule_id, 'dismiss');
       try {
         await tuningApi.dismiss(entry.rule_id, {});
-        toast.success(`Dismissed "${entry.name}" from the workbench`);
+        toast.success(t2('Dismissed "{name}" from the workbench', { name: entry.name }));
         await mutate();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Dismiss failed';
+        const message = err instanceof Error ? err.message : t2('Dismiss failed');
         toast.error(message);
       } finally {
         setBusy(entry.rule_id, null);
       }
     },
-    [mutate, setBusy],
+    [mutate, setBusy, t2],
   );
 
   const handleToggleAutoTune = useCallback(
@@ -185,18 +200,18 @@ export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuning
         await tuningApi.autoTune(entry.rule_id, nextEnabled);
         toast.success(
           nextEnabled
-            ? `Auto-tune enabled on "${entry.name}"`
-            : `Auto-tune disabled on "${entry.name}"`,
+            ? t2('Auto-tune enabled on "{name}"', { name: entry.name })
+            : t2('Auto-tune disabled on "{name}"', { name: entry.name }),
         );
         await mutate();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Toggle failed';
+        const message = err instanceof Error ? err.message : t2('Toggle failed');
         toast.error(message);
       } finally {
         setBusy(entry.rule_id, null);
       }
     },
-    [mutate, setBusy],
+    [mutate, setBusy, t2],
   );
 
   const summary = data?.summary;
@@ -223,28 +238,28 @@ export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuning
     <div className="space-y-8 p-6 max-w-7xl mx-auto">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Detection Tuning</h1>
+          <h1 className="text-2xl font-bold text-white">{t2('Detection Tuning')}</h1>
           <p className="text-gray-400 mt-1 max-w-2xl">
-            Live tuning workbench for noisy or under-performing detection rules. Suggestions
-            are scored from real false-positive rates, hit volume, and confidence — no more
-            static dashboards.
+            {t2(
+              'Live tuning workbench for noisy or under-performing detection rules. Suggestions are scored from real false-positive rates, hit volume, and confidence — no more static dashboards.',
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-gray-500">
           {isValidating ? (
             <span className="inline-flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
-              Refreshing…
+              {t2('Refreshing…')}
             </span>
           ) : data ? (
-            <span>Updated {new Date(data.generated_at).toLocaleTimeString()}</span>
+            <span>{t2('Updated {when}', { when: new Date(data.generated_at).toLocaleTimeString() })}</span>
           ) : null}
           <button
             type="button"
             onClick={() => mutate()}
             className="rounded-lg border border-gray-700 bg-gray-800/60 px-3 py-1.5 text-sm text-gray-200 hover:bg-gray-700 transition-colors"
           >
-            Refresh
+            {t2('Refresh')}
           </button>
         </div>
       </header>
@@ -288,8 +303,10 @@ export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuning
           ) : error ? (
             <div className="p-6">
               <ErrorState
-                title="Couldn't load tuning suggestions"
-                description="The detection tuning service didn't respond. Try again or check the service status."
+                title={t2("Couldn't load tuning suggestions")}
+                description={t2(
+                  "The detection tuning service didn't respond. Try again or check the service status.",
+                )}
                 error={error}
                 onRetry={() => mutate()}
               />
@@ -300,13 +317,15 @@ export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuning
                 icon={EmptyStateIcons.search}
                 title={
                   filtersDirty
-                    ? 'No rules match your filters'
-                    : 'No tuning suggestions right now'
+                    ? t2('No rules match your filters')
+                    : t2('No tuning suggestions right now')
                 }
                 description={
                   filtersDirty
-                    ? 'Try clearing filters or widening the search.'
-                    : 'All enabled rules are within healthy false-positive bounds. We will surface tuning suggestions automatically as the picture changes.'
+                    ? t2('Try clearing filters or widening the search.')
+                    : t2(
+                        'All enabled rules are within healthy false-positive bounds. We will surface tuning suggestions automatically as the picture changes.',
+                      )
                 }
                 action={
                   filtersDirty ? (
@@ -315,7 +334,7 @@ export default function RuleTuningView({ initialSuggestion = 'all' }: RuleTuning
                       onClick={resetFilters}
                       className="rounded-lg bg-gray-800 px-4 py-2 text-sm text-gray-200 hover:bg-gray-700 transition-colors"
                     >
-                      Clear filters
+                      {t2('Clear filters')}
                     </button>
                   ) : undefined
                 }
@@ -353,6 +372,7 @@ interface SummaryCardsProps {
 }
 
 function SummaryCards({ summary, isLoading }: SummaryCardsProps) {
+  const t2 = useT2();
   if (isLoading || !summary) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -373,12 +393,12 @@ function SummaryCards({ summary, isLoading }: SummaryCardsProps) {
     {
       label: 'Total Rules',
       value: summary.total_rules.toLocaleString(),
-      hint: `${summary.actionable.toLocaleString()} actionable`,
+      hint: t2('{count} actionable', { count: summary.actionable.toLocaleString() }),
     },
     {
       label: 'Avg FP Rate',
       value: `${(summary.average_fp_rate * 100).toFixed(1)}%`,
-      hint: `${summary.high_fp_count} noisy rules`,
+      hint: t2('{count} noisy rules', { count: summary.high_fp_count }),
       tone:
         summary.average_fp_rate >= 0.2
           ? 'text-red-300'
@@ -391,14 +411,16 @@ function SummaryCards({ summary, isLoading }: SummaryCardsProps) {
       value: summary.healthy.toLocaleString(),
       hint:
         summary.total_rules > 0
-          ? `${Math.round((summary.healthy / summary.total_rules) * 100)}% of population`
+          ? t2('{percent}% of population', {
+              percent: Math.round((summary.healthy / summary.total_rules) * 100),
+            })
           : '—',
       tone: 'text-emerald-300',
     },
     {
       label: 'Auto-Tuned',
       value: summary.auto_tune_enabled.toLocaleString(),
-      hint: 'rules opted in',
+      hint: t2('rules opted in'),
     },
   ];
 
@@ -409,7 +431,7 @@ function SummaryCards({ summary, isLoading }: SummaryCardsProps) {
           key={c.label}
           className="rounded-xl border border-gray-800/60 bg-gray-900/40 p-4"
         >
-          <p className="text-xs text-gray-400 uppercase tracking-wider">{c.label}</p>
+          <p className="text-xs text-gray-400 uppercase tracking-wider">{t2(c.label)}</p>
           <p className={clsx('mt-1 text-2xl font-semibold text-white', c.tone)}>
             {c.value}
           </p>
@@ -451,19 +473,20 @@ function FilterBar({
   onReset,
   filtersDirty,
 }: FilterBarProps) {
+  const t2 = useT2();
   return (
     <div className="border-b border-gray-800/60 px-5 py-4 flex flex-wrap items-center gap-3">
       <input
         type="search"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder="Search rules…"
-        aria-label="Search rules"
+        placeholder={t2('Search rules…')}
+        aria-label={t2('Search rules')}
         className="w-56 rounded-lg border border-gray-700 bg-gray-800/60 px-3 py-1.5 text-sm text-gray-200 placeholder-gray-500 focus:border-blue-500 focus:outline-none"
       />
 
       <label className="sr-only" htmlFor="suggestion-filter">
-        Filter by suggestion
+        {t2('Filter by suggestion')}
       </label>
       <select
         id="suggestion-filter"
@@ -473,13 +496,13 @@ function FilterBar({
       >
         {SUGGESTION_FILTERS.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {t2(opt.label)}
           </option>
         ))}
       </select>
 
       <label className="sr-only" htmlFor="severity-filter">
-        Filter by severity
+        {t2('Filter by severity')}
       </label>
       <select
         id="severity-filter"
@@ -489,7 +512,7 @@ function FilterBar({
       >
         {SEVERITY_FILTERS.map((s) => (
           <option key={s} value={s}>
-            {s === 'all' ? 'All severities' : s[0].toUpperCase() + s.slice(1)}
+            {t2(SEVERITY_LABEL[s])}
           </option>
         ))}
       </select>
@@ -501,7 +524,7 @@ function FilterBar({
           onChange={(e) => onEnabledOnlyChange(e.target.checked)}
           className="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500"
         />
-        Enabled only
+        {t2('Enabled only')}
       </label>
 
       <label className="inline-flex items-center gap-2 text-sm text-gray-300">
@@ -511,7 +534,7 @@ function FilterBar({
           onChange={(e) => onIncludeDismissedChange(e.target.checked)}
           className="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500"
         />
-        Include dismissed
+        {t2('Include dismissed')}
       </label>
 
       <div className="ml-auto">
@@ -521,7 +544,7 @@ function FilterBar({
             onClick={onReset}
             className="text-sm px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-800/60 hover:bg-gray-700 text-gray-200 transition-colors"
           >
-            Reset filters
+            {t2('Reset filters')}
           </button>
         ) : null}
       </div>
@@ -546,17 +569,18 @@ function TuningTable({
   onDismiss,
   onToggleAutoTune,
 }: TuningTableProps) {
+  const t2 = useT2();
   return (
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b border-gray-800/60 text-left text-gray-400">
-          <th className="px-5 py-3 font-medium">Rule</th>
-          <th className="px-5 py-3 font-medium">Suggestion</th>
-          <th className="px-5 py-3 font-medium text-right">FP Rate</th>
-          <th className="px-5 py-3 font-medium text-right">Hits</th>
-          <th className="px-5 py-3 font-medium text-right">Confidence</th>
-          <th className="px-5 py-3 font-medium text-center">Auto-Tune</th>
-          <th className="px-5 py-3 font-medium text-right">Actions</th>
+          <th className="px-5 py-3 font-medium">{t2('Rule')}</th>
+          <th className="px-5 py-3 font-medium">{t2('Suggestion')}</th>
+          <th className="px-5 py-3 font-medium text-right">{t2('FP Rate')}</th>
+          <th className="px-5 py-3 font-medium text-right">{t2('Hits')}</th>
+          <th className="px-5 py-3 font-medium text-right">{t2('Confidence')}</th>
+          <th className="px-5 py-3 font-medium text-center">{t2('Auto-Tune')}</th>
+          <th className="px-5 py-3 font-medium text-right">{t2('Actions')}</th>
         </tr>
       </thead>
       <tbody>
@@ -590,6 +614,7 @@ function TuningRow({
   onDismiss,
   onToggleAutoTune,
 }: TuningRowProps) {
+  const t2 = useT2();
   const fpPct = entry.fp_rate * 100;
   // A rate over zero decided alerts was never taken; showing it as 0.0% would
   // read as a clean rule. Stored figures (measured false) show when non-zero.
@@ -620,12 +645,12 @@ function TuningRow({
             </span>
             {!entry.enabled ? (
               <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border border-gray-600 text-gray-400">
-                Disabled
+                {t2('Disabled')}
               </span>
             ) : null}
             {entry.dismissed_at ? (
               <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border border-gray-600 text-gray-400">
-                Dismissed
+                {t2('Dismissed')}
               </span>
             ) : null}
           </div>
@@ -637,8 +662,10 @@ function TuningRow({
           <p className="text-[11px] text-gray-500">
             {entry.category}
             {entry.last_triggered_at
-              ? ` • last hit ${new Date(entry.last_triggered_at).toLocaleDateString()}`
-              : ' • never fired'}
+              ? t2(' • last hit {when}', {
+                  when: new Date(entry.last_triggered_at).toLocaleDateString(),
+                })
+              : t2(' • never fired')}
           </p>
         </div>
       </td>
@@ -649,7 +676,7 @@ function TuningRow({
             SUGGESTION_TONE[entry.suggestion],
           )}
         >
-          {SUGGESTION_LABEL[entry.suggestion]}
+          {t2(SUGGESTION_LABEL[entry.suggestion])}
         </span>
       </td>
       <td
@@ -669,12 +696,12 @@ function TuningRow({
             {fpPct.toFixed(1)}%
             {entry.measured ? (
               <span className="block text-[10px] font-normal text-gray-500">
-                of {(entry.fp_decided ?? 0).toLocaleString()} decided
+                {t2('of {count} decided', { count: (entry.fp_decided ?? 0).toLocaleString() })}
               </span>
             ) : null}
           </>
         ) : (
-          <span className="text-xs font-normal text-gray-500">not measured</span>
+          <span className="text-xs font-normal text-gray-500">{t2('not measured')}</span>
         )}
       </td>
       <td className="px-5 py-3 align-top text-right text-gray-300">
@@ -688,7 +715,7 @@ function TuningRow({
           type="button"
           onClick={() => onToggleAutoTune(entry)}
           disabled={busy}
-          aria-label={`Toggle auto-tune for ${entry.name}`}
+          aria-label={t2('Toggle auto-tune for {name}', { name: entry.name })}
           aria-pressed={entry.auto_tune}
           className={clsx(
             'relative inline-flex h-5 w-9 items-center rounded-full transition-colors disabled:opacity-50',
@@ -713,11 +740,11 @@ function TuningRow({
               className="text-xs px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white transition-colors disabled:bg-gray-700 disabled:text-gray-400 disabled:cursor-not-allowed"
               title={
                 !entry.enabled
-                  ? 'Rule is already disabled'
-                  : APPLY_LABEL[primaryAction]
+                  ? t2('Rule is already disabled')
+                  : t2(APPLY_LABEL[primaryAction])
               }
             >
-              {busyAction === 'apply' ? 'Applying…' : APPLY_LABEL[primaryAction]}
+              {busyAction === 'apply' ? t2('Applying…') : t2(APPLY_LABEL[primaryAction])}
             </button>
           ) : (
             <button
@@ -726,7 +753,7 @@ function TuningRow({
               disabled={busy}
               className="text-xs px-2.5 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition-colors disabled:opacity-50"
             >
-              {busyAction === 'apply' ? 'Acknowledging…' : 'Acknowledge'}
+              {busyAction === 'apply' ? t2('Acknowledging…') : t2('Acknowledge')}
             </button>
           )}
           <button
@@ -735,7 +762,7 @@ function TuningRow({
             disabled={busy || Boolean(entry.dismissed_at)}
             className="text-xs px-2.5 py-1.5 rounded-md border border-gray-700 bg-gray-800/60 hover:bg-gray-700 text-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {busyAction === 'dismiss' ? 'Dismissing…' : 'Dismiss'}
+            {busyAction === 'dismiss' ? t2('Dismissing…') : t2('Dismiss')}
           </button>
         </div>
       </td>
@@ -773,10 +800,15 @@ interface PaginationProps {
 }
 
 function Pagination({ page, totalPages, total, onPageChange }: PaginationProps) {
+  const t2 = useT2();
   return (
     <div className="px-5 py-3 border-t border-gray-800/60 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-400">
       <span>
-        Page {page} of {totalPages} • {total.toLocaleString()} rules
+        {t2('Page {page} of {total} • {count} rules', {
+          page,
+          total: totalPages,
+          count: total.toLocaleString(),
+        })}
       </span>
       <div className="flex items-center gap-2">
         <button
@@ -785,7 +817,7 @@ function Pagination({ page, totalPages, total, onPageChange }: PaginationProps) 
           disabled={page <= 1}
           className="px-2.5 py-1 rounded-md border border-gray-700 bg-gray-800/60 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed text-gray-200 transition-colors"
         >
-          ← Prev
+          {t2('← Prev')}
         </button>
         <button
           type="button"
@@ -793,7 +825,7 @@ function Pagination({ page, totalPages, total, onPageChange }: PaginationProps) 
           disabled={page >= totalPages}
           className="px-2.5 py-1 rounded-md border border-gray-700 bg-gray-800/60 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed text-gray-200 transition-colors"
         >
-          Next →
+          {t2('Next →')}
         </button>
       </div>
     </div>
