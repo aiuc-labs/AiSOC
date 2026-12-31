@@ -21,6 +21,7 @@ import {
   type PipelineHealth as PipelineHealthData,
   type PipelineStage,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 type Status = PipelineStage['status'];
 
@@ -83,9 +84,10 @@ function statusStyles(status: Status) {
 
 /** The pill an uninstrumented cell gets, so absence never reads as zero. */
 function NotMeasured() {
+  const t2 = useT2();
   return (
-    <span className="text-gray-500" title="Not instrumented on this stage yet">
-      n/a
+    <span className="text-gray-500" title={t2('Not instrumented on this stage yet')}>
+      {t2('n/a')}
     </span>
   );
 }
@@ -127,26 +129,27 @@ function formatErrorRate(ratio: number): string {
  * which ones they are is the thing that says so.
  */
 function StageCard({ stage }: { stage: PipelineStage }) {
+  const t2 = useT2();
   const styles = statusStyles(stage.status);
   const unmeasured = new Set(stage.unmeasured ?? []);
   return (
     <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-4 min-w-0">
       <div className="flex items-center justify-between mb-1">
         <p className="text-sm font-semibold text-gray-100 truncate">
-          {STAGE_LABELS[stage.stage]}
+          {t2(STAGE_LABELS[stage.stage])}
         </p>
         <span
           className={clsx('h-2.5 w-2.5 rounded-full ring-2', styles.dot, styles.ring)}
-          aria-label={`status ${stage.status}`}
+          aria-label={t2('status {status}', { status: stage.status })}
         />
       </div>
       <p className="text-[11px] text-gray-500 truncate">
-        {STAGE_DESCRIPTIONS[stage.stage]}
+        {t2(STAGE_DESCRIPTIONS[stage.stage])}
       </p>
 
       <dl className="mt-3 space-y-1.5">
         <div className="flex items-baseline justify-between text-xs">
-          <dt className="text-gray-500">Backlog</dt>
+          <dt className="text-gray-500">{t2('Backlog')}</dt>
           <dd className="font-medium text-gray-200 tabular-nums">
             {unmeasured.has('backlog') ? <NotMeasured /> : formatBacklog(stage.backlog)}
           </dd>
@@ -158,7 +161,7 @@ function StageCard({ stage }: { stage: PipelineStage }) {
           </dd>
         </div>
         <div className="flex items-baseline justify-between text-xs">
-          <dt className="text-gray-500">Errors</dt>
+          <dt className="text-gray-500">{t2('Errors')}</dt>
           <dd className={clsx('font-medium tabular-nums', unmeasured.has('error_rate') ? 'text-gray-500' : styles.text)}>
             {unmeasured.has('error_rate') ? <NotMeasured /> : formatErrorRate(stage.error_rate)}
           </dd>
@@ -176,16 +179,17 @@ function StageCard({ stage }: { stage: PipelineStage }) {
 }
 
 function LoadingStage({ stage }: { stage: PipelineStage['stage'] }) {
+  const t2 = useT2();
   return (
     <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-4 min-w-0">
       <div className="flex items-center justify-between mb-1">
         <p className="text-sm font-semibold text-gray-100 truncate">
-          {STAGE_LABELS[stage]}
+          {t2(STAGE_LABELS[stage])}
         </p>
         <span className="h-2.5 w-2.5 rounded-full bg-gray-700 animate-pulse" />
       </div>
       <p className="text-[11px] text-gray-500 truncate">
-        {STAGE_DESCRIPTIONS[stage]}
+        {t2(STAGE_DESCRIPTIONS[stage])}
       </p>
       <div className="mt-3 space-y-2">
         <div className="h-3 w-full rounded bg-gray-800/60 animate-pulse" />
@@ -197,19 +201,21 @@ function LoadingStage({ stage }: { stage: PipelineStage['stage'] }) {
 }
 
 function MissingStage({ stage, reason }: { stage: PipelineStage['stage']; reason: string }) {
+  const t2 = useT2();
   return (
     <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-4 min-w-0">
       <div className="flex items-center justify-between mb-1">
-        <p className="text-sm font-semibold text-gray-100 truncate">{STAGE_LABELS[stage]}</p>
-        <span className="h-2.5 w-2.5 rounded-full bg-gray-700 ring-2 ring-gray-700/30" role="img" aria-label="status unknown" />
+        <p className="text-sm font-semibold text-gray-100 truncate">{t2(STAGE_LABELS[stage])}</p>
+        <span className="h-2.5 w-2.5 rounded-full bg-gray-700 ring-2 ring-gray-700/30" role="img" aria-label={t2('status unknown')} />
       </div>
-      <p className="text-[11px] text-gray-500 truncate">{STAGE_DESCRIPTIONS[stage]}</p>
+      <p className="text-[11px] text-gray-500 truncate">{t2(STAGE_DESCRIPTIONS[stage])}</p>
       <p className="mt-3 text-xs text-gray-500">{reason}</p>
     </div>
   );
 }
 
 export function PipelineHealth() {
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR<PipelineHealthData>(
     'pipeline-health',
     () => metricsApi.getPipelineHealth(),
@@ -230,21 +236,21 @@ export function PipelineHealth() {
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-base font-semibold text-gray-100">
-            Pipeline Health
+            {t2('Pipeline Health')}
           </h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Ingest → normalize → fuse → correlate → alert
+            {t2('Ingest → normalize → fuse → correlate → alert')}
           </p>
         </div>
         {error ? (
-          <span className="text-xs text-red-400">unavailable</span>
+          <span className="text-xs text-red-400">{t2('unavailable')}</span>
         ) : data ? (
-          <span className="text-xs text-gray-500">Live</span>
+          <span className="text-xs text-gray-500">{t2('Live')}</span>
         ) : (
           // `Live` was shown whenever `error` was falsy, which includes the
           // whole first-paint window: the header asserted liveness before a
           // single byte had arrived.
-          <span className="text-xs text-gray-500">Loading…</span>
+          <span className="text-xs text-gray-500">{t2('Loading…')}</span>
         )}
       </div>
 
@@ -255,7 +261,7 @@ export function PipelineHealth() {
           // A stage absent from a *successful* response is not still loading.
           // It used to animate as a skeleton indefinitely, with no error and
           // no timeout, which reads as "nearly there" rather than "missing".
-          if (!stage) return <MissingStage key={name} stage={name} reason={error ? 'stage unavailable' : 'not reported'} />;
+          if (!stage) return <MissingStage key={name} stage={name} reason={error ? t2('stage unavailable') : t2('not reported')} />;
           return <StageCard key={name} stage={stage} />;
         })}
       </div>

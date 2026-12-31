@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import clsx from 'clsx';
 import { CONNECTOR_COUNT } from '@/data/connectorCount';
 import { demoDeeplink, isDemoMode } from '@/lib/demoMode';
+import { useT2 } from '@/components/i18n/useT2';
 
 /**
  * Empty-state coaching banner shown after the "Skip & explore" CTA on the
@@ -32,6 +33,7 @@ import { demoDeeplink, isDemoMode } from '@/lib/demoMode';
  * rather than hard-coding the seeded id.
  */
 export function DashboardWelcome() {
+  const t2 = useT2();
   const router = useRouter();
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
@@ -56,47 +58,47 @@ export function DashboardWelcome() {
 
   const tips: TipContent[] = [
     {
-      title: 'Connect a source',
-      body: `Pick from ${CONNECTOR_COUNT} vendors. EDR + cloud + IAM gives the agent enough signal to start triaging.`,
-      cta: { label: 'Open the connector gallery →', href: '/onboarding' },
+      title: t2('Connect a source'),
+      body: t2('Pick from {count} vendors. EDR + cloud + IAM gives the agent enough signal to start triaging.', { count: CONNECTOR_COUNT }),
+      cta: { label: t2('Open the connector gallery →'), href: '/onboarding' },
     },
     // Seeded data, and a link that only resolves once it has been seeded.
     ...(isDemoMode()
       ? [
           {
-            title: 'Open the sample investigation',
-            body: 'Sample data, not tenant data: an in-flight ransomware case seeded for this demo.',
-            cta: { label: 'Open the sample case →', href: demoDeeplink() },
+            title: t2('Open the sample investigation'),
+            body: t2('Sample data, not tenant data: an in-flight ransomware case seeded for this demo.'),
+            cta: { label: t2('Open the sample case →'), href: demoDeeplink() },
           },
         ]
       : []),
     {
-      title: 'Browse playbooks',
-      body: 'Named runbooks for ransomware, BEC, account takeover, cloud takeover, and more.',
-      cta: { label: 'Open the playbook gallery →', href: '/playbooks' },
+      title: t2('Browse playbooks'),
+      body: t2('Named runbooks for ransomware, BEC, account takeover, cloud takeover, and more.'),
+      cta: { label: t2('Open the playbook gallery →'), href: '/playbooks' },
     },
   ];
 
   return (
     <section
       role="region"
-      aria-label="Welcome to AiSOC"
+      aria-label={t2('Welcome to AiSOC')}
       data-testid="dashboard-welcome"
       className="rounded-xl border border-brand-400/30 bg-gradient-to-br from-brand-500/10 to-brand-700/5 p-5"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-300">
-            Welcome to AiSOC
+            {t2('Welcome to AiSOC')}
           </p>
           <h2 className="mt-1 text-lg font-semibold text-fg-primary">
-            You&apos;re looking at a clean console. Here&apos;s how to make it useful.
+            {t2("You're looking at a clean console. Here's how to make it useful.")}
           </h2>
         </div>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss welcome message"
+          aria-label={t2('Dismiss welcome message')}
           className="rounded-md p-1.5 text-fg-muted transition hover:bg-surface-hover hover:text-fg-primary"
         >
           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">

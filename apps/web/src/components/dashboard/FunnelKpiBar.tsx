@@ -25,6 +25,7 @@
 import useSWR from 'swr';
 import { clsx } from 'clsx';
 import { metricsApi, type FunnelMetrics } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 type Period = '1h' | '24h' | '7d' | '30d';
 
@@ -95,10 +96,13 @@ function formatPercent(ratio: number): string {
  * it must be a fraction" is a guess that is right until it is catastrophically
  * not.
  */
-function formatDelta(deltaPercent: number | null): string {
+function formatDelta(
+  deltaPercent: number | null,
+  t2: ReturnType<typeof useT2>,
+): string {
   // null means the previous window was empty: no baseline exists, and an
   // em-dash would read as "flat". Say it plainly.
-  if (deltaPercent === null) return 'no baseline';
+  if (deltaPercent === null) return t2('no baseline');
   if (!Number.isFinite(deltaPercent)) return '—';
   const rounded =
     Math.abs(deltaPercent) >= 10 ? Math.round(deltaPercent) : deltaPercent.toFixed(1);
@@ -107,6 +111,7 @@ function formatDelta(deltaPercent: number | null): string {
 }
 
 function Tile({ label, value, delta, lowerIsBetter = false, unit, sampleCount }: TileProps) {
+  const t2 = useT2();
   const unmeasured = sampleCount === 0;
   const isGood =
     delta === null || delta === 0
@@ -139,12 +144,12 @@ function Tile({ label, value, delta, lowerIsBetter = false, unit, sampleCount }:
       <div className="flex items-baseline gap-2 mt-1">
         {unmeasured ? (
           <span className="text-[11px] text-gray-500 truncate">
-            not measured{unit ? ` · no ${unit}` : ''}
+            {unit ? t2('not measured · no {unit}', { unit }) : t2('not measured')}
           </span>
         ) : (
           <>
             <span className={clsx('text-xs font-medium tabular-nums', deltaColor)}>
-              {formatDelta(delta)}
+              {formatDelta(delta, t2)}
             </span>
             {unit && <span className="text-[11px] text-gray-600 truncate">{unit}</span>}
           </>
@@ -180,6 +185,7 @@ export function FunnelKpiBar({
   cacheKey,
 }: FunnelKpiBarProps = {}) {
   const key = cacheKey ?? `funnel-metrics:${period}`;
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR<FunnelMetrics>(
     key,
     () => metricsApi.getFunnel(period),
@@ -206,19 +212,19 @@ export function FunnelKpiBar({
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-base font-semibold text-gray-100">
-              Operations Funnel
+              {t2('Operations Funnel')}
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Live tenant pipeline: events → correlations → alerts
+              {t2('Live tenant pipeline: events → correlations → alerts')}
             </p>
           </div>
-          <span className="text-xs text-gray-500">Last {period}</span>
+          <span className="text-xs text-gray-500">{t2('Last {period}', { period })}</span>
         </div>
         <div className="rounded-xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-          <p className="font-semibold">Funnel metrics unavailable</p>
+          <p className="font-semibold">{t2('Funnel metrics unavailable')}</p>
           <p className="mt-1 text-xs text-red-300/80">{errorMessage}</p>
           <p className="mt-1 text-xs text-red-300/60">
-            SWR will keep retrying every 4s; refresh the page if it persists.
+            {t2('SWR will keep retrying every 4s; refresh the page if it persists.')}
           </p>
         </div>
       </div>
@@ -229,12 +235,12 @@ export function FunnelKpiBar({
     return (
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-semibold text-gray-100">Operations Funnel</h2>
-          <span className="text-xs text-gray-500">Last {period}</span>
+          <h2 className="text-base font-semibold text-gray-100">{t2('Operations Funnel')}</h2>
+          <span className="text-xs text-gray-500">{t2('Last {period}', { period })}</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {TILE_LABELS.map((l) => (
-            <LoadingTile key={l} label={l} />
+            <LoadingTile key={l} label={t2(l)} />
           ))}
         </div>
       </div>
@@ -248,40 +254,40 @@ export function FunnelKpiBar({
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-base font-semibold text-gray-100">
-            Operations Funnel
+            {t2('Operations Funnel')}
           </h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Live tenant pipeline: events → correlations → alerts
+            {t2('Live tenant pipeline: events → correlations → alerts')}
           </p>
         </div>
-        <span className="text-xs text-gray-500">Last {period}</span>
+        <span className="text-xs text-gray-500">{t2('Last {period}', { period })}</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Tile
-          label="Events of Interest"
+          label={t2('Events of Interest')}
           value={formatNumber(data.events_of_interest)}
           delta={deltas.events_of_interest}
-          unit="events"
+          unit={t2('events')}
         />
         <Tile
-          label="Correlation Instances"
+          label={t2('Correlation Instances')}
           value={formatNumber(data.correlation_instances)}
           delta={deltas.correlation_instances}
-          unit="groups"
+          unit={t2('groups')}
         />
         <Tile
-          label="Alerts Generated"
+          label={t2('Alerts Generated')}
           value={formatNumber(data.alerts_generated)}
           delta={deltas.alerts_generated}
-          unit="alerts"
+          unit={t2('alerts')}
         />
         <Tile
-          label="Signal / Noise"
+          label={t2('Signal / Noise')}
           value={formatPercent(data.signal_to_noise)}
           delta={deltas.signal_to_noise}
           sampleCount={data.signal_to_noise_sample_count}
-          unit="decided verdicts"
+          unit={t2('decided verdicts')}
         />
         <Tile
           label="MTTD"
@@ -289,14 +295,14 @@ export function FunnelKpiBar({
           delta={deltas.mttd_seconds}
           sampleCount={data.mttd_sample_count}
           lowerIsBetter
-          unit="acknowledged alerts"
+          unit={t2('acknowledged alerts')}
         />
         <Tile
-          label="Analyst Queue"
+          label={t2('Analyst Queue')}
           value={formatNumber(data.analyst_queue_depth)}
           delta={deltas.analyst_queue_depth}
           lowerIsBetter
-          unit="open"
+          unit={t2('open')}
         />
       </div>
     </div>

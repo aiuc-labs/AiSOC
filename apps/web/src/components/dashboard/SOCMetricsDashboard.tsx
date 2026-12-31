@@ -14,6 +14,7 @@ import {
 import { DEFAULT_TIME_WINDOW, type TimeWindow } from '@/lib/timeWindow';
 import { demoFallback } from '@/lib/demoFallback';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useT2 } from '@/components/i18n/useT2';
 
 const MOCK_SOC_METRICS: SOCMetrics = {
   kpis: {
@@ -127,13 +128,14 @@ function MeanHoursCard({
   cautionAbove: number;
   window: string;
 }) {
+  const t2 = useT2();
   if (hours === undefined || sampleCount === 0) {
     return (
       <KpiCard
         label={label}
         value="—"
         color="text-gray-500"
-        hint={sampleCount === 0 ? `not measured · no closures in ${window}` : undefined}
+        hint={sampleCount === 0 ? t2('not measured · no closures in {window}', { window }) : undefined}
       />
     );
   }
@@ -141,12 +143,12 @@ function MeanHoursCard({
     <KpiCard
       label={label}
       value={hours.toFixed(1)}
-      unit="hrs"
+      unit={t2('hrs')}
       color={hours > warnAbove ? "text-red-400" : hours > cautionAbove ? "text-yellow-400" : "text-green-400"}
       hint={
         sampleCount === undefined
           ? undefined
-          : `mean of ${sampleCount} over ${window}`
+          : t2('mean of {count} over {window}', { count: sampleCount, window })
       }
     />
   );
@@ -180,13 +182,14 @@ function RateCard({
   cautionAbove: number;
   window: string;
 }) {
+  const t2 = useT2();
   if (rate === undefined || sampleCount === 0) {
     return (
       <KpiCard
         label={label}
         value="—"
         color="text-gray-500"
-        hint={sampleCount === 0 ? `not measured · no ${denominatorLabel} in ${window}` : undefined}
+        hint={sampleCount === 0 ? t2('not measured · no {label} in {window}', { label: denominatorLabel, window }) : undefined}
       />
     );
   }
@@ -198,7 +201,7 @@ function RateCard({
       hint={
         sampleCount === undefined
           ? undefined
-          : `over ${sampleCount} ${denominatorLabel} in ${window}`
+          : t2('over {count} {label} in {window}', { count: sampleCount, label: denominatorLabel, window })
       }
     />
   );
@@ -220,6 +223,7 @@ const TACTIC_COLORS: Record<string, string> = {
 };
 
 function AttackHeatmap({ cells }: { cells: AttackHeatmapCell[] }) {
+  const t2 = useT2();
   const tacticGroups: Record<string, AttackHeatmapCell[]> = {};
   for (const cell of cells) {
     if (!tacticGroups[cell.tactic]) tacticGroups[cell.tactic] = [];
@@ -231,7 +235,7 @@ function AttackHeatmap({ cells }: { cells: AttackHeatmapCell[] }) {
   if (cells.length === 0) {
     return (
       <div className="text-gray-500 text-sm flex items-center justify-center h-32">
-        No ATT&amp;CK data available.
+        {t2('No ATT&CK data available.')}
       </div>
     );
   }
@@ -250,7 +254,7 @@ function AttackHeatmap({ cells }: { cells: AttackHeatmapCell[] }) {
               return (
                 <div
                   key={cell.technique}
-                  title={`${cell.technique}: ${cell.count} alerts`}
+                  title={t2('{technique}: {count} alerts', { technique: cell.technique, count: cell.count })}
                   className={`${bgClass} border border-gray-600 rounded px-2 py-1 text-xs text-gray-200 cursor-default`}
                   style={{ opacity: intensity }}
                 >
@@ -267,6 +271,7 @@ function AttackHeatmap({ cells }: { cells: AttackHeatmapCell[] }) {
 }
 
 export function SOCMetricsDashboard({ period = DEFAULT_TIME_WINDOW }: { period?: TimeWindow }) {
+  const t2 = useT2();
   const { data, error, mutate } = useSWR<SOCMetrics>(
     // The API retains legacy *_7d field names for period-scoped counts.
     // MTTR and calibration still use a fixed 30-day window.
@@ -311,27 +316,26 @@ export function SOCMetricsDashboard({ period = DEFAULT_TIME_WINDOW }: { period?:
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-white">SOC Performance Metrics</h2>
+        <h2 className="text-lg font-semibold text-white">{t2('SOC Performance Metrics')}</h2>
         <button
           onClick={refresh}
           className="text-xs text-gray-400 hover:text-gray-200 px-3 py-1 border border-gray-700 rounded transition-colors"
         >
-          Refresh
+          {t2('Refresh')}
         </button>
       </div>
 
       {errorMessage && (
         <div className="rounded border border-red-900/60 bg-red-950/40 px-3 py-2 text-xs text-red-200">
-          <span className="font-semibold">SOC metrics unavailable:</span>{" "}
-          {errorMessage}. No figures are shown below; they will populate once
-          the API recovers.
+          <span className="font-semibold">{t2('SOC metrics unavailable:')}</span>{" "}
+          {t2('{error}. No figures are shown below; they will populate once the API recovers.', { error: errorMessage })}
         </div>
       )}
 
       {!kpis && !errorMessage && (
         <EmptyState
-          title="No SOC performance data yet"
-          description="MTTD, MTTR, escalation and false-positive rates are computed from closed cases. They appear once the first investigations complete."
+          title={t2('No SOC performance data yet')}
+          description={t2('MTTD, MTTR, escalation and false-positive rates are computed from closed cases. They appear once the first investigations complete.')}
           className="px-4 py-6"
         />
       )}
@@ -364,38 +368,38 @@ export function SOCMetricsDashboard({ period = DEFAULT_TIME_WINDOW }: { period?:
             window={period}
           />
           <RateCard
-            label="Escalation Rate"
+            label={t2('Escalation Rate')}
             rate={kpis?.escalation_rate}
             sampleCount={kpis?.escalation_rate_sample_count}
-            denominatorLabel="gate decisions"
+            denominatorLabel={t2('gate decisions')}
             warnAbove={0.5}
             cautionAbove={0.25}
             window={period}
           />
           <RateCard
-            label="False Positive Rate"
+            label={t2('False Positive Rate')}
             rate={kpis?.false_positive_rate}
             sampleCount={kpis?.false_positive_rate_sample_count}
-            denominatorLabel="decided verdicts"
+            denominatorLabel={t2('decided verdicts')}
             warnAbove={0.3}
             cautionAbove={0.15}
             window={period}
           />
           <KpiCard
-            label={`Alert Volume (${period})`}
+            label={t2('Alert Volume ({period})', { period })}
             value={kpis?.alert_volume_7d ?? "—"}
           />
           <KpiCard
-            label={`Cases Opened (${period})`}
+            label={t2('Cases Opened ({period})', { period })}
             value={kpis?.cases_opened_7d ?? "—"}
           />
           <KpiCard
-            label={`Cases Closed (${period})`}
+            label={t2('Cases Closed ({period})', { period })}
             value={kpis?.cases_closed_7d ?? "—"}
             color="text-green-400"
           />
           <KpiCard
-            label={`Analyst Overrides (${period})`}
+            label={t2('Analyst Overrides ({period})', { period })}
             value={kpis?.analyst_overrides_7d ?? "—"}
             color="text-blue-400"
             // An override is a human disagreeing with the agent. This
@@ -407,7 +411,12 @@ export function SOCMetricsDashboard({ period = DEFAULT_TIME_WINDOW }: { period?:
             hint={
               kpis?.ai_dispositions_7d === undefined
                 ? undefined
-                : `${kpis.ai_dispositions_7d} AI disposition${kpis.ai_dispositions_7d === 1 ? "" : "s"} not overridden`
+                : t2(
+                    kpis.ai_dispositions_7d === 1
+                      ? '{count} AI disposition not overridden'
+                      : '{count} AI dispositions not overridden',
+                    { count: kpis.ai_dispositions_7d },
+                  )
             }
           />
         </div>
@@ -416,11 +425,10 @@ export function SOCMetricsDashboard({ period = DEFAULT_TIME_WINDOW }: { period?:
       {/* Confidence Calibration Curve */}
       <div className="bg-gray-900 border border-gray-700 rounded-lg p-4">
         <h3 className="text-sm font-semibold text-gray-300 mb-1">
-          Agent Confidence Calibration (30d)
+          {t2('Agent Confidence Calibration (30d)')}
         </h3>
         <p className="text-xs text-gray-500 mb-4">
-          Predicted confidence vs. actual true-positive rate. Diagonal alignment indicates
-          well-calibrated confidence.
+          {t2('Predicted confidence vs. actual true-positive rate. Diagonal alignment indicates well-calibrated confidence.')}
         </p>
         <CalibrationCurve buckets={calibration} />
       </div>
@@ -428,7 +436,7 @@ export function SOCMetricsDashboard({ period = DEFAULT_TIME_WINDOW }: { period?:
       {/* ATT&CK Heatmap */}
       <div className="bg-gray-900 border border-gray-700 rounded-lg p-4">
         <h3 className="text-sm font-semibold text-gray-300 mb-4">
-          ATT&amp;CK Technique Heatmap
+          {t2('ATT&CK Technique Heatmap')}
         </h3>
         <AttackHeatmap cells={heatmap} />
       </div>
@@ -440,6 +448,7 @@ export function SOCMetricsDashboard({ period = DEFAULT_TIME_WINDOW }: { period?:
 }
 
 function CostTelemetryPanel() {
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR<CostAggregate>(
     "cost-aggregate:30",
     () => investigationsApi.getCostAggregate(30),
@@ -475,21 +484,20 @@ function CostTelemetryPanel() {
     <div className="bg-gray-900 border border-gray-700 rounded-lg p-4">
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-semibold text-gray-300">
-          Investigation Cost Telemetry (30d)
+          {t2('Investigation Cost Telemetry (30d)')}
         </h3>
         <span className="text-xs text-gray-500">
-          Tokens · Latency · Spend per model, aggregated across runs
+          {t2('Tokens · Latency · Spend per model, aggregated across runs')}
         </span>
       </div>
       <p className="text-xs text-gray-500 mb-4">
-        Source of truth for TCO transparency. Per-run breakdowns are available on
-        each investigation detail view.
+        {t2('Source of truth for TCO transparency. Per-run breakdowns are available on each investigation detail view.')}
       </p>
 
       {errorMessage && (
         <div className="mb-3 rounded border border-red-900/60 bg-red-950/40 px-3 py-2 text-xs text-red-200">
-          <span className="font-semibold">Cost telemetry unavailable:</span>{" "}
-          {errorMessage}. No spend figures are shown until the API recovers.
+          <span className="font-semibold">{t2('Cost telemetry unavailable:')}</span>{" "}
+          {t2('{error}. No spend figures are shown until the API recovers.', { error: errorMessage })}
         </div>
       )}
 
@@ -497,14 +505,14 @@ function CostTelemetryPanel() {
         <div className="h-32 animate-pulse bg-gray-800 rounded" />
       ) : !totals || totals.runs === 0 ? (
         <div className="text-gray-500 text-sm flex items-center justify-center h-24">
-          No investigation runs with cost telemetry in the last 30 days.
+          {t2('No investigation runs with cost telemetry in the last 30 days.')}
         </div>
       ) : (
         <div className="space-y-4">
           {/* Totals strip */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <KpiCard
-              label="Total Spend"
+              label={t2('Total Spend')}
               value={formatUsd(totals.total_cost_usd)}
               color={
                 totals.total_cost_usd > 100
@@ -514,17 +522,17 @@ function CostTelemetryPanel() {
                   : "text-green-400"
               }
             />
-            <KpiCard label="Runs" value={totals.runs} />
-            <KpiCard label="LLM Calls" value={totals.calls} />
+            <KpiCard label={t2('Runs')} value={totals.runs} />
+            <KpiCard label={t2('LLM Calls')} value={totals.calls} />
             <KpiCard
               label="Avg $/Run"
               // null when nothing in the window was measured. A mean of an
               // unmeasured zero is not a cost per run.
               value={totals.avg_cost_per_run === null ? "—" : formatUsd(totals.avg_cost_per_run)}
-              hint={totals.avg_cost_per_run === null ? "not measured" : undefined}
+              hint={totals.avg_cost_per_run === null ? t2('not measured') : undefined}
             />
             <KpiCard
-              label="Avg Latency/Call"
+              label={t2('Avg Latency/Call')}
               value={`${(totals.avg_latency_per_call_ms / 1000).toFixed(2)}`}
               unit="s"
               color={
@@ -542,13 +550,13 @@ function CostTelemetryPanel() {
             <table className="min-w-full text-xs">
               <thead>
                 <tr className="text-gray-500 border-b border-gray-800">
-                  <th className="text-left py-2 pr-4 font-medium">Model</th>
-                  <th className="text-right py-2 pr-4 font-medium">Runs</th>
-                  <th className="text-right py-2 pr-4 font-medium">Calls</th>
-                  <th className="text-right py-2 pr-4 font-medium">Prompt Tokens</th>
-                  <th className="text-right py-2 pr-4 font-medium">Completion Tokens</th>
-                  <th className="text-right py-2 pr-4 font-medium">Spend</th>
-                  <th className="text-left py-2 font-medium">Share</th>
+                  <th className="text-left py-2 pr-4 font-medium">{t2('Model')}</th>
+                  <th className="text-right py-2 pr-4 font-medium">{t2('Runs')}</th>
+                  <th className="text-right py-2 pr-4 font-medium">{t2('Calls')}</th>
+                  <th className="text-right py-2 pr-4 font-medium">{t2('Prompt Tokens')}</th>
+                  <th className="text-right py-2 pr-4 font-medium">{t2('Completion Tokens')}</th>
+                  <th className="text-right py-2 pr-4 font-medium">{t2('Spend')}</th>
+                  <th className="text-left py-2 font-medium">{t2('Share')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -598,10 +606,11 @@ function CostTelemetryPanel() {
 }
 
 function CalibrationCurve({ buckets }: { buckets: CalibrationBucket[] }) {
+  const t2 = useT2();
   if (!buckets || buckets.length === 0) {
     return (
       <div className="text-gray-500 text-sm flex items-center justify-center h-40">
-        Not enough labeled investigations to compute calibration yet.
+        {t2('Not enough labeled investigations to compute calibration yet.')}
       </div>
     );
   }
@@ -612,9 +621,9 @@ function CalibrationCurve({ buckets }: { buckets: CalibrationBucket[] }) {
     <div className="space-y-2">
       {/* Header row */}
       <div className="grid grid-cols-12 gap-2 text-xs text-gray-500 px-1">
-        <div className="col-span-3">Confidence Bin</div>
-        <div className="col-span-6">Predicted vs Actual TP Rate</div>
-        <div className="col-span-2 text-right">Actual</div>
+        <div className="col-span-3">{t2('Confidence Bin')}</div>
+        <div className="col-span-6">{t2('Predicted vs Actual TP Rate')}</div>
+        <div className="col-span-2 text-right">{t2('Actual')}</div>
         <div className="col-span-1 text-right">N</div>
       </div>
       {buckets.map((bucket) => {
@@ -639,9 +648,12 @@ function CalibrationCurve({ buckets }: { buckets: CalibrationBucket[] }) {
           <div
             key={`${bucket.predicted_lower}-${bucket.predicted_upper}`}
             className="grid grid-cols-12 gap-2 items-center text-xs"
-            title={`Predicted ${lo}-${hi}%; actual TP rate ${(actual * 100).toFixed(
-              1,
-            )}%; ${bucket.sample_count} samples`}
+            title={t2('Predicted {lo}-{hi}%; actual TP rate {rate}%; {count} samples', {
+              lo,
+              hi,
+              rate: (actual * 100).toFixed(1),
+              count: bucket.sample_count,
+            })}
           >
             <div className="col-span-3 text-gray-400">
               {lo}-{hi}%

@@ -20,6 +20,7 @@
 import useSWR from 'swr';
 import { clsx } from 'clsx';
 import { metricsApi, type FunnelMetrics } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 type Period = '1h' | '24h' | '7d' | '30d';
 
@@ -113,6 +114,7 @@ export function EfficiencyReport({
   period = '24h',
   cacheKey,
 }: EfficiencyReportProps = {}) {
+  const t2 = useT2();
   const key = cacheKey ?? `funnel-metrics:${period}`;
   const { data, error, isLoading } = useSWR<FunnelMetrics>(
     key,
@@ -129,34 +131,34 @@ export function EfficiencyReport({
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-base font-semibold text-gray-100">
-            Efficiency Report
+            {t2('Efficiency Report')}
           </h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            How well raw signal converts to actionable alerts
+            {t2('How well raw signal converts to actionable alerts')}
           </p>
         </div>
-        <span className="text-xs text-gray-500">Last {period}</span>
+        <span className="text-xs text-gray-500">{t2('Last {period}', { period })}</span>
       </div>
 
       {error ? (
-        <p className="text-sm text-gray-400">Efficiency metrics unavailable.</p>
+        <p className="text-sm text-gray-400">{t2('Efficiency metrics unavailable.')}</p>
       ) : isLoading || !data ? (
         <div className="space-y-4">
-          <LoadingBar label="Correlation efficiency" />
-          <LoadingBar label="Alert yield" />
-          <LoadingBar label="ATT&CK techniques in scope" />
+          <LoadingBar label={t2('Correlation efficiency')} />
+          <LoadingBar label={t2('Alert yield')} />
+          <LoadingBar label={t2('ATT&CK techniques in scope')} />
         </div>
       ) : (
         <div className="space-y-4">
           <BarRow
-            label="Correlation efficiency"
-            description="Alerts produced per correlation instance"
+            label={t2('Correlation efficiency')}
+            description={t2('Alerts produced per correlation instance')}
             value={data.correlation_efficiency}
             display={fmtPct(data.correlation_efficiency)}
           />
           <BarRow
-            label="Alert yield"
-            description="Alerts produced per event of interest"
+            label={t2('Alert yield')}
+            description={t2('Alerts produced per event of interest')}
             value={data.alert_yield}
             display={fmtPct(data.alert_yield)}
           />
@@ -169,13 +171,13 @@ export function EfficiencyReport({
             // technique count**, and the Coverage Advisor's 392/392 is a
             // fraction of the tenant's own corpus; the names now differ
             // because the measurements do.
-            label="ATT&CK techniques in scope"
+            label={t2('ATT&CK techniques in scope')}
             // `_mitre_covered` counts distinct *techniques*, and unions the
             // tenant's alerts with every enabled detection rule. The old
             // text named tactics as well and credited alerts alone, so this
             // figure looked like it should agree with the tactics panel on
             // the overview — a different unit over a different population.
-            description="Distinct technique IDs on your alerts or stored rules, over the ATT&CK Enterprise total"
+            description={t2('Distinct technique IDs on your alerts or stored rules, over the ATT&CK Enterprise total')}
             value={
               data.mitre_coverage.total > 0
                 ? data.mitre_coverage.covered / data.mitre_coverage.total

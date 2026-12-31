@@ -4949,6 +4949,238 @@ export const enFull = {
   'Review all {count} in the approvals queue': 'Review all {count} in the approvals queue',
   // source: apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:161
   'Open the approvals queue': 'Open the approvals queue',
+
+  // ── batch B5c: the dashboard top level (2026-12-31)
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:62
+  'Pick from {count} vendors. EDR + cloud + IAM gives the agent enough signal to start triaging.': 'Pick from {count} vendors. EDR + cloud + IAM gives the agent enough signal to start triaging.',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:63
+  'Open the connector gallery →': 'Open the connector gallery →',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:69
+  'Open the sample investigation': 'Open the sample investigation',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:70
+  'Sample data, not tenant data: an in-flight ransomware case seeded for this demo.': 'Sample data, not tenant data: an in-flight ransomware case seeded for this demo.',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:71
+  'Open the sample case →': 'Open the sample case →',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:76
+  'Browse playbooks': 'Browse playbooks',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:77
+  'Named runbooks for ransomware, BEC, account takeover, cloud takeover, and more.': 'Named runbooks for ransomware, BEC, account takeover, cloud takeover, and more.',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:78
+  'Open the playbook gallery →': 'Open the playbook gallery →',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:85
+  'Welcome to AiSOC': 'Welcome to AiSOC',
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:95
+  "You're looking at a clean console. Here's how to make it useful.": "You're looking at a clean console. Here's how to make it useful.",
+  // source: apps/web/src/components/dashboard/DashboardWelcome.tsx:101
+  'Dismiss welcome message': 'Dismiss welcome message',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:134
+  'Efficiency Report': 'Efficiency Report',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:137
+  'How well raw signal converts to actionable alerts': 'How well raw signal converts to actionable alerts',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:140
+  'Last {period}': 'Last {period}',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:144
+  'Efficiency metrics unavailable.': 'Efficiency metrics unavailable.',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:147
+  'Correlation efficiency': 'Correlation efficiency',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:148
+  'Alert yield': 'Alert yield',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:149
+  'ATT&CK techniques in scope': 'ATT&CK techniques in scope',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:155
+  'Alerts produced per correlation instance': 'Alerts produced per correlation instance',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:161
+  'Alerts produced per event of interest': 'Alerts produced per event of interest',
+  // source: apps/web/src/components/dashboard/EfficiencyReport.tsx:180
+  'Distinct technique IDs on your alerts or stored rules, over the ATT&CK Enterprise total': 'Distinct technique IDs on your alerts or stored rules, over the ATT&CK Enterprise total',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:215
+  'Operations Funnel': 'Operations Funnel',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:218
+  'Live tenant pipeline: events → correlations → alerts': 'Live tenant pipeline: events → correlations → alerts',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:175
+  'Events of Interest': 'Events of Interest',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:176
+  'Correlation Instances': 'Correlation Instances',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:177
+  'Alerts Generated': 'Alerts Generated',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:178
+  'Signal / Noise': 'Signal / Noise',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:180
+  'Analyst Queue': 'Analyst Queue',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:271
+  'events': 'events',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:277
+  'groups': 'groups',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:283
+  'alerts': 'alerts',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:290
+  'decided verdicts': 'decided verdicts',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:298
+  'acknowledged alerts': 'acknowledged alerts',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:224
+  'Funnel metrics unavailable': 'Funnel metrics unavailable',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:105
+  'no baseline': 'no baseline',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:147
+  'not measured · no {unit}': 'not measured · no {unit}',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:227
+  'SWR will keep retrying every 4s; refresh the page if it persists.': 'SWR will keep retrying every 4s; refresh the page if it persists.',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:29
+  'Ingest': 'Ingest',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:30
+  'Normalize': 'Normalize',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:31
+  'Fuse': 'Fuse',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:32
+  'Correlate': 'Correlate',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:33
+  'Alert': 'Alert',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:37
+  'Connector → raw events': 'Connector → raw events',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:39
+  'Alert fusion': 'Alert fusion',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:40
+  'Cross-source correlation': 'Cross-source correlation',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:41
+  'Final alert emission': 'Final alert emission',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:89
+  'Not instrumented on this stage yet': 'Not instrumented on this stage yet',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:152
+  'Backlog': 'Backlog',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:90
+  'n/a': 'n/a',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:209
+  'status unknown': 'status unknown',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:143
+  'status {status}': 'status {status}',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:246
+  'unavailable': 'unavailable',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:239
+  'Pipeline Health': 'Pipeline Health',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:242
+  'Ingest → normalize → fuse → correlate → alert': 'Ingest → normalize → fuse → correlate → alert',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:264
+  'stage unavailable': 'stage unavailable',
+  // source: apps/web/src/components/dashboard/PipelineHealth.tsx:264
+  'not reported': 'not reported',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:158
+  'just now': 'just now',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:159
+  '{count}s ago': '{count}s ago',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:161
+  '{count}m ago': '{count}m ago',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:163
+  '{count}h ago': '{count}h ago',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:165
+  '{count}d ago': '{count}d ago',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:212
+  'Security event received': 'Security event received',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:182
+  'Demo': 'Demo',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:186
+  'Reconnecting…': 'Reconnecting…',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:188
+  'Connected': 'Connected',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:189
+  'Connecting…': 'Connecting…',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:190
+  'Offline': 'Offline',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:306
+  'Showing seeded sample events, not tenant data': 'Showing seeded sample events, not tenant data',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:307
+  'WebSocket: {status}': 'WebSocket: {status}',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:293
+  'Live Feed': 'Live Feed',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:318
+  'No alerts yet. Fused alerts stream in here as your connectors poll and detections fire.': 'No alerts yet. Fused alerts stream in here as your connectors poll and detections fire.',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:319
+  'Not receiving events. This panel streams fused alerts from the realtime service; check that it is running and reachable.': 'Not receiving events. This panel streams fused alerts from the realtime service; check that it is running and reachable.',
+  // source: apps/web/src/components/dashboard/LiveFeedPanel.tsx:346
+  'Open alert {id}': 'Open alert {id}',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:319
+  'SOC Performance Metrics': 'SOC Performance Metrics',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:330
+  'SOC metrics unavailable:': 'SOC metrics unavailable:',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:331
+  '{error}. No figures are shown below; they will populate once the API recovers.': '{error}. No figures are shown below; they will populate once the API recovers.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:337
+  'No SOC performance data yet': 'No SOC performance data yet',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:338
+  'MTTD, MTTR, escalation and false-positive rates are computed from closed cases. They appear once the first investigations complete.': 'MTTD, MTTR, escalation and false-positive rates are computed from closed cases. They appear once the first investigations complete.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:371
+  'Escalation Rate': 'Escalation Rate',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:374
+  'gate decisions': 'gate decisions',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:380
+  'False Positive Rate': 'False Positive Rate',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:389
+  'Alert Volume ({period})': 'Alert Volume ({period})',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:393
+  'Cases Opened ({period})': 'Cases Opened ({period})',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:397
+  'Cases Closed ({period})': 'Cases Closed ({period})',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:402
+  'Analyst Overrides ({period})': 'Analyst Overrides ({period})',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:416
+  '{count} AI disposition not overridden': '{count} AI disposition not overridden',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:417
+  '{count} AI dispositions not overridden': '{count} AI dispositions not overridden',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:428
+  'Agent Confidence Calibration (30d)': 'Agent Confidence Calibration (30d)',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:431
+  'Predicted confidence vs. actual true-positive rate. Diagonal alignment indicates well-calibrated confidence.': 'Predicted confidence vs. actual true-positive rate. Diagonal alignment indicates well-calibrated confidence.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:439
+  'ATT&CK Technique Heatmap': 'ATT&CK Technique Heatmap',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:487
+  'Investigation Cost Telemetry (30d)': 'Investigation Cost Telemetry (30d)',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:490
+  'Tokens · Latency · Spend per model, aggregated across runs': 'Tokens · Latency · Spend per model, aggregated across runs',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:494
+  'Source of truth for TCO transparency. Per-run breakdowns are available on each investigation detail view.': 'Source of truth for TCO transparency. Per-run breakdowns are available on each investigation detail view.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:499
+  'Cost telemetry unavailable:': 'Cost telemetry unavailable:',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:500
+  '{error}. No spend figures are shown until the API recovers.': '{error}. No spend figures are shown until the API recovers.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:508
+  'No investigation runs with cost telemetry in the last 30 days.': 'No investigation runs with cost telemetry in the last 30 days.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:515
+  'Total Spend': 'Total Spend',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:526
+  'LLM Calls': 'LLM Calls',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:535
+  'Avg Latency/Call': 'Avg Latency/Call',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:556
+  'Prompt Tokens': 'Prompt Tokens',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:557
+  'Completion Tokens': 'Completion Tokens',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:558
+  'Spend': 'Spend',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:559
+  'Share': 'Share',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:613
+  'Not enough labeled investigations to compute calibration yet.': 'Not enough labeled investigations to compute calibration yet.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:624
+  'Confidence Bin': 'Confidence Bin',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:625
+  'Predicted vs Actual TP Rate': 'Predicted vs Actual TP Rate',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:626
+  'Actual': 'Actual',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:651
+  'Predicted {lo}-{hi}%; actual TP rate {rate}%; {count} samples': 'Predicted {lo}-{hi}%; actual TP rate {rate}%; {count} samples',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:238
+  'No ATT&CK data available.': 'No ATT&CK data available.',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:257
+  '{technique}: {count} alerts': '{technique}: {count} alerts',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:138
+  'not measured · no closures in {window}': 'not measured · no closures in {window}',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:151
+  'mean of {count} over {window}': 'mean of {count} over {window}',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:192
+  'not measured · no {label} in {window}': 'not measured · no {label} in {window}',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:204
+  'over {count} {label} in {window}': 'over {count} {label} in {window}',
+  // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:146
+  'hrs': 'hrs',
 } as const;
 
 export type EnFull = typeof enFull;

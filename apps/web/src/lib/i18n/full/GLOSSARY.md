@@ -2491,19 +2491,19 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Find this event in the source console` | 在源控制台中找到此事件 | `:1358` 的 `full_log` 外链说明；source console=源控制台（厂商自己的控制台，不写「来源控制台」）；`full_log` 字段名本身原样（§6.11） | `apps/web/src/components/alerts/AlertDetailView.tsx:1358` |
 | `Raw event data copied` | 已复制原始事件数据 | `:163` 的 toast 成功态；copied 完成态取「已复制」；raw event data=原始事件数据 | `apps/web/src/components/alerts/AlertDetailView.tsx:163` |
 | `Could not copy raw event data. Select and copy the JSON manually.` | 无法复制原始事件数据。请手动选中并复制 JSON。 | §1.4 无法X + 建议句；`JSON` 保留原文（§1.2.1）；`:165` 的 toast 失败态（`copyRawEvent` 的第二参 `t2`，偏差 D6） | `apps/web/src/components/alerts/AlertDetailView.tsx:165` |
-### 3.5 dashboard（125 条）
+### 3.5 dashboard（240 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
-| `Operations Funnel` | 运营漏斗 | 官方 `nav.socOperations` = 「SOC 运营」 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:209` |
-| `Live tenant pipeline: events → correlations → alerts` | 实时租户管道：事件 → 关联 → 告警 | 官方 alert=告警；箭头 `→` 原样保留不译 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:212` |
-| `Events of Interest` | 关注事件 | 行业惯例（EOI 在本产品指归一化后进入研判的候选事件） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:262` |
-| `Correlation Instances` | 关联实例 | 行业惯例（correlation instance 是引擎内部一次关联聚合） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:268` |
-| `Signal / Noise` | 信噪比 | 行业惯例（signal/noise 在漏斗里就是信噪比，斜杠不保留） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:280` |
-| `Analyst Queue` | 分析员队列 | 官方 `nav.investigationQueue` = 「调查队列」句式 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:295` |
-| `Alert yield` | 告警产出率 | 行业惯例（yield=产出率，与「产量」区分） | `apps/web/src/components/dashboard/EfficiencyReport.tsx:146` |
-| `Pipeline Health` | 处理管道健康 | 行业惯例（pipeline 在数据面固定「管道」；本页说明句也用它） | `apps/web/src/components/dashboard/PipelineHealth.tsx:233` |
-| `Ingest → normalize → fuse → correlate → alert` | 接入 → 归一化 → 融合 → 关联 → 告警 | 行业惯例（normalize=归一化、fuse=融合、correlate=关联） | `apps/web/src/components/dashboard/PipelineHealth.tsx:236` |
+| `Operations Funnel` | 运营漏斗 | 官方 `nav.socOperations` = 「SOC 运营」 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:215` |
+| `Live tenant pipeline: events → correlations → alerts` | 实时租户管道：事件 → 关联 → 告警 | 官方 alert=告警；箭头 `→` 原样保留不译 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:218` |
+| `Events of Interest` | 关注事件 | 行业惯例（EOI 在本产品指归一化后进入研判的候选事件） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:268` |
+| `Correlation Instances` | 关联实例 | 行业惯例（correlation instance 是引擎内部一次关联聚合） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:274` |
+| `Signal / Noise` | 信噪比 | 行业惯例（signal/noise 在漏斗里就是信噪比，斜杠不保留） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:286` |
+| `Analyst Queue` | 分析员队列 | 官方 `nav.investigationQueue` = 「调查队列」句式 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:301` |
+| `Alert yield` | 告警产出率 | 行业惯例（yield=产出率，与「产量」区分） | `apps/web/src/components/dashboard/EfficiencyReport.tsx:148` |
+| `Pipeline Health` | 处理管道健康 | 行业惯例（pipeline 在数据面固定「管道」；本页说明句也用它） | `apps/web/src/components/dashboard/PipelineHealth.tsx:239` |
+| `Ingest → normalize → fuse → correlate → alert` | 接入 → 归一化 → 融合 → 关联 → 告警 | 行业惯例（normalize=归一化、fuse=融合、correlate=关联） | `apps/web/src/components/dashboard/PipelineHealth.tsx:242` |
 | `Rejected events` | 被拒事件 | 直译兜底（管道拒收，不是「拒绝访问」） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:42` |
 | `Dead-letter counts unavailable` | 死信计数不可用 | 行业惯例（dead-letter queue 固定「死信队列」） | `apps/web/src/components/dashboard/operations/RejectedEventsPanel.tsx:59` |
 | `Nothing waiting on a human` | 无人在等待处理的事项 | 直译兜底（本面板的「空」就是这句，保留「不需要人介入」的意思） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:115` |
@@ -2512,18 +2512,18 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Detection coverage` | 检测覆盖 | 官方 `nav.mitreCoverage` 的「覆盖」 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:77` |
 | `Thinnest tactics` | 覆盖最薄弱的战术 | MITRE tactic=战术 + thinnest=最薄弱 | `apps/web/src/components/dashboard/operations/DetectionCoveragePanel.tsx:158` |
 | `Agent throughput and spend` | 智能体吞吐与花费 | agent=智能体；spend 在本产品指 LLM 花费 | `apps/web/src/components/dashboard/operations/AgentThroughputPanel.tsx:70` |
-| `SOC Performance Metrics` | SOC 绩效指标 | 行业惯例（SOC 保留原文） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:314` |
-| `Severity Breakdown` | 严重级别分布 | 官方 `alerts.severity` = 「严重级别」 | `apps/web/src/components/dashboard/DashboardView.tsx:859` |
-| `Top MITRE ATT&CK Tactics` | MITRE ATT&CK 主要战术 | 专有名保留 + tactic=战术 | `apps/web/src/components/dashboard/DashboardView.tsx:891` |
-| `Escalation Rate` | 升级率 | 行业惯例（escalation 在 SOC 指标里固定「升级」） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:367` |
-| `False Positive Rate` | 误报率 | 与 §3.2 同一口径 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:376` |
-| `LLM Calls` | LLM 调用次数 | `LLM` 保留原文 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:518` |
+| `SOC Performance Metrics` | SOC 绩效指标 | 行业惯例（SOC 保留原文） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:319` |
+| `Severity Breakdown` | 严重级别分布 | 官方 `alerts.severity` = 「严重级别」（B5d 待接线，暂不可机检） | `apps/web/src/components/dashboard/DashboardView.tsx:859` |
+| `Top MITRE ATT&CK Tactics` | MITRE ATT&CK 主要战术 | 专有名保留 + tactic=战术（B5d 待接线，暂不可机检） | `apps/web/src/components/dashboard/DashboardView.tsx:891` |
+| `Escalation Rate` | 升级率 | 行业惯例（escalation 在 SOC 指标里固定「升级」） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:371` |
+| `False Positive Rate` | 误报率 | 与 §3.2 同一口径 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:380` |
+| `LLM Calls` | LLM 调用次数 | `LLM` 保留原文 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:526` |
 | `Total Connectors` | 连接器总数 | connector=连接器 | `apps/web/src/components/dashboard/DashboardView.tsx:792` |
 | `Open Cases` | 未结案件 | 官方已定版：`msspColumn.openCases`；本卡 `Open||case` 取「未结」 | `apps/web/src/components/dashboard/DashboardView.tsx:766` |
 | `Active Alerts` | 活动告警 | 官方 `mssp.cardActive` = 「{count} 条活动」 | `apps/web/src/components/dashboard/DashboardView.tsx:749` |
-| `Welcome to AiSOC` | 欢迎使用 AiSOC | 直译兜底（产品名保留） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:83` |
-| `Open the sample case →` | 打开示例案件 → | `Open` 的动作义取「打开」（§4）、箭头保留 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:69` |
-| `Connect a source` | 连接数据源 | 官方 `alerts.emptyHint` 用「连接数据源」 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:59` |
+| `Welcome to AiSOC` | 欢迎使用 AiSOC | 直译兜底（产品名保留） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:85` |
+| `Open the sample case →` | 打开示例案件 → | `Open` 的动作义取「打开」（§4）、箭头保留 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:71` |
+| `Connect a source` | 连接数据源 | 官方 `alerts.emptyHint` 用「连接数据源」 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:61` |
 
 #### 3.5a 批次 B5a：SOC 运营仪表板 operations 面板（99 条，2026-12-31）
 
@@ -2645,6 +2645,147 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `No response action is currently paused for approval.` | 当前没有因等待审批而暂停的响应动作。 | §1.4 空态说明；response action=响应动作；paused for approval=因等待审批而暂停 | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:116` |
 | `Review all {count} in the approvals queue` | 在审批队列中查看全部 {count} 条 | `:158`；review=查看（§3.6）；`{count}` 取 `data.total`（`:159`） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:158` |
 | `Open the approvals queue` | 打开审批队列 | `:161`；open=打开（§3.4d `Open full ledger →`=打开完整台账） | `apps/web/src/components/dashboard/operations/ResponseActionsPanel.tsx:161` |
+
+#### 3.5b 批次 B5c：仪表盘顶层面板（115 条，2026-12-31）
+
+本批整文件接线 `components/dashboard/` 下六个顶层组件：`DashboardWelcome.tsx`（11 条）、`EfficiencyReport.tsx`（10 条）、`FunnelKpiBar.tsx`（17 处接线／16 条去重）、`PipelineHealth.tsx`（19 条）、`LiveFeedPanel.tsx`（17 条）、`SOCMetricsDashboard.tsx`（43 处接线／42 条去重），按去重归属合计登记 **115** 条（11 + 10 + 16 + 19 + 17 + 42）。`DashboardView.tsx` 不在本批（顺延 B5d），它的字面量既不计入登记、也不计入未覆盖。
+
+事实链（`b5c_verify.py` 的逐 `t2` 调用点口径 + `b5c_post_landing.py` 落库后复核）：实测 wired **131 处** = **127 个去重键**（本批新增 **115** + 复用已登记 **12**）+ **4 处跨文件重复接线**（见下一段）。复用的 12 个键是 `Calls`=调用次数、`Model`=模型、`Refresh`=刷新、`Runs`=运行次数、`Errors`=错误、`OCSF mapping`=OCSF 映射、`Live`=在线、`Loading…`=加载中…、`open`=未结、`MTTD`（透传，见 D6）、`not measured`=未实测、`Connect a source`=连接数据源（§3.5 首轮表）。`UNCOVERED = 0`、`STALE-TSV = 0`、`PLACEHOLDER-BAD = 0`（六文件全部）；落库后 `b5c_post_landing.py` 复核 115 行在 enFull/zhFull 双侧齐全、译文漂移 0。
+
+**Multi-file 口径注**：131 处接线 = **127 个去重键 + 4 处跨文件复用**。四个键各在两个文件里出现一次——`Last {period}`（`FunnelKpiBar.tsx:222`/`:239`/`:263` 与 `EfficiencyReport.tsx:140`）、`decided verdicts`（`FunnelKpiBar.tsx:290` 与 `SOCMetricsDashboard.tsx:383`）、`not measured`（`FunnelKpiBar.tsx:147` 与 `SOCMetricsDashboard.tsx:532`）、`Live`（`PipelineHealth.tsx:248` 与 `LiveFeedPanel.tsx` 的药丸）。本段表格按**键**一行一条（115 行），不因跨文件复用而重复登记。
+
+§3.5 标题计数沿用 §3.4 起的「批次累计新增」记账法：26 + 99 + 115 = **240**。115 条全新；12 个复用键与 51 处豁免不计入。该口径按批次计数、不与首轮表的预留行去重；首轮表标题（26）与表内 29 行数据行之间的 3 行差额在本单之前就存在，本单未改动首轮表，也未改动它的 26 这个计数。
+
+口径要点（与下文各行一一对应）：
+
+- **§3.5 首轮表 16 行的来源列已按 B5c 接线后行号刷新**（六个顶层组件的接线使行号位移）：`Operations Funnel` :209→:215、`Live tenant pipeline…` :212→:218、`Events of Interest` :262→:268、`Correlation Instances` :268→:274、`Signal / Noise` :280→:286、`Analyst Queue` :295→:301（`FunnelKpiBar.tsx`）、`Alert yield` :146→:148（`EfficiencyReport.tsx`）、`Pipeline Health` :233→:239、`Ingest → normalize…` :236→:242（`PipelineHealth.tsx`）、`SOC Performance Metrics` :314→:319、`Escalation Rate` :367→:371、`False Positive Rate` :376→:380、`LLM Calls` :518→:526（`SOCMetricsDashboard.tsx`）、`Welcome to AiSOC` :83→:85、`Open the sample case →` :69→:71、`Connect a source` :59→:61（`DashboardWelcome.tsx`）；逐条用「该行必须含该字面量」复核，mismatch=0。2 行（`Severity Breakdown`、`Top MITRE ATT&CK Tactics`，`DashboardView.tsx`）仍是裸 JSX 文本，待 B5d 接线后机检。
+- **沿用注（12 个复用键，不另立词条）**：`Calls`=调用次数（`SOCMetricsDashboard.tsx:555`）、`Model`=模型（`:553`）、`Refresh`=刷新（`:324`）、`Runs`=运行次数（`:525`/`:554`）、`Errors`=错误（`PipelineHealth.tsx:164`）、`OCSF mapping`=OCSF 映射（`:147`）、`Live`=在线（`PipelineHealth.tsx:248` + `LiveFeedPanel` 由 `statusToLabel` 返回的 ``Live`` 药丸）、`Loading…`=加载中…（`PipelineHealth.tsx:253`）、`open`=未结（`FunnelKpiBar.tsx:305`）、`MTTD`（透传，见 D6）、`not measured`=未实测（`FunnelKpiBar.tsx:147` + `SOCMetricsDashboard.tsx:532`）、`Connect a source`=连接数据源（`DashboardWelcome.tsx:61`，§3.5 首轮表逐字一致）。`Refresh` 与 `Loading…` 同时也登记在 §3.6，本段只声明复用、不重复登记。
+- **表外词先补表（D7）**：115 条里只有 `gate decisions`=闸门判定、`Confidence Bin`=置信度区间 两个词在 `zhFull.ts` 与 §3 查不到逐字先例，先在 §5 P-24 定版再落 TSV 与接线。其余 113 条全部由既有定版承接（§5 P-23 的 `spend`=花费、`telemetry`=遥测、`closure`=结案、`Token` 词族，§5 P-24 的 `runbook`=运行手册 与 `Prompt/Completion Tokens`），本批未新增 §5 条目。
+- **D1 模块级映射保持英文、渲染点翻译**：`PipelineHealth.tsx:28-42` 的 `STAGE_LABELS`／`STAGE_DESCRIPTIONS` 仍是英文 `Record<…, string>`，翻译发生在调用点 `t2(STAGE_LABELS[stage.stage])`（`:139`/`:147`/`:187`/`:192`/`:208`/`:211`）——交给 `t2` 的是映射**值**（英文字面量），不是变量名。验证器为此新增「按 key 展开同文件字面量映射」的解析（B5a 的解析器跟不到 `NAME[...]`，会把这两张表算成零接线）。
+- **D2 被测试钉住英文的导出函数，在渲染点翻译**：`LiveFeedPanel.tsx:174` 的 `statusToLabel` 被 `LiveFeedPanel.test.tsx` 断言英文字面量，故它保持返回 `Demo`/`Reconnecting…`/`Connected`/`Connecting…`/`Offline`，六个标签在 `:310` 的 `t2(pill.label)` 统一翻译。同一处的 `WebSocket: {status}` 取「WebSocket 状态：{status}」——半角冒号改全角并补「状态」，`{status}` 是 `RealtimeStatus` 原值（§6.4）。
+- **D3 量词与标点（两处纯格式串）**：`{technique}: {count} alerts` 定为 `{technique}：{count} 条告警`（`:257`），`over {count} {label} in {window}` 定为「{window} 内基于 {count} 条{label}」（`:204`）——前者冒号全角、后者补量词，中文才成句。反方向的收敛是**注脚单位不加量词**：`events`/`groups`/`alerts`/`decided verdicts`/`acknowledged alerts`/`open`（`FunnelKpiBar.tsx:271-305`）数字都在上一行，注脚里再写「条」会悬空。因此 `check_i18n_full.py` 的 [7] 没有新增豁免：`ALLOW_NON_CJK_KEYS` 仍是 0 条、`ALLOW_NON_CJK_VALUES` 仍是既有的 1 条（句末句号）。
+- **D4 helper 取 translator 作必填参数**：`FunnelKpiBar.tsx:99` 的 `formatDelta`、`LiveFeedPanel.tsx:152` 的 `relativeTime` 与 `:193` 的 `eventFromMessage` 都把 `t2` 作为必填形参传入（不是可选默认值，也不是在非组件函数里调 hook），因此没有条件 hook、也没有「组件外调 `useT2`」的隐患；单测不带 locale provider 时仍走英文原句。
+- **D5 同屏异词收敛（只改中文）**：①`alerts` 注脚取「告警」不加量词，与已登记 `Alerts`=告警 同词（§5 P-24）；②`decided verdicts` 取「已研判结论」，按 §5 P-02 `Verdict`=研判结论 与 §2 的「已研判」，不写「已判定结论」；③`Backlog`=积压、`n/a`=不适用 复用既有键，未另立新词；④`hrs`=小时——单位归并进中文（§6.10），值在上一行。
+- **D6 禁区与透传**：`MTTD` 随 `TILE_LABELS` 整表交给 `:242` 的 `t2(l)`，词表里没有对应条目，`t2` 回落原串——即接线前的渲染结果（§1.2.1 三个缩写保留原文），**这不是泄漏**，验证器把它记在 `PASS_THROUGH` 而不是 `EXEMPT`。原样保留的还有 `p95`（`PipelineHealth.tsx:158`）、列头 `N`（`SOCMetricsDashboard.tsx:627`）、`Avg $/Run`（`:528`）、`·`/`→`/`%`/`/`/`<`（§6.10），ATT&CK 战术名与技术名、厂商名、演示模型名、`AiSOC`（§6.2/§6.8/§6.9），以及字段值 `{status}`/`{error}`/`{technique}`/`{id}`（§6.4/§6.11）。
+- **豁免要点（51 处，与接线回报逐条对齐）**：`SOCMetricsDashboard.tsx` 30 处——缩写 3（`MTTD`/`MTTR`/`MTTC` 的 KPI 标签）、符号 1（`Avg $/Run`）、列头 1（`N`）、ATT&CK 战术名 9、技术名 12、演示模型名 4（含 `totals.model` 的 `all`）；`LiveFeedPanel.tsx` 20 处——`Severity` 类型字面量 5、`DEMO_EVENTS` 的事件文本 7、厂商名 7、产品名 1（`AiSOC` 的 source 兜底）；`PipelineHealth.tsx` 1 处（`p95`）。豁免项**不计入 wired**，只在泄漏扫描里作为豁免出现。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Pick from {count} vendors. EDR + cloud + IAM gives the agent enough signal to start triaging.` | 从 {count} 家厂商中选择。EDR + 云 + IAM 可提供足够信号，让智能体开始研判。 | `:62` 的正文；`{count}` 取 `CONNECTOR_COUNT`（由连接器注册表生成、CI 校验，§6.4 数据不译）；`EDR`/`IAM` 保留原文（§1.2.1）；agent=智能体（§2）；triage=研判（`zhFull.ts` 的 `Explain, triage, and other AI features`=解读、研判…）；vendor=厂商 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:62` |
+| `Open the connector gallery →` | 打开连接器库 → | `:63` 的 CTA；open=打开（§3.6 动词面）；gallery 取「库」而不是「画廊」，与下条 `Open the playbook gallery →`=打开剧本库 → 同句式；`→` 原样（§6.10） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:63` |
+| `Open the sample investigation` | 打开示例调查 | `:69` 的提示卡标题；sample=示例（`zhFull.ts` 的 `Sample data`=示例数据 先例）；investigation=调查（§3.4d `AI Investigation`=AI 调查） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:69` |
+| `Sample data, not tenant data: an in-flight ransomware case seeded for this demo.` | 示例数据，不是租户数据：一个为本演示预置的进行中勒索案件。 | `:70`；sample data=示例数据、tenant=租户（`zhFull.ts` 的 `this tenant`=此租户）；seeded=预置（`zhFull.ts` 的 `Catalog seeded:`=已预置…）；in-flight=进行中；ransomware=勒索软件；冒号全角（§1.2.8） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:70` |
+| `Open the sample case →` | 打开示例案件 → | §3.5 首轮表逐字一致（`:69`→接线后 `:71`）；open=打开（§3.6）；`→` 原样（§6.10） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:71` |
+| `Browse playbooks` | 浏览剧本 | `:76` 的提示卡标题；官方 `nav.playbooks`=剧本；browse 取「浏览」（不写「逛」） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:76` |
+| `Named runbooks for ransomware, BEC, account takeover, cloud takeover, and more.` | 勒索软件、BEC、账号接管、云账号接管等场景的具名运行手册。 | `:77`；§5 P-24 沿用注 `runbook`=运行手册（§5 P-11 定版）；named=具名（与 `runbook` 合成「具名运行手册」）；`BEC` 保留原文（行业固定缩写，§1.2.1）；account/cloud takeover=账号接管／云账号接管；句末全角句号 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:77` |
+| `Open the playbook gallery →` | 打开剧本库 → | `:78` 的 CTA；官方 `nav.playbooks`=剧本 + gallery=库（与 `Open the connector gallery →`=打开连接器库 → 同句式）；`→` 原样（§6.10） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:78` |
+| `Welcome to AiSOC` | 欢迎使用 AiSOC | §3.5 首轮表逐字一致（产品名保留，§6.8）；`:85` 的 `aria-label` 与 `:92` 的横幅标题同键同译 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:85` |
+| `You're looking at a clean console. Here's how to make it useful.` | 您看到的是一个干净的控制台。以下说明如何让它发挥作用。 | `:95` 的字面量含撇号（enFull 用双引号包裹）；console=控制台；两句照原文断句（§1.2.9），「您」随官方语气（§1.2.5）；clean 取「干净」而不是「清洁」 | `apps/web/src/components/dashboard/DashboardWelcome.tsx:95` |
+| `Dismiss welcome message` | 关闭欢迎信息 | `:101` 的 `aria-label`；此处按钮调用 `:45-55` 的 `dismiss()` 把整个横幅卸载，故取「关闭欢迎信息」。**与 §3.6 的 `Dismiss`=忽略 不同源**（那是提示条上的动词面），落库值未改，本单按偏差上报（`Dismiss` 的动词面与这个无障碍标签面不同源） | `apps/web/src/components/dashboard/DashboardWelcome.tsx:101` |
+| `Efficiency Report` | 效率报告 | `:134` 的 `h2`；efficiency=效率（`zhFull.ts` 的 `Correlation efficiency`=关联效率 同族）；report=报告 | `apps/web/src/components/dashboard/EfficiencyReport.tsx:134` |
+| `How well raw signal converts to actionable alerts` | 原始信号转化为可处置告警的效果 | `:137` 的分区说明；raw signal=原始信号；convert=转化；actionable=可处置（`zhFull.ts` 的 `{count} actionable`={count} 条待处理 是队列面，本句是修饰 alerts 的形容词面）；alert=告警 | `apps/web/src/components/dashboard/EfficiencyReport.tsx:137` |
+| `Last {period}` | 最近 {period} | `:140` 与 `FunnelKpiBar.tsx:222`/`:239`/`:263` 同一键（跨文件复用）；`{period}` 是 `Period` 变量原值 `1h/24h/7d/30d`（§6.4 数据不译）；last 取「最近」，与 `zhFull.ts` 的 `Last sync`=最近同步 同词 | `apps/web/src/components/dashboard/EfficiencyReport.tsx:140` |
+| `Efficiency metrics unavailable.` | 效率指标不可用。 | §1.4 不可用模板；`:144` 是错误态唯一一行，句末全角句号（§1.2.8）；metrics=指标 | `apps/web/src/components/dashboard/EfficiencyReport.tsx:144` |
+| `Correlation efficiency` | 关联效率 | `:147` 的 `BarRow` 标签；correlation=关联（§3.5 首轮表 `Correlation Instances`=关联实例） | `apps/web/src/components/dashboard/EfficiencyReport.tsx:147` |
+| `Alert yield` | 告警产出率 | §3.5 首轮表逐字一致（告警产出率）；§5 P-24 沿用注；`:148` 与 `:150` 的加载态同键 | `apps/web/src/components/dashboard/EfficiencyReport.tsx:148` |
+| `ATT&CK techniques in scope` | ATT&CK 技术覆盖范围 | `:149`；`ATT&CK` 原样（§6.2）；technique=技术（§3.5 首轮表 `Thinnest tactics` 的 tactic=战术 同族）；in scope=覆盖范围；`:166-173` 的注释说明它不是「MITRE 覆盖率」 | `apps/web/src/components/dashboard/EfficiencyReport.tsx:149` |
+| `Alerts produced per correlation instance` | 每个关联实例产出的告警数 | `:155` 的 `BarRow` 说明；produced=产出；per=每个…；量词「数」让「产出的告警数」成句（§1.2.3 不让词条碰数字） | `apps/web/src/components/dashboard/EfficiencyReport.tsx:155` |
+| `Alerts produced per event of interest` | 每个关注事件产出的告警数 | `:161`；event of interest=关注事件（§3.5 首轮表 `Events of Interest`=关注事件）；同上不加量词于名词前 | `apps/web/src/components/dashboard/EfficiencyReport.tsx:161` |
+| `Distinct technique IDs on your alerts or stored rules, over the ATT&CK Enterprise total` | 您的告警或已存规则中出现过的不同技术编号，相对于 ATT&CK Enterprise 总数 | `:180`；distinct technique IDs=不同技术编号（编号本身原样，§6.2）；stored rules=已存规则；`ATT&CK Enterprise` 原样（§6.2） | `apps/web/src/components/dashboard/EfficiencyReport.tsx:180` |
+| `Operations Funnel` | 运营漏斗 | §3.5 首轮表逐字一致（运营漏斗，`:209`→接线后 `:215`）；`:257` 的成功态同键 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:215` |
+| `Live tenant pipeline: events → correlations → alerts` | 实时租户管道：事件 → 关联 → 告警 | §3.5 首轮表逐字一致（`:212`→`:218`）；箭头 `→` 原样（§6.10）；tenant=租户 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:218` |
+| `Events of Interest` | 关注事件 | §3.5 首轮表逐字一致（关注事件，`:262`→`:268`）；`TILE_LABELS` 表项，经 `:242` 的 `t2(l)` 渲染 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:175` |
+| `Correlation Instances` | 关联实例 | §3.5 首轮表逐字一致（关联实例，`:268`→`:274`）；同上经 `t2(l)` 渲染 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:176` |
+| `Alerts Generated` | 已生成告警 | `:177` 的 `TILE_LABELS` 表项（§3.5 首轮表没有这一行，只有 `Active Alerts`=活动告警）；generated 完成态取「已生成」，与 `Funnel metrics` 的进行时区分 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:177` |
+| `Signal / Noise` | 信噪比 | §3.5 首轮表逐字一致（信噪比，斜杠不保留，`:280`→`:286`） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:178` |
+| `Analyst Queue` | 分析员队列 | §3.5 首轮表逐字一致（分析员队列，`:295`→`:302`）；与官方 `nav.investigationQueue`=调查队列 是两个面 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:180` |
+| `events` | 事件 | `:271` 的注脚单位；event=事件；**注脚不加量词**——数字在上一行，写成「条」会悬空（§5 P-24 对 `alerts` 的同口径） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:271` |
+| `groups` | 组 | `:277` 的注脚单位；`groups` 数的是关联实例，取「组」；同上不加量词 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:277` |
+| `alerts` | 告警 | `:283` 的注脚单位；**§5 P-24 定版**：取「告警」不加量词，与已登记 `Alerts`=告警 同词，也与同排 `events`=事件、`groups`=组 的写法一致 | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:283` |
+| `decided verdicts` | 已研判结论 | `:290` 的注脚单位；**§5 P-24 定版**：取「已研判结论」（§5 P-02 `Verdict`=研判结论 + §2 的「已研判」），不写「已判定结论」；同一键也用于 `SOCMetricsDashboard.tsx:383`（跨文件复用） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:290` |
+| `acknowledged alerts` | 已确认告警 | `:298` 的注脚单位；acknowledged=已确认；alerts=告警；同上不加量词（与 `open`=未结 同排） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:298` |
+| `Funnel metrics unavailable` | 漏斗指标不可用 | §1.4 不可用模板；`:224` 的错误态标题；funnel metrics=漏斗指标；无句末标点（标题行，§1.2.8） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:224` |
+| `no baseline` | 无基线 | `:105` 的 `formatDelta` 分支（`deltaPercent === null`）；baseline=基线；不写「无基准」以免与 `zhFull.ts` 的 `baseline` 计费义混同；`formatDelta` 的 `t2` 是必填参数（偏差 D4） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:105` |
+| `not measured · no {unit}` | 未实测 · 无{unit} | `:147` 的未实测注脚；复用既有 `not measured`=未实测（`zhFull.ts`）+ 空格·空格 原样（§6.10）；`{unit}` 是本文件五个注脚之一（`events`/`groups`/`alerts`/`decided verdicts`/`acknowledged alerts`）；同一键的 `not measured` 也用于 `SOCMetricsDashboard.tsx:532` | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:147` |
+| `SWR will keep retrying every 4s; refresh the page if it persists.` | SWR 会每 4 秒重试一次；如果持续失败，请刷新页面。 | `:227`；`SWR` 保留原文（§1.2.1 依赖名）；`4s` 展开成「每 4 秒」（§6.10 单位取中文）；分号全角（§1.2.8） | `apps/web/src/components/dashboard/FunnelKpiBar.tsx:227` |
+| `Ingest` | 接入 | §3.5 首轮表 `Ingest → normalize → …` 逐字一致（接入）；`STAGE_LABELS` 表项（`:29`），由 `:139`/`:187`/`:208` 的 `t2(STAGE_LABELS[…])` 渲染（偏差 D1） | `apps/web/src/components/dashboard/PipelineHealth.tsx:29` |
+| `Normalize` | 归一化 | §3.5 首轮表逐字一致（归一化）；同上经 `t2(STAGE_LABELS[…])` 渲染 | `apps/web/src/components/dashboard/PipelineHealth.tsx:30` |
+| `Fuse` | 融合 | §3.5 首轮表逐字一致（融合）；同上 | `apps/web/src/components/dashboard/PipelineHealth.tsx:31` |
+| `Correlate` | 关联 | §3.5 首轮表逐字一致（关联）；同上 | `apps/web/src/components/dashboard/PipelineHealth.tsx:32` |
+| `Alert` | 告警 | `:33` 的阶段名（§3.5 首轮表 `Ingest → … → alert` 的末段=告警）；名词面，与 `Alert fusion`=告警融合 同根 | `apps/web/src/components/dashboard/PipelineHealth.tsx:33` |
+| `Connector → raw events` | 连接器 → 原始事件 | `:37` 的 `STAGE_DESCRIPTIONS` 表项；connector=连接器；raw events=原始事件（§3.4d `Raw Event Data`=原始事件数据 同根）；`→` 原样（§6.10） | `apps/web/src/components/dashboard/PipelineHealth.tsx:37` |
+| `Alert fusion` | 告警融合 | `:39`；fusion=融合（与 `Fuse`=融合 同根，名词面合成「告警融合」） | `apps/web/src/components/dashboard/PipelineHealth.tsx:39` |
+| `Cross-source correlation` | 跨源关联 | `:40`；cross-source=跨源；correlation=关联 | `apps/web/src/components/dashboard/PipelineHealth.tsx:40` |
+| `Final alert emission` | 最终告警产出 | `:41`；emission 取「产出」而不是「发射」（这是告警从管道出来，不是无线电）；final=最终 | `apps/web/src/components/dashboard/PipelineHealth.tsx:41` |
+| `Not instrumented on this stage yet` | 此环节尚未接入监测 | `:89` 的 `title` 提示；instrumented=接入监测（不是「插桩」）；`:118-130` 的注释说明未接监测的格子不能读成 0 | `apps/web/src/components/dashboard/PipelineHealth.tsx:89` |
+| `Backlog` | 积压 | `:152` 的 `dt` 标签；积压（复用既有 `Backlog`=积压，`zhFull.ts`）；`:154` 的未实测分支该格显示 `n/a` | `apps/web/src/components/dashboard/PipelineHealth.tsx:152` |
+| `n/a` | 不适用 | `:90` 的 `NotMeasured` 药丸文本；取「不适用」而不是官方 `common.unknown`=未知——这里不是「不知道」，是「该环节本就不报这个字段」；`:85` 的注释写明「absence never reads as zero」 | `apps/web/src/components/dashboard/PipelineHealth.tsx:90` |
+| `status unknown` | 状态未知 | `:209` 的 `aria-label`；status=状态；`:203` 的 `MissingStage` 分支（成功响应里缺该环节） | `apps/web/src/components/dashboard/PipelineHealth.tsx:209` |
+| `status {status}` | 状态 {status} | `:143` 的 `aria-label`；`{status}` 是 `PipelineStage['status']` 的枚举原值 `green/yellow/red`（§6.4 数据不译，只译可读前缀） | `apps/web/src/components/dashboard/PipelineHealth.tsx:143` |
+| `unavailable` | 不可用 | `:246` 的短状态词（错误时替代 `Live`）；§1.4 不可用模板的短形；与 `stage unavailable`=环节不可用 同词根 | `apps/web/src/components/dashboard/PipelineHealth.tsx:246` |
+| `Pipeline Health` | 处理管道健康 | §3.5 首轮表逐字一致（处理管道健康，`:233`→`:239`） | `apps/web/src/components/dashboard/PipelineHealth.tsx:239` |
+| `Ingest → normalize → fuse → correlate → alert` | 接入 → 归一化 → 融合 → 关联 → 告警 | §3.5 首轮表逐字一致（`:236`→`:242`）；五段与五个阶段名同词；箭头 `→` 原样（§6.10） | `apps/web/src/components/dashboard/PipelineHealth.tsx:242` |
+| `stage unavailable` | 环节不可用 | `:264` 的三元错误分支；stage=环节（与 `Not instrumented on this stage yet`=此环节… 同词）；unavailable=不可用 | `apps/web/src/components/dashboard/PipelineHealth.tsx:264` |
+| `not reported` | 未上报 | `:264` 的三元正常分支（成功响应但缺该环节）；report=上报；不写「未报告」以免与「未上报」两个词族并存 | `apps/web/src/components/dashboard/PipelineHealth.tsx:264` |
+| `just now` | 刚刚 | `:158` 的 `relativeTime` 首分支（`diff < 1`）；取「刚刚」，与 `zhFull.ts` 的 `synced just now`=刚刚完成同步 同词 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:158` |
+| `{count}s ago` | {count} 秒前 | `:159`；`s` 归并成「秒」（§6.10 单位取中文）；`{count}` 由调用处算好（§1.2.3） | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:159` |
+| `{count}m ago` | {count} 分钟前 | `:161`；`m`→分钟，同上；不写成「{count} 分前」 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:161` |
+| `{count}h ago` | {count} 小时前 | `:163`；`h`→小时 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:163` |
+| `{count}d ago` | {count} 天前 | `:165`；`d`→天；四个时间档同构，`relativeTime` 的 `t2` 是必填参数（偏差 D4） | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:165` |
+| `Security event received` | 收到安全事件 | `:212` 的兜底标题（实时消息既无 title 也无 description 时）；security event=安全事件 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:212` |
+| `Demo` | 演示 | `:182` 的 `statusToLabel` 返回值，由 `:310` 的 `t2(pill.label)` 渲染（偏差 D2）；取「演示」，与 `demo`=演示 同词（§5 P-23 的 `demoFallback` 面） | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:182` |
+| `Reconnecting…` | 正在重连… | `:186`；`…` 原样（§1.2.8）；恢复态（掉线后自动重试），`:17-19` 的注释定义五态 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:186` |
+| `Connected` | 已连接 | `:188`；连接已建立但尚无事件；完成态「已连接」 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:188` |
+| `Connecting…` | 正在连接… | `:189`；握手进行中；进行态「正在连接…」，与 `Loading…`=加载中… 同句式 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:189` |
+| `Offline` | 离线 | `:190`；socket 断开且无内容可显示；「离线」 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:190` |
+| `Showing seeded sample events, not tenant data` | 显示的是预置示例事件，不是租户数据 | `:306` 的 `title` 提示（仅 demo 药丸）；seeded sample events=预置示例事件（`zhFull.ts` 的 `Catalog seeded:`=已预置…）；tenant data=租户数据 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:306` |
+| `WebSocket: {status}` | WebSocket 状态：{status} | `:307` 的 `title` 提示；**D2**：半角冒号改全角并补「状态」，读作「WebSocket 状态：open」；`{status}` 是 `RealtimeStatus` 原值（`connecting`/`open`/`closed`，§6.4 数据不译） | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:307` |
+| `Live Feed` | 实时事件流 | `:293` 的 `h3`；取「实时事件流」而不是「实时源」（面板里流的是告警行）；与 `Live`=在线 是两个面 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:293` |
+| `No alerts yet. Fused alerts stream in here as your connectors poll and detections fire.` | 尚无告警。当连接器轮询、检测触发时，融合后的告警会从这里实时流入。 | `:318` 的空态（socket 已开）；§1.4 空态「尚无…」；fused alerts=融合后的告警；connectors poll=连接器轮询；detections fire=检测触发 | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:318` |
+| `Not receiving events. This panel streams fused alerts from the realtime service; check that it is running and reachable.` | 未收到事件。此面板从实时服务接收融合告警流；请检查该服务是否正在运行且可访问。 | `:319` 的空态（socket 不通）；realtime service=实时服务；`check that it is running and reachable` 取「是否正在运行且可访问」，保留可执行的排障动作；分号全角（§1.2.8） | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:319` |
+| `Open alert {id}` | 打开告警 {id} | `:346` 的行链接 `title`；open=打开（§3.6）；`{id}` 是告警 id 原值（§6.4/§6.11） | `apps/web/src/components/dashboard/LiveFeedPanel.tsx:346` |
+| `SOC Performance Metrics` | SOC 绩效指标 | §3.5 首轮表逐字一致（`:314`→`:319`）；`SOC` 保留原文（§1.2.1） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:319` |
+| `SOC metrics unavailable:` | SOC 指标不可用： | `:330` 的错误块前缀；metrics=指标（与 `SOC Performance Metrics`=SOC 绩效指标 是两个词：绩效面／数据面）；冒号全角（§1.2.8），与下条拼成一句 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:330` |
+| `{error}. No figures are shown below; they will populate once the API recovers.` | {error}。下方不显示任何数字；接口恢复后会自动填充。 | `:331` 的后半句；`{error}` 是 `error.message` 原值（§6.4/§6.11，不译）；figures=数字；分号全角（§1.2.8）；「接口恢复后」= once the API recovers | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:331` |
+| `No SOC performance data yet` | 尚无 SOC 绩效数据 | `:337` 的 `EmptyState.title`；§1.4 空态「尚无…」 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:337` |
+| `MTTD, MTTR, escalation and false-positive rates are computed from closed cases. They appear once the first investigations complete.` | MTTD、MTTR、升级率与误报率由已结案件计算得出，将在首批调查完成后出现。 | `:338` 的空态说明；`MTTD`/`MTTR` 原样（§1.2.1）；escalation=升级（§3.5 首轮表 `Escalation Rate`=升级率）；closed cases=已结案件（§5 P-23 `closure`=结案 同族）；investigations=调查 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:338` |
+| `Escalation Rate` | 升级率 | §3.5 首轮表逐字一致（`:367`→`:371`） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:371` |
+| `gate decisions` | 闸门判定 | **§5 P-24 定版**（闸门判定）；`:374` 作为 `denominatorLabel` 喂给 `:192` 的 `not measured · no {label}…` 与 `:204` 的 `over {count} {label}…`；与既有 `Gate`=门槛 分根（那是阈值） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:374` |
+| `False Positive Rate` | 误报率 | §3.5 首轮表逐字一致（`:376`→`:380`）；与 §3.2 同一口径 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:380` |
+| `Alert Volume ({period})` | 告警量（{period}） | `:389` 的 KPI 标签；alert volume=告警量；`{period}` 是周期原值（§6.4）；括号全角（§1.2.8）；本组四个 KPI 同构 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:389` |
+| `Cases Opened ({period})` | 新开案件（{period}） | `:393`；opened 完成态取「新开」（与 `Closed`=已结 成对）；case=案件（官方 `nav.cases`=案件） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:393` |
+| `Cases Closed ({period})` | 已结案件（{period}） | `:397`；closed=已结（§5 P-23 `closure`=结案 同族）；不与 `Resolved` 混用 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:397` |
+| `Analyst Overrides ({period})` | 分析师改判（{period}） | `:402`；override=改判（`zhFull.ts` 的 `Failed to submit override`=无法提交改判）；analyst=分析师；`:405-410` 的注释说明这个数不是「有处置的告警数」 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:402` |
+| `{count} AI disposition not overridden` | 另有 {count} 条 AI 处置结论未被改判 | `:416` 的单数分支（`ai_dispositions_7d === 1`）；AI 保留原文（§1.2.1）；disposition=处置结论（§5 P-02）；`not overridden` 取「未被改判」；「另有」承接同卡的改判数 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:416` |
+| `{count} AI dispositions not overridden` | 另有 {count} 条 AI 处置结论未被改判 | 上条的复数键（§1.3 两键同译）；`:417` | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:417` |
+| `Agent Confidence Calibration (30d)` | 智能体置信度校准（30 天） | `:428`；agent=智能体（§2）；confidence=置信度（`zhFull.ts` 的 `Confidence distribution`=置信度分布）；calibration=校准；`30d` 展开成「30 天」（§6.10） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:428` |
+| `Predicted confidence vs. actual true-positive rate. Diagonal alignment indicates well-calibrated confidence.` | 预测置信度与实际真阳性率的对比。沿对角线分布表示置信度校准良好。 | `:431`；predicted=预测、actual=实际；true-positive=真阳性（§5 P-03）；`vs.` 在中文里读作「与实际…的对比」；diagonal alignment=沿对角线分布；well-calibrated=校准良好 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:431` |
+| `ATT&CK Technique Heatmap` | ATT&CK 技术热力图 | `:439`；`ATT&CK` 原样（§6.2）；technique=技术；heatmap=热力图（`zhFull.ts` 已有「MITRE ATT&CK 热力图」先例） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:439` |
+| `Investigation Cost Telemetry (30d)` | 调查成本遥测（30 天） | `:487`；investigation=调查；cost=成本、telemetry=遥测（§5 P-23）；`30d`=30 天（§6.10） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:487` |
+| `Tokens · Latency · Spend per model, aggregated across runs` | 按模型统计的 Token 数 · 延迟 · 花费，跨所有运行汇总 | `:490`；Token 词族按 §5 P-23（LLM 计量义=Token 数）；latency=延迟（`zhFull.ts` 的 `Latency`=延迟）；spend=花费（§5 P-23，与 cost=成本 分工）；`·` 原样（§6.10）；aggregated across runs=跨所有运行汇总 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:490` |
+| `Source of truth for TCO transparency. Per-run breakdowns are available on each investigation detail view.` | TCO 透明度的唯一数据来源。每次运行的明细可在各个调查详情视图中查看。 | `:494`；source of truth=唯一数据来源；`TCO` 保留原文（§1.2.1）；per-run breakdowns=每次运行的明细；investigation detail view=调查详情视图 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:494` |
+| `Cost telemetry unavailable:` | 成本遥测不可用： | `:499` 的错误块前缀；cost telemetry=成本遥测（§5 P-23）；冒号全角（§1.2.8） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:499` |
+| `{error}. No spend figures are shown until the API recovers.` | {error}。接口恢复前不显示任何花费数字。 | `:500`；`{error}` 原值（§6.11）；spend=花费（§5 P-23）；「接口恢复前不显示任何花费数字」 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:500` |
+| `No investigation runs with cost telemetry in the last 30 days.` | 最近 30 天内没有带成本遥测的调查运行。 | `:508`；investigation run=调查运行（§5 P-23）；cost telemetry=成本遥测；`in the last 30 days`=最近 30 天内；句末全角句号 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:508` |
+| `Total Spend` | 总花费 | `:515`；spend=花费（§5 P-23 `spend`=花费／`cost`=成本 分工）；total=总 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:515` |
+| `LLM Calls` | LLM 调用次数 | §3.5 首轮表逐字一致（`:518`→`:526`）；`LLM` 保留原文（§1.2.1）；与既有 `Calls`=调用次数 是两个键（这里是「LLM 调用次数」整词） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:526` |
+| `Avg Latency/Call` | 平均单次调用延迟 | `:535`；`Avg` 展开成「平均」、`/Call` 展开成「单次调用」（§6.10 斜杠在中文里不成句）；latency=延迟 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:535` |
+| `Prompt Tokens` | 提示 Token 数 | **§5 P-24 沿用注**（提示 Token 数）；`:556` 的列头，输入侧；Token 词族按 §5 P-23（计量义保留 `Token` 原文并加量词「数」） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:556` |
+| `Completion Tokens` | 补全 Token 数 | **§5 P-24 沿用注**（补全 Token 数）；`:557` 的列头，输出侧；与 `Prompt Tokens`=提示 Token 数 成对 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:557` |
+| `Spend` | 花费 | `:558` 的列头；spend=花费（§5 P-23） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:558` |
+| `Share` | 占比 | `:559` 的列头；share=占比（`zhFull.ts` 已有「占比」词根）；`:564` 的 `sharePct` 是相对最高花费的条形宽度，不是总占比——词条保持中性 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:559` |
+| `Not enough labeled investigations to compute calibration yet.` | 已标注的调查数量不足以计算校准。 | `:613` 的校准空态；labeled=已标注（§5 P-23 `labelled`=已标注 的美式拼写，同一概念）；calibration=校准；句末全角句号 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:613` |
+| `Confidence Bin` | 置信度区间 | **§5 P-24 定版**（置信度区间）；`:624` 的校准表首列；`bin` 取「区间」（`zhFull.ts` 的「{count} 条规则置信度处于 {range} 区间」先例），不取「分桶」（§5 P-23 `buckets`=分桶统计 是动作面） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:624` |
+| `Predicted vs Actual TP Rate` | 预测 vs 实际真阳性率 | `:625` 的列头；`vs` 原样（§6.10 符号）；`TP`=真阳性（§5 P-03 的英文缩写保留，与 `Predicted`=预测、`Actual`=实际 同排） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:625` |
+| `Actual` | 实际 | `:626` 的列头；取「实际」，与 `Predicted`=预测 成对（`zhFull.ts` 的 `Actual`=实际 同词） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:626` |
+| `Predicted {lo}-{hi}%; actual TP rate {rate}%; {count} samples` | 预测 {lo}-{hi}%；实际真阳性率 {rate}%；{count} 个样本 | `:651` 的行 `title`；`{lo}`/`{hi}` 是 `toFixed(0)` 的整数（§1.2.3）；`%` 原样（§6.10）；samples=样本；`{count}` 是分桶样本数 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:651` |
+| `No ATT&CK data available.` | 暂无 ATT&CK 数据。 | `:238` 的热力图空态；`ATT&CK` 原样（§6.2）；句末全角句号 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:238` |
+| `{technique}: {count} alerts` | {technique}：{count} 条告警 | `:257` 的热力格 `title`；**D3**：冒号全角 + 量词「条」（「T1059 …：42 条告警」）；`{technique}` 是 API 值原样（如 `T1059 Command & Scripting`，§6.9） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:257` |
+| `not measured · no closures in {window}` | 未实测 · {window} 内没有结案 | `:138` 的 `MeanHoursCard` 未实测提示；closure=结案（§5 P-23）；`·` 原样（§6.10）；`{window}` 是 `period` 或字面量 `30d`（MTTR 固定 30 天，`:360`） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:138` |
+| `mean of {count} over {window}` | {window} 内 {count} 个样本的均值 | `:151` 的均值提示；`{count}`=`sample_count`（`:149-151`）；mean=均值；「{window} 内 {count} 个样本的均值」把 `of`/`over` 两个介词都落成中文语序 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:151` |
+| `not measured · no {label} in {window}` | 未实测 · {window} 内没有{label} | `:192` 的 `RateCard` 未实测提示；`{label}` 是 `denominatorLabel`，本页传 `gate decisions`=闸门判定 与 `decided verdicts`=已研判结论（§5 P-24）；`·` 原样（§6.10） | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:192` |
+| `over {count} {label} in {window}` | {window} 内基于 {count} 条{label} | `:204` 的比率提示；**D3**：加量词「条」（「24h 内基于 24 条闸门判定」）；`{count}`=`sample_count` | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:204` |
+| `hrs` | 小时 | `:146` 的 `MeanHoursCard` 单位；`hrs` 归并成「小时」（§6.10 单位取中文），值 `hours.toFixed(1)` 在上一行 | `apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:146` |
 
 ### 3.6 通用 UI 动词与句式（33 条）
 
@@ -3503,6 +3644,23 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - **`corpus`=语料（D6 收敛）**（`DetectionCoveragePanel.tsx:148` 的 `coverage of your own corpus`）。按 `zhFull.ts` 的 `compiled corpus`=已编译语料（`:998`）与 `Corpus:`=语料：的口径取「语料」，不用「语料库」。
 
 以上词条全部落进 B5a 的 99 条里（不另立词条），逐条出处与行号见 §3.5a。
+
+### P-24 dashboard 顶层的表外词（2 条定版 + 3 条沿用注）
+
+**定版（2026-12-31）：`gate decisions`=闸门判定；`Confidence Bin`=置信度区间。**
+
+B5c 批次接线 `apps/web/src/components/dashboard/` 的六个顶层组件（`SOCMetricsDashboard.tsx` 42 条、`PipelineHealth.tsx` 19 条、`LiveFeedPanel.tsx` 17 条、`FunnelKpiBar.tsx` 16 条、`DashboardWelcome.tsx` 11 条、`EfficiencyReport.tsx` 10 条，合计 115 条）；`DashboardView.tsx` 顺延 B5d。115 条里只有这两个词在 `zhFull.ts` 与 §3 都查不到逐字先例，其余全部由既有定版承接，不另立条目。
+
+- **`gate decisions`=闸门判定**（`SOCMetricsDashboard.tsx:374` 的 `denominatorLabel`，喂给同页 `not measured · no {label} in {window}` 与 `over {count} {label} in {window}` 两个键，渲染成「未实测 · 24h 内没有闸门判定」「24h 内基于 24 条闸门判定」）。**与既有 `Gate`=门槛 分根**：`Gate`（`zhFull.ts:1068`，规则编辑器 `RuleEditor.tsx:643` 的阈值瓦片）量的是一道阈值，取「门槛」；这里是**升级率的分母**——过了升级闸门的判定条数，是可数对象，取「闸门」+「判定」。内嵌的 `decisions` 收敛 §5 P-02 的 `decision`=判定（同族的 `graded decision`=已评分判定、`shadow decision`=影子判定 见 §5 P-23），不写「决定」「决策」；也不取「门控判定」「闸门决策」：「门控」在本产品没有先例，`decision` 按 P-02 只有「判定」一个中文。
+- **`Confidence Bin`=置信度区间**（`SOCMetricsDashboard.tsx:624` 的校准表首列标题；同表 `Predicted {lo}-{hi}%; actual TP rate {rate}%; {count} samples` 渲染成「预测 80-90%；实际真阳性率 62%；120 个样本」）。`confidence`=置信度沿用既有口径（`zhFull.ts:1352` 的 `Confidence distribution`=置信度分布、`:1346` 的 `Avg confidence`=平均置信度）。`bin` 取「区间」而不取「分桶」：§5 P-23 的 `buckets`=分桶统计 是动作面（按时间分桶），本处是直方图的横轴档位，而 `zhFull.ts:1366` 的 `{count} rules between {range} confidence, {active} active`=「{count} 条规则置信度处于 {range} 区间，其中 {active} 条生效」已经把置信度的档位叫「区间」。不取「置信度箱」（直译 bin，中文读者要先还原英文）、不取「置信度档」（与 `tier`=层级 撞词）。
+
+沿用注（3 条，不另立词条）：
+
+- **`Alert yield`=告警产出率**：§3.5 首轮表已定版（`EfficiencyReport.tsx:146` 的 `BarRow` 标签），本批同一个键逐字沿用；同排的说明句另起一条「每个关注事件产出的告警数」，没有第二个中文写法。
+- **`runbook`=运行手册**：§5 P-11 定版。本批唯一同句出现在 `Named runbooks for ransomware, BEC, account takeover, cloud takeover, and more.`=「勒索软件、BEC、账号接管、云账号接管等场景的具名运行手册。」，与相邻的 `playbook`=剧本（§2）在同一句里也保持分开，不混用。
+- **`Prompt Tokens`=提示 Token 数／`Completion Tokens`=补全 Token 数**：Token 词族沿用 §5 P-23（LLM 计量义保留 `Token` 原文并加量词「数」，凭据义一律「令牌」）。`prompt`/`completion` 是一次调用的输入侧与输出侧，「提示 / 补全」是这两列的既有叫法；不写「输入 Token / 输出 Token」——那是另一个面（请求载荷里的 input/output 字段，§6.4）。同排的 `Share`=占比（`zhFull.ts:1355` 的「占比」词根，列里是百分比份额）、`Spend`=花费、`Total Spend`=总花费 分别沿用 §5 P-23 的 `spend`=花费。
+
+本批另修两处中文，都是既有口径的收敛、不新立词条（逐行依据见 §3.5b）：`alerts`（`FunnelKpiBar.tsx:283` 的 `unit` 注脚）取「告警」，与已登记的 `Alerts`=告警（`zhFull.ts:552`）同词，也与同一排注脚不带量词的写法一致（`events`=事件、`groups`=组、`acknowledged alerts`=已确认告警、`open`=未结）——数字在上一行，注脚里的「条」会悬空；`decided verdicts`（`:290`）取「已研判结论」，按 §5 P-02 的 `Verdict`=研判结论 与 §2 的「已研判」（`zhFull.ts:1387`），不写「已判定结论」（那会把 P-02 的 `decision`=判定 挤进 verdict 的位置）。
 
 ## 6. 反例与禁区
 

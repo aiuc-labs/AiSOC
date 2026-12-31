@@ -28,6 +28,7 @@ import { motion } from 'framer-motion';
 import { useRealtimeChannel, type RealtimeStatus } from '@/lib/realtime';
 import { canUseDemoData } from '@/lib/demoFallback';
 import { rowEnter, useConsoleVariants } from '@/lib/motion';
+import { useT2 } from '@/components/i18n/useT2';
 
 type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 
@@ -148,16 +149,20 @@ function normalizeSeverity(value: unknown): Severity {
   return 'info';
 }
 
-function relativeTime(receivedAt: number, now: number): string {
+function relativeTime(
+  receivedAt: number,
+  now: number,
+  t2: ReturnType<typeof useT2>,
+): string {
   const diff = Math.max(0, Math.floor((now - receivedAt) / 1000));
-  if (diff < 1) return 'just now';
-  if (diff < 60) return `${diff}s ago`;
+  if (diff < 1) return t2('just now');
+  if (diff < 60) return t2('{count}s ago', { count: diff });
   const minutes = Math.floor(diff / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return t2('{count}m ago', { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t2('{count}h ago', { count: hours });
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return t2('{count}d ago', { count: days });
 }
 
 /**
@@ -185,7 +190,11 @@ export function statusToLabel(
   return { label: 'Offline', tone: 'idle' };
 }
 
-function eventFromMessage(msg: RealtimeAlertMessage, fallbackId: number): LiveEvent | null {
+function eventFromMessage(
+  msg: RealtimeAlertMessage,
+  fallbackId: number,
+  t2: ReturnType<typeof useT2>,
+): LiveEvent | null {
   // The realtime service acknowledges every connection, even on an idle
   // channel. That control frame is not a detection or an alert detail link.
   if (!msg || msg.type === 'connected') return null;
@@ -200,7 +209,7 @@ function eventFromMessage(msg: RealtimeAlertMessage, fallbackId: number): LiveEv
     inner.description ??
     (payload as { title?: string }).title ??
     (payload as { description?: string }).description ??
-    'Security event received';
+    t2('Security event received');
   const source =
     inner.source ??
     inner.source_system ??
@@ -221,6 +230,7 @@ function eventFromMessage(msg: RealtimeAlertMessage, fallbackId: number): LiveEv
 }
 
 export function LiveFeedPanel() {
+  const t2 = useT2();
   // Ambient feed motion (UI program Phase 1): rows settle in with the shared
   // rowEnter cascade; reduced motion collapses it to an opacity fade.
   const feedRowVariants = useConsoleVariants(rowEnter);
@@ -234,13 +244,13 @@ export function LiveFeedPanel() {
   useEffect(() => {
     if (!last) return;
     counterRef.current += 1;
-    const next = eventFromMessage(last, counterRef.current);
+    const next = eventFromMessage(last, counterRef.current, t2);
     if (!next) return;
     setEvents((prev) => {
       if (prev.some((e) => e.id === next.id)) return prev;
       return [next, ...prev].slice(0, MAX_VISIBLE);
     });
-  }, [last]);
+  }, [last, t2]);
 
   // Tick the clock every second so relative timestamps stay current.
   useEffect(() => {
@@ -280,7 +290,7 @@ export function LiveFeedPanel() {
               (pill.tone === 'demo' || pill.tone === 'idle') && 'bg-gray-500',
             )}
           />
-          Live Feed
+          {t2('Live Feed')}
         </h3>
         <span
           data-testid="live-feed-status"
@@ -293,11 +303,11 @@ export function LiveFeedPanel() {
           )}
           title={
             pill.tone === 'demo'
-              ? 'Showing seeded sample events, not tenant data'
-              : `WebSocket: ${status}`
+              ? t2('Showing seeded sample events, not tenant data')
+              : t2('WebSocket: {status}', { status })
           }
         >
-          {pill.label}
+          {t2(pill.label)}
         </span>
       </div>
 
@@ -305,8 +315,8 @@ export function LiveFeedPanel() {
         {visible.length === 0 && (
           <p data-testid="live-feed-empty" className="text-xs text-gray-500 leading-relaxed">
             {status === 'open'
-              ? 'No alerts yet. Fused alerts stream in here as your connectors poll and detections fire.'
-              : 'Not receiving events. This panel streams fused alerts from the realtime service; check that it is running and reachable.'}
+              ? t2('No alerts yet. Fused alerts stream in here as your connectors poll and detections fire.')
+              : t2('Not receiving events. This panel streams fused alerts from the realtime service; check that it is running and reachable.')}
           </p>
         )}
         {visible.map((event, index) => (
@@ -333,13 +343,13 @@ export function LiveFeedPanel() {
                 <Link
                   href={`/alerts/${event.id}`}
                   className="text-xs text-gray-300 leading-tight truncate hover:text-brand-400 hover:underline block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-500/50 rounded"
-                  title={`Open alert ${event.id}`}
+                  title={t2('Open alert {id}', { id: event.id })}
                 >
                   {event.text}
                 </Link>
               )}
               <p className="text-[11px] text-gray-600 mt-0.5">
-                {event.source} · {relativeTime(event.receivedAt, now)}
+                {event.source} · {relativeTime(event.receivedAt, now, t2)}
               </p>
             </div>
           </motion.div>
