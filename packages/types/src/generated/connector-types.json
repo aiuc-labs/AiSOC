@@ -10,8 +10,8 @@
     "aliases": 2,
     "canonical-fold": 5,
     "profile": 7,
-    "registry": 103,
-    "total": 115
+    "registry": 104,
+    "total": 116
   },
   "generatedFrom": [
     "services/connectors/app/connectors/__init__.py",
@@ -54,6 +54,7 @@
     "data_lake",
     "datadog",
     "datadog_cloud_siem",
+    "dbappsecurity_ailpha",
     "devo",
     "dropbox",
     "duo_security",
@@ -171,6 +172,7 @@
     "data_lake": "registry",
     "datadog": "registry",
     "datadog_cloud_siem": "registry",
+    "dbappsecurity_ailpha": "registry",
     "devo": "registry",
     "dropbox": "registry",
     "duo_security": "registry",

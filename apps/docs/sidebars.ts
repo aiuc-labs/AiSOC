@@ -145,6 +145,7 @@ const sidebars: SidebarsConfig = {
         "connectors/data-lake",
         "connectors/datadog",
         "connectors/datadog-cloud-siem",
+        "connectors/dbappsecurity-ailpha",
         "connectors/devo",
         "connectors/dropbox",
         "connectors/duo-security",

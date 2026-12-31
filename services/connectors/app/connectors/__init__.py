@@ -49,6 +49,7 @@ from app.connectors.darktrace import DarktraceConnector
 from app.connectors.data_lake import DataLakeConnector
 from app.connectors.datadog import DatadogConnector
 from app.connectors.datadog_cloud_siem import DatadogCloudSIEMConnector
+from app.connectors.dbappsecurity_ailpha import DBAPPSecurityAiLPHAConnector
 from app.connectors.devo import DevoConnector
 from app.connectors.dropbox import DropboxConnector
 from app.connectors.duo_security import DuoSecurityConnector
@@ -157,6 +158,7 @@ _CONNECTOR_CLASSES: tuple[type[BaseConnector], ...] = (
     CortexXSIAMConnector,
     CrowdSecConnector,
     CrowdStrikeConnector,
+    DBAPPSecurityAiLPHAConnector,
     DarktraceConnector,
     DatadogConnector,
     DatadogCloudSIEMConnector,
@@ -301,6 +303,7 @@ __all__ = [
     "CortexXSIAMConnector",
     "CrowdSecConnector",
     "CrowdStrikeConnector",
+    "DBAPPSecurityAiLPHAConnector",
     "DatadogCloudSIEMConnector",
     "DatadogConnector",
     "DropboxConnector",

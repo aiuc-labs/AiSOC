@@ -453,6 +453,10 @@ var connectorOCSFClass = map[string]connectorClass{
 	"trellix_helix":      {genericReason: "SIEM alerts: the rule is the judgement"},
 	"datadog":            {genericReason: "monitor alerts: the monitor is the judgement"},
 	"datadog_cloud_siem": {genericReason: "Cloud SIEM signals: the rule is the judgement"},
+	// AiLPHA merge-alarms are the console's own aggregated alarms: the
+	// correlation that merged them is the judgement, so 2001 and not the
+	// generic default.
+	"dbappsecurity_ailpha": {classUID: classSecurityFinding},
 }
 
 // ocsfClassForConnector returns the class a connector type's canonical events

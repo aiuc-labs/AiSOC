@@ -6,7 +6,7 @@
 > async coroutines, valid capabilities, secret fields marked `secret`).
 > Live-vendor sandbox smoke is a separate wave; this gates the contract.
 
-**103 / 103 connectors conform** to the runtime contract.
+**104 / 104 connectors conform** to the runtime contract.
 
 | connector | category | fields | vaulted | caps | test_connection | fetch_alerts | normalize |
 |-----------|----------|-------:|--------:|-----:|:---------------:|:------------:|:---------:|
@@ -42,6 +42,7 @@
 | data_lake | siem | 16 | 3 | 1 | ✅ | ✅ | ✅ |
 | datadog | siem | 5 | 2 | 4 | ✅ | ✅ | ✅ |
 | datadog_cloud_siem | siem | 3 | 2 | 5 | ✅ | ✅ | ✅ |
+| dbappsecurity_ailpha | siem | 3 | 1 | 2 | ✅ | ✅ | ✅ |
 | devo | siem | 3 | 1 | 2 | ✅ | ✅ | ✅ |
 | dropbox | saas | 1 | 1 | 3 | ✅ | ✅ | ✅ |
 | duo_security | iam | 3 | 1 | 1 | ✅ | ✅ | ✅ |

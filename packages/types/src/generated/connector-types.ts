@@ -4,10 +4,10 @@
 // Every `connector_type` the ingest normalizer resolves, derived from the
 // registry that decides what the platform can ingest:
 //
-//   103  connector ids declared in services/connectors (_CONNECTOR_CLASSES)
+//   104  connector ids declared in services/connectors (_CONNECTOR_CLASSES)
 //     7  connectorProfiles keys no connector declares under that spelling
 //     5  alternate spellings connectorTypeCanonical folds onto a declared id
-//   115  total
+//   116  total
 //
 // The union used to be written by hand, which is how ten members came to name
 // nothing: `ibm_qradar` reached no profile and no connector, so strict mode
@@ -52,6 +52,7 @@ export const CONNECTOR_TYPES = [
   "data_lake",             // registry
   "datadog",               // registry
   "datadog_cloud_siem",    // registry
+  "dbappsecurity_ailpha",  // registry
   "devo",                  // registry
   "dropbox",               // registry
   "duo_security",          // registry
