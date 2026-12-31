@@ -33,6 +33,7 @@ import toast from 'react-hot-toast';
 
 import { msspApi, rulePacksApi, type ChildTenant, type RulePack } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useT2 } from '@/components/i18n/useT2';
 
 function inputClass() {
   return 'w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100 placeholder-gray-600 focus:border-blue-500 focus:outline-none';
@@ -43,6 +44,7 @@ function describeError(err: unknown, fallback: string): string {
 }
 
 export function RulePacksPanel() {
+  const t2 = useT2();
   const [packs, setPacks] = useState<RulePack[]>([]);
   const [children, setChildren] = useState<ChildTenant[]>([]);
   const [childrenUnavailable, setChildrenUnavailable] = useState(false);
@@ -60,7 +62,7 @@ export function RulePacksPanel() {
       setLoadError(null);
     } catch (err) {
       setPacks([]);
-      setLoadError(describeError(err, 'Could not load rule packs.'));
+      setLoadError(describeError(err, t2('Could not load rule packs.')));
     } finally {
       setLoading(false);
     }
@@ -83,7 +85,7 @@ export function RulePacksPanel() {
   const create = async () => {
     const name = draftName.trim();
     if (!name) {
-      toast.error('Name the pack');
+      toast.error(t2('Name the pack'));
       return;
     }
     setBusy(true);
@@ -92,9 +94,9 @@ export function RulePacksPanel() {
       setDraftName('');
       setDraftCategory('');
       await load();
-      toast.success('Rule pack created. Assign it to a managed tenant to make it take effect.');
+      toast.success(t2('Rule pack created. Assign it to a managed tenant to make it take effect.'));
     } catch (err) {
-      toast.error(describeError(err, 'Could not create the rule pack'));
+      toast.error(describeError(err, t2('Could not create the rule pack')));
     } finally {
       setBusy(false);
     }
@@ -105,11 +107,11 @@ export function RulePacksPanel() {
     try {
       await rulePacksApi.remove(pack.id);
       await load();
-      toast.success(`Deleted "${pack.name}".`);
+      toast.success(t2('Deleted "{name}".', { name: pack.name }));
     } catch (err) {
       // Never drop the row locally on failure: a pack shown as deleted while
       // it still applies to a customer tenant is the dangerous direction.
-      toast.error(describeError(err, 'Could not delete the rule pack'));
+      toast.error(describeError(err, t2('Could not delete the rule pack')));
     } finally {
       setBusy(false);
     }
@@ -118,16 +120,20 @@ export function RulePacksPanel() {
   const assign = async (pack: RulePack) => {
     const childId = assignTarget[pack.id];
     if (!childId) {
-      toast.error('Choose the managed tenant to assign this pack to');
+      toast.error(t2('Choose the managed tenant to assign this pack to'));
       return;
     }
     setBusy(true);
     try {
       await rulePacksApi.assign(pack.id, { child_tenant_id: childId, enabled: true });
       const child = children.find((c) => c.id === childId);
-      toast.success(`Assigned "${pack.name}" to ${child?.name ?? 'the tenant'}.`);
+      toast.success(
+        child
+          ? t2('Assigned "{pack}" to {tenant}.', { pack: pack.name, tenant: child.name })
+          : t2('Assigned "{pack}" to the managed tenant.', { pack: pack.name }),
+      );
     } catch (err) {
-      toast.error(describeError(err, 'Could not assign the rule pack'));
+      toast.error(describeError(err, t2('Could not assign the rule pack')));
     } finally {
       setBusy(false);
     }
@@ -136,33 +142,34 @@ export function RulePacksPanel() {
   return (
     <div data-testid="rule-packs-panel">
       <div className="border-b border-gray-800 px-6 py-4">
-        <h2 className="text-base font-semibold text-gray-100">Rule packs</h2>
+        <h2 className="text-base font-semibold text-gray-100">{t2('Rule packs')}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Curated detection content you own and push to the tenants you manage.
-          A pack takes effect when it is assigned.
+          {t2(
+            'Curated detection content you own and push to the tenants you manage. A pack takes effect when it is assigned.',
+          )}
         </p>
       </div>
 
       <div className="space-y-5 px-6 py-5">
         <div className="flex flex-col gap-3 rounded-lg border border-gray-800 bg-gray-950/40 p-4 sm:flex-row sm:items-end">
           <label className="flex-1 text-sm">
-            <span className="mb-1 block text-gray-400">Name</span>
+            <span className="mb-1 block text-gray-400">{t2('Name', undefined, 'object')}</span>
             <input
               className={inputClass()}
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
-              placeholder="e.g. Retail baseline"
-              aria-label="Rule pack name"
+              placeholder={t2('e.g. Retail baseline')}
+              aria-label={t2('Rule pack name')}
             />
           </label>
           <label className="text-sm sm:w-56">
-            <span className="mb-1 block text-gray-400">Category</span>
+            <span className="mb-1 block text-gray-400">{t2('Category')}</span>
             <input
               className={inputClass()}
               value={draftCategory}
               onChange={(e) => setDraftCategory(e.target.value)}
-              placeholder="Optional"
-              aria-label="Rule pack category"
+              placeholder={t2('Optional')}
+              aria-label={t2('Rule pack category')}
             />
           </label>
           <button
@@ -171,41 +178,43 @@ export function RulePacksPanel() {
             disabled={busy}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {busy ? 'Working…' : 'Create pack'}
+            {busy ? t2('Working…') : t2('Create pack')}
           </button>
         </div>
 
         {childrenUnavailable ? (
           <p data-testid="rule-packs-children-unavailable" className="text-xs text-amber-300/80">
-            Could not read the tenants you manage, so assignment is unavailable
-            on this page load. The packs below are unaffected.
+            {t2(
+              'Could not read the tenants you manage, so assignment is unavailable on this page load. The packs below are unaffected.',
+            )}
           </p>
         ) : children.length === 0 ? (
           <p className="text-xs text-gray-500">
-            You manage no child tenants, so there is nothing to assign a pack
-            to yet.
+            {t2('You manage no child tenants, so there is nothing to assign a pack to yet.')}
           </p>
         ) : null}
 
         {loadError ? (
-          <EmptyState title="Could not load rule packs" description={loadError} />
+          <EmptyState title={t2('Could not load rule packs')} description={loadError} />
         ) : loading ? (
-          <EmptyState title="Loading rule packs…" description="" />
+          <EmptyState title={t2('Loading rule packs…')} description="" />
         ) : packs.length === 0 ? (
           <EmptyState
-            title="No rule packs yet"
-            description="Create one above to group detection content you want to push to the tenants you manage."
+            title={t2('No rule packs yet')}
+            description={t2(
+              'Create one above to group detection content you want to push to the tenants you manage.',
+            )}
           />
         ) : (
           <div className="overflow-hidden rounded-lg border border-gray-800">
             <table className="w-full text-sm">
               <thead className="bg-gray-900/60 text-xs uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="px-4 py-2 text-left">Name</th>
-                  <th className="px-4 py-2 text-left">Category</th>
-                  <th className="px-4 py-2 text-left">Created</th>
-                  <th className="px-4 py-2 text-left">Assign to</th>
-                  <th className="px-4 py-2 text-right">Actions</th>
+                  <th className="px-4 py-2 text-left">{t2('Name', undefined, 'object')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Category')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Created')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Assign to')}</th>
+                  <th className="px-4 py-2 text-right">{t2('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-800 bg-gray-950/40">
@@ -215,14 +224,14 @@ export function RulePacksPanel() {
                       <span className="font-medium text-gray-100">{pack.name}</span>
                       {pack.is_default ? (
                         <span className="ml-2 rounded bg-blue-500/10 px-1.5 py-0.5 text-xs text-blue-300 ring-1 ring-blue-500/30">
-                          Default
+                          {t2('Default')}
                         </span>
                       ) : null}
                       {pack.description ? (
                         <span className="mt-0.5 block text-xs text-gray-500">{pack.description}</span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-xs text-gray-400">{pack.category ?? 'Uncategorised'}</td>
+                    <td className="px-4 py-3 text-xs text-gray-400">{pack.category ?? t2('Uncategorised')}</td>
                     <td className="px-4 py-3 text-xs text-gray-400" suppressHydrationWarning>
                       {format(new Date(pack.created_at), 'PPP')}
                     </td>
@@ -231,10 +240,10 @@ export function RulePacksPanel() {
                         className="rounded border border-gray-700 bg-gray-950 px-2 py-1 text-xs text-gray-200 disabled:opacity-40"
                         value={assignTarget[pack.id] ?? ''}
                         disabled={children.length === 0 || busy}
-                        aria-label={`Assign ${pack.name} to tenant`}
+                        aria-label={t2('Assign {pack} to tenant', { pack: pack.name })}
                         onChange={(e) => setAssignTarget((t) => ({ ...t, [pack.id]: e.target.value }))}
                       >
-                        <option value="">Choose a tenant…</option>
+                        <option value="">{t2('Choose a tenant…')}</option>
                         {children.map((child) => (
                           <option key={child.id} value={child.id}>
                             {child.name}
@@ -250,7 +259,7 @@ export function RulePacksPanel() {
                           disabled={busy || children.length === 0}
                           className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-xs text-gray-200 hover:bg-gray-800 disabled:opacity-40"
                         >
-                          Assign
+                          {t2('Assign')}
                         </button>
                         <button
                           type="button"
@@ -258,7 +267,7 @@ export function RulePacksPanel() {
                           disabled={busy}
                           className="rounded border border-red-900/60 bg-red-950/40 px-2 py-1 text-xs text-red-300 hover:bg-red-950/70 disabled:opacity-40"
                         >
-                          Delete
+                          {t2('Delete')}
                         </button>
                       </div>
                     </td>

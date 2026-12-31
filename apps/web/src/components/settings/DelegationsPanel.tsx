@@ -34,6 +34,7 @@ import toast from 'react-hot-toast';
 
 import { delegationsApi, msspApi, type ChildTenant, type Delegation } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useT2 } from '@/components/i18n/useT2';
 
 /**
  * Roles a delegation can carry.
@@ -50,6 +51,7 @@ function describeError(err: unknown, fallback: string): string {
 }
 
 export function DelegationsPanel() {
+  const t2 = useT2();
   const [delegations, setDelegations] = useState<Delegation[]>([]);
   const [children, setChildren] = useState<ChildTenant[]>([]);
   const [childrenUnavailable, setChildrenUnavailable] = useState(false);
@@ -67,7 +69,7 @@ export function DelegationsPanel() {
       setLoadError(null);
     } catch (err) {
       setDelegations([]);
-      setLoadError(describeError(err, 'Could not load delegations.'));
+      setLoadError(describeError(err, t2('Could not load delegations.')));
     } finally {
       setLoading(false);
     }
@@ -90,14 +92,14 @@ export function DelegationsPanel() {
 
   const grant = async () => {
     if (!draftChild) {
-      toast.error('Choose the managed tenant this grant is for');
+      toast.error(t2('Choose the managed tenant this grant is for'));
       return;
     }
     let expires: string | null = null;
     if (draftExpiry.trim()) {
       const parsed = new Date(draftExpiry);
       if (Number.isNaN(parsed.getTime())) {
-        toast.error('Expiry must be a valid date');
+        toast.error(t2('Expiry must be a valid date'));
         return;
       }
       expires = parsed.toISOString();
@@ -113,9 +115,9 @@ export function DelegationsPanel() {
       setDraftChild('');
       setDraftExpiry('');
       await load();
-      toast.success('Delegation granted.');
+      toast.success(t2('Delegation granted.'));
     } catch (err) {
-      toast.error(describeError(err, 'Could not grant the delegation'));
+      toast.error(describeError(err, t2('Could not grant the delegation')));
     } finally {
       setBusy(false);
     }
@@ -126,9 +128,9 @@ export function DelegationsPanel() {
     try {
       await delegationsApi.revoke(delegation.id);
       await load();
-      toast.success('Delegation revoked.');
+      toast.success(t2('Delegation revoked.'));
     } catch (err) {
-      toast.error(describeError(err, 'Could not revoke the delegation'));
+      toast.error(describeError(err, t2('Could not revoke the delegation')));
     } finally {
       setBusy(false);
     }
@@ -137,25 +139,26 @@ export function DelegationsPanel() {
   return (
     <div data-testid="delegations-panel">
       <div className="border-b border-gray-800 px-6 py-4">
-        <h2 className="text-base font-semibold text-gray-100">Delegations</h2>
+        <h2 className="text-base font-semibold text-gray-100">{t2('Delegations')}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Standing grants your organisation holds into the tenants it manages.
-          Each one is authority over somebody else&apos;s data.
+          {t2(
+            "Standing grants your organisation holds into the tenants it manages. Each one is authority over somebody else's data.",
+          )}
         </p>
       </div>
 
       <div className="space-y-5 px-6 py-5">
         <div className="flex flex-col gap-3 rounded-lg border border-gray-800 bg-gray-950/40 p-4 sm:flex-row sm:items-end">
           <label className="flex-1 text-sm">
-            <span className="mb-1 block text-gray-400">Managed tenant</span>
+            <span className="mb-1 block text-gray-400">{t2('Managed tenant')}</span>
             <select
               className="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100 disabled:opacity-40"
               value={draftChild}
               disabled={children.length === 0 || busy}
-              aria-label="Managed tenant"
+              aria-label={t2('Managed tenant')}
               onChange={(e) => setDraftChild(e.target.value)}
             >
-              <option value="">Choose a tenant…</option>
+              <option value="">{t2('Choose a tenant…')}</option>
               {children.map((child) => (
                 <option key={child.id} value={child.id}>
                   {child.name}
@@ -164,11 +167,11 @@ export function DelegationsPanel() {
             </select>
           </label>
           <label className="text-sm sm:w-48">
-            <span className="mb-1 block text-gray-400">Role</span>
+            <span className="mb-1 block text-gray-400">{t2('Role')}</span>
             <select
               className="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100"
               value={draftRole}
-              aria-label="Granted role"
+              aria-label={t2('Granted role')}
               onChange={(e) => setDraftRole(e.target.value)}
             >
               {GRANTABLE_ROLES.map((role) => (
@@ -179,12 +182,12 @@ export function DelegationsPanel() {
             </select>
           </label>
           <label className="text-sm sm:w-48">
-            <span className="mb-1 block text-gray-400">Expires</span>
+            <span className="mb-1 block text-gray-400">{t2('Expires')}</span>
             <input
               type="date"
               className="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100"
               value={draftExpiry}
-              aria-label="Expires on"
+              aria-label={t2('Expires on')}
               onChange={(e) => setDraftExpiry(e.target.value)}
             />
           </label>
@@ -194,44 +197,49 @@ export function DelegationsPanel() {
             disabled={busy || children.length === 0}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {busy ? 'Working…' : 'Grant'}
+            {busy ? t2('Working…') : t2('Grant')}
           </button>
         </div>
 
         <p className="text-xs text-gray-500">
-          You can only grant a role you hold yourself. A role above yours is
-          refused by the server, and the reason it gives is shown as-is.
+          {t2(
+            'You can only grant a role you hold yourself. A role above yours is refused by the server, and the reason it gives is shown as-is.',
+          )}
         </p>
 
         {childrenUnavailable ? (
           <p data-testid="delegations-children-unavailable" className="text-xs text-amber-300/80">
-            Could not read the tenants you manage, so new grants are
-            unavailable on this page load. Existing grants below are
-            unaffected, and tenants are shown by id rather than name.
+            {t2(
+              'Could not read the tenants you manage, so new grants are unavailable on this page load. Existing grants below are unaffected, and tenants are shown by id rather than name.',
+            )}
           </p>
         ) : children.length === 0 ? (
-          <p className="text-xs text-gray-500">You manage no child tenants, so there is nothing to delegate.</p>
+          <p className="text-xs text-gray-500">
+            {t2('You manage no child tenants, so there is nothing to delegate.')}
+          </p>
         ) : null}
 
         {loadError ? (
-          <EmptyState title="Could not load delegations" description={loadError} />
+          <EmptyState title={t2('Could not load delegations')} description={loadError} />
         ) : loading ? (
-          <EmptyState title="Loading delegations…" description="" />
+          <EmptyState title={t2('Loading delegations…')} description="" />
         ) : delegations.length === 0 ? (
           <EmptyState
-            title="No delegations"
-            description="Nobody in your organisation holds a standing grant into a managed tenant."
+            title={t2('No delegations')}
+            description={t2(
+              'Nobody in your organisation holds a standing grant into a managed tenant.',
+            )}
           />
         ) : (
           <div className="overflow-hidden rounded-lg border border-gray-800">
             <table className="w-full text-sm">
               <thead className="bg-gray-900/60 text-xs uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="px-4 py-2 text-left">Tenant</th>
-                  <th className="px-4 py-2 text-left">Role</th>
-                  <th className="px-4 py-2 text-left">Granted</th>
-                  <th className="px-4 py-2 text-left">Expires</th>
-                  <th className="px-4 py-2 text-right">Actions</th>
+                  <th className="px-4 py-2 text-left">{t2('Tenant')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Role')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Granted')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Expires')}</th>
+                  <th className="px-4 py-2 text-right">{t2('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-800 bg-gray-950/40">
@@ -252,7 +260,7 @@ export function DelegationsPanel() {
                       ) : (
                         // Stated rather than dashed: a grant that never
                         // expires is the row an operator is looking for.
-                        <span className="text-amber-300">Never</span>
+                        <span className="text-amber-300">{t2('Never', undefined, 'expiry')}</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -262,7 +270,7 @@ export function DelegationsPanel() {
                         disabled={busy}
                         className="rounded border border-red-900/60 bg-red-950/40 px-2 py-1 text-xs text-red-300 hover:bg-red-950/70 disabled:opacity-40"
                       >
-                        Revoke
+                        {t2('Revoke')}
                       </button>
                     </td>
                   </tr>

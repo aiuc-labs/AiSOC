@@ -333,6 +333,7 @@ export const enFull = {
   // source: apps/web/src/components/settings/SettingsView.tsx:400
   'Live air-gap policy and LLM provider snapshot for this AiSOC pod.': 'Live air-gap policy and LLM provider snapshot for this AiSOC pod.',
   // source: apps/web/src/components/settings/SettingsView.tsx:2007
+  //   also: apps/web/src/components/settings/RetentionPanel.tsx:65 — the retention field label.
   'Audit log': 'Audit log',
   // source: apps/web/src/components/settings/SettingsView.tsx:405
   'Recent administrative events.': 'Recent administrative events.',
@@ -466,6 +467,7 @@ export const enFull = {
   'Long-lived tokens used by pipelines, forwarders, and webhooks.': 'Long-lived tokens used by pipelines, forwarders, and webhooks.',
   // source: apps/web/src/components/settings/SettingsView.tsx:1217
   'Name||object': 'Name',
+  // ctx: API-key name column/label — the bare `Name` entry means the person column.
   // source: apps/web/src/components/settings/SettingsView.tsx:1222
   'e.g. Detection-as-Code pipeline': 'e.g. Detection-as-Code pipeline',
   // source: apps/web/src/components/settings/SettingsView.tsx:1231
@@ -729,6 +731,591 @@ export const enFull = {
   'Changelog →': 'Changelog →',
   // source: apps/web/src/components/settings/SettingsView.tsx:2125
   'Report a vulnerability →': 'Report a vulnerability →',
+
+  // ─── B1c: settings panels ───────────────────────────────────────────────────
+  //
+  // Eight whole files, one batch: RBAC, MFA, branding, retention, residency,
+  // rule packs, delegations and SCIM credentials. Four shapes are worth knowing
+  // when reading the list:
+  //
+  // * **A count inside a sentence is a placeholder.** `{count} user` /
+  //   `{count} users` stay two keys because the English stays two strings (the
+  //   B1a precedent); the Chinese reads the same for both.
+  // * **Module-level label maps** (`FIELDS` in RetentionPanel, `GRACE_CHOICES`
+  //   in ScimTokensPanel) cannot call a hook, so the literal stays in the map
+  //   and the render site translates the value (`t2(field.label)`,
+  //   `t2(choice.label)`). The `source:` line points at the literal.
+  // * **Sentences broken by `<strong>` or `<code>`** are split into fragments the
+  //   way B1b split them around `AISOC_AIRGAP_ALLOWLIST`. The full stop that
+  //   follows the environment variable in RetentionPanel reuses the `.` entry
+  //   registered in B1b instead of adding a second value with no Chinese in it.
+  // * **`Never` carries two meanings** — an expiry that never comes
+  //   (`Never||expiry`, DelegationsPanel) and a credential never used
+  //   (`Never||usage`, ScimTokensPanel) — so it has context entries and no bare
+  //   one. GLOSSARY §4.1 records both.
+
+  // ── RBACView ────────────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/RBACView.tsx:70
+  Edit: 'Edit',
+  // source: apps/web/src/components/settings/RBACView.tsx:82
+  'Users holding this role in this workspace': 'Users holding this role in this workspace',
+  // source: apps/web/src/components/settings/RBACView.tsx:84
+  '{count} user': '{count} user',
+  // source: apps/web/src/components/settings/RBACView.tsx:85
+  '{count} users': '{count} users',
+  // source: apps/web/src/components/settings/RBACView.tsx:88
+  'New SSO sign-ins are provisioned with this role': 'New SSO sign-ins are provisioned with this role',
+  // source: apps/web/src/components/settings/RBACView.tsx:89
+  'SSO default · protected': 'SSO default · protected',
+  // source: apps/web/src/components/settings/RBACView.tsx:94
+  'protected · non-deletable': 'protected · non-deletable',
+  // source: apps/web/src/components/settings/RBACView.tsx:105
+  'No permissions assigned': 'No permissions assigned',
+  // source: apps/web/src/components/settings/RBACView.tsx:152
+  'Name is required': 'Name is required',
+  // source: apps/web/src/components/settings/RBACView.tsx:166
+  'Role {role} updated — effective immediately for its {count} member(s).':
+    'Role {role} updated — effective immediately for its {count} member(s).',
+  // source: apps/web/src/components/settings/RBACView.tsx:178
+  'Role {name} created.': 'Role {name} created.',
+  // source: apps/web/src/components/settings/RBACView.tsx:182
+  'Save failed': 'Save failed',
+  // source: apps/web/src/components/settings/RBACView.tsx:193
+  'Edit Role — {name}': 'Edit Role — {name}',
+  // source: apps/web/src/components/settings/RBACView.tsx:193
+  'Create Role': 'Create Role',
+  // source: apps/web/src/components/settings/RBACView.tsx:200
+  'Name (machine id, immutable)': 'Name (machine id, immutable)',
+  // source: apps/web/src/components/settings/RBACView.tsx:206
+  'e.g. threat-hunter': 'e.g. threat-hunter',
+  // source: apps/web/src/components/settings/RBACView.tsx:210
+  'The machine name reaches tokens, audit records and URLs — it cannot be renamed. Edit the display label instead.':
+    'The machine name reaches tokens, audit records and URLs — it cannot be renamed. Edit the display label instead.',
+  // source: apps/web/src/components/settings/RBACView.tsx:213
+  'Lowercase slug: letters, digits and dashes (e.g. threat-hunter). Reserved names (admin, viewer, infosec…) are refused.':
+    'Lowercase slug: letters, digits and dashes (e.g. threat-hunter). Reserved names (admin, viewer, infosec…) are refused.',
+  // source: apps/web/src/components/settings/RBACView.tsx:219
+  'Display label': 'Display label',
+  // source: apps/web/src/components/settings/RBACView.tsx:224
+  'e.g. Threat Hunter': 'e.g. Threat Hunter',
+  // source: apps/web/src/components/settings/RBACView.tsx:228
+  Description: 'Description',
+  // source: apps/web/src/components/settings/RBACView.tsx:233
+  'Optional description': 'Optional description',
+  // source: apps/web/src/components/settings/RBACView.tsx:238
+  'Permissions ({count} selected)': 'Permissions ({count} selected)',
+  // source: apps/web/src/components/settings/RBACView.tsx:273
+  'Create role': 'Create role',
+  // source: apps/web/src/components/settings/RBACView.tsx:358
+  'Catalog seeded: {roles} roles, {permissions} permissions, {memberships} memberships.':
+    'Catalog seeded: {roles} roles, {permissions} permissions, {memberships} memberships.',
+  // source: apps/web/src/components/settings/RBACView.tsx:366
+  'Seeding failed: {detail}': 'Seeding failed: {detail}',
+  // source: apps/web/src/components/settings/RBACView.tsx:373
+  'Delete role "{name}"? This cannot be undone.': 'Delete role "{name}"? This cannot be undone.',
+  // source: apps/web/src/components/settings/RBACView.tsx:376
+  'Role {name} deleted.': 'Role {name} deleted.',
+  // source: apps/web/src/components/settings/RBACView.tsx:380
+  'Delete failed': 'Delete failed',
+  // source: apps/web/src/components/settings/RBACView.tsx:388
+  'Roles & Permissions': 'Roles & Permissions',
+  // source: apps/web/src/components/settings/RBACView.tsx:389
+  'Manage access control for your organization.': 'Manage access control for your organization.',
+  // source: apps/web/src/components/settings/RBACView.tsx:396
+  //   also: apps/web/src/components/settings/RBACView.tsx:451
+  '+ New Role': '+ New Role',
+  // source: apps/web/src/components/settings/RBACView.tsx:407
+  'Roles unavailable': 'Roles unavailable',
+  // source: apps/web/src/components/settings/RBACView.tsx:412
+  'The role list could not be loaded.': 'The role list could not be loaded.',
+  // source: apps/web/src/components/settings/RBACView.tsx:414
+  'Treat this as unknown rather than as a tenant with no roles defined.':
+    'Treat this as unknown rather than as a tenant with no roles defined.',
+  // source: apps/web/src/components/settings/RBACView.tsx:431
+  'No roles defined yet': 'No roles defined yet',
+  // source: apps/web/src/components/settings/RBACView.tsx:432
+  "Seed the standard catalog (viewer, infosec, admin) with its permissions, or create a custom role. Seeding is idempotent and backfills existing members' memberships so nobody loses access.":
+    "Seed the standard catalog (viewer, infosec, admin) with its permissions, or create a custom role. Seeding is idempotent and backfills existing members' memberships so nobody loses access.",
+  // source: apps/web/src/components/settings/RBACView.tsx:444
+  'Seeding…': 'Seeding…',
+  // source: apps/web/src/components/settings/RBACView.tsx:444
+  'Seed roles': 'Seed roles',
+
+  // ── MfaView ─────────────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/MfaView.tsx:52
+  'Could not read your MFA status.': 'Could not read your MFA status.',
+  // source: apps/web/src/components/settings/MfaView.tsx:66
+  'Could not start enrolment.': 'Could not start enrolment.',
+  // source: apps/web/src/components/settings/MfaView.tsx:83
+  'That code is not valid. Check that your phone’s clock is correct.':
+    'That code is not valid. Check that your phone’s clock is correct.',
+  // source: apps/web/src/components/settings/MfaView.tsx:99
+  'That code is not valid, so the factor was not removed.':
+    'That code is not valid, so the factor was not removed.',
+  // source: apps/web/src/components/settings/MfaView.tsx:121
+  'That security key could not be registered.': 'That security key could not be registered.',
+  // source: apps/web/src/components/settings/MfaView.tsx:136
+  'Changing the tenant policy needs the settings:write permission.':
+    'Changing the tenant policy needs the settings:write permission.',
+  // source: apps/web/src/components/settings/MfaView.tsx:137
+  'Could not change the tenant policy.': 'Could not change the tenant policy.',
+  // source: apps/web/src/components/settings/MfaView.tsx:152
+  'Two-factor authentication': 'Two-factor authentication',
+  // source: apps/web/src/components/settings/MfaView.tsx:154
+  'A time-based code from an authenticator app, in addition to your password.':
+    'A time-based code from an authenticator app, in addition to your password.',
+  // source: apps/web/src/components/settings/MfaView.tsx:163
+  //   also: apps/web/src/components/settings/MfaView.tsx:281
+  'Checking…': 'Checking…',
+  // source: apps/web/src/components/settings/MfaView.tsx:169
+  'Enrolled. {count} recovery code left.': 'Enrolled. {count} recovery code left.',
+  // source: apps/web/src/components/settings/MfaView.tsx:172
+  'Enrolled. {count} recovery codes left.': 'Enrolled. {count} recovery codes left.',
+  // source: apps/web/src/components/settings/MfaView.tsx:175
+  'Not enrolled.': 'Not enrolled.',
+  // source: apps/web/src/components/settings/MfaView.tsx:176
+  //   The leading space is part of the sentence: it is appended to the status
+  //   line above, and the empty alternative contributes nothing.
+  ' Your organisation requires it.': ' Your organisation requires it.',
+  // source: apps/web/src/components/settings/MfaView.tsx:186
+  'Set up': 'Set up',
+  // source: apps/web/src/components/settings/MfaView.tsx:193
+  'Add this key to your authenticator app, then enter the code it shows.':
+    'Add this key to your authenticator app, then enter the code it shows.',
+  // source: apps/web/src/components/settings/MfaView.tsx:202
+  'Open in your authenticator app': 'Open in your authenticator app',
+  // source: apps/web/src/components/settings/MfaView.tsx:217
+  Confirm: 'Confirm',
+  // source: apps/web/src/components/settings/MfaView.tsx:225
+  'Save these recovery codes. They are shown once and each works once.':
+    'Save these recovery codes. They are shown once and each works once.',
+  // source: apps/web/src/components/settings/MfaView.tsx:238
+  'Removing your factor needs a current code, so a stolen session cannot strip the thing protecting it.':
+    'Removing your factor needs a current code, so a stolen session cannot strip the thing protecting it.',
+  // source: apps/web/src/components/settings/MfaView.tsx:246
+  'Code or recovery code': 'Code or recovery code',
+  // source: apps/web/src/components/settings/MfaView.tsx:256
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:351
+  Remove: 'Remove',
+  // source: apps/web/src/components/settings/MfaView.tsx:273
+  'Security key or passkey': 'Security key or passkey',
+  // source: apps/web/src/components/settings/MfaView.tsx:275
+  'A hardware key, or the fingerprint or face unlock built into this device. It counts as your second factor on its own, so you do not also need an authenticator app.':
+    'A hardware key, or the fingerprint or face unlock built into this device. It counts as your second factor on its own, so you do not also need an authenticator app.',
+  // source: apps/web/src/components/settings/MfaView.tsx:290
+  'Add a security key': 'Add a security key',
+  // source: apps/web/src/components/settings/MfaView.tsx:294
+  'This browser does not support security keys.': 'This browser does not support security keys.',
+  // source: apps/web/src/components/settings/MfaView.tsx:296
+  'One or more registered.': 'One or more registered.',
+  // source: apps/web/src/components/settings/MfaView.tsx:297
+  'None registered.': 'None registered.',
+  // source: apps/web/src/components/settings/MfaView.tsx:305
+  'Require it across this tenant': 'Require it across this tenant',
+  // source: apps/web/src/components/settings/MfaView.tsx:307
+  'Everyone signs in with a second factor. Members who have not enrolled are asked to set one up at their next sign-in rather than being locked out.':
+    'Everyone signs in with a second factor. Members who have not enrolled are asked to set one up at their next sign-in rather than being locked out.',
+  // source: apps/web/src/components/settings/MfaView.tsx:321
+  'Stop requiring': 'Stop requiring',
+  // source: apps/web/src/components/settings/MfaView.tsx:321
+  'Require for everyone': 'Require for everyone',
+  // source: apps/web/src/components/settings/MfaView.tsx:324
+  'Currently required': 'Currently required',
+  // source: apps/web/src/components/settings/MfaView.tsx:324
+  'Currently optional': 'Currently optional',
+  // source: apps/web/src/components/settings/MfaView.tsx:328
+  'Or require it of particular roles': 'Or require it of particular roles',
+  // source: apps/web/src/components/settings/MfaView.tsx:330
+  'Useful when the people who can change things should carry a second factor and the people who can only read need not. Requiring it of everyone above covers every role, whatever is selected here.':
+    'Useful when the people who can change things should carry a second factor and the people who can only read need not. Requiring it of everyone above covers every role, whatever is selected here.',
+
+  // ── BrandingPanel ───────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:97
+  'Could not load branding.': 'Could not load branding.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:113
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:259, :264
+  'Primary colour': 'Primary colour',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:114
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:269, :274
+  'Accent colour': 'Accent colour',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:117
+  '{field} must be a six-digit hex value such as #1d4ed8':
+    '{field} must be a six-digit hex value such as #1d4ed8',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:125
+  'Support URL must be an https:// address — it is rendered as a link in email and PDF reports':
+    'Support URL must be an https:// address — it is rendered as a link in email and PDF reports',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:147
+  'Branding saved. New approval emails and reports use it.':
+    'Branding saved. New approval emails and reports use it.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:152
+  'This tenant belongs to no operator organisation, so there is nothing to brand.':
+    'This tenant belongs to no operator organisation, so there is nothing to brand.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:155
+  'Could not save branding': 'Could not save branding',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:168
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:193
+  Logo: 'Logo',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:168
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:193
+  Favicon: 'Favicon',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:171
+  '{kind} uploaded. Scriptable content was removed from the SVG before storing it.':
+    '{kind} uploaded. Scriptable content was removed from the SVG before storing it.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:174
+  '{kind} uploaded.': '{kind} uploaded.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:180
+  'Could not upload the asset': 'Could not upload the asset',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:192
+  '{kind} removed. The default mark is used again.': '{kind} removed. The default mark is used again.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:197
+  'Could not remove the asset': 'Could not remove the asset',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:208
+  "The product name, colours and support details this organisation's tenants see — and that appear in approval emails and exported reports.":
+    "The product name, colours and support details this organisation's tenants see — and that appear in approval emails and exported reports.",
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:216
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:221
+  'Could not load branding': 'Could not load branding',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:218
+  'Loading branding…': 'Loading branding…',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:222
+  'The server did not return a branding record.': 'The server did not return a branding record.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:231
+  'This tenant belongs to no operator organisation, so there is nothing to brand. Create an organisation and add this tenant to its portfolio first; the fields below will then save.':
+    'This tenant belongs to no operator organisation, so there is nothing to brand. Create an organisation and add this tenant to its portfolio first; the fields below will then save.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:239
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:244
+  'Product name': 'Product name',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:249
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:254
+  'Email sender name': 'Email sender name',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:255
+  'Security Operations': 'Security Operations',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:279
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:284
+  'Support email': 'Support email',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:289
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:294
+  'Support URL': 'Support URL',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:301
+  //   also: apps/web/src/components/settings/BrandingPanel.tsx:306
+  'Footer text': 'Footer text',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:307
+  'Shown at the foot of emails and exported reports.': 'Shown at the foot of emails and exported reports.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:318
+  //   also: RetentionPanel.tsx:231, RulePacksPanel.tsx:181, DelegationsPanel.tsx:200,
+  //   ScimTokensPanel.tsx:184 — five busy buttons, one sentence.
+  'Working…': 'Working…',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:318
+  'Save branding': 'Save branding',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:322
+  'This organisation is white-labelled.': 'This organisation is white-labelled.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:328
+  'Logo and favicon': 'Logo and favicon',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:330
+  'SVG, PNG, JPEG or WebP. An SVG is sanitised on upload and what is stored is the sanitised output — nothing re-sanitises when it is rendered.':
+    'SVG, PNG, JPEG or WebP. An SVG is sanitised on upload and what is stored is the sanitised output — nothing re-sanitises when it is rendered.',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:340
+  'Upload logo': 'Upload logo',
+  // source: apps/web/src/components/settings/BrandingPanel.tsx:340
+  'Upload favicon': 'Upload favicon',
+
+  // ── RetentionPanel ──────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:96
+  'Could not load the retention policy.': 'Could not load the retention policy.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:113
+  '{label} must be a whole number of days between {min} and {max}':
+    '{label} must be a whole number of days between {min} and {max}',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:135
+  'Retention saved. The purge worker applies it on its next pass.':
+    'Retention saved. The purge worker applies it on its next pass.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:136
+  'Retention saved as a stated policy. Nothing is deleted until the purge worker is enabled on this deployment.':
+    'Retention saved as a stated policy. Nothing is deleted until the purge worker is enabled on this deployment.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:141
+  'Could not save the retention policy': 'Could not save the retention policy',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:154
+  'How long this tenant keeps each class of data. Compliance evidence reads these windows, so they are worth setting even where deletion is not switched on.':
+    'How long this tenant keeps each class of data. Compliance evidence reads these windows, so they are worth setting even where deletion is not switched on.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:168
+  'The server did not return a policy.': 'The server did not return a policy.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:182
+  'The purge worker is enabled on this deployment. Data older than the windows below is deleted on its next pass.':
+    'The purge worker is enabled on this deployment. Data older than the windows below is deleted on its next pass.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:188
+  'The purge worker is running in': 'The purge worker is running in',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:188
+  'dry-run': 'dry-run',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:189
+  'mode: it reports what it would delete and deletes nothing. These windows are a stated policy until dry-run is turned off.':
+    'mode: it reports what it would delete and deletes nothing. These windows are a stated policy until dry-run is turned off.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:195
+  'The purge worker is': 'The purge worker is',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:195
+  'not enabled': 'not enabled',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:196
+  'on this deployment, so nothing is deleted on these windows yet. They are still read as your stated retention policy by compliance evidence. An operator enables deletion with':
+    'on this deployment, so nothing is deleted on these windows yet. They are still read as your stated retention policy by compliance evidence. An operator enables deletion with',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:211
+  '{label} (days)': '{label} (days)',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:217
+  '{label} retention in days': '{label} retention in days',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:55
+  'Raw events': 'Raw events',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:56
+  'Normalised telemetry in the event lake. The largest store, and the one retention costs the most to extend.':
+    'Normalised telemetry in the event lake. The largest store, and the one retention costs the most to extend.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:60
+  Alerts: 'Alerts',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:61
+  'Alerts and their triage records in Postgres.': 'Alerts and their triage records in Postgres.',
+  // source: apps/web/src/components/settings/RetentionPanel.tsx:66
+  'Administrative and agent-decision history. Usually the longest window, because an auditor asks for it after an incident rather than during one.':
+    'Administrative and agent-decision history. Usually the longest window, because an auditor asks for it after an incident rather than during one.',
+
+  // ── ResidencyPanel ──────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:71
+  'Changing this needs settings:write.': 'Changing this needs settings:write.',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:72
+  'Not saved: {reason}': 'Not saved: {reason}',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:79
+  'Saved.': 'Saved.',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:92
+  'Data residency': 'Data residency',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:95
+  "Pin this tenant's data to a region (such as eu-west-1) or a geography (such as eu). When enforced, model calls, BYOK endpoints and exports outside it are refused and counted.":
+    "Pin this tenant's data to a region (such as eu-west-1) or a geography (such as eu). When enforced, model calls, BYOK endpoints and exports outside it are refused and counted.",
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:103
+  'Could not load the residency settings ({detail}).':
+    'Could not load the residency settings ({detail}).',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:111
+  'Enforced: data stays in {region}': 'Enforced: data stays in {region}',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:112
+  'Not enforced': 'Not enforced',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:116
+  'Region or geography': 'Region or geography',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:129
+  Enforce: 'Enforce',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:136
+  'Save without enforcing': 'Save without enforcing',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:142
+  Destination: 'Destination',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:143
+  Region: 'Region',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:144
+  'Against this tenant': 'Against this tenant',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:151
+  'region unknown': 'region unknown',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:154
+  'in region': 'in region',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:156
+  'outside or unknown': 'outside or unknown',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:157
+  'no region set': 'no region set',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:169
+  'Could not load the refusals ({detail}).': 'Could not load the refusals ({detail}).',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:174
+  'Nothing has been refused.': 'Nothing has been refused.',
+  // source: apps/web/src/components/settings/ResidencyPanel.tsx:181
+  'to {actual}, region {expected}': 'to {actual}, region {expected}',
+
+  // ── RulePacksPanel ──────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:65
+  'Could not load rule packs.': 'Could not load rule packs.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:88
+  'Name the pack': 'Name the pack',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:97
+  'Rule pack created. Assign it to a managed tenant to make it take effect.':
+    'Rule pack created. Assign it to a managed tenant to make it take effect.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:99
+  'Could not create the rule pack': 'Could not create the rule pack',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:110
+  'Deleted "{name}".': 'Deleted "{name}".',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:114
+  'Could not delete the rule pack': 'Could not delete the rule pack',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:123
+  'Choose the managed tenant to assign this pack to':
+    'Choose the managed tenant to assign this pack to',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:132
+  'Assigned "{pack}" to {tenant}.': 'Assigned "{pack}" to {tenant}.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:133
+  //   The branch the code used to reach through `?? 'the tenant'` — the fallback
+  //   noun is a sentence, so it gets its own key instead of riding in `values`.
+  'Assigned "{pack}" to the managed tenant.': 'Assigned "{pack}" to the managed tenant.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:136
+  'Could not assign the rule pack': 'Could not assign the rule pack',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:147
+  'Curated detection content you own and push to the tenants you manage. A pack takes effect when it is assigned.':
+    'Curated detection content you own and push to the tenants you manage. A pack takes effect when it is assigned.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:161
+  'e.g. Retail baseline': 'e.g. Retail baseline',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:162
+  'Rule pack name': 'Rule pack name',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:166
+  //   also: apps/web/src/components/settings/RulePacksPanel.tsx:214
+  Category: 'Category',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:171
+  Optional: 'Optional',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:172
+  'Rule pack category': 'Rule pack category',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:181
+  'Create pack': 'Create pack',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:187
+  'Could not read the tenants you manage, so assignment is unavailable on this page load. The packs below are unaffected.':
+    'Could not read the tenants you manage, so assignment is unavailable on this page load. The packs below are unaffected.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:193
+  'You manage no child tenants, so there is nothing to assign a pack to yet.':
+    'You manage no child tenants, so there is nothing to assign a pack to yet.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:198
+  'Could not load rule packs': 'Could not load rule packs',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:200
+  'Loading rule packs…': 'Loading rule packs…',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:203
+  'No rule packs yet': 'No rule packs yet',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:204
+  'Create one above to group detection content you want to push to the tenants you manage.':
+    'Create one above to group detection content you want to push to the tenants you manage.',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:216
+  'Assign to': 'Assign to',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:227
+  Default: 'Default',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:234
+  Uncategorised: 'Uncategorised',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:243
+  'Assign {pack} to tenant': 'Assign {pack} to tenant',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:246
+  //   also: apps/web/src/components/settings/DelegationsPanel.tsx:161
+  'Choose a tenant…': 'Choose a tenant…',
+  // source: apps/web/src/components/settings/RulePacksPanel.tsx:262
+  Assign: 'Assign',
+
+  // ── DelegationsPanel ────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:72
+  'Could not load delegations.': 'Could not load delegations.',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:95
+  'Choose the managed tenant this grant is for': 'Choose the managed tenant this grant is for',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:102
+  'Expiry must be a valid date': 'Expiry must be a valid date',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:118
+  'Delegation granted.': 'Delegation granted.',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:120
+  'Could not grant the delegation': 'Could not grant the delegation',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:131
+  'Delegation revoked.': 'Delegation revoked.',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:133
+  'Could not revoke the delegation': 'Could not revoke the delegation',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:144
+  "Standing grants your organisation holds into the tenants it manages. Each one is authority over somebody else's data.":
+    "Standing grants your organisation holds into the tenants it manages. Each one is authority over somebody else's data.",
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:153
+  //   also: apps/web/src/components/settings/DelegationsPanel.tsx:158
+  'Managed tenant': 'Managed tenant',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:174
+  'Granted role': 'Granted role',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:185
+  //   also: apps/web/src/components/settings/DelegationsPanel.tsx:241
+  Expires: 'Expires',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:190
+  'Expires on': 'Expires on',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:200
+  Grant: 'Grant',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:205
+  'You can only grant a role you hold yourself. A role above yours is refused by the server, and the reason it gives is shown as-is.':
+    'You can only grant a role you hold yourself. A role above yours is refused by the server, and the reason it gives is shown as-is.',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:212
+  'Could not read the tenants you manage, so new grants are unavailable on this page load. Existing grants below are unaffected, and tenants are shown by id rather than name.':
+    'Could not read the tenants you manage, so new grants are unavailable on this page load. Existing grants below are unaffected, and tenants are shown by id rather than name.',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:218
+  'You manage no child tenants, so there is nothing to delegate.':
+    'You manage no child tenants, so there is nothing to delegate.',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:223
+  'Could not load delegations': 'Could not load delegations',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:225
+  'Loading delegations…': 'Loading delegations…',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:228
+  'No delegations': 'No delegations',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:229
+  'Nobody in your organisation holds a standing grant into a managed tenant.':
+    'Nobody in your organisation holds a standing grant into a managed tenant.',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:238
+  Tenant: 'Tenant',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:240
+  Granted: 'Granted',
+  // source: apps/web/src/components/settings/DelegationsPanel.tsx:263
+  //   A grant with no expiry, said out loud rather than drawn as an em dash.
+  'Never||expiry': 'Never',
+
+  // ── ScimTokensPanel ─────────────────────────────────────────────────────────
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:66
+  'Could not load SCIM credentials.': 'Could not load SCIM credentials.',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:79
+  'Name the identity provider this credential is for':
+    'Name the identity provider this credential is for',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:84
+  'Expiry must be a whole number of days between 1 and 3650':
+    'Expiry must be a whole number of days between 1 and 3650',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:94
+  'SCIM credential created': 'SCIM credential created',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:96
+  'Could not create the credential': 'Could not create the credential',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:110
+  'Rotated. The previous secret is revoked now, so the next sync fails until this one is in place.':
+    'Rotated. The previous secret is revoked now, so the next sync fails until this one is in place.',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:113
+  'Rotated. Both secrets work for {hours} hours.': 'Rotated. Both secrets work for {hours} hours.',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:116
+  'Could not rotate the credential': 'Could not rotate the credential',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:127
+  'Credential revoked. Provisioning with it stops at the next sync.':
+    'Credential revoked. Provisioning with it stops at the next sync.',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:131
+  'Could not revoke the credential': 'Could not revoke the credential',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:149
+  'Bearer credentials your identity provider uses to create, update and deprovision principals. Each one is scoped to this tenant.':
+    'Bearer credentials your identity provider uses to create, update and deprovision principals. Each one is scoped to this tenant.',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:163
+  'e.g. corporate-directory': 'e.g. corporate-directory',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:164
+  'Credential name': 'Credential name',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:168
+  'Expires in (days)': 'Expires in (days)',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:173
+  'Leave blank for no expiry': 'Leave blank for no expiry',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:175
+  'Expires in days': 'Expires in days',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:184
+  'Create credential': 'Create credential',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:191
+  'Copy this now. It is stored as a digest and cannot be shown again — if it is lost, rotate.':
+    'Copy this now. It is stored as a digest and cannot be shown again — if it is lost, rotate.',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:219
+  //   also: apps/web/src/components/settings/ScimTokensPanel.tsx:224
+  'Rotation grace window': 'Rotation grace window',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:34
+  '24 hours': '24 hours',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:35
+  '72 hours': '72 hours',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:36
+  'Immediately (after a disclosure)': 'Immediately (after a disclosure)',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:235
+  'Could not load SCIM credentials': 'Could not load SCIM credentials',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:237
+  'Loading SCIM credentials…': 'Loading SCIM credentials…',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:240
+  'No SCIM credentials yet': 'No SCIM credentials yet',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:241
+  "Create one above, then paste it into your identity provider alongside this deployment's /scim/v2 base URL.":
+    "Create one above, then paste it into your identity provider alongside this deployment's /scim/v2 base URL.",
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:252
+  State: 'State',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:271
+  Revoked: 'Revoked',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:271
+  Expired: 'Expired',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:283
+  //   The `last_used_at` column: a credential nobody has used is not an expiry.
+  'Never||usage': 'Never',
+  // source: apps/web/src/components/settings/ScimTokensPanel.tsx:293
+  Rotate: 'Rotate',
 
 } as const;
 

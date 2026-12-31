@@ -33,6 +33,7 @@ import toast from 'react-hot-toast';
 
 import { ApiError, brandingApi, type Branding, type BrandingUpdate } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useT2 } from '@/components/i18n/useT2';
 
 function inputClass() {
   return 'w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100 placeholder-gray-600 focus:border-blue-500 focus:outline-none';
@@ -74,6 +75,7 @@ function orNull(value: string): string | null {
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 export function BrandingPanel() {
+  const t2 = useT2();
   const [branding, setBranding] = useState<Branding | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,7 +94,7 @@ export function BrandingPanel() {
     } catch (err) {
       setBranding(null);
       setDraft(null);
-      setLoadError(describeError(err, 'Could not load branding.'));
+      setLoadError(describeError(err, t2('Could not load branding.')));
     } finally {
       setLoading(false);
     }
@@ -108,18 +110,22 @@ export function BrandingPanel() {
   const save = async () => {
     if (draft === null) return;
     for (const [label, value] of [
-      ['Primary colour', draft.primary_color],
-      ['Accent colour', draft.accent_color],
+      [t2('Primary colour'), draft.primary_color],
+      [t2('Accent colour'), draft.accent_color],
     ] as const) {
       if (value.trim() !== '' && !HEX.test(value.trim())) {
-        toast.error(`${label} must be a six-digit hex value such as #1d4ed8`);
+        toast.error(t2('{field} must be a six-digit hex value such as #1d4ed8', { field: label }));
         return;
       }
     }
     // Checked here as well as at the route so the operator is told which
     // field is wrong before a round trip, not after a 422 naming the body.
     if (draft.support_url.trim() !== '' && !draft.support_url.trim().startsWith('https://')) {
-      toast.error('Support URL must be an https:// address — it is rendered as a link in email and PDF reports');
+      toast.error(
+        t2(
+          'Support URL must be an https:// address — it is rendered as a link in email and PDF reports',
+        ),
+      );
       return;
     }
 
@@ -138,13 +144,15 @@ export function BrandingPanel() {
       const saved = await brandingApi.update(body);
       setBranding(saved);
       setDraft(draftFrom(saved));
-      toast.success('Branding saved. New approval emails and reports use it.');
+      toast.success(t2('Branding saved. New approval emails and reports use it.'));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setNoOrg(true);
-        toast.error('This tenant belongs to no operator organisation, so there is nothing to brand.');
+        toast.error(
+          t2('This tenant belongs to no operator organisation, so there is nothing to brand.'),
+        );
       } else {
-        toast.error(describeError(err, 'Could not save branding'));
+        toast.error(describeError(err, t2('Could not save branding')));
       }
     } finally {
       setBusy(false);
@@ -157,16 +165,19 @@ export function BrandingPanel() {
     try {
       const asset = await brandingApi.uploadAsset(kind, file);
       await load();
+      const kindLabel = kind === 'logo' ? t2('Logo') : t2('Favicon');
       toast.success(
         asset.sanitized
-          ? `${kind === 'logo' ? 'Logo' : 'Favicon'} uploaded. Scriptable content was removed from the SVG before storing it.`
-          : `${kind === 'logo' ? 'Logo' : 'Favicon'} uploaded.`,
+          ? t2('{kind} uploaded. Scriptable content was removed from the SVG before storing it.', {
+              kind: kindLabel,
+            })
+          : t2('{kind} uploaded.', { kind: kindLabel }),
       );
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setNoOrg(true);
       }
-      toast.error(describeError(err, 'Could not upload the asset'));
+      toast.error(describeError(err, t2('Could not upload the asset')));
     } finally {
       setBusy(false);
     }
@@ -177,9 +188,13 @@ export function BrandingPanel() {
     try {
       await brandingApi.deleteAsset(kind);
       await load();
-      toast.success(`${kind === 'logo' ? 'Logo' : 'Favicon'} removed. The default mark is used again.`);
+      toast.success(
+        t2('{kind} removed. The default mark is used again.', {
+          kind: kind === 'logo' ? t2('Logo') : t2('Favicon'),
+        }),
+      );
     } catch (err) {
-      toast.error(describeError(err, 'Could not remove the asset'));
+      toast.error(describeError(err, t2('Could not remove the asset')));
     } finally {
       setBusy(false);
     }
@@ -188,21 +203,24 @@ export function BrandingPanel() {
   return (
     <div data-testid="branding-panel">
       <div className="border-b border-gray-800 px-6 py-4">
-        <h2 className="text-base font-semibold text-gray-100">Branding</h2>
+        <h2 className="text-base font-semibold text-gray-100">{t2('Branding')}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          The product name, colours and support details this organisation&apos;s
-          tenants see — and that appear in approval emails and exported
-          reports.
+          {t2(
+            "The product name, colours and support details this organisation's tenants see — and that appear in approval emails and exported reports.",
+          )}
         </p>
       </div>
 
       <div className="space-y-5 px-6 py-5">
         {loadError ? (
-          <EmptyState title="Could not load branding" description={loadError} />
+          <EmptyState title={t2('Could not load branding')} description={loadError} />
         ) : loading ? (
-          <EmptyState title="Loading branding…" description="" />
+          <EmptyState title={t2('Loading branding…')} description="" />
         ) : draft === null ? (
-          <EmptyState title="Could not load branding" description="The server did not return a branding record." />
+          <EmptyState
+            title={t2('Could not load branding')}
+            description={t2('The server did not return a branding record.')}
+          />
         ) : (
           <>
             {noOrg ? (
@@ -210,83 +228,83 @@ export function BrandingPanel() {
                 data-testid="branding-no-org"
                 className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm text-amber-200"
               >
-                This tenant belongs to no operator organisation, so there is
-                nothing to brand. Create an organisation and add this tenant to
-                its portfolio first; the fields below will then save.
+                {t2(
+                  'This tenant belongs to no operator organisation, so there is nothing to brand. Create an organisation and add this tenant to its portfolio first; the fields below will then save.',
+                )}
               </div>
             ) : null}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm">
-                <span className="mb-1 block text-gray-400">Product name</span>
+                <span className="mb-1 block text-gray-400">{t2('Product name')}</span>
                 <input
                   className={inputClass()}
                   value={draft.product_name}
                   onChange={(e) => set('product_name', e.target.value)}
-                  aria-label="Product name"
+                  aria-label={t2('Product name')}
                   placeholder="AiSOC"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block text-gray-400">Email sender name</span>
+                <span className="mb-1 block text-gray-400">{t2('Email sender name')}</span>
                 <input
                   className={inputClass()}
                   value={draft.sender_name}
                   onChange={(e) => set('sender_name', e.target.value)}
-                  aria-label="Email sender name"
-                  placeholder="Security Operations"
+                  aria-label={t2('Email sender name')}
+                  placeholder={t2('Security Operations')}
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block text-gray-400">Primary colour</span>
+                <span className="mb-1 block text-gray-400">{t2('Primary colour')}</span>
                 <input
                   className={inputClass()}
                   value={draft.primary_color}
                   onChange={(e) => set('primary_color', e.target.value)}
-                  aria-label="Primary colour"
+                  aria-label={t2('Primary colour')}
                   placeholder="#1d4ed8"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block text-gray-400">Accent colour</span>
+                <span className="mb-1 block text-gray-400">{t2('Accent colour')}</span>
                 <input
                   className={inputClass()}
                   value={draft.accent_color}
                   onChange={(e) => set('accent_color', e.target.value)}
-                  aria-label="Accent colour"
+                  aria-label={t2('Accent colour')}
                   placeholder="#0ea5e9"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block text-gray-400">Support email</span>
+                <span className="mb-1 block text-gray-400">{t2('Support email')}</span>
                 <input
                   className={inputClass()}
                   value={draft.support_email}
                   onChange={(e) => set('support_email', e.target.value)}
-                  aria-label="Support email"
+                  aria-label={t2('Support email')}
                   placeholder="soc@example.com"
                 />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block text-gray-400">Support URL</span>
+                <span className="mb-1 block text-gray-400">{t2('Support URL')}</span>
                 <input
                   className={inputClass()}
                   value={draft.support_url}
                   onChange={(e) => set('support_url', e.target.value)}
-                  aria-label="Support URL"
+                  aria-label={t2('Support URL')}
                   placeholder="https://support.example.com"
                 />
               </label>
             </div>
 
             <label className="block text-sm">
-              <span className="mb-1 block text-gray-400">Footer text</span>
+              <span className="mb-1 block text-gray-400">{t2('Footer text')}</span>
               <textarea
                 className={`${inputClass()} min-h-[72px]`}
                 value={draft.footer_text}
                 onChange={(e) => set('footer_text', e.target.value)}
-                aria-label="Footer text"
-                placeholder="Shown at the foot of emails and exported reports."
+                aria-label={t2('Footer text')}
+                placeholder={t2('Shown at the foot of emails and exported reports.')}
               />
             </label>
 
@@ -297,21 +315,21 @@ export function BrandingPanel() {
                 disabled={busy}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
               >
-                {busy ? 'Working…' : 'Save branding'}
+                {busy ? t2('Working…') : t2('Save branding')}
               </button>
               {branding?.is_white_labelled ? (
                 <span className="text-xs text-gray-500">
-                  This organisation is white-labelled.
+                  {t2('This organisation is white-labelled.')}
                 </span>
               ) : null}
             </div>
 
             <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-950/40 p-4">
-              <h3 className="text-sm font-medium text-gray-200">Logo and favicon</h3>
+              <h3 className="text-sm font-medium text-gray-200">{t2('Logo and favicon')}</h3>
               <p className="text-xs text-gray-500">
-                SVG, PNG, JPEG or WebP. An SVG is sanitised on upload and what is
-                stored is the sanitised output — nothing re-sanitises when it is
-                rendered.
+                {t2(
+                  'SVG, PNG, JPEG or WebP. An SVG is sanitised on upload and what is stored is the sanitised output — nothing re-sanitises when it is rendered.',
+                )}
               </p>
               {(['logo', 'favicon'] as const).map((kind) => (
                 <div key={kind} className="flex flex-wrap items-center gap-3">
@@ -319,7 +337,7 @@ export function BrandingPanel() {
                   <input
                     type="file"
                     accept="image/svg+xml,image/png,image/jpeg,image/webp"
-                    aria-label={`Upload ${kind}`}
+                    aria-label={kind === 'logo' ? t2('Upload logo') : t2('Upload favicon')}
                     disabled={busy}
                     onChange={(e) => void upload(kind, e.target.files?.[0] ?? null)}
                     className="text-xs text-gray-400 file:mr-3 file:rounded file:border file:border-gray-700 file:bg-gray-900 file:px-3 file:py-1.5 file:text-xs file:text-gray-200"
@@ -330,7 +348,7 @@ export function BrandingPanel() {
                     disabled={busy}
                     className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-xs text-gray-200 hover:bg-gray-800 disabled:opacity-40"
                   >
-                    Remove
+                    {t2('Remove')}
                   </button>
                 </div>
               ))}

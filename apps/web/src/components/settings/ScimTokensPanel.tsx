@@ -28,6 +28,7 @@ import toast from 'react-hot-toast';
 
 import { scimTokensApi, type ScimTokenRecord } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useT2 } from '@/components/i18n/useT2';
 
 /** Offered rotation windows, in hours. */
 const GRACE_CHOICES = [
@@ -45,6 +46,7 @@ function describeError(err: unknown, fallback: string): string {
 }
 
 export function ScimTokensPanel() {
+  const t2 = useT2();
   const [tokens, setTokens] = useState<ScimTokenRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function ScimTokensPanel() {
       setLoadError(null);
     } catch (err) {
       setTokens([]);
-      setLoadError(describeError(err, 'Could not load SCIM credentials.'));
+      setLoadError(describeError(err, t2('Could not load SCIM credentials.')));
     } finally {
       setLoading(false);
     }
@@ -74,12 +76,12 @@ export function ScimTokensPanel() {
   const create = async () => {
     const name = draftName.trim();
     if (!name) {
-      toast.error('Name the identity provider this credential is for');
+      toast.error(t2('Name the identity provider this credential is for'));
       return;
     }
     const days = draftExpiry.trim() ? Number(draftExpiry) : null;
     if (days !== null && (!Number.isInteger(days) || days < 1 || days > 3650)) {
-      toast.error('Expiry must be a whole number of days between 1 and 3650');
+      toast.error(t2('Expiry must be a whole number of days between 1 and 3650'));
       return;
     }
     setBusy(true);
@@ -89,9 +91,9 @@ export function ScimTokensPanel() {
       setDraftName('');
       setDraftExpiry('');
       await load();
-      toast.success('SCIM credential created');
+      toast.success(t2('SCIM credential created'));
     } catch (err) {
-      toast.error(describeError(err, 'Could not create the credential'));
+      toast.error(describeError(err, t2('Could not create the credential')));
     } finally {
       setBusy(false);
     }
@@ -105,11 +107,13 @@ export function ScimTokensPanel() {
       await load();
       toast.success(
         graceHours === 0
-          ? 'Rotated. The previous secret is revoked now, so the next sync fails until this one is in place.'
-          : `Rotated. Both secrets work for ${graceHours} hours.`,
+          ? t2(
+              'Rotated. The previous secret is revoked now, so the next sync fails until this one is in place.',
+            )
+          : t2('Rotated. Both secrets work for {hours} hours.', { hours: graceHours }),
       );
     } catch (err) {
-      toast.error(describeError(err, 'Could not rotate the credential'));
+      toast.error(describeError(err, t2('Could not rotate the credential')));
     } finally {
       setBusy(false);
     }
@@ -120,11 +124,11 @@ export function ScimTokensPanel() {
     try {
       await scimTokensApi.revoke(token.id);
       await load();
-      toast.success('Credential revoked. Provisioning with it stops at the next sync.');
+      toast.success(t2('Credential revoked. Provisioning with it stops at the next sync.'));
     } catch (err) {
       // Never drop the row locally on failure: showing a credential as
       // revoked while it still provisions is the dangerous direction.
-      toast.error(describeError(err, 'Could not revoke the credential'));
+      toast.error(describeError(err, t2('Could not revoke the credential')));
     } finally {
       setBusy(false);
     }
@@ -133,41 +137,42 @@ export function ScimTokensPanel() {
   const copy = (value: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(value).catch(() => undefined);
-      toast.success('Copied to clipboard');
+      toast.success(t2('Copied to clipboard'));
     }
   };
 
   return (
     <div data-testid="scim-tokens-panel">
       <div className="border-b border-gray-800 px-6 py-4">
-        <h2 className="text-base font-semibold text-gray-100">SCIM provisioning</h2>
+        <h2 className="text-base font-semibold text-gray-100">{t2('SCIM provisioning')}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Bearer credentials your identity provider uses to create, update and
-          deprovision principals. Each one is scoped to this tenant.
+          {t2(
+            'Bearer credentials your identity provider uses to create, update and deprovision principals. Each one is scoped to this tenant.',
+          )}
         </p>
       </div>
 
       <div className="space-y-5 px-6 py-5">
         <div className="flex flex-col gap-3 rounded-lg border border-gray-800 bg-gray-950/40 p-4 sm:flex-row sm:items-end">
           <label className="flex-1 text-sm">
-            <span className="mb-1 block text-gray-400">Name</span>
+            <span className="mb-1 block text-gray-400">{t2('Name', undefined, 'object')}</span>
             <input
               className={inputClass()}
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
-              placeholder="e.g. corporate-directory"
-              aria-label="Credential name"
+              placeholder={t2('e.g. corporate-directory')}
+              aria-label={t2('Credential name')}
             />
           </label>
           <label className="text-sm sm:w-48">
-            <span className="mb-1 block text-gray-400">Expires in (days)</span>
+            <span className="mb-1 block text-gray-400">{t2('Expires in (days)')}</span>
             <input
               className={inputClass()}
               value={draftExpiry}
               onChange={(e) => setDraftExpiry(e.target.value)}
-              placeholder="Leave blank for no expiry"
+              placeholder={t2('Leave blank for no expiry')}
               inputMode="numeric"
-              aria-label="Expires in days"
+              aria-label={t2('Expires in days')}
             />
           </label>
           <button
@@ -176,15 +181,16 @@ export function ScimTokensPanel() {
             disabled={busy}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {busy ? 'Working…' : 'Create credential'}
+            {busy ? t2('Working…') : t2('Create credential')}
           </button>
         </div>
 
         {revealed ? (
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
             <p className="text-sm font-medium text-amber-200">
-              Copy this now. It is stored as a digest and cannot be shown again
-              — if it is lost, rotate.
+              {t2(
+                'Copy this now. It is stored as a digest and cannot be shown again — if it is lost, rotate.',
+              )}
             </p>
             <p className="mt-1 text-xs text-amber-300/80">{revealed.name}</p>
             <div className="mt-3 flex items-center gap-2">
@@ -196,55 +202,57 @@ export function ScimTokensPanel() {
                 onClick={() => copy(revealed.token)}
                 className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800"
               >
-                Copy
+                {t2('Copy')}
               </button>
               <button
                 type="button"
                 onClick={() => setRevealed(null)}
                 className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-200 hover:bg-gray-800"
               >
-                Dismiss
+                {t2('Dismiss')}
               </button>
             </div>
           </div>
         ) : null}
 
         <label className="flex items-center gap-2 text-xs text-gray-500">
-          Rotation grace window
+          {t2('Rotation grace window')}
           <select
             className="rounded border border-gray-700 bg-gray-950 px-2 py-1 text-xs text-gray-200"
             value={graceHours}
             onChange={(e) => setGraceHours(Number(e.target.value))}
-            aria-label="Rotation grace window"
+            aria-label={t2('Rotation grace window')}
           >
             {GRACE_CHOICES.map((choice) => (
               <option key={choice.hours} value={choice.hours}>
-                {choice.label}
+                {t2(choice.label)}
               </option>
             ))}
           </select>
         </label>
 
         {loadError ? (
-          <EmptyState title="Could not load SCIM credentials" description={loadError} />
+          <EmptyState title={t2('Could not load SCIM credentials')} description={loadError} />
         ) : loading ? (
-          <EmptyState title="Loading SCIM credentials…" description="" />
+          <EmptyState title={t2('Loading SCIM credentials…')} description="" />
         ) : tokens.length === 0 ? (
           <EmptyState
-            title="No SCIM credentials yet"
-            description="Create one above, then paste it into your identity provider alongside this deployment's /scim/v2 base URL."
+            title={t2('No SCIM credentials yet')}
+            description={t2(
+              "Create one above, then paste it into your identity provider alongside this deployment's /scim/v2 base URL.",
+            )}
           />
         ) : (
           <div className="overflow-hidden rounded-lg border border-gray-800">
             <table className="w-full text-sm">
               <thead className="bg-gray-900/60 text-xs uppercase tracking-wide text-gray-500">
                 <tr>
-                  <th className="px-4 py-2 text-left">Name</th>
-                  <th className="px-4 py-2 text-left">Prefix</th>
-                  <th className="px-4 py-2 text-left">State</th>
-                  <th className="px-4 py-2 text-left">Created</th>
-                  <th className="px-4 py-2 text-left">Last used</th>
-                  <th className="px-4 py-2 text-right">Actions</th>
+                  <th className="px-4 py-2 text-left">{t2('Name', undefined, 'object')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Prefix')}</th>
+                  <th className="px-4 py-2 text-left">{t2('State')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Created')}</th>
+                  <th className="px-4 py-2 text-left">{t2('Last used')}</th>
+                  <th className="px-4 py-2 text-right">{t2('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-800 bg-gray-950/40">
@@ -260,7 +268,7 @@ export function ScimTokensPanel() {
                             : 'rounded bg-gray-800 px-1.5 py-0.5 text-gray-400 ring-1 ring-gray-700'
                         }
                       >
-                        {token.active ? 'Active' : token.revoked_at ? 'Revoked' : 'Expired'}
+                        {token.active ? t2('Active') : token.revoked_at ? t2('Revoked') : t2('Expired')}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-gray-400" suppressHydrationWarning>
@@ -272,7 +280,7 @@ export function ScimTokensPanel() {
                           "Never" is a fact; an em dash would hide it. */}
                       {token.last_used_at
                         ? formatDistanceToNow(new Date(token.last_used_at), { addSuffix: true })
-                        : 'Never'}
+                        : t2('Never', undefined, 'usage')}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-2">
@@ -282,7 +290,7 @@ export function ScimTokensPanel() {
                           disabled={busy || !token.active}
                           className="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-xs text-gray-200 hover:bg-gray-800 disabled:opacity-40"
                         >
-                          Rotate
+                          {t2('Rotate')}
                         </button>
                         <button
                           type="button"
@@ -290,7 +298,7 @@ export function ScimTokensPanel() {
                           disabled={busy || !token.active}
                           className="rounded border border-red-900/60 bg-red-950/40 px-2 py-1 text-xs text-red-300 hover:bg-red-950/70 disabled:opacity-40"
                         >
-                          Revoke
+                          {t2('Revoke')}
                         </button>
                       </div>
                     </td>

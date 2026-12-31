@@ -7,6 +7,7 @@ import { demoFallback } from '@/lib/demoFallback';
 import { FailureBanner } from '@/components/ui/FailureBanner';
 import { describeApiFailure } from '@/lib/failure';
 import { authedFetcher, rbacApi, type RbacRole } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 import toast from 'react-hot-toast';
 
 interface Permission {
@@ -44,6 +45,7 @@ function PermissionBadge({ perm }: { perm: Permission }) {
 }
 
 function RoleCard({ role, onEdit, onDelete }: { role: Role; onEdit: (r: Role) => void; onDelete: (r: Role) => void }) {
+  const t2 = useT2();
   return (
     <div className="rounded-xl border border-gray-800/60 bg-gray-900/60 p-5">
       <div className="flex items-start justify-between gap-2">
@@ -53,7 +55,7 @@ function RoleCard({ role, onEdit, onDelete }: { role: Role; onEdit: (r: Role) =>
             {role.label && <span className="font-mono text-xs text-gray-500">{role.name}</span>}
             {role.is_system && (
               <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700">
-                system
+                {t2('system')}
               </span>
             )}
           </div>
@@ -65,29 +67,31 @@ function RoleCard({ role, onEdit, onDelete }: { role: Role; onEdit: (r: Role) =>
               onClick={() => onEdit(role)}
               className="rounded px-2 py-1 text-xs text-gray-400 hover:bg-gray-800"
             >
-              Edit
+              {t2('Edit')}
             </button>
             <button
               onClick={() => onDelete(role)}
               className="rounded px-2 py-1 text-xs text-red-400 hover:bg-red-900/30"
             >
-              Delete
+              {t2('Delete')}
             </button>
           </div>
         )}
       </div>
       <div className="mt-3 flex items-center gap-3 text-xs text-gray-400">
-        <span title="Users holding this role in this workspace">
-          {role.user_count} user{role.user_count === 1 ? '' : 's'}
+        <span title={t2('Users holding this role in this workspace')}>
+          {role.user_count === 1
+            ? t2('{count} user', { count: role.user_count })
+            : t2('{count} users', { count: role.user_count })}
         </span>
         {role.is_sso_default && (
-          <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-300" title="New SSO sign-ins are provisioned with this role">
-            SSO default · protected
+          <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-300" title={t2('New SSO sign-ins are provisioned with this role')}>
+            {t2('SSO default · protected')}
           </span>
         )}
         {role.is_system && !role.is_sso_default && (
           <span className="rounded bg-gray-700/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-300">
-            protected · non-deletable
+            {t2('protected · non-deletable')}
           </span>
         )}
       </div>
@@ -98,7 +102,7 @@ function RoleCard({ role, onEdit, onDelete }: { role: Role; onEdit: (r: Role) =>
           (byCat.get(cat) ?? byCat.set(cat, []).get(cat)!).push(p);
         }
         return role.permissions.length === 0 ? (
-          <p className="mt-3 text-xs italic text-gray-600">No permissions assigned</p>
+          <p className="mt-3 text-xs italic text-gray-600">{t2('No permissions assigned')}</p>
         ) : (
           <div className="mt-3 space-y-2">
             {[...byCat.entries()].sort().map(([cat, perms]) => (
@@ -123,6 +127,7 @@ interface RoleFormProps {
 }
 
 function RoleForm({ allPermissions, initial, onClose }: RoleFormProps) {
+  const t2 = useT2();
   const [name, setName] = useState(initial?.name ?? '');
   const [label, setLabel] = useState(initial?.label ?? initial?.name ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
@@ -144,7 +149,7 @@ function RoleForm({ allPermissions, initial, onClose }: RoleFormProps) {
   };
 
   const save = async () => {
-    if (!name.trim()) { setError('Name is required'); return; }
+    if (!name.trim()) { setError(t2('Name is required')); return; }
     setSaving(true);
     setError(null);
     try {
@@ -157,7 +162,12 @@ function RoleForm({ allPermissions, initial, onClose }: RoleFormProps) {
           description: description || null,
           permission_names: [...selectedNames],
         });
-        toast.success(`Role ${initial.name} updated — effective immediately for its ${initial.user_count} member(s).`);
+        toast.success(
+          t2('Role {role} updated — effective immediately for its {count} member(s).', {
+            role: initial.name,
+            count: initial.user_count,
+          }),
+        );
       } else {
         await rbacApi.createRole({
           name: name.trim(),
@@ -165,11 +175,11 @@ function RoleForm({ allPermissions, initial, onClose }: RoleFormProps) {
           description: description || null,
           permission_names: [...selectedNames],
         });
-        toast.success(`Role ${name.trim()} created.`);
+        toast.success(t2('Role {name} created.', { name: name.trim() }));
       }
       onClose();
     } catch (e) {
-      setError((e as Error).message || 'Save failed');
+      setError((e as Error).message || t2('Save failed'));
     } finally {
       setSaving(false);
     }
@@ -179,47 +189,53 @@ function RoleForm({ allPermissions, initial, onClose }: RoleFormProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="text-lg font-semibold">{initial ? `Edit Role — ${initial.name}` : 'Create Role'}</h2>
+          <h2 className="text-lg font-semibold">
+            {initial ? t2('Edit Role — {name}', { name: initial.name }) : t2('Create Role')}
+          </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-700">✕</button>
         </div>
         <div className="space-y-4 px-6 py-4">
           {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Name (machine id, immutable)</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">{t2('Name (machine id, immutable)')}</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               readOnly={Boolean(initial)}
               className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 read-only:bg-gray-100 read-only:text-gray-500"
-              placeholder="e.g. threat-hunter"
+              placeholder={t2('e.g. threat-hunter')}
             />
             <p className="mt-1 text-xs text-gray-500">
               {initial
-                ? 'The machine name reaches tokens, audit records and URLs — it cannot be renamed. Edit the display label instead.'
-                : 'Lowercase slug: letters, digits and dashes (e.g. threat-hunter). Reserved names (admin, viewer, infosec…) are refused.'}
+                ? t2(
+                    'The machine name reaches tokens, audit records and URLs — it cannot be renamed. Edit the display label instead.',
+                  )
+                : t2(
+                    'Lowercase slug: letters, digits and dashes (e.g. threat-hunter). Reserved names (admin, viewer, infosec…) are refused.',
+                  )}
             </p>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Display label</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">{t2('Display label')}</label>
             <input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="e.g. Threat Hunter"
+              placeholder={t2('e.g. Threat Hunter')}
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Description</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">{t2('Description')}</label>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="Optional description"
+              placeholder={t2('Optional description')}
             />
           </div>
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">
-              Permissions ({selectedNames.size} selected)
+              {t2('Permissions ({count} selected)', { count: selectedNames.size })}
             </label>
             <div className="max-h-64 space-y-3 overflow-y-auto rounded-lg border p-3">
               {categories.map((cat) => (
@@ -247,14 +263,14 @@ function RoleForm({ allPermissions, initial, onClose }: RoleFormProps) {
         </div>
         <div className="flex justify-end gap-3 border-t px-6 py-4">
           <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">
-            Cancel
+            {t2('Cancel')}
           </button>
           <button
             onClick={save}
             disabled={saving}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : initial ? 'Save changes' : 'Create role'}
+            {saving ? t2('Saving…') : initial ? t2('Save changes') : t2('Create role')}
           </button>
         </div>
       </div>
@@ -309,6 +325,7 @@ const MOCK_ROLES: Role[] = [
 ];
 
 export function RBACView() {
+  const t2 = useT2();
   const {
     data: roles,
     error: rolesError,
@@ -337,24 +354,30 @@ export function RBACView() {
     setSeedMsg(null);
     try {
       const res = await rbacApi.seedRoles();
-      setSeedMsg(`Catalog seeded: ${res.roles} roles, ${res.permissions} permissions, ${res.user_roles} memberships.`);
+      setSeedMsg(
+        t2('Catalog seeded: {roles} roles, {permissions} permissions, {memberships} memberships.', {
+          roles: res.roles,
+          permissions: res.permissions,
+          memberships: res.user_roles,
+        }),
+      );
       await reloadRoles();
     } catch (e) {
-      setSeedMsg(`Seeding failed: ${(e as Error).message}`);
+      setSeedMsg(t2('Seeding failed: {detail}', { detail: (e as Error).message }));
     } finally {
       setSeeding(false);
     }
   };
 
   const handleDelete = async (role: Role) => {
-    if (!confirm(`Delete role "${role.label || role.name}"? This cannot be undone.`)) return;
+    if (!confirm(t2('Delete role "{name}"? This cannot be undone.', { name: role.label || role.name }))) return;
     try {
       await rbacApi.deleteRole(role.id);
-      toast.success(`Role ${role.name} deleted.`);
+      toast.success(t2('Role {name} deleted.', { name: role.name }));
       await reloadRoles();
     } catch (e) {
       // 409 = still assigned (the server names the count); 403 = system role.
-      toast.error((e as Error).message || 'Delete failed');
+      toast.error((e as Error).message || t2('Delete failed'));
     }
   };
 
@@ -362,15 +385,15 @@ export function RBACView() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-100">Roles & Permissions</h2>
-          <p className="mt-0.5 text-sm text-gray-500">Manage access control for your organization.</p>
+          <h2 className="text-xl font-bold text-gray-100">{t2('Roles & Permissions')}</h2>
+          <p className="mt-0.5 text-sm text-gray-500">{t2('Manage access control for your organization.')}</p>
         </div>
         {isAdmin && (
           <button
             onClick={() => setShowCreate(true)}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
-            + New Role
+            {t2('+ New Role')}
           </button>
         )}
       </div>
@@ -381,14 +404,14 @@ export function RBACView() {
       {rolesError && (
         <>
           <FailureBanner
-            title="Roles unavailable"
+            title={t2('Roles unavailable')}
             message={describeApiFailure(rolesError, { subject: 'role list' })}
             onRetry={() => reloadRoles()}
           />
           <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-800/60 bg-gray-900/40 px-4 py-12 text-center">
-            <p className="text-sm text-amber-200/80">The role list could not be loaded.</p>
+            <p className="text-sm text-amber-200/80">{t2('The role list could not be loaded.')}</p>
             <p className="text-[11px] text-gray-600">
-              Treat this as unknown rather than as a tenant with no roles defined.
+              {t2('Treat this as unknown rather than as a tenant with no roles defined.')}
             </p>
           </div>
         </>
@@ -405,8 +428,10 @@ export function RBACView() {
       {roles && roles.length === 0 && (
         <EmptyState
           icon={EmptyStateIcons.shield}
-          title="No roles defined yet"
-          description="Seed the standard catalog (viewer, infosec, admin) with its permissions, or create a custom role. Seeding is idempotent and backfills existing members' memberships so nobody loses access."
+          title={t2('No roles defined yet')}
+          description={t2(
+            "Seed the standard catalog (viewer, infosec, admin) with its permissions, or create a custom role. Seeding is idempotent and backfills existing members' memberships so nobody loses access.",
+          )}
           action={
             isAdmin ? (
               <div className="flex gap-3">
@@ -416,14 +441,14 @@ export function RBACView() {
                   disabled={seeding}
                   className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
                 >
-                  {seeding ? 'Seeding…' : 'Seed roles'}
+                  {seeding ? t2('Seeding…') : t2('Seed roles')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowCreate(true)}
                   className="rounded-lg border border-gray-700 px-4 py-2 text-sm font-medium text-gray-200 hover:bg-gray-800 transition-colors"
                 >
-                  + New Role
+                  {t2('+ New Role')}
                 </button>
               </div>
             ) : undefined

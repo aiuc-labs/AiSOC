@@ -376,4 +376,311 @@ export const zhFull: Partial<Record<keyof EnFull, string>> = {
   'Changelog →': '更新日志 →',
   'Report a vulnerability →': '报告漏洞 →',
 
+  // ─── B1c: settings panels ───────────────────────────────────────────────
+  //
+  // Terminology as fixed in GLOSSARY §3.1/§3.1d: retention=保留期、policy=保留策略、
+  // delegations=委派、managed tenant=托管租户、enforce=强制执行、
+  // credential=凭据、rotate=轮换、revoke=撤销、white-labelled=白标。
+  // Status words keep the B1a reading (已启用/已停用), and `Active` on a
+  // credential reuses it rather than taking a context label (GLOSSARY §4.2.4).
+
+  // ── RBACView ────────────────────────────────────────────────────────────
+  Edit: '编辑',
+  'Users holding this role in this workspace': '本工作区中持有此角色的用户',
+  '{count} user': '{count} 名用户',
+  '{count} users': '{count} 名用户',
+  'New SSO sign-ins are provisioned with this role': '新的 SSO 登录会按此角色预配',
+  'SSO default · protected': 'SSO 默认 · 受保护',
+  'protected · non-deletable': '受保护 · 不可删除',
+  'No permissions assigned': '未分配权限',
+  'Name is required': '必须填写名称',
+  'Role {role} updated — effective immediately for its {count} member(s).':
+    '角色 {role} 已更新——对其 {count} 名成员立即生效。',
+  'Role {name} created.': '角色 {name} 已创建。',
+  'Save failed': '无法保存',
+  'Edit Role — {name}': '编辑角色——{name}',
+  'Create Role': '新建角色',
+  'Name (machine id, immutable)': '名称（机器标识，不可更改）',
+  'e.g. threat-hunter': '例如：threat-hunter',
+  'The machine name reaches tokens, audit records and URLs — it cannot be renamed. Edit the display label instead.':
+    '机器名会进入令牌、审计记录与 URL——它无法重命名。请改为编辑显示标签。',
+  'Lowercase slug: letters, digits and dashes (e.g. threat-hunter). Reserved names (admin, viewer, infosec…) are refused.':
+    '小写短标识：字母、数字与连字符（例如 threat-hunter）。保留名称（admin、viewer、infosec…）会被拒绝。',
+  'Display label': '显示标签',
+  'e.g. Threat Hunter': '例如：Threat Hunter',
+  Description: '描述',
+  'Optional description': '可选描述',
+  'Permissions ({count} selected)': '权限（已选 {count} 项）',
+  'Create role': '新建角色',
+  'Catalog seeded: {roles} roles, {permissions} permissions, {memberships} memberships.':
+    '目录已预置：{roles} 个角色、{permissions} 项权限、{memberships} 条成员关系。',
+  'Seeding failed: {detail}': '预置失败：{detail}',
+  'Delete role "{name}"? This cannot be undone.': '删除角色“{name}”？此操作无法撤销。',
+  'Role {name} deleted.': '角色 {name} 已删除。',
+  'Delete failed': '无法删除',
+  'Roles & Permissions': '角色与权限',
+  'Manage access control for your organization.': '管理您所在组织的访问控制。',
+  '+ New Role': '+ 新建角色',
+  'Roles unavailable': '角色不可用',
+  'The role list could not be loaded.': '无法加载角色列表。',
+  'Treat this as unknown rather than as a tenant with no roles defined.':
+    '请将其视为未知状态，而不要当成没有定义任何角色的租户。',
+  'No roles defined yet': '尚未定义角色',
+  "Seed the standard catalog (viewer, infosec, admin) with its permissions, or create a custom role. Seeding is idempotent and backfills existing members' memberships so nobody loses access.":
+    '预置标准目录（viewer、infosec、admin）及其权限，或创建自定义角色。预置是幂等的，并会为现有成员补齐成员关系，因此没有人会失去访问权。',
+  'Seeding…': '预置中…',
+  'Seed roles': '预置角色',
+
+  // ── MfaView ─────────────────────────────────────────────────────────────
+  'Could not read your MFA status.': '无法读取您的 MFA 状态。',
+  'Could not start enrolment.': '无法开始注册。',
+  'That code is not valid. Check that your phone’s clock is correct.':
+    '该代码无效。请检查您手机的时间是否准确。',
+  'That code is not valid, so the factor was not removed.': '该代码无效，因此未移除该因素。',
+  'That security key could not be registered.': '无法注册该安全密钥。',
+  'Changing the tenant policy needs the settings:write permission.':
+    '更改租户策略需要 settings:write 权限。',
+  'Could not change the tenant policy.': '无法更改租户策略。',
+  'Two-factor authentication': '双因素认证',
+  'A time-based code from an authenticator app, in addition to your password.':
+    '除密码之外，还需输入身份验证器应用生成的基于时间的代码。',
+  'Checking…': '正在检查…',
+  'Enrolled. {count} recovery code left.': '已注册。剩余 {count} 个恢复代码。',
+  'Enrolled. {count} recovery codes left.': '已注册。剩余 {count} 个恢复代码。',
+  'Not enrolled.': '未注册。',
+  ' Your organisation requires it.': ' 您的组织要求使用双因素认证。',
+  'Set up': '开始设置',
+  'Add this key to your authenticator app, then enter the code it shows.':
+    '请将此密钥添加到您的身份验证器应用，然后输入它显示的代码。',
+  'Open in your authenticator app': '在身份验证器应用中打开',
+  Confirm: '确认',
+  'Save these recovery codes. They are shown once and each works once.':
+    '请保存这些恢复代码。它们只显示一次，且每个只能使用一次。',
+  'Removing your factor needs a current code, so a stolen session cannot strip the thing protecting it.':
+    '移除您的因素需要提供当前代码，因此即使会话被盗，也无法剥离正在保护它的东西。',
+  'Code or recovery code': '代码或恢复代码',
+  Remove: '移除',
+  'Security key or passkey': '安全密钥或通行密钥',
+  'A hardware key, or the fingerprint or face unlock built into this device. It counts as your second factor on its own, so you do not also need an authenticator app.':
+    '硬件密钥，或本设备内置的指纹、面容解锁。它本身即可作为您的第二因素，因此您无需再使用身份验证器应用。',
+  'Add a security key': '添加安全密钥',
+  'This browser does not support security keys.': '此浏览器不支持安全密钥。',
+  'One or more registered.': '已注册一个或多个。',
+  'None registered.': '未注册任何密钥。',
+  'Require it across this tenant': '在整个租户内强制要求',
+  'Everyone signs in with a second factor. Members who have not enrolled are asked to set one up at their next sign-in rather than being locked out.':
+    '所有人都需使用第二因素登录。尚未注册的成员会在下次登录时被要求完成注册，而不是被锁在门外。',
+  'Stop requiring': '停止强制',
+  'Require for everyone': '对所有人强制要求',
+  'Currently required': '当前为强制',
+  'Currently optional': '当前为可选',
+  'Or require it of particular roles': '或仅对特定角色强制要求',
+  'Useful when the people who can change things should carry a second factor and the people who can only read need not. Requiring it of everyone above covers every role, whatever is selected here.':
+    '当能够改动配置的人应当持有第二因素、而只读人员不必时，此设置很有用。上方「对所有人强制要求」已覆盖全部角色，无论此处如何选择。',
+
+  // ── BrandingPanel ───────────────────────────────────────────────────────
+  'Could not load branding.': '无法加载品牌设置。',
+  'Primary colour': '主色',
+  'Accent colour': '强调色',
+  '{field} must be a six-digit hex value such as #1d4ed8':
+    '{field}必须是 #1d4ed8 这样的六位十六进制值',
+  'Support URL must be an https:// address — it is rendered as a link in email and PDF reports':
+    '支持 URL 必须是 https:// 地址——它会作为链接出现在邮件与 PDF 报告中',
+  'Branding saved. New approval emails and reports use it.':
+    '品牌设置已保存。新的审批邮件与报告将使用它。',
+  'This tenant belongs to no operator organisation, so there is nothing to brand.':
+    '此租户不属于任何运营方组织，因此没有可设置品牌的内容。',
+  'Could not save branding': '无法保存品牌设置',
+  Logo: '徽标',
+  Favicon: '网站图标',
+  '{kind} uploaded. Scriptable content was removed from the SVG before storing it.':
+    '{kind}已上传。存储前已移除 SVG 中的可执行内容。',
+  '{kind} uploaded.': '{kind}已上传。',
+  'Could not upload the asset': '无法上传该资源',
+  '{kind} removed. The default mark is used again.': '{kind}已移除。将重新使用默认标识。',
+  'Could not remove the asset': '无法移除该资源',
+  "The product name, colours and support details this organisation's tenants see — and that appear in approval emails and exported reports.":
+    '本组织各租户看到的产品名称、配色与支持信息——它们也会出现在审批邮件与导出的报告中。',
+  'Could not load branding': '无法加载品牌设置',
+  'Loading branding…': '正在加载品牌设置…',
+  'The server did not return a branding record.': '服务器未返回品牌记录。',
+  'This tenant belongs to no operator organisation, so there is nothing to brand. Create an organisation and add this tenant to its portfolio first; the fields below will then save.':
+    '此租户不属于任何运营方组织，因此没有可设置品牌的内容。请先创建组织并将此租户加入其组合；下方的字段随后即可保存。',
+  'Product name': '产品名称',
+  'Email sender name': '邮件发件人名称',
+  'Security Operations': '安全运营',
+  'Support email': '支持邮箱',
+  'Support URL': '支持 URL',
+  'Footer text': '页脚文本',
+  'Shown at the foot of emails and exported reports.': '显示在邮件与导出报告的页脚。',
+  'Working…': '处理中…',
+  'Save branding': '保存品牌设置',
+  'This organisation is white-labelled.': '本组织已启用白标。',
+  'Logo and favicon': '徽标与网站图标',
+  'SVG, PNG, JPEG or WebP. An SVG is sanitised on upload and what is stored is the sanitised output — nothing re-sanitises when it is rendered.':
+    '支持 SVG、PNG、JPEG 或 WebP。SVG 会在上传时净化，存储的是净化后的结果——渲染时不会再做一次净化。',
+  'Upload logo': '上传徽标',
+  'Upload favicon': '上传网站图标',
+
+  // ── RetentionPanel ──────────────────────────────────────────────────────
+  'Could not load the retention policy.': '无法加载保留策略。',
+  '{label} must be a whole number of days between {min} and {max}':
+    '{label}必须是 {min} 到 {max} 之间的整数天数',
+  'Retention saved. The purge worker applies it on its next pass.':
+    '保留期已保存。清除工作进程将在下一次运行时应用它。',
+  'Retention saved as a stated policy. Nothing is deleted until the purge worker is enabled on this deployment.':
+    '保留期已保存为声明式策略。在本次部署启用清除工作进程之前，不会删除任何内容。',
+  'Could not save the retention policy': '无法保存保留策略',
+  'How long this tenant keeps each class of data. Compliance evidence reads these windows, so they are worth setting even where deletion is not switched on.':
+    '本租户对各类数据的保留时长。合规证据会读取这些窗口，因此即使未开启删除，也值得设置。',
+  'The server did not return a policy.': '服务器未返回策略。',
+  'The purge worker is enabled on this deployment. Data older than the windows below is deleted on its next pass.':
+    '本次部署已启用清除工作进程。早于下方窗口的数据将在其下一次运行时被删除。',
+  'The purge worker is running in': '清除工作进程正在',
+  'dry-run': '试运行',
+  'mode: it reports what it would delete and deletes nothing. These windows are a stated policy until dry-run is turned off.':
+    '模式下运行：它只报告将会删除什么，不实际删除。在关闭试运行之前，这些窗口只是声明式策略。',
+  'The purge worker is': '清除工作进程',
+  'not enabled': '未启用',
+  'on this deployment, so nothing is deleted on these windows yet. They are still read as your stated retention policy by compliance evidence. An operator enables deletion with':
+    '于本次部署，因此这些窗口目前不会删除任何内容。合规证据仍会将它们作为您的声明式保留策略读取。运营方可通过以下环境变量启用删除：',
+  '{label} (days)': '{label}（天）',
+  '{label} retention in days': '{label}的保留天数',
+  'Raw events': '原始事件',
+  'Normalised telemetry in the event lake. The largest store, and the one retention costs the most to extend.':
+    '事件湖中归一化后的遥测数据。它是最大的存储，也是延长保留期成本最高的一项。',
+  Alerts: '告警',
+  'Alerts and their triage records in Postgres.': 'Postgres 中的告警及其研判记录。',
+  'Administrative and agent-decision history. Usually the longest window, because an auditor asks for it after an incident rather than during one.':
+    '管理操作与智能体决策历史。通常是保留最久的窗口，因为审计人员往往是在安全事件之后而非期间索要它。',
+
+  // ── ResidencyPanel ─────────────────────────────────────────────────────
+  'Changing this needs settings:write.': '更改此项需要 settings:write 权限。',
+  'Not saved: {reason}': '未保存：{reason}',
+  'Saved.': '已保存。',
+  'Data residency': '数据驻留',
+  "Pin this tenant's data to a region (such as eu-west-1) or a geography (such as eu). When enforced, model calls, BYOK endpoints and exports outside it are refused and counted.":
+    '将此租户的数据固定到某个区域（例如 eu-west-1）或某个地理范围（例如 eu）。启用强制执行后，超出该范围的模型调用、BYOK 端点与导出都会被拒绝并计数。',
+  'Could not load the residency settings ({detail}).': '无法加载数据驻留设置（{detail}）。',
+  'Enforced: data stays in {region}': '已强制执行：数据保留在 {region}',
+  'Not enforced': '未强制执行',
+  'Region or geography': '区域或地理范围',
+  Enforce: '强制执行',
+  'Save without enforcing': '仅保存，不强制执行',
+  Destination: '目标',
+  Region: '区域',
+  'Against this tenant': '相对本租户',
+  'region unknown': '区域未知',
+  'in region': '在区域内',
+  'outside or unknown': '区域外或未知',
+  'no region set': '未设置区域',
+  'Could not load the refusals ({detail}).': '无法加载拒绝记录（{detail}）。',
+  'Nothing has been refused.': '未拒绝任何请求。',
+  'to {actual}, region {expected}': '到 {actual}，区域 {expected}',
+
+  // ── RulePacksPanel ──────────────────────────────────────────────────────
+  'Could not load rule packs.': '无法加载规则包。',
+  'Name the pack': '请为该规则包填写名称',
+  'Rule pack created. Assign it to a managed tenant to make it take effect.':
+    '规则包已创建。将其分配给托管租户后才会生效。',
+  'Could not create the rule pack': '无法创建规则包',
+  'Deleted "{name}".': '已删除“{name}”。',
+  'Could not delete the rule pack': '无法删除规则包',
+  'Choose the managed tenant to assign this pack to': '请选择要分配给此规则包的托管租户',
+  'Assigned "{pack}" to {tenant}.': '已将“{pack}”分配给 {tenant}。',
+  'Assigned "{pack}" to the managed tenant.': '已将“{pack}”分配给该托管租户。',
+  'Could not assign the rule pack': '无法分配规则包',
+  'Curated detection content you own and push to the tenants you manage. A pack takes effect when it is assigned.':
+    '由您整理并推送给所管理租户的检测内容。规则包在分配后才会生效。',
+  'e.g. Retail baseline': '例如：零售基线',
+  'Rule pack name': '规则包名称',
+  Category: '分类',
+  Optional: '可选',
+  'Rule pack category': '规则包分类',
+  'Create pack': '创建规则包',
+  'Could not read the tenants you manage, so assignment is unavailable on this page load. The packs below are unaffected.':
+    '无法读取您管理的租户，因此本次页面加载中无法分配。下方规则包不受影响。',
+  'You manage no child tenants, so there is nothing to assign a pack to yet.':
+    '您未管理任何子租户，因此暂无可分配规则包的对象。',
+  'Could not load rule packs': '无法加载规则包',
+  'Loading rule packs…': '正在加载规则包…',
+  'No rule packs yet': '尚无规则包',
+  'Create one above to group detection content you want to push to the tenants you manage.':
+    '请在上方创建一个，用于归组您想推送给所管理租户的检测内容。',
+  'Assign to': '分配给',
+  Default: '默认',
+  Uncategorised: '未分类',
+  'Assign {pack} to tenant': '将 {pack} 分配给租户',
+  'Choose a tenant…': '选择租户…',
+  Assign: '分配',
+
+  // ── DelegationsPanel ────────────────────────────────────────────────────
+  'Could not load delegations.': '无法加载委派。',
+  'Choose the managed tenant this grant is for': '请选择此授权面向的托管租户',
+  'Expiry must be a valid date': '过期时间必须是有效日期',
+  'Delegation granted.': '委派已授予。',
+  'Could not grant the delegation': '无法授予委派',
+  'Delegation revoked.': '委派已撤销。',
+  'Could not revoke the delegation': '无法撤销委派',
+  "Standing grants your organisation holds into the tenants it manages. Each one is authority over somebody else's data.":
+    '您的组织对其管理租户持有的长期授权。每一项都是对他人数据的权限。',
+  'Managed tenant': '托管租户',
+  'Granted role': '已授予角色',
+  Expires: '过期时间',
+  'Expires on': '过期日期',
+  Grant: '授予',
+  'You can only grant a role you hold yourself. A role above yours is refused by the server, and the reason it gives is shown as-is.':
+    '您只能授予自己持有的角色。高于您的角色会被服务器拒绝，其给出的原因会原样显示。',
+  'Could not read the tenants you manage, so new grants are unavailable on this page load. Existing grants below are unaffected, and tenants are shown by id rather than name.':
+    '无法读取您管理的租户，因此本次页面加载中无法新建授权。下方已有授权不受影响，租户将以 ID 而非名称显示。',
+  'You manage no child tenants, so there is nothing to delegate.':
+    '您未管理任何子租户，因此没有可委派的对象。',
+  'Could not load delegations': '无法加载委派',
+  'Loading delegations…': '正在加载委派…',
+  'No delegations': '尚无委派',
+  'Nobody in your organisation holds a standing grant into a managed tenant.':
+    '您的组织中没有人对托管租户持有长期授权。',
+  Tenant: '租户',
+  Granted: '授予时间',
+  'Never||expiry': '永不过期',
+
+  // ── ScimTokensPanel ─────────────────────────────────────────────────────
+  'Could not load SCIM credentials.': '无法加载 SCIM 凭据。',
+  'Name the identity provider this credential is for': '请为该凭据填写身份提供方名称',
+  'Expiry must be a whole number of days between 1 and 3650':
+    '过期时间必须是 1 到 3650 之间的整数天数',
+  'SCIM credential created': 'SCIM 凭据已创建',
+  'Could not create the credential': '无法创建凭据',
+  'Rotated. The previous secret is revoked now, so the next sync fails until this one is in place.':
+    '已轮换。先前的密钥已立即撤销，因此在换上此密钥之前，下一次同步会失败。',
+  'Rotated. Both secrets work for {hours} hours.': '已轮换。两个密钥在 {hours} 小时内均有效。',
+  'Could not rotate the credential': '无法轮换凭据',
+  'Credential revoked. Provisioning with it stops at the next sync.':
+    '凭据已撤销。使用它的预配将在下一次同步时停止。',
+  'Could not revoke the credential': '无法撤销凭据',
+  'Bearer credentials your identity provider uses to create, update and deprovision principals. Each one is scoped to this tenant.':
+    '您的身份提供方用来创建、更新和取消预配主体的 Bearer 凭据。每个凭据都限定在本租户范围内。',
+  'e.g. corporate-directory': '例如：corporate-directory',
+  'Credential name': '凭据名称',
+  'Expires in (days)': '过期时间（天）',
+  'Leave blank for no expiry': '留空表示不过期',
+  'Expires in days': '过期天数',
+  'Create credential': '创建凭据',
+  'Copy this now. It is stored as a digest and cannot be shown again — if it is lost, rotate.':
+    '请立即复制。它以摘要形式存储，无法再次显示——如果丢失，请轮换。',
+  'Rotation grace window': '轮换宽限期',
+  '24 hours': '24 小时',
+  '72 hours': '72 小时',
+  'Immediately (after a disclosure)': '立即（发生泄露后）',
+  'Could not load SCIM credentials': '无法加载 SCIM 凭据',
+  'Loading SCIM credentials…': '正在加载 SCIM 凭据…',
+  'No SCIM credentials yet': '尚无 SCIM 凭据',
+  "Create one above, then paste it into your identity provider alongside this deployment's /scim/v2 base URL.":
+    '请在上方创建一个，然后连同本次部署的 /scim/v2 基础 URL 一起粘贴到您的身份提供方中。',
+  State: '状态',
+  Revoked: '已撤销',
+  Expired: '已过期',
+  'Never||usage': '从未',
+  Rotate: '轮换',
+
 };

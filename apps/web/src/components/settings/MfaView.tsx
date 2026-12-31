@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { mfaApi, passkeyApi, type MfaEnrollment, type MfaStatus } from "@/lib/api";
 import { createPasskey, isWebAuthnSupported } from "@/lib/responder/webauthn";
+import { useT2 } from "@/components/i18n/useT2";
 
 type Phase = "idle" | "pending";
 
@@ -29,6 +30,7 @@ type Phase = "idle" | "pending";
 const POLICY_ROLES = ["tenant_admin", "infosec", "soc_analyst", "threat_hunter", "viewer"] as const;
 
 export function MfaView() {
+  const t2 = useT2();
   const [status, setStatus] = useState<MfaStatus | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [enrolment, setEnrolment] = useState<MfaEnrollment | null>(null);
@@ -47,7 +49,7 @@ export function MfaView() {
       // not find out" are different answers and only one of them is safe
       // to act on.
       setStatus(null);
-      setLoadError(err instanceof Error ? err.message : "Could not read your MFA status.");
+      setLoadError(err instanceof Error ? err.message : t2("Could not read your MFA status."));
     }
   }, []);
 
@@ -61,7 +63,7 @@ export function MfaView() {
     try {
       setEnrolment(await mfaApi.enrollBegin());
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start enrolment.");
+      setError(err instanceof Error ? err.message : t2("Could not start enrolment."));
     } finally {
       setPhase("idle");
     }
@@ -78,7 +80,7 @@ export function MfaView() {
       setCode("");
       await refresh();
     } catch {
-      setError("That code is not valid. Check that your phone’s clock is correct.");
+      setError(t2("That code is not valid. Check that your phone’s clock is correct."));
     } finally {
       setPhase("idle");
     }
@@ -94,7 +96,7 @@ export function MfaView() {
       setRecoveryCodes(null);
       await refresh();
     } catch {
-      setError("That code is not valid, so the factor was not removed.");
+      setError(t2("That code is not valid, so the factor was not removed."));
     } finally {
       setPhase("idle");
     }
@@ -116,7 +118,7 @@ export function MfaView() {
       // operation was aborted" means the user dismissed the prompt, and
       // telling them "enrolment failed" instead sends them to support
       // for something they did on purpose.
-      setError(err instanceof Error ? err.message : "That security key could not be registered.");
+      setError(err instanceof Error ? err.message : t2("That security key could not be registered."));
     } finally {
       setPhase("idle");
     }
@@ -131,8 +133,8 @@ export function MfaView() {
       const message = err instanceof Error ? err.message : "";
       setPolicyError(
         /403/.test(message)
-          ? "Changing the tenant policy needs the settings:write permission."
-          : "Could not change the tenant policy."
+          ? t2("Changing the tenant policy needs the settings:write permission.")
+          : t2("Could not change the tenant policy.")
       );
     }
   };
@@ -147,9 +149,9 @@ export function MfaView() {
     <div className="space-y-6 max-w-2xl">
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 space-y-4">
         <header>
-          <h2 className="text-base font-semibold text-zinc-100">Two-factor authentication</h2>
+          <h2 className="text-base font-semibold text-zinc-100">{t2("Two-factor authentication")}</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            A time-based code from an authenticator app, in addition to your password.
+            {t2("A time-based code from an authenticator app, in addition to your password.")}
           </p>
         </header>
 
@@ -158,14 +160,20 @@ export function MfaView() {
             {loadError}
           </p>
         ) : status === null ? (
-          <p className="text-sm text-zinc-500">Checking…</p>
+          <p className="text-sm text-zinc-500">{t2("Checking…")}</p>
         ) : (
           <>
             <p className="text-sm text-zinc-300">
               {status.enrolled
-                ? `Enrolled. ${status.recovery_codes_remaining} recovery code${status.recovery_codes_remaining === 1 ? "" : "s"} left.`
-                : "Not enrolled."}
-              {status.tenant_requires_totp ? " Your organisation requires it." : ""}
+                ? status.recovery_codes_remaining === 1
+                  ? t2("Enrolled. {count} recovery code left.", {
+                      count: status.recovery_codes_remaining,
+                    })
+                  : t2("Enrolled. {count} recovery codes left.", {
+                      count: status.recovery_codes_remaining,
+                    })
+                : t2("Not enrolled.")}
+              {status.tenant_requires_totp ? t2(" Your organisation requires it.") : ""}
             </p>
 
             {!status.enrolled && !enrolment ? (
@@ -175,14 +183,14 @@ export function MfaView() {
                 disabled={phase === "pending"}
                 className="rounded-lg bg-indigo-500 hover:bg-indigo-400 px-4 py-2 text-sm font-medium text-white transition disabled:bg-zinc-800 disabled:text-zinc-500"
               >
-                Set up
+                {t2("Set up")}
               </button>
             ) : null}
 
             {enrolment ? (
               <form onSubmit={confirm} className="space-y-3">
                 <p className="text-xs text-zinc-400">
-                  Add this key to your authenticator app, then enter the code it shows.
+                  {t2("Add this key to your authenticator app, then enter the code it shows.")}
                 </p>
                 <code className="block break-all rounded-lg bg-zinc-950 px-3 py-2 text-xs tracking-wider text-indigo-300">
                   {enrolment.secret}
@@ -191,7 +199,7 @@ export function MfaView() {
                   href={enrolment.otpauth_uri}
                   className="inline-block text-xs text-indigo-400 hover:text-indigo-300 underline-offset-2 hover:underline"
                 >
-                  Open in your authenticator app
+                  {t2("Open in your authenticator app")}
                 </a>
                 <input
                   type="text"
@@ -206,7 +214,7 @@ export function MfaView() {
                   disabled={phase === "pending" || !code}
                   className="rounded-lg bg-indigo-500 hover:bg-indigo-400 px-4 py-2 text-sm font-medium text-white transition disabled:bg-zinc-800 disabled:text-zinc-500"
                 >
-                  Confirm
+                  {t2("Confirm")}
                 </button>
               </form>
             ) : null}
@@ -214,7 +222,7 @@ export function MfaView() {
             {recoveryCodes ? (
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-4 py-3 space-y-2">
                 <p className="text-xs font-medium text-amber-300">
-                  Save these recovery codes. They are shown once and each works once.
+                  {t2("Save these recovery codes. They are shown once and each works once.")}
                 </p>
                 <ul className="grid grid-cols-2 gap-1 font-mono text-[11px] text-zinc-300">
                   {recoveryCodes.map((rc) => (
@@ -227,14 +235,15 @@ export function MfaView() {
             {status.enrolled && !enrolment ? (
               <form onSubmit={disable} className="space-y-2 border-t border-zinc-800 pt-4">
                 <p className="text-xs text-zinc-500">
-                  Removing your factor needs a current code, so a stolen session cannot strip the
-                  thing protecting it.
+                  {t2(
+                    "Removing your factor needs a current code, so a stolen session cannot strip the thing protecting it.",
+                  )}
                 </p>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     autoComplete="one-time-code"
-                    placeholder="Code or recovery code"
+                    placeholder={t2("Code or recovery code")}
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
@@ -244,7 +253,7 @@ export function MfaView() {
                     disabled={phase === "pending" || !code}
                     className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
                   >
-                    Remove
+                    {t2("Remove")}
                   </button>
                 </div>
               </form>
@@ -261,14 +270,15 @@ export function MfaView() {
 
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 space-y-3">
         <header>
-          <h2 className="text-base font-semibold text-zinc-100">Security key or passkey</h2>
+          <h2 className="text-base font-semibold text-zinc-100">{t2("Security key or passkey")}</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            A hardware key, or the fingerprint or face unlock built into this device. It counts as
-            your second factor on its own, so you do not also need an authenticator app.
+            {t2(
+              "A hardware key, or the fingerprint or face unlock built into this device. It counts as your second factor on its own, so you do not also need an authenticator app.",
+            )}
           </p>
         </header>
         {status === null ? (
-          <p className="text-sm text-zinc-500">Checking…</p>
+          <p className="text-sm text-zinc-500">{t2("Checking…")}</p>
         ) : (
           <div className="flex items-center gap-3">
             <button
@@ -277,14 +287,14 @@ export function MfaView() {
               disabled={phase === "pending" || !isWebAuthnSupported()}
               className="rounded-lg border border-zinc-700 bg-zinc-800/60 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
             >
-              Add a security key
+              {t2("Add a security key")}
             </button>
             <span className="text-xs text-zinc-500">
               {!isWebAuthnSupported()
-                ? "This browser does not support security keys."
+                ? t2("This browser does not support security keys.")
                 : status.has_webauthn
-                  ? "One or more registered."
-                  : "None registered."}
+                  ? t2("One or more registered.")
+                  : t2("None registered.")}
             </span>
           </div>
         )}
@@ -292,10 +302,11 @@ export function MfaView() {
 
       <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 space-y-3">
         <header>
-          <h2 className="text-base font-semibold text-zinc-100">Require it across this tenant</h2>
+          <h2 className="text-base font-semibold text-zinc-100">{t2("Require it across this tenant")}</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            Everyone signs in with a second factor. Members who have not enrolled are asked to set
-            one up at their next sign-in rather than being locked out.
+            {t2(
+              "Everyone signs in with a second factor. Members who have not enrolled are asked to set one up at their next sign-in rather than being locked out.",
+            )}
           </p>
         </header>
         <div className="flex items-center gap-3">
@@ -307,18 +318,18 @@ export function MfaView() {
             disabled={status === null}
             className="rounded-lg border border-zinc-700 bg-zinc-800/60 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
           >
-            {status?.tenant_requires_totp ? "Stop requiring" : "Require for everyone"}
+            {status?.tenant_requires_totp ? t2("Stop requiring") : t2("Require for everyone")}
           </button>
           <span className="text-xs text-zinc-500">
-            {status?.tenant_requires_totp ? "Currently required" : "Currently optional"}
+            {status?.tenant_requires_totp ? t2("Currently required") : t2("Currently optional")}
           </span>
         </div>
         <div className="pt-2 border-t border-zinc-800 space-y-2">
-          <h3 className="text-sm font-medium text-zinc-200">Or require it of particular roles</h3>
+          <h3 className="text-sm font-medium text-zinc-200">{t2("Or require it of particular roles")}</h3>
           <p className="text-xs text-zinc-500">
-            Useful when the people who can change things should carry a second factor and the people
-            who can only read need not. Requiring it of everyone above covers every role, whatever
-            is selected here.
+            {t2(
+              "Useful when the people who can change things should carry a second factor and the people who can only read need not. Requiring it of everyone above covers every role, whatever is selected here.",
+            )}
           </p>
           <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
             {POLICY_ROLES.map((role) => {

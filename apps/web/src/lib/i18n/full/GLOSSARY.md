@@ -133,7 +133,7 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 来源列格式：`apps/web/src/...:行号`，取自本卡自写扫描脚本（进程目录 `glossary_scan.py`，扫 JSX 文本节点、
 `title=`/`aria-label=`/`placeholder=`/`label=` 等带标签属性、以及 `label:`/`description:` 一类对象字面量）。
 
-### 3.1 settings（321 条）
+### 3.1 settings（555 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -482,6 +482,241 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 | `Changelog →` | 更新日志 → | 箭头 `→` 原样（§6.10） | `apps/web/src/components/settings/SettingsView.tsx:2117` |
 | `Report a vulnerability →` | 报告漏洞 → | 箭头 `→` 原样 | `apps/web/src/components/settings/SettingsView.tsx:2125` |
 
+#### 3.1d 批次 B1c：settings 八个面板（234 条，2026-12-31）
+
+本批整文件接线 `RBACView.tsx`、`MfaView.tsx`、`BrandingPanel.tsx`、`RetentionPanel.tsx`、
+`ResidencyPanel.tsx`、`RulePacksPanel.tsx`、`DelegationsPanel.tsx`、`ScimTokensPanel.tsx` 八个文件，
+登记 234 条：RBAC 39、MFA 36、品牌 34、保留期 21、数据驻留 21、规则包 29、委派 23、SCIM 31。
+扫描到的 235 条里，`Audit log` 与 §3.1 首轮表已登记的条目同形同义（B1b 已从 SettingsView 录入），
+本批只补来源、不重复登记，故实际新增 234 条；§3.1 标题计数因此从 321 累加到 555。
+
+口径要点（与下文各行一一对应）：
+
+- **`seed` =「预置」**：本批新增口径（标准目录预置角色与权限），与 §3.1 `SCIM provisioning`=「SCIM 预配」同族，
+  不用「初始化」（会与部署初始化混）。
+- **`purge worker` =「清除工作进程」**：retention 面板的执行体，`worker` 不译「工人」；`dry-run` =「试运行」。
+- **`white-labelled` =「白标」**：行业惯例（branding 语境固定说法）。`Logo`=「徽标」、`Favicon`=「网站图标」。
+- **`credential` =「凭据」、`secret` =「密钥」**：SCIM 面板两者同屏，与 `token`=「令牌」（§3.1c）、`key`=「密钥」分层。
+- **`Never` 走 ctx**：`Never||expiry`=「永不过期」（委派过期列）、`Never||usage`=「从未」（凭据最近使用列），
+  登记见 §4.1；裸 `Never` 不登记。
+- **`Name` 四处走 ctx=object**：规则包与 SCIM 凭据的名称标签、表头都是 `t2('Name', undefined, 'object')`
+  =「名称」，与人员列裸 `Name`=「姓名」分层，登记见 §4.1。
+- **运行时拼装的模板进词表、值侧只放数据**：`{label} (days)`、`{label} retention in days`、
+  `{field} must be a six-digit hex value such as #1d4ed8` 按 §1.3 在调用处传 `values`；
+  `{label}` 的值来自 `t2(field.label)`（字段名本身也是词条），与 §3.1c 的 `{total}` 片段同一做法。
+- **模块级 map 的渲染点译值**：`FIELDS`（RetentionPanel）与 `GRACE_CHOICES`（ScimTokensPanel）在渲染处
+  调 `t2(field.label)` / `t2(choice.label)`，`source:` 指向字面量。
+- **被 `<strong>` / `<code>` 断开的句子按节点拆条**：保留期面板三态各拆成片段，
+  `RETENTION_WORKER_ENABLED` 之后的句号复用 B1b 已登记的 `.` 条目（值豁免已定版，本批不新增豁免）。
+- **`Active` 复用「已启用」**：SCIM 凭据状态列与 B1a 的账号状态同形同义，按 §4.2.4 不加 ctx。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Edit` | 编辑 | §3.6 通用动词 | `apps/web/src/components/settings/RBACView.tsx:70` |
+| `Users holding this role in this workspace` | 本工作区中持有此角色的用户 | 直译兜底（`title` 属性） | `apps/web/src/components/settings/RBACView.tsx:82` |
+| `{count} user` / `{count} users` | {count} 名用户 | 单复数两个英文 key、一条中文（§3.1b 口径）；人员量词取「名」 | `apps/web/src/components/settings/RBACView.tsx:84`、`:85` |
+| `New SSO sign-ins are provisioned with this role` | 新的 SSO 登录会按此角色预配 | SSO 按 §1.2.1 保留；预配见 §3.1 `SCIM provisioning` | `apps/web/src/components/settings/RBACView.tsx:88` |
+| `SSO default · protected` | SSO 默认 · 受保护 | §3.1b `SSO default`=SSO 默认；`·` 原样（§6.10） | `apps/web/src/components/settings/RBACView.tsx:89` |
+| `protected · non-deletable` | 受保护 · 不可删除 | 同上；non-deletable=不可删除 | `apps/web/src/components/settings/RBACView.tsx:94` |
+| `No permissions assigned` | 未分配权限 | 直译兜底（空态） | `apps/web/src/components/settings/RBACView.tsx:105` |
+| `Name is required` | 必须填写名称 | §3.1b `A reason is required.`=必须填写原因。同句式 | `apps/web/src/components/settings/RBACView.tsx:152` |
+| `Role {role} updated — effective immediately for its {count} member(s).` | 角色 {role} 已更新——对其 {count} 名成员立即生效。 | 破折号「——」（§1.2.9）；`member(s)` 英文带括号复数，中文不分单复数 | `apps/web/src/components/settings/RBACView.tsx:166` |
+| `Role {name} created.` | 角色 {name} 已创建。 | 成就句（对照 §3.1c `API key created`） | `apps/web/src/components/settings/RBACView.tsx:178` |
+| `Save failed` | 无法保存 | §1.4 错误句（无法+动词） | `apps/web/src/components/settings/RBACView.tsx:182` |
+| `Edit Role — {name}` | 编辑角色——{name} | 破折号「——」 | `apps/web/src/components/settings/RBACView.tsx:193` |
+| `Create Role` | 新建角色 | 对照 §3.3 `New Case`=新建案件 | `apps/web/src/components/settings/RBACView.tsx:193` |
+| `Name (machine id, immutable)` | 名称（机器标识，不可更改） | machine id=机器标识；immutable=不可更改 | `apps/web/src/components/settings/RBACView.tsx:200` |
+| `e.g. threat-hunter` | 例如：threat-hunter | §3.1c `e.g.` 句式；slug 是数据不译（§6.9） | `apps/web/src/components/settings/RBACView.tsx:206` |
+| `The machine name reaches tokens, audit records and URLs — it cannot be renamed. Edit the display label instead.` | 机器名会进入令牌、审计记录与 URL——它无法重命名。请改为编辑显示标签。 | token=令牌、audit records=审计记录；破折号 | `apps/web/src/components/settings/RBACView.tsx:210` |
+| `Lowercase slug: letters, digits and dashes (e.g. threat-hunter). Reserved names (admin, viewer, infosec…) are refused.` | 小写短标识：字母、数字与连字符（例如 threat-hunter）。保留名称（admin、viewer、infosec…）会被拒绝。 | slug=短标识（§3.1c）；`…` 原样（§1.2.8）；保留角色名是标识（§6.1）不译 | `apps/web/src/components/settings/RBACView.tsx:213` |
+| `Display label` | 显示标签 | 与 §3.1c `Display name`=显示名称 分层：label 是自定义标签 | `apps/web/src/components/settings/RBACView.tsx:219` |
+| `e.g. Threat Hunter` | 例如：Threat Hunter | 示例人名是数据（§6.9） | `apps/web/src/components/settings/RBACView.tsx:224` |
+| `Description` | 描述 | 直译兜底 | `apps/web/src/components/settings/RBACView.tsx:228` |
+| `Optional description` | 可选描述 | `Optional`=可选（§3.6） | `apps/web/src/components/settings/RBACView.tsx:233` |
+| `Permissions ({count} selected)` | 权限（已选 {count} 项） | 占位符逐字（§1.2.2）；量词取「项」 | `apps/web/src/components/settings/RBACView.tsx:238` |
+| `Create role` | 新建角色 | 与 `Create Role` 是两个 key、同一中文（按钮与标题同词） | `apps/web/src/components/settings/RBACView.tsx:273` |
+| `Catalog seeded: {roles} roles, {permissions} permissions, {memberships} memberships.` | 目录已预置：{roles} 个角色、{permissions} 项权限、{memberships} 条成员关系。 | seed=预置（本节要点）；catalog=目录（§3.2 `Detection Catalog` 同词） | `apps/web/src/components/settings/RBACView.tsx:358` |
+| `Seeding failed: {detail}` | 预置失败：{detail} | 同上；detail 是服务端消息（数据） | `apps/web/src/components/settings/RBACView.tsx:366` |
+| `Delete role "{name}"? This cannot be undone.` | 删除角色“{name}”？此操作无法撤销。 | 引号用全角 “”（§1.2.7）；confirm 文案 | `apps/web/src/components/settings/RBACView.tsx:373` |
+| `Role {name} deleted.` | 角色 {name} 已删除。 | 成就句 | `apps/web/src/components/settings/RBACView.tsx:376` |
+| `Delete failed` | 无法删除 | §1.4 错误句 | `apps/web/src/components/settings/RBACView.tsx:380` |
+| `Roles & Permissions` | 角色与权限 | 官方 `nav.rolesPermissions` | `apps/web/src/components/settings/RBACView.tsx:388` |
+| `Manage access control for your organization.` | 管理您所在组织的访问控制。 | access control=访问控制；「您」按 §1.1.1 | `apps/web/src/components/settings/RBACView.tsx:389` |
+| `+ New Role` | + 新建角色 | `+` 图标式前缀原样（§3.1c `+ Add connector` 同例） | `apps/web/src/components/settings/RBACView.tsx:396`、`:451` |
+| `Roles unavailable` | 角色不可用 | FailureBanner 标题；unavailable=不可用 | `apps/web/src/components/settings/RBACView.tsx:407` |
+| `The role list could not be loaded.` | 无法加载角色列表。 | §1.4 错误句模板 | `apps/web/src/components/settings/RBACView.tsx:412` |
+| `Treat this as unknown rather than as a tenant with no roles defined.` | 请将其视为未知状态，而不要当成没有定义任何角色的租户。 | §1.4 点名条目：保留「不能当成空的」语义，不写「空」 | `apps/web/src/components/settings/RBACView.tsx:414` |
+| `No roles defined yet` | 尚未定义角色 | §1.4 空态模板「尚未X」 | `apps/web/src/components/settings/RBACView.tsx:431` |
+| `Seed the standard catalog (viewer, infosec, admin) with its permissions, or create a custom role. Seeding is idempotent and backfills existing members' memberships so nobody loses access.` | 预置标准目录（viewer、infosec、admin）及其权限，或创建自定义角色。预置是幂等的，并会为现有成员补齐成员关系，因此没有人会失去访问权。 | idempotent=幂等、backfill=补齐；角色标识保留英文（§6.1） | `apps/web/src/components/settings/RBACView.tsx:432` |
+| `Seeding…` | 预置中… | 进行时句式（§1.4） | `apps/web/src/components/settings/RBACView.tsx:444` |
+| `Seed roles` | 预置角色 | 同上 | `apps/web/src/components/settings/RBACView.tsx:444` |
+| `Could not read your MFA status.` | 无法读取您的 MFA 状态。 | §1.4 错误句；MFA 按 §1.2.1 保留 | `apps/web/src/components/settings/MfaView.tsx:52` |
+| `Could not start enrolment.` | 无法开始注册。 | enrolment=注册（MFA 语境，与「预配」分层） | `apps/web/src/components/settings/MfaView.tsx:66` |
+| `That code is not valid. Check that your phone’s clock is correct.` | 该代码无效。请检查您手机的时间是否准确。 | §1.1.3 先现象后原因 | `apps/web/src/components/settings/MfaView.tsx:83` |
+| `That code is not valid, so the factor was not removed.` | 该代码无效，因此未移除该因素。 | factor=因素（第二因素） | `apps/web/src/components/settings/MfaView.tsx:99` |
+| `That security key could not be registered.` | 无法注册该安全密钥。 | security key=安全密钥（§3.1） | `apps/web/src/components/settings/MfaView.tsx:121` |
+| `Changing the tenant policy needs the settings:write permission.` | 更改租户策略需要 settings:write 权限。 | 权限名是标识（§6）不译 | `apps/web/src/components/settings/MfaView.tsx:136` |
+| `Could not change the tenant policy.` | 无法更改租户策略。 | §1.4 错误句 | `apps/web/src/components/settings/MfaView.tsx:137` |
+| `Two-factor authentication` | 双因素认证 | 官方 `nav.twoFactor` | `apps/web/src/components/settings/MfaView.tsx:152` |
+| `A time-based code from an authenticator app, in addition to your password.` | 除密码之外，还需输入身份验证器应用生成的基于时间的代码。 | authenticator app=身份验证器应用 | `apps/web/src/components/settings/MfaView.tsx:154` |
+| `Checking…` | 正在检查… | §1.4 加载句式 | `apps/web/src/components/settings/MfaView.tsx:163`、`:281` |
+| `Enrolled. {count} recovery code left.` / `Enrolled. {count} recovery codes left.` | 已注册。剩余 {count} 个恢复代码。 | 单复数两个 key、一条中文；recovery code=恢复代码 | `apps/web/src/components/settings/MfaView.tsx:169`、`:172` |
+| `Not enrolled.` | 未注册。 | 与上条成对 | `apps/web/src/components/settings/MfaView.tsx:175` |
+| ` Your organisation requires it.`（含前导空格） | ` 您的组织要求使用双因素认证。` | 前导空格属于英文原句（§3.1b ` — SSO default` 同例） | `apps/web/src/components/settings/MfaView.tsx:176` |
+| `Set up` | 开始设置 | 直译兜底（开始 MFA 注册） | `apps/web/src/components/settings/MfaView.tsx:186` |
+| `Add this key to your authenticator app, then enter the code it shows.` | 请将此密钥添加到您的身份验证器应用，然后输入它显示的代码。 | 「请」句式 | `apps/web/src/components/settings/MfaView.tsx:193` |
+| `Open in your authenticator app` | 在身份验证器应用中打开 | `Open` 的动作义取「打开」（§4.1 同口径） | `apps/web/src/components/settings/MfaView.tsx:202` |
+| `Confirm` | 确认 | §3.6 | `apps/web/src/components/settings/MfaView.tsx:217` |
+| `Save these recovery codes. They are shown once and each works once.` | 请保存这些恢复代码。它们只显示一次，且每个只能使用一次。 | 直译兜底 | `apps/web/src/components/settings/MfaView.tsx:225` |
+| `Removing your factor needs a current code, so a stolen session cannot strip the thing protecting it.` | 移除您的因素需要提供当前代码，因此即使会话被盗，也无法剥离正在保护它的东西。 | §1.1.3 先现象后原因 | `apps/web/src/components/settings/MfaView.tsx:238` |
+| `Code or recovery code` | 代码或恢复代码 | 占位提示 | `apps/web/src/components/settings/MfaView.tsx:246` |
+| `Remove` | 移除 | §3.6（与 `Delete`=删除 分开） | `apps/web/src/components/settings/MfaView.tsx:256`、`BrandingPanel.tsx:351` |
+| `Security key or passkey` | 安全密钥或通行密钥 | §3.1 | `apps/web/src/components/settings/MfaView.tsx:273` |
+| `A hardware key, or the fingerprint or face unlock built into this device. It counts as your second factor on its own, so you do not also need an authenticator app.` | 硬件密钥，或本设备内置的指纹、面容解锁。它本身即可作为您的第二因素，因此您无需再使用身份验证器应用。 | hardware key=硬件密钥；second factor=第二因素 | `apps/web/src/components/settings/MfaView.tsx:275` |
+| `Add a security key` | 添加安全密钥 | `Add`=添加（§3.6） | `apps/web/src/components/settings/MfaView.tsx:290` |
+| `This browser does not support security keys.` | 此浏览器不支持安全密钥。 | 对照 §3.1c `This browser does not support Web Push` 句式 | `apps/web/src/components/settings/MfaView.tsx:294` |
+| `One or more registered.` | 已注册一个或多个。 | 直译兜底（状态说明） | `apps/web/src/components/settings/MfaView.tsx:296` |
+| `None registered.` | 未注册任何密钥。 | 同上 | `apps/web/src/components/settings/MfaView.tsx:297` |
+| `Require it across this tenant` | 在整个租户内强制要求 | require=强制要求（与 `Enforce`=强制执行 分层） | `apps/web/src/components/settings/MfaView.tsx:305` |
+| `Everyone signs in with a second factor. Members who have not enrolled are asked to set one up at their next sign-in rather than being locked out.` | 所有人都需使用第二因素登录。尚未注册的成员会在下次登录时被要求完成注册，而不是被锁在门外。 | sign in=登录；locked out=锁在门外 | `apps/web/src/components/settings/MfaView.tsx:307` |
+| `Stop requiring` / `Require for everyone` | 停止强制 / 对所有人强制要求 | 两个 key，按钮的两种状态 | `apps/web/src/components/settings/MfaView.tsx:321` |
+| `Currently required` / `Currently optional` | 当前为强制 / 当前为可选 | 状态说明，同上 | `apps/web/src/components/settings/MfaView.tsx:324` |
+| `Or require it of particular roles` | 或仅对特定角色强制要求 | 直译兜底 | `apps/web/src/components/settings/MfaView.tsx:328` |
+| `Useful when the people who can change things should carry a second factor and the people who can only read need not. Requiring it of everyone above covers every role, whatever is selected here.` | 当能够改动配置的人应当持有第二因素、而只读人员不必时，此设置很有用。上方「对所有人强制要求」已覆盖全部角色，无论此处如何选择。 | 本节正文里的「」用于引述按钮文案，产品界面仍用 “” | `apps/web/src/components/settings/MfaView.tsx:330` |
+| `Could not load branding.` | 无法加载品牌设置。 | §1.4；branding=品牌（§3.1） | `apps/web/src/components/settings/BrandingPanel.tsx:97` |
+| `Primary colour` / `Accent colour` | 主色 / 强调色 | 直译兜底（branding 的 colours 取「配色」见 §3.1c，具体色名取「主色/强调色」） | `apps/web/src/components/settings/BrandingPanel.tsx:113`、`:114`、`:259`、`:264`、`:269`、`:274` |
+| `{field} must be a six-digit hex value such as #1d4ed8` | {field}必须是 #1d4ed8 这样的六位十六进制值 | 模板串；色值原样（§6.7） | `apps/web/src/components/settings/BrandingPanel.tsx:117` |
+| `Support URL must be an https:// address — it is rendered as a link in email and PDF reports` | 支持 URL 必须是 https:// 地址——它会作为链接出现在邮件与 PDF 报告中 | 协议串原样；破折号「——」 | `apps/web/src/components/settings/BrandingPanel.tsx:125` |
+| `Branding saved. New approval emails and reports use it.` | 品牌设置已保存。新的审批邮件与报告将使用它。 | 成就句 | `apps/web/src/components/settings/BrandingPanel.tsx:147` |
+| `This tenant belongs to no operator organisation, so there is nothing to brand.` | 此租户不属于任何运营方组织，因此没有可设置品牌的内容。 | operator=运营方（§3.1 allowlist 同词） | `apps/web/src/components/settings/BrandingPanel.tsx:152` |
+| `Could not save branding` | 无法保存品牌设置 | §1.4 | `apps/web/src/components/settings/BrandingPanel.tsx:155` |
+| `Logo` / `Favicon` | 徽标 / 网站图标 | 行业惯例；两者作为 `{kind}` 的值参与模板串 | `apps/web/src/components/settings/BrandingPanel.tsx:168`、`:193` |
+| `{kind} uploaded. Scriptable content was removed from the SVG before storing it.` | {kind}已上传。存储前已移除 SVG 中的可执行内容。 | 模板串；SVG 原样（§1.2.1 同类） | `apps/web/src/components/settings/BrandingPanel.tsx:171` |
+| `{kind} uploaded.` | {kind}已上传。 | 同上（未净化的分支） | `apps/web/src/components/settings/BrandingPanel.tsx:174` |
+| `Could not upload the asset` | 无法上传该资源 | asset=资源 | `apps/web/src/components/settings/BrandingPanel.tsx:180` |
+| `{kind} removed. The default mark is used again.` | {kind}已移除。将重新使用默认标识。 | mark 在本句是「标识」 | `apps/web/src/components/settings/BrandingPanel.tsx:192` |
+| `Could not remove the asset` | 无法移除该资源 | §1.4 | `apps/web/src/components/settings/BrandingPanel.tsx:197` |
+| `The product name, colours and support details this organisation's tenants see — and that appear in approval emails and exported reports.` | 本组织各租户看到的产品名称、配色与支持信息——它们也会出现在审批邮件与导出的报告中。 | colours=配色（§3.1c）；破折号「——」 | `apps/web/src/components/settings/BrandingPanel.tsx:208` |
+| `Could not load branding` | 无法加载品牌设置 | §1.4（EmptyState 标题，无句号是另一个 key） | `apps/web/src/components/settings/BrandingPanel.tsx:216`、`:221` |
+| `Loading branding…` | 正在加载品牌设置… | §1.4 加载句式 | `apps/web/src/components/settings/BrandingPanel.tsx:218` |
+| `The server did not return a branding record.` | 服务器未返回品牌记录。 | 对照 §3.1c `The server did not return a …` 句式 | `apps/web/src/components/settings/BrandingPanel.tsx:222` |
+| `This tenant belongs to no operator organisation, so there is nothing to brand. Create an organisation and add this tenant to its portfolio first; the fields below will then save.` | 此租户不属于任何运营方组织，因此没有可设置品牌的内容。请先创建组织并将此租户加入其组合；下方的字段随后即可保存。 | portfolio=组合（§2 组合视图同词） | `apps/web/src/components/settings/BrandingPanel.tsx:231` |
+| `Product name` | 产品名称 | 直译兜底 | `apps/web/src/components/settings/BrandingPanel.tsx:239`、`:244` |
+| `Email sender name` | 邮件发件人名称 | sender=发件人 | `apps/web/src/components/settings/BrandingPanel.tsx:249`、`:254` |
+| `Security Operations` | 安全运营 | 示例值也是文案（发件人名），随句翻译 | `apps/web/src/components/settings/BrandingPanel.tsx:255` |
+| `Support email` / `Support URL` | 支持邮箱 / 支持 URL | URL 按 §1.2.1 保留 | `apps/web/src/components/settings/BrandingPanel.tsx:279`、`:284`、`:289`、`:294` |
+| `Footer text` | 页脚文本 | footer=页脚 | `apps/web/src/components/settings/BrandingPanel.tsx:301`、`:306` |
+| `Shown at the foot of emails and exported reports.` | 显示在邮件与导出报告的页脚。 | 占位提示 | `apps/web/src/components/settings/BrandingPanel.tsx:307` |
+| `Working…` | 处理中… | 进行时句式（§1.4 同族）；五个面板共用一个 key | `apps/web/src/components/settings/BrandingPanel.tsx:318`、`RetentionPanel.tsx:231`、`RulePacksPanel.tsx:181`、`DelegationsPanel.tsx:200`、`ScimTokensPanel.tsx:184` |
+| `Save branding` | 保存品牌设置 | `Save`=保存（§3.6） | `apps/web/src/components/settings/BrandingPanel.tsx:318` |
+| `This organisation is white-labelled.` | 本组织已启用白标。 | white-labelled=白标（本节要点） | `apps/web/src/components/settings/BrandingPanel.tsx:322` |
+| `Logo and favicon` | 徽标与网站图标 | 同 `Logo` / `Favicon` | `apps/web/src/components/settings/BrandingPanel.tsx:328` |
+| `SVG, PNG, JPEG or WebP. An SVG is sanitised on upload and what is stored is the sanitised output — nothing re-sanitises when it is rendered.` | 支持 SVG、PNG、JPEG 或 WebP。SVG 会在上传时净化，存储的是净化后的结果——渲染时不会再做一次净化。 | sanitise=净化；格式名保留（§1.2.1 同类） | `apps/web/src/components/settings/BrandingPanel.tsx:330` |
+| `Upload logo` / `Upload favicon` | 上传徽标 / 上传网站图标 | `aria-label`，两个 key | `apps/web/src/components/settings/BrandingPanel.tsx:340` |
+| `Could not load the retention policy.` | 无法加载保留策略。 | §1.4（带句号版本是另一个 key） | `apps/web/src/components/settings/RetentionPanel.tsx:96` |
+| `{label} must be a whole number of days between {min} and {max}` | {label}必须是 {min} 到 {max} 之间的整数天数 | 模板串；`{label}` 来自 `t2(field.label)` | `apps/web/src/components/settings/RetentionPanel.tsx:113` |
+| `Retention saved. The purge worker applies it on its next pass.` | 保留期已保存。清除工作进程将在下一次运行时应用它。 | purge worker=清除工作进程（本节要点） | `apps/web/src/components/settings/RetentionPanel.tsx:135` |
+| `Retention saved as a stated policy. Nothing is deleted until the purge worker is enabled on this deployment.` | 保留期已保存为声明式策略。在本次部署启用清除工作进程之前，不会删除任何内容。 | stated policy=声明式策略（与「强制执行」成对） | `apps/web/src/components/settings/RetentionPanel.tsx:136` |
+| `Could not save the retention policy` | 无法保存保留策略 | §1.4 | `apps/web/src/components/settings/RetentionPanel.tsx:141` |
+| `How long this tenant keeps each class of data. Compliance evidence reads these windows, so they are worth setting even where deletion is not switched on.` | 本租户对各类数据的保留时长。合规证据会读取这些窗口，因此即使未开启删除，也值得设置。 | class of data=各类数据；compliance evidence=合规证据 | `apps/web/src/components/settings/RetentionPanel.tsx:154` |
+| `The server did not return a policy.` | 服务器未返回策略。 | 对照 §3.1c 同族句式 | `apps/web/src/components/settings/RetentionPanel.tsx:168` |
+| `The purge worker is enabled on this deployment. Data older than the windows below is deleted on its next pass.` | 本次部署已启用清除工作进程。早于下方窗口的数据将在其下一次运行时被删除。 | 直译兜底 | `apps/web/src/components/settings/RetentionPanel.tsx:182` |
+| `The purge worker is running in` + `dry-run` + `mode: it reports what it would delete and deletes nothing. These windows are a stated policy until dry-run is turned off.` | 清除工作进程正在 + 试运行 + 模式下运行：它只报告将会删除什么，不实际删除。在关闭试运行之前，这些窗口只是声明式策略。 | `<strong>` 断开的三段（B1b 同口径） | `apps/web/src/components/settings/RetentionPanel.tsx:188`、`:189` |
+| `The purge worker is` + `not enabled` + `on this deployment, so nothing is deleted on these windows yet. They are still read as your stated retention policy by compliance evidence. An operator enables deletion with` | 清除工作进程 + 未启用 + 于本次部署，因此这些窗口目前不会删除任何内容。合规证据仍会将它们作为您的声明式保留策略读取。运营方可通过以下环境变量启用删除： | 同上；`<code>RETENTION_WORKER_ENABLED</code>` 是禁区（§6.5），其后句号复用 B1b 的 `.` | `apps/web/src/components/settings/RetentionPanel.tsx:195`、`:196` |
+| `{label} (days)` | {label}（天） | 模板串；括号用全角 | `apps/web/src/components/settings/RetentionPanel.tsx:211` |
+| `{label} retention in days` | {label}的保留天数 | §1.3 点名的运行时模板，调用处传 `values` | `apps/web/src/components/settings/RetentionPanel.tsx:217` |
+| `Raw events` | 原始事件 | §3.1 | `apps/web/src/components/settings/RetentionPanel.tsx:55` |
+| `Normalised telemetry in the event lake. The largest store, and the one retention costs the most to extend.` | 事件湖中归一化后的遥测数据。它是最大的存储，也是延长保留期成本最高的一项。 | event lake=事件湖、normalised=归一化（§3.5 同词根） | `apps/web/src/components/settings/RetentionPanel.tsx:56` |
+| `Alerts` | 告警 | §2 | `apps/web/src/components/settings/RetentionPanel.tsx:60` |
+| `Alerts and their triage records in Postgres.` | Postgres 中的告警及其研判记录。 | triage=研判（§2 词根） | `apps/web/src/components/settings/RetentionPanel.tsx:61` |
+| `Audit log` | 审计日志 | 官方 `nav.auditLog`；与 §3.1 首轮表同条目，本批只补来源（不计入本批新增） | `apps/web/src/components/settings/RetentionPanel.tsx:65` |
+| `Administrative and agent-decision history. Usually the longest window, because an auditor asks for it after an incident rather than during one.` | 管理操作与智能体决策历史。通常是保留最久的窗口，因为审计人员往往是在安全事件之后而非期间索要它。 | agent=智能体（§2）、incident=安全事件（§5 P-01） | `apps/web/src/components/settings/RetentionPanel.tsx:66` |
+| `Changing this needs settings:write.` | 更改此项需要 settings:write 权限。 | 权限名是标识（§6）不译 | `apps/web/src/components/settings/ResidencyPanel.tsx:71` |
+| `Not saved: {reason}` | 未保存：{reason} | 模板串；reason 是服务端消息（数据） | `apps/web/src/components/settings/ResidencyPanel.tsx:72` |
+| `Saved.` | 已保存。 | 成就句 | `apps/web/src/components/settings/ResidencyPanel.tsx:79` |
+| `Data residency` | 数据驻留 | §3.1 | `apps/web/src/components/settings/ResidencyPanel.tsx:92` |
+| `Pin this tenant's data to a region (such as eu-west-1) or a geography (such as eu). When enforced, model calls, BYOK endpoints and exports outside it are refused and counted.` | 将此租户的数据固定到某个区域（例如 eu-west-1）或某个地理范围（例如 eu）。启用强制执行后，超出该范围的模型调用、BYOK 端点与导出都会被拒绝并计数。 | 区域代码原样（§6.6）；BYOK 按 §3.1 保留 | `apps/web/src/components/settings/ResidencyPanel.tsx:95` |
+| `Could not load the residency settings ({detail}).` | 无法加载数据驻留设置（{detail}）。 | 模板串；括号用全角 | `apps/web/src/components/settings/ResidencyPanel.tsx:103` |
+| `Enforced: data stays in {region}` | 已强制执行：数据保留在 {region} | 模板串；enforce=强制执行（§3.1） | `apps/web/src/components/settings/ResidencyPanel.tsx:111` |
+| `Not enforced` | 未强制执行 | 与上条成对 | `apps/web/src/components/settings/ResidencyPanel.tsx:112` |
+| `Region or geography` | 区域或地理范围 | geography 在本面是「地理范围」 | `apps/web/src/components/settings/ResidencyPanel.tsx:116` |
+| `Enforce` / `Save without enforcing` | 强制执行 / 仅保存，不强制执行 | §3.1 | `apps/web/src/components/settings/ResidencyPanel.tsx:129`、`:136` |
+| `Destination` | 目标 | 直译兜底（表头） | `apps/web/src/components/settings/ResidencyPanel.tsx:142` |
+| `Region` | 区域 | 直译兜底（表头） | `apps/web/src/components/settings/ResidencyPanel.tsx:143` |
+| `Against this tenant` | 相对本租户 | 表头：以本租户为基准判定 | `apps/web/src/components/settings/ResidencyPanel.tsx:144` |
+| `region unknown` | 区域未知 | §1.4「不许把未知写成空」的同族写法 | `apps/web/src/components/settings/ResidencyPanel.tsx:151` |
+| `in region` / `outside or unknown` / `no region set` | 在区域内 / 区域外或未知 / 未设置区域 | 三态各自一个 key | `apps/web/src/components/settings/ResidencyPanel.tsx:154`、`:156`、`:157` |
+| `Could not load the refusals ({detail}).` | 无法加载拒绝记录（{detail}）。 | refusal=拒绝记录 | `apps/web/src/components/settings/ResidencyPanel.tsx:169` |
+| `Nothing has been refused.` | 未拒绝任何请求。 | §3.6 | `apps/web/src/components/settings/ResidencyPanel.tsx:174` |
+| `to {actual}, region {expected}` | 到 {actual}，区域 {expected} | 模板串；区域代码是数据 | `apps/web/src/components/settings/ResidencyPanel.tsx:181` |
+| `Could not load rule packs.` | 无法加载规则包。 | §1.4；rule pack=规则包（§3.1） | `apps/web/src/components/settings/RulePacksPanel.tsx:65` |
+| `Name the pack` | 请为该规则包填写名称 | 对照 §3.1c `Give the key a name`=请为该密钥填写名称 | `apps/web/src/components/settings/RulePacksPanel.tsx:88` |
+| `Rule pack created. Assign it to a managed tenant to make it take effect.` | 规则包已创建。将其分配给托管租户后才会生效。 | managed tenant=托管租户（§3.1） | `apps/web/src/components/settings/RulePacksPanel.tsx:97` |
+| `Could not create the rule pack` | 无法创建规则包 | §1.4 | `apps/web/src/components/settings/RulePacksPanel.tsx:99` |
+| `Deleted "{name}".` | 已删除“{name}”。 | 引号用全角 “”（§1.2.7） | `apps/web/src/components/settings/RulePacksPanel.tsx:110` |
+| `Could not delete the rule pack` | 无法删除规则包 | §1.4 | `apps/web/src/components/settings/RulePacksPanel.tsx:114` |
+| `Choose the managed tenant to assign this pack to` | 请选择要分配给此规则包的托管租户 | 「请」句式 | `apps/web/src/components/settings/RulePacksPanel.tsx:123` |
+| `Assigned "{pack}" to {tenant}.` | 已将“{pack}”分配给 {tenant}。 | 模板串；pack/tenant 是数据 | `apps/web/src/components/settings/RulePacksPanel.tsx:132` |
+| `Assigned "{pack}" to the managed tenant.` | 已将“{pack}”分配给该托管租户。 | 原代码用 `?? 'the tenant'` 拼回退值；回退词是文案，单独成 key，不进 `values` | `apps/web/src/components/settings/RulePacksPanel.tsx:133` |
+| `Could not assign the rule pack` | 无法分配规则包 | §1.4 | `apps/web/src/components/settings/RulePacksPanel.tsx:136` |
+| `Curated detection content you own and push to the tenants you manage. A pack takes effect when it is assigned.` | 由您整理并推送给所管理租户的检测内容。规则包在分配后才会生效。 | curate=整理（§3.1c） | `apps/web/src/components/settings/RulePacksPanel.tsx:147` |
+| `e.g. Retail baseline` | 例如：零售基线 | 示例值是文案，随句翻译 | `apps/web/src/components/settings/RulePacksPanel.tsx:161` |
+| `Rule pack name` / `Rule pack category` | 规则包名称 / 规则包分类 | `aria-label` | `apps/web/src/components/settings/RulePacksPanel.tsx:162`、`:172` |
+| `Category` | 分类 | 直译兜底（标签与表头同词） | `apps/web/src/components/settings/RulePacksPanel.tsx:166`、`:214` |
+| `Optional` | 可选 | §3.6 | `apps/web/src/components/settings/RulePacksPanel.tsx:171` |
+| `Create pack` | 创建规则包 | 直译兜底 | `apps/web/src/components/settings/RulePacksPanel.tsx:181` |
+| `Could not read the tenants you manage, so assignment is unavailable on this page load. The packs below are unaffected.` | 无法读取您管理的租户，因此本次页面加载中无法分配。下方规则包不受影响。 | §1.1.3 先现象后原因 | `apps/web/src/components/settings/RulePacksPanel.tsx:187` |
+| `You manage no child tenants, so there is nothing to assign a pack to yet.` | 您未管理任何子租户，因此暂无可分配规则包的对象。 | child tenant=子租户（官方 `您未管理任何租户` 句式） | `apps/web/src/components/settings/RulePacksPanel.tsx:193` |
+| `Could not load rule packs` / `Loading rule packs…` / `No rule packs yet` | 无法加载规则包 / 正在加载规则包… / 尚无规则包 | §1.4 三条模板 | `apps/web/src/components/settings/RulePacksPanel.tsx:198`、`:200`、`:203` |
+| `Create one above to group detection content you want to push to the tenants you manage.` | 请在上方创建一个，用于归组您想推送给所管理租户的检测内容。 | 空态说明 | `apps/web/src/components/settings/RulePacksPanel.tsx:204` |
+| `Assign to` | 分配给 | 表头 | `apps/web/src/components/settings/RulePacksPanel.tsx:216` |
+| `Default` | 默认 | 徽标 | `apps/web/src/components/settings/RulePacksPanel.tsx:227` |
+| `Uncategorised` | 未分类 | 直译兜底（category 为空时的取值） | `apps/web/src/components/settings/RulePacksPanel.tsx:234` |
+| `Assign {pack} to tenant` | 将 {pack} 分配给租户 | `aria-label` 模板串 | `apps/web/src/components/settings/RulePacksPanel.tsx:243` |
+| `Choose a tenant…` | 选择租户… | `<option>` 默认项；委派面板共用 | `apps/web/src/components/settings/RulePacksPanel.tsx:246`、`DelegationsPanel.tsx:161` |
+| `Assign` | 分配 | §3.6 | `apps/web/src/components/settings/RulePacksPanel.tsx:262` |
+| `Could not load delegations.` | 无法加载委派。 | §1.4；delegations=委派（§3.1） | `apps/web/src/components/settings/DelegationsPanel.tsx:72` |
+| `Choose the managed tenant this grant is for` | 请选择此授权面向的托管租户 | grant 在本面是「授权」（名词） | `apps/web/src/components/settings/DelegationsPanel.tsx:95` |
+| `Expiry must be a valid date` | 过期时间必须是有效日期 | 校验提示 | `apps/web/src/components/settings/DelegationsPanel.tsx:102` |
+| `Delegation granted.` / `Delegation revoked.` | 委派已授予。/ 委派已撤销。 | 成就句；revoke=撤销（§3.6） | `apps/web/src/components/settings/DelegationsPanel.tsx:118`、`:131` |
+| `Could not grant the delegation` / `Could not revoke the delegation` | 无法授予委派 / 无法撤销委派 | §1.4 | `apps/web/src/components/settings/DelegationsPanel.tsx:120`、`:133` |
+| `Standing grants your organisation holds into the tenants it manages. Each one is authority over somebody else's data.` | 您的组织对其管理租户持有的长期授权。每一项都是对他人数据的权限。 | standing grant=长期授权（§3.1c） | `apps/web/src/components/settings/DelegationsPanel.tsx:144` |
+| `Managed tenant` | 托管租户 | §3.1 | `apps/web/src/components/settings/DelegationsPanel.tsx:153`、`:158` |
+| `Granted role` | 已授予角色 | §3.1 | `apps/web/src/components/settings/DelegationsPanel.tsx:174` |
+| `Expires` / `Expires on` | 过期时间 / 过期日期 | 标签与表头同词；`aria-label` 取「过期日期」 | `apps/web/src/components/settings/DelegationsPanel.tsx:185`、`:190`、`:241` |
+| `Grant` | 授予 | 与 `Revoke`=撤销 成对 | `apps/web/src/components/settings/DelegationsPanel.tsx:200` |
+| `You can only grant a role you hold yourself. A role above yours is refused by the server, and the reason it gives is shown as-is.` | 您只能授予自己持有的角色。高于您的角色会被服务器拒绝，其给出的原因会原样显示。 | as-is=原样 | `apps/web/src/components/settings/DelegationsPanel.tsx:205` |
+| `Could not read the tenants you manage, so new grants are unavailable on this page load. Existing grants below are unaffected, and tenants are shown by id rather than name.` | 无法读取您管理的租户，因此本次页面加载中无法新建授权。下方已有授权不受影响，租户将以 ID 而非名称显示。 | ID 保留原文（§1.2.1 同类） | `apps/web/src/components/settings/DelegationsPanel.tsx:212` |
+| `You manage no child tenants, so there is nothing to delegate.` | 您未管理任何子租户，因此没有可委派的对象。 | 同规则包面板句式 | `apps/web/src/components/settings/DelegationsPanel.tsx:218` |
+| `Could not load delegations` / `Loading delegations…` / `No delegations` | 无法加载委派 / 正在加载委派… / 尚无委派 | §1.4 三条模板 | `apps/web/src/components/settings/DelegationsPanel.tsx:223`、`:225`、`:228` |
+| `Nobody in your organisation holds a standing grant into a managed tenant.` | 您的组织中没有人对托管租户持有长期授权。 | 空态说明 | `apps/web/src/components/settings/DelegationsPanel.tsx:229` |
+| `Tenant` | 租户 | §2 | `apps/web/src/components/settings/DelegationsPanel.tsx:238` |
+| `Granted` | 授予时间 | 列头加「时间」（§3.1b `Created`=创建时间 同例） | `apps/web/src/components/settings/DelegationsPanel.tsx:240` |
+| `Never||expiry` | 永不过期 | ctx 登记见 §4.1 | `apps/web/src/components/settings/DelegationsPanel.tsx:263` |
+| `Could not load SCIM credentials.` | 无法加载 SCIM 凭据。 | §1.4；credential=凭据（本节要点） | `apps/web/src/components/settings/ScimTokensPanel.tsx:66` |
+| `Name the identity provider this credential is for` | 请为该凭据填写身份提供方名称 | identity provider=身份提供方（§3.1c） | `apps/web/src/components/settings/ScimTokensPanel.tsx:79` |
+| `Expiry must be a whole number of days between 1 and 3650` | 过期时间必须是 1 到 3650 之间的整数天数 | 与保留期面板同句式 | `apps/web/src/components/settings/ScimTokensPanel.tsx:84` |
+| `SCIM credential created` | SCIM 凭据已创建 | 成就句；SCIM 保留原文 | `apps/web/src/components/settings/ScimTokensPanel.tsx:94` |
+| `Could not create the credential` / `Could not rotate the credential` / `Could not revoke the credential` | 无法创建凭据 / 无法轮换凭据 / 无法撤销凭据 | §1.4；rotate=轮换、revoke=撤销（§3.6） | `apps/web/src/components/settings/ScimTokensPanel.tsx:96`、`:116`、`:131` |
+| `Rotated. The previous secret is revoked now, so the next sync fails until this one is in place.` | 已轮换。先前的密钥已立即撤销，因此在换上此密钥之前，下一次同步会失败。 | secret=密钥（本节要点）；sync=同步 | `apps/web/src/components/settings/ScimTokensPanel.tsx:110` |
+| `Rotated. Both secrets work for {hours} hours.` | 已轮换。两个密钥在 {hours} 小时内均有效。 | 模板串 | `apps/web/src/components/settings/ScimTokensPanel.tsx:113` |
+| `Credential revoked. Provisioning with it stops at the next sync.` | 凭据已撤销。使用它的预配将在下一次同步时停止。 | provisioning=预配（§3.1） | `apps/web/src/components/settings/ScimTokensPanel.tsx:127` |
+| `Bearer credentials your identity provider uses to create, update and deprovision principals. Each one is scoped to this tenant.` | 您的身份提供方用来创建、更新和取消预配主体的 Bearer 凭据。每个凭据都限定在本租户范围内。 | Bearer 保留原文；principal=主体（§3.1c） | `apps/web/src/components/settings/ScimTokensPanel.tsx:149` |
+| `e.g. corporate-directory` | 例如：corporate-directory | 示例值是数据 | `apps/web/src/components/settings/ScimTokensPanel.tsx:163` |
+| `Credential name` | 凭据名称 | `aria-label` | `apps/web/src/components/settings/ScimTokensPanel.tsx:164` |
+| `Expires in (days)` / `Expires in days` | 过期时间（天）/ 过期天数 | 标签与 `aria-label` 两个 key | `apps/web/src/components/settings/ScimTokensPanel.tsx:168`、`:175` |
+| `Leave blank for no expiry` | 留空表示不过期 | 占位提示 | `apps/web/src/components/settings/ScimTokensPanel.tsx:173` |
+| `Create credential` | 创建凭据 | 直译兜底 | `apps/web/src/components/settings/ScimTokensPanel.tsx:184` |
+| `Copy this now. It is stored as a digest and cannot be shown again — if it is lost, rotate.` | 请立即复制。它以摘要形式存储，无法再次显示——如果丢失，请轮换。 | digest=摘要；破折号「——」 | `apps/web/src/components/settings/ScimTokensPanel.tsx:191` |
+| `Rotation grace window` | 轮换宽限期 | §3.1 | `apps/web/src/components/settings/ScimTokensPanel.tsx:219`、`:224` |
+| `24 hours` / `72 hours` / `Immediately (after a disclosure)` | 24 小时 / 72 小时 / 立即（发生泄露后） | 模块级 `GRACE_CHOICES` 的渲染点译值；disclosure=泄露 | `apps/web/src/components/settings/ScimTokensPanel.tsx:34`、`:35`、`:36` |
+| `Could not load SCIM credentials` / `Loading SCIM credentials…` / `No SCIM credentials yet` | 无法加载 SCIM 凭据 / 正在加载 SCIM 凭据… / 尚无 SCIM 凭据 | §1.4 三条模板 | `apps/web/src/components/settings/ScimTokensPanel.tsx:235`、`:237`、`:240` |
+| `Create one above, then paste it into your identity provider alongside this deployment's /scim/v2 base URL.` | 请在上方创建一个，然后连同本次部署的 /scim/v2 基础 URL 一起粘贴到您的身份提供方中。 | 路径 `/scim/v2` 原样（§6.6）；base URL=基础 URL（§3.1c） | `apps/web/src/components/settings/ScimTokensPanel.tsx:241` |
+| `State` | 状态 | 表头；与 `Status`=状态 同译、两个英文 key | `apps/web/src/components/settings/ScimTokensPanel.tsx:252` |
+| `Revoked` / `Expired` | 已撤销 / 已过期 | 凭据状态词，与 `Active`=已启用 并列 | `apps/web/src/components/settings/ScimTokensPanel.tsx:271` |
+| `Never||usage` | 从未 | ctx 登记见 §4.1 | `apps/web/src/components/settings/ScimTokensPanel.tsx:283` |
+| `Rotate` | 轮换 | §3.6 | `apps/web/src/components/settings/ScimTokensPanel.tsx:293` |
+
 ### 3.2 detections（30 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
@@ -678,7 +913,7 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 `ctx` 只在**同一个英文句子在不同表面确实语义不同、且没有通用译法能消解**时使用（`index.ts:47-74`）。
 登记表是白名单：不在表里的 ctx 不放行（门禁只校验格式是小写 kebab，语义要靠这张表）。
 
-### 4.1 现有登记（3 条）
+### 4.1 现有登记（5 条）
 
 **`Open||case` → 未结**
 
@@ -697,9 +932,24 @@ Appearance、Deployment & AI、Audit log、About 各面板一次落地（模块�
 
 - API 密钥面板的字段标签：`apps/web/src/components/settings/SettingsView.tsx:1217`
 - 同一面板的表格表头：`apps/web/src/components/settings/SettingsView.tsx:1288`
+- 同语义面的另两处（B1c 补登）：规则包名称的字段标签与表头
+  `apps/web/src/components/settings/RulePacksPanel.tsx:156`、`:213`，SCIM 凭据名称的字段标签与表头
+  `apps/web/src/components/settings/ScimTokensPanel.tsx:158`、`:250`；四处都是「对象的名称」，继续走 ctx=object。
 - 理由：API key 的 `Name` 是「这个对象的名称」，而人员列表的 `Name` 是「姓名」——同一英文在两个真实
   位置承载不同语义，且没有通用译法能同时读通（取「名称」读人员列会像字段说明，取「姓名」读密钥名会像
   人名）。裸条目已被 §3.1b 占为「姓名」，本 ctx 只压 API keys 面板这两处，先专后通（`index.ts:61-68`）。
+
+**`Never||expiry` → 永不过期**
+
+- 委派列表的过期列（无到期日）：`apps/web/src/components/settings/DelegationsPanel.tsx:263`
+- 理由：这里的 `Never` 说的是「这项授权永不到期」，组件注释也点明它是「说出来的事实而不是破折号」；
+  取「从未」会把「永不到期」读成「从未授予」。与下一条同形不同义，且没有通用译法能同时读通。
+
+**`Never||usage` → 从未**
+
+- SCIM 凭据表的最近使用列：`apps/web/src/components/settings/ScimTokensPanel.tsx:283`
+- 理由：`last_used_at` 为空说的是「这个凭据从未被使用过」，取「永不过期」在这里读不通（时间列不描述到期）。
+  两条同形同字、语义面不同，按 §4.2 四条判据成立；裸 `Never` 不登记，避免通用条目压过两个专面。
 
 登记时以「同一英文、同一语义面」为准，不按文件数堆条目：本期裸 `Open` 实际只有列头一处渲染，
 与之同屏的是 `Open Cases`；两条合起来才算「一个语义面」。

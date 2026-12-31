@@ -30,6 +30,7 @@ import toast from 'react-hot-toast';
 
 import { retentionApi, type RetentionPolicy } from '@/lib/api';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useT2 } from '@/components/i18n/useT2';
 
 function inputClass() {
   return 'w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100 placeholder-gray-600 focus:border-blue-500 focus:outline-none';
@@ -68,6 +69,7 @@ const FIELDS: Field[] = [
 ];
 
 export function RetentionPanel() {
+  const t2 = useT2();
   const [policy, setPolicy] = useState<RetentionPolicy | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -91,7 +93,7 @@ export function RetentionPanel() {
       // believing in a window nobody set.
       setPolicy(null);
       setDraft({});
-      setLoadError(describeError(err, 'Could not load the retention policy.'));
+      setLoadError(describeError(err, t2('Could not load the retention policy.')));
     } finally {
       setLoading(false);
     }
@@ -107,7 +109,13 @@ export function RetentionPanel() {
       const raw = (draft[field.key] ?? '').trim();
       const days = Number(raw);
       if (!Number.isInteger(days) || days < MIN_DAYS || days > MAX_DAYS) {
-        toast.error(`${field.label} must be a whole number of days between ${MIN_DAYS} and ${MAX_DAYS}`);
+        toast.error(
+          t2('{label} must be a whole number of days between {min} and {max}', {
+            label: t2(field.label),
+            min: MIN_DAYS,
+            max: MAX_DAYS,
+          }),
+        );
         return;
       }
       body[field.key] = days;
@@ -124,11 +132,13 @@ export function RetentionPanel() {
       });
       toast.success(
         saved.purge_worker_enabled && !saved.purge_worker_dry_run
-          ? 'Retention saved. The purge worker applies it on its next pass.'
-          : 'Retention saved as a stated policy. Nothing is deleted until the purge worker is enabled on this deployment.',
+          ? t2('Retention saved. The purge worker applies it on its next pass.')
+          : t2(
+              'Retention saved as a stated policy. Nothing is deleted until the purge worker is enabled on this deployment.',
+            ),
       );
     } catch (err) {
-      toast.error(describeError(err, 'Could not save the retention policy'));
+      toast.error(describeError(err, t2('Could not save the retention policy')));
     } finally {
       setBusy(false);
     }
@@ -139,23 +149,23 @@ export function RetentionPanel() {
   return (
     <div data-testid="retention-panel">
       <div className="border-b border-gray-800 px-6 py-4">
-        <h2 className="text-base font-semibold text-gray-100">Retention</h2>
+        <h2 className="text-base font-semibold text-gray-100">{t2('Retention')}</h2>
         <p className="mt-1 text-sm text-gray-500">
-          How long this tenant keeps each class of data. Compliance evidence
-          reads these windows, so they are worth setting even where deletion is
-          not switched on.
+          {t2(
+            'How long this tenant keeps each class of data. Compliance evidence reads these windows, so they are worth setting even where deletion is not switched on.',
+          )}
         </p>
       </div>
 
       <div className="space-y-5 px-6 py-5">
         {loadError ? (
-          <EmptyState title="Could not load the retention policy" description={loadError} />
+          <EmptyState title={t2('Could not load the retention policy')} description={loadError} />
         ) : loading ? (
-          <EmptyState title="Loading retention policy…" description="" />
+          <EmptyState title={t2('Loading retention policy…')} description="" />
         ) : policy === null ? (
           <EmptyState
-            title="Could not load the retention policy"
-            description="The server did not return a policy."
+            title={t2('Could not load the retention policy')}
+            description={t2('The server did not return a policy.')}
           />
         ) : (
           <>
@@ -169,25 +179,27 @@ export function RetentionPanel() {
             >
               {enforcing ? (
                 <>
-                  The purge worker is enabled on this deployment. Data older
-                  than the windows below is deleted on its next pass.
+                  {t2(
+                    'The purge worker is enabled on this deployment. Data older than the windows below is deleted on its next pass.',
+                  )}
                 </>
               ) : policy.purge_worker_enabled ? (
                 <>
-                  The purge worker is running in <strong>dry-run</strong> mode:
-                  it reports what it would delete and deletes nothing. These
-                  windows are a stated policy until dry-run is turned off.
+                  {t2('The purge worker is running in')} <strong>{t2('dry-run')}</strong>{' '}
+                  {t2(
+                    'mode: it reports what it would delete and deletes nothing. These windows are a stated policy until dry-run is turned off.',
+                  )}
                 </>
               ) : (
                 <>
-                  The purge worker is <strong>not enabled</strong> on this
-                  deployment, so nothing is deleted on these windows yet. They
-                  are still read as your stated retention policy by compliance
-                  evidence. An operator enables deletion with{' '}
+                  {t2('The purge worker is')} <strong>{t2('not enabled')}</strong>{' '}
+                  {t2(
+                    'on this deployment, so nothing is deleted on these windows yet. They are still read as your stated retention policy by compliance evidence. An operator enables deletion with',
+                  )}{' '}
                   <code className="rounded bg-gray-950 px-1 py-0.5 text-xs">
                     RETENTION_WORKER_ENABLED
                   </code>
-                  .
+                  {t2('.')}
                 </>
               )}
             </div>
@@ -195,15 +207,17 @@ export function RetentionPanel() {
             <div className="space-y-4">
               {FIELDS.map((field) => (
                 <label key={field.key} className="block text-sm">
-                  <span className="mb-1 block text-gray-400">{field.label} (days)</span>
+                  <span className="mb-1 block text-gray-400">
+                    {t2('{label} (days)', { label: t2(field.label) })}
+                  </span>
                   <input
                     className={inputClass()}
                     value={draft[field.key] ?? ''}
                     onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
-                    aria-label={`${field.label} retention in days`}
+                    aria-label={t2('{label} retention in days', { label: t2(field.label) })}
                     inputMode="numeric"
                   />
-                  <span className="mt-1 block text-xs text-gray-500">{field.help}</span>
+                  <span className="mt-1 block text-xs text-gray-500">{t2(field.help)}</span>
                 </label>
               ))}
             </div>
@@ -214,7 +228,7 @@ export function RetentionPanel() {
               disabled={busy}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
             >
-              {busy ? 'Working…' : 'Save retention policy'}
+              {busy ? t2('Working…') : t2('Save retention policy')}
             </button>
           </>
         )}
