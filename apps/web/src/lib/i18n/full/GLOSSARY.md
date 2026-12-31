@@ -2025,7 +2025,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Export failed` | 导出失败 | §1.4 错误句 | `apps/web/src/components/cases/InvestigationLedger.tsx:285` |
 | `Couldn't load explanation: {reason}` | 无法加载解读：{reason} | §1.4 错误句（无法加载X）；explanation=解读（§5 P-16） | `apps/web/src/components/cases/InvestigationLedger.tsx:780` |
 
-### 3.4 alerts（129 条）
+### 3.4 alerts（244 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -2191,6 +2191,140 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Who reported it, what they saw, and when` | 谁上报的、看到了什么、发生在什么时候 | §3.3 `how it was reported`=是如何上报的；描述框占位，三段并列照原文 | `apps/web/src/components/alerts/AlertsView.tsx:728` |
 | `{count} total` | 共 {count} 条 | 统计句；告警量词「条」（§2）；与列头 `Total`=总计 分开 | `apps/web/src/components/alerts/AlertsView.tsx:412` |
 | `{count}/page` | 每页 {count} 条 | 分页条选项；page=每页，与 `Page size`=每页条数 同词根 | `apps/web/src/components/alerts/AlertsView.tsx:1251` |
+#### 3.4b 批次 B4b：实体风险队列与调查侧栏（115 条，2026-12-31）
+
+本批整文件接线 `components/alerts/` 下两个文件：`InvestigationRail.tsx`（75 条）、`EntityRiskQueue.tsx`（40 条），合计登记 115 条。B4a 收尾时按估算把这两个文件留给 B4b；实测 `EntityRiskQueue` 45 个、`InvestigationRail` 83 个字面量。
+
+事实链：扫描器下限 **49**（`EntityRiskQueue.tsx` 21 + `InvestigationRail.tsx` 28）→ 实测接线 **132 键**（45 + 83，另加 `bandFor()` 的 4 个档位标签）→ 其中 **12 条沿用既有词条**、**1 条按禁区豁免**（`IP`）、**本批新增 115 条**。扫描器之差同 B4a：多行 JSX 文本节点、`${...}` 模板串里的散文、`t2(cfg.label)` 这类对象映射里的 label 都读不到（明细见批次卡 §1、§4）。
+
+§3.4 标题计数沿用 §3.3a 起的「批次累计新增」记账法：129 + 115 = **244**。其中 115 条全新；12 条复用（`Host`、`Promoted`、`{count} alert`、`{count} alerts`、`Close`、`Loading…`、`Risk: {risk}`、`Severity`、`Tenant`、`audit`、`by {actor}`、`case`）不计入；4 条档位标签（`Critical`/`High`/`Medium`/`Low`）已在 §3.4 首轮表登记。
+
+口径要点（与下文各行一一对应）：
+
+- **表外词先补表**：本批遇到的 14 个词根全部先在 §5 P-20 定版（`groundedness`=依据充分度、`duty`=值班职责、`chunk`=分块、`envelope`=告警信封、`Story`=经过、`Details`=详情、`Seen on`=出现于、`decay window`=衰减窗口、`principal`=主体、`narrative`=叙事、`BAND`=档位、`entity-incidents`=实体安全事件、`Rail`=侧栏、`Matched on`=匹配依据），再据此校准 TSV；前 4 条在 `zhFull.ts` 与 §3 表里都没有先例。
+- **档位标签走既有四档，不新增词条**：`EntityRiskQueue.tsx:440` 的 `t2(band.label)` 取 `bandFor()`（`:183-206`）返回的 `Critical`/`High`/`Medium`/`Low`，四条都已在 §3.4 首轮表登记。`b4b_verify.py` 的`bandFor()` 提取是空的（`block()` 在返回类型那个 `}` 处就截断了），这 4 条不在它的 wired 清单里——工具已知限制，不影响 UNCOVERED=0 的结论。
+- **`describeQueueFailure` 的签名扩了一个可选参数**（批次卡 D1）：`(error, t: TranslateSentence = NO_TRANSLATION)`，默认恒等函数，主组件传 `t2`。`EntityRiskHonesty.test.tsx` 直接断言它的英文返回，测试零改动仍然通过。
+- **未翻译的字段值**（§6.4/§6.11）：`{status}`（HTTP 状态码）、`{detail}`（后端错误原文）、`{query}`（检索串）、`{list}`（引用清单）、`{version}`、`{score}`、`{value}` 原样透传；`EXPECTED_ACTIVITY_STATUS[...] ?? ea.status` 与`EXPECTED_ACTIVITY_FACT[...] ?? f.fact` 的回退分支会把未登记的枚举值直接渲染出来（§5 P-19 同口径：等哪个值真被渲染时再定词）。
+- **禁区未包**（§6 逐条）：`IP`（§1.2.1，中英同形，登记会触发 `check_i18n_full.py` 门禁 [7] 未翻译）、`MOCK_ENTITIES`/`MOCK_ALERTS` 的演示主机名与告警标题（§6.9）、`Okta`/`CrowdStrike`/`Splunk`（§6.8，出现在演示数据里）、`text-[10px]`/`bg-red-500/10` 一类类名串（§6.7）、`×`/`→`/`≥`/`/100`（§6.10）。逐条清单见批次卡 §4。
+- **多行 JSX 文本合并单键 5 处、转义字节归正 6 行**（批次卡 D4/D6）：被 JSX 换行切碎的句子合并成一个 key；`&apos;`→`'` 3 行、`\u2019`→`’` 2 行、`\u00d7`→`×` 1 行，使 key 与 TSV 逐字节一致（否则 `t2` 的精确匹配命中不了）。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `User` | 用户 | 实体类型取值（`EntityRiskQueue.tsx:39` 的 `label`）；官方 `nav.users`=用户，与既有 `Host`=主机 成对 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:39` |
+| `Domain` | 域名 | §3.4a 既有行 `Hostname, username, IP, domain, …`=…IP、域名…；domain 取「域名」，不写「域」 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:42` |
+| `Cannot reach the API from this browser. The entity queue is unknown, not empty.` | 无法从此浏览器访问 API。实体队列处于未知状态，不能当作空的。 | §1.4 错误句（无法X）；`unknown, not empty` 是本批主口径「未知状态，不能当作空的」；browser=浏览器 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:147` |
+| `The API rejected this request as malformed, so this is a console bug rather than an outage. The entity queue is unknown, not empty.` | API 判定此请求格式不正确，因此这是控制台的缺陷，而不是服务中断。实体队列处于未知状态，不能当作空的。 | malformed=格式不正确、console bug=控制台缺陷、outage=服务中断；「这是…而不是…」照 §1.4 说明句 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:150` |
+| `Not authorised to read the entity-risk queue. The queue is unknown, not empty.` | 无权读取实体风险队列。该队列处于未知状态，不能当作空的。 | §1.4 403 语义；authorised=有权（不写「被授权」）；主口径同首条 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:153` |
+| `This deployment does not expose the entity-risk queue. Risk-Based Alerting needs the fusion service.` | 本次部署未提供实体风险队列。基于风险的告警需要融合服务。 | deployment=部署（§3.1 `Deployment & AI`=部署与 AI）、§5 P-18 `Risk-Based Alerting`=基于风险的告警、fusion=融合（§3.5 `fuse`=融合） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:156` |
+| `The fusion service returned {status}. The entity queue is unknown, not empty.` | 融合服务返回 {status}。实体队列处于未知状态，不能当作空的。 | 原模板串 `${error.status}` 改成 `{status}`（偏差 D2）；`{status}` 是 HTTP 状态码（§6.4 数据原值） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:159` |
+| `The entity-risk queue request failed with HTTP {status}. The queue is unknown, not empty.` | 实体风险队列请求失败，HTTP 状态为 {status}。该队列处于未知状态，不能当作空的。 | 同上；request failed=请求失败（§3.4a `The bulk triage request failed.`=批量研判请求失败。） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:163` |
+| `Could not load the entity-risk queue: {detail}. The queue is unknown, not empty.` | 无法加载实体风险队列：{detail}。该队列处于未知状态，不能当作空的。 | §1.4 无法加载X；`{detail}` 是后端错误原文（§6.11 证据原文不译） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:168` |
+| `Alert → Incident` | 告警 → 安全事件 | §2 `alert`=告警 + §5 P-01 `incident`=安全事件；箭头 `→` 原样（§6.10） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:232` |
+| `2026 bar ≥ 50:1` | 2026 年门槛 ≥ 50:1 | bar=门槛（KPI 阈值）；`≥` 与 `50:1` 是符号与比值，原样（§6.10）；`2026` 后补「年」 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:262` |
+| `Seen on` | 出现于 | §5 P-20 `Seen on`=出现于 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:367` |
+| `{count} alert on {host}` | {host} 上有 {count} 条告警 | 单数形态；§1.3 单复数两键、中文同串；告警量词「条」（§2）；`{host}` 是主机名（§6.9 数据） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:375` |
+| `{count} alerts on {host}` | {host} 上有 {count} 条告警 | 上条的复数双生；中文同串 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:376` |
+| `Risk contributions over time for {entity}` | {entity} 的风险贡献变化 | 图表 aria-label；contribution=贡献（与 `Contributing alerts`=构成告警 同词根）；`{entity}` 是实体取值（数据） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:424` |
+| `Risk score` | 风险评分 | §3.4 既有行 `Risk score`=风险评分（逐字一致） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:509` |
+| `threshold {value}` | 阈值 {value} | threshold=阈值（§3.1 `Per-action confidence thresholds`=置信度阈值 同词根）；`{value}` 是分数 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:515` |
+| `Alerts (window)` | 告警（窗口） | §5 P-20 window 口径注：带限定语取「窗口」；括号全角（§1.2.8） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:520` |
+| `Promoted to incident` | 已提升为安全事件 | §3.2 `Promoted`=已提升 复用 + §5 P-01 `incident`=安全事件；不新增专用键（偏差 D5） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:537` |
+| `View all alerts for this entity` | 查看该实体的全部告警 | §1.2.5 按钮句式（动词开头）；entity=实体（§3.4） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:588` |
+| `Includes matching alerts outside the current risk window.` | 包含当前风险窗口之外的匹配告警。 | 说明句（§1.4 先结论后限定）；matching=匹配的；risk window 口径见 §5 P-20 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:591` |
+| `Contributing alerts` | 构成告警 | §3.4 既有行 `Contributing alerts`=构成告警（逐字一致） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:594` |
+| `No contributions in the current decay window.` | 当前衰减窗口内没有任何贡献。 | §1.4 空态模板「没有任何…」；decay window 见 §5 P-20 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:598` |
+| `Entity-risk queue unavailable:` | 实体风险队列不可用： | §1.4 不可用句；冒号全角（§1.2.8）；与下条是两个键（原文一句，拆开才能各自成句） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:698` |
+| `No entity or alert counts are shown below.` | 下方不显示任何实体或告警计数。 | 承接上条；counts=计数（§3.4a `Alert counts`=告警计数）；below=下方 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:700` |
+| `Active entities` | 活跃实体 | active=活跃（§3.1 的 `active`=已启用 是状态词，此处是统计口径，取「活跃」）；entity=实体 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:707` |
+| `threshold {value} pts` | 阈值 {value} 分 | pts=分（§6.10 单位取中文）；与 `threshold {value}` 是两个键（后者无单位） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:719` |
+| `entity-incidents` | 实体安全事件 | §5 P-20 `entity-incidents`=实体安全事件（统计卡副标题） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:733` |
+| `current decay window` | 当前衰减窗口 | §5 P-20 `decay window`=衰减窗口；此处是计数卡的限定语，加「当前」 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:747` |
+| `All entities` | 全部实体 | all=全部（§3.4a `All types`=全部类型 同构）；entity=实体 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:765` |
+| `Promoted only` | 仅已提升 | §3.2 `Promoted`=已提升 + only=仅（同 §3.4a `Unresolved only ×`=仅未解决 ×） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:776` |
+| `{count} shown` | 显示 {count} 条 | shown=显示；量词「条」（§2）；与 §3.4a `{count} total`=共 {count} 条 分开（一个说已显示、一个说总计） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:780` |
+| `ENTITY` | 实体 | 列头全大写形态，取「实体」（§1.2.5 ≤4 字） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:787` |
+| `RISK` | 风险 | 列头全大写形态，取「风险」（§3.4 `Risk score`=风险评分 的词根） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:788` |
+| `BAND` | 档位 | §5 P-20 `BAND`=档位（两字列头） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:789` |
+| `The entity queue could not be loaded.` | 无法加载实体队列。 | §1.4 无法加载X；与首段 `Could not load the entity-risk queue: {detail}.` 是两个键（此处无 detail） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:795` |
+| `Treat this as unknown rather than as an empty queue — see the message above.` | 请将其视为未知，而不是当作空队列——见上方提示。 | 破折号「——」（§1.2.9）；unknown/empty 主口径同上；原文两行合并（偏差 D4） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:798` |
+| `No entities have crossed the promotion threshold yet.` | 尚无实体越过提升阈值。 | §1.4 空态「尚无…」；promotion threshold=提升阈值（§3.2 promote=提升） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:809` |
+| `No entities are currently being tracked.` | 当前没有正在跟踪的实体。 | §1.4 空态；tracked=跟踪；与上条是两个键（阈值未到 vs 根本没数据） | `apps/web/src/components/alerts/EntityRiskQueue.tsx:810` |
+| `Decay window: 24h · half-life: 4h` | 衰减窗口：24 小时 · 半衰期：4 小时 | `24h`→「24 小时」、`4h`→「4 小时」（§6.10 单位取中文）；间隔号 `·` 原样；half-life=半衰期 | `apps/web/src/components/alerts/EntityRiskQueue.tsx:813` |
+| `Principals` | 主体 | §5 P-20 `principal`=主体（沿用 §3.1 既有 `principals`=主体） | `apps/web/src/components/alerts/InvestigationRail.tsx:72` |
+| `Network` | 网络 | 关联实体的分组名，取「网络」；与 `Host`=主机、`Workflow`=工作流 同级 | `apps/web/src/components/alerts/InvestigationRail.tsx:73` |
+| `Workflow` | 工作流 | 关联实体的分组名，直译兜底取「工作流」（workflow 的通行中文，与 §3.2 的流程类词不撞） | `apps/web/src/components/alerts/InvestigationRail.tsx:74` |
+| `Investigation rail` | 调查侧栏 | §5 P-20 `Rail`=侧栏；investigation=调查（同 `Investigation view`=调查视图） | `apps/web/src/components/alerts/InvestigationRail.tsx:127` |
+| `Couldn't load the alert envelope.` | 无法加载告警信封。 | §1.4 无法加载X；envelope 见 §5 P-20；`Couldn&apos;t`→`Couldn't` 字节归正（偏差 D6） | `apps/web/src/components/alerts/InvestigationRail.tsx:129` |
+| `The alert API didn't respond. Try selecting the alert again or open the full detail view.` | 告警 API 没有响应。请重新选择该告警，或打开完整详情视图。 | §1.4 错误句 + 建议句；两个具体动作照原文并列（不走 §3.4a 的「可尝试…」笼统式）；detail view=详情视图 | `apps/web/src/components/alerts/InvestigationRail.tsx:131` |
+| `Story` | 经过 | §5 P-20 `Story`=经过（沿用 §3.4 `Attack story`=攻击经过） | `apps/web/src/components/alerts/InvestigationRail.tsx:208` |
+| `Details` | 详情 | §5 P-20 `Details`=详情（沿用 `zhFull.ts:196` 的 details=详情） | `apps/web/src/components/alerts/InvestigationRail.tsx:209` |
+| `Investigation view` | 调查视图 | 视图切换容器 aria-label；§3.4a `View mode`=视图模式 的视图面；investigation=调查 | `apps/web/src/components/alerts/InvestigationRail.tsx:215` |
+| `Close investigation rail` | 关闭调查侧栏 | 关闭按钮 aria-label；§3.6 `Close`=关闭 + §5 P-20 rail=侧栏 | `apps/web/src/components/alerts/InvestigationRail.tsx:264` |
+| `Investigation rail (no alert selected)` | 调查侧栏（未选择告警） | 空态变体；括号全角（§1.2.8）；no alert selected=未选择告警 | `apps/web/src/components/alerts/InvestigationRail.tsx:280` |
+| `Select an alert to investigate` | 选择一条告警开始调查 | §1.4 空态引导句（祈使句取「选择」）；investigate=调查 | `apps/web/src/components/alerts/InvestigationRail.tsx:282` |
+| `Click a row in the queue on the left. The rail will show the fusion narrative, related entities, recent events, and recommended actions.` | 点击左侧队列中的一行。侧栏会显示融合叙事、关联实体、最近事件与建议处置动作。 | narrative=叙事（§5 P-20）、rail=侧栏、§3.4 `Recommended actions`=建议处置动作；原文两行合并（偏差 D4） | `apps/web/src/components/alerts/InvestigationRail.tsx:284` |
+| `Alert summary` | 告警摘要 | aria-label；summary=摘要（§3.1 `Email digest frequency`=邮件摘要频率 同词）；alert=告警（§2） | `apps/web/src/components/alerts/InvestigationRail.tsx:327` |
+| `risk {score}` | 风险 {score} | §3.4 `Risk score`=风险评分 的短形态；`{score}` 是分数（数据） | `apps/web/src/components/alerts/InvestigationRail.tsx:346` |
+| `Open AI deep explain drawer` | 打开 AI 深度解读抽屉 | §5 P-16 `Deep Explain`=深度解读；drawer=抽屉（本组件既有叫法）；`AI` 保留原文（§1.2） | `apps/web/src/components/alerts/InvestigationRail.tsx:355` |
+| `Run the LLM deep-explain for this alert` | 对此告警执行 LLM 深度解读 | `LLM` 保留原文（§1.2）；run=执行（§3.6 `Run`=运行 的动词面） | `apps/web/src/components/alerts/InvestigationRail.tsx:356` |
+| `Deep Explain` | 深度解读 | §5 P-16 定版：`Deep Explain`=深度解读 | `apps/web/src/components/alerts/InvestigationRail.tsx:27` |
+| `Open full detail →` | 打开完整详情 → | `Open` 的动作义取「打开」（§3.1 `Open the audit log`=打开审计日志 同口径）；箭头 `→` 原样（§6.10） | `apps/web/src/components/alerts/InvestigationRail.tsx:365` |
+| `Automated triage` | 自动研判 | §3.4 既有行 `Automated triage`=自动研判（逐字一致） | `apps/web/src/components/alerts/InvestigationRail.tsx:418` |
+| `Not triaged yet. Every fused alert is queued for the triage agent; if this stays empty, check the agents service.` | 尚未研判。每条融合后的告警都会排队交给研判智能体；若此处一直为空，请检查智能体服务。 | §2 `untriaged`=未研判；fused=融合后；agent=智能体（§2）；原文两行合并（偏差 D4） | `apps/web/src/components/alerts/InvestigationRail.tsx:421` |
+| `confidence {value}/100` | 置信度 {value}/100 | §3.4 `Detection Confidence`=检测置信度 的短形态；`/100` 原样（§6.10） | `apps/web/src/components/alerts/InvestigationRail.tsx:433` |
+| `groundedness {value}` | 依据充分度 {value} | §5 P-20 `groundedness`=依据充分度；`{value}` 是百分比串（数据） | `apps/web/src/components/alerts/InvestigationRail.tsx:437` |
+| `not assessed` | 未评估 | §5 P-20 附注：字段为 null 时的兜底文案；assess=评估（与「未研判」「未测量」同为「未X」形态） | `apps/web/src/components/alerts/InvestigationRail.tsx:402` |
+| `Cited but not present in the evidence: {list}` | 已引用但证据中并不存在：{list} | §5 P-18 `Evidence`=证据；cited=已引用；`{list}` 是后端给出的、不在证据中的引用清单（数据） | `apps/web/src/components/alerts/InvestigationRail.tsx:450` |
+| `Source address` | 源地址 | §5 P-20 口径注：`Source`=来源 与 `Source address`=源地址 是两个面 | `apps/web/src/components/alerts/InvestigationRail.tsx:486` |
+| `dataset {version}` | 数据集 {version} | IP 分类数据集的版本行；dataset=数据集；`{version}` 是数据 | `apps/web/src/components/alerts/InvestigationRail.tsx:498` |
+| `Tor exit relay` | Tor 出口中继 | `Tor` 是产品/网络名，保留原文（§6.8）；exit relay=出口中继 | `apps/web/src/components/alerts/InvestigationRail.tsx:512` |
+| `The address is published as a Tor exit relay. The originating network is not observable.` | 该地址被公布为 Tor 出口中继，因此无法观测其来源网络。 | 被动改主动（「该地址被公布为…」）；observable=可观测（§3.3 `shared observable`=共享可观测对象 同词根）；originating network=来源网络 | `apps/web/src/components/alerts/InvestigationRail.tsx:514` |
+| `VPN exit` | VPN 出口 | `VPN` 保留原文（§1.2.1）；exit=出口 | `apps/web/src/components/alerts/InvestigationRail.tsx:517` |
+| `The address is on a list of VPN exit nodes supplied by this tenant.` | 该地址在此租户提供的 VPN 出口节点列表中。 | tenant=租户（§2）；supplied by=提供的；node=节点 | `apps/web/src/components/alerts/InvestigationRail.tsx:519` |
+| `Public proxy` | 公共代理 | proxy=代理（§2 `agent`=智能体 的备注已说明不混用「代理」）；public=公共 | `apps/web/src/components/alerts/InvestigationRail.tsx:522` |
+| `The address is on a list of open proxies supplied by this tenant.` | 该地址在此租户提供的开放代理列表中。 | 上条的完整句；open proxies=开放代理（与 `Public proxy`=公共代理 同一面的长短两说，英文本就两个词） | `apps/web/src/components/alerts/InvestigationRail.tsx:524` |
+| `Residential proxy` | 住宅代理 | residential=住宅；住宅代理是行业固定叫法（与数据中心代理相对） | `apps/web/src/components/alerts/InvestigationRail.tsx:527` |
+| `The address is on a list of residential proxy exits supplied by this tenant.` | 该地址在此租户提供的住宅代理出口列表中。 | 同 `Residential proxy` 条；exits=出口 | `apps/web/src/components/alerts/InvestigationRail.tsx:529` |
+| `Hosting provider` | 托管服务商 | hosting=托管（§3.1 `Managed tenant`=托管租户 同层）；provider=服务商 | `apps/web/src/components/alerts/InvestigationRail.tsx:532` |
+| `The address belongs to a cloud or hosting range, not to a consumer network.` | 该地址属于云或托管地址段，而不是消费者网络。 | range=地址段；consumer network=消费者网络；「属于…而不是…」照原文对比结构 | `apps/web/src/components/alerts/InvestigationRail.tsx:534` |
+| `Narrative` | 叙事 | §5 P-20 `narrative`=叙事（分区标题） | `apps/web/src/components/alerts/InvestigationRail.tsx:548` |
+| `Related entities` | 关联实体 | related=关联；entity=实体（§3.4） | `apps/web/src/components/alerts/InvestigationRail.tsx:569` |
+| `Response runbooks` | 响应运行手册 | §5 P-11 定版：runbook=运行手册；response=响应 | `apps/web/src/components/alerts/InvestigationRail.tsx:639` |
+| `The knowledge base didn't answer, so no runbook match is shown.` | 知识库没有响应，因此不显示任何运行手册匹配结果。 | §1.4 错误句（知识库没有响应）；runbook 见 §5 P-11；`didn&apos;t`→`didn't` 字节归正（偏差 D6） | `apps/web/src/components/alerts/InvestigationRail.tsx:642` |
+| `Matching runbooks…` | 正在匹配运行手册… | 进行时句式同 §1.4 `Loading X…`=正在加载X…；match=匹配 | `apps/web/src/components/alerts/InvestigationRail.tsx:645` |
+| `No runbook, playbook or SOP in the library matches this alert.` | 库中没有运行手册、剧本或标准操作流程与此告警匹配。 | §5 P-11：runbook=运行手册、playbook=剧本（§2）、SOP=标准操作流程，三词三中文 | `apps/web/src/components/alerts/InvestigationRail.tsx:648` |
+| `chunk {index}/{total}` | 分块 {index}/{total} | §5 P-20 `chunk`=分块；`{index}`/`{total}` 是序号与总数（数据） | `apps/web/src/components/alerts/InvestigationRail.tsx:672` |
+| `open source document` | 打开来源文档 | 小写按钮文案；`open`=打开（同上）；source document=来源文档（§5 P-20 `Source`=来源） | `apps/web/src/components/alerts/InvestigationRail.tsx:684` |
+| `Matched on:` | 匹配依据： | §5 P-20 `Matched on`=匹配依据；冒号全角（§1.2.8） | `apps/web/src/components/alerts/InvestigationRail.tsx:693` |
+| `Recent events` | 最近事件 | recent=最近；event=事件（§5 P-01 事件面） | `apps/web/src/components/alerts/InvestigationRail.tsx:709` |
+| `Event timeline — hover or focus a point to highlight its row` | 事件时间线——将鼠标悬停或聚焦到某个点位即可高亮对应行 | aria-label；破折号「——」（§1.2.9）；hover=悬停、focus=聚焦；row=行 | `apps/web/src/components/alerts/InvestigationRail.tsx:750` |
+| `Business context` | 业务上下文 | business=业务；context=上下文 | `apps/web/src/components/alerts/InvestigationRail.tsx:835` |
+| `Tenant rules applied before triage:` | 研判前已应用的租户规则： | tenant=租户（§2）；rules=规则（§3.1 `Rule packs`=规则包 同词根）；冒号全角 | `apps/web/src/components/alerts/InvestigationRail.tsx:838` |
+| `[cites: {list}]` | [引用：{list}] | 方括号原样（§6.10）；内部冒号取全角；cites=引用（同 `Cited`=已引用） | `apps/web/src/components/alerts/InvestigationRail.tsx:854` |
+| `Matches a recorded duty` | 与一条已记录的值班职责匹配 | §5 P-20 `duty`=值班职责；recorded=已记录 | `apps/web/src/components/alerts/InvestigationRail.tsx:866` |
+| `The actor has a duty, but not for this target` | 该操作人有值班职责，但不包含此目标 | actor=操作人（§3.1 既有行 `…actor, target, old and new role`=…操作人、目标对象及新旧角色）；target=目标 | `apps/web/src/components/alerts/InvestigationRail.tsx:867` |
+| `The actor has a duty, but not for this action` | 该操作人有值班职责，但不包含此动作 | 上条的动作面变体；action=动作 | `apps/web/src/components/alerts/InvestigationRail.tsx:868` |
+| `The only matching duty has expired` | 唯一匹配的值班职责已过期 | expired=已过期；the only=唯一 | `apps/web/src/components/alerts/InvestigationRail.tsx:869` |
+| `Someone else changed the identity a duty belongs to` | 他人更改了该值班职责所属的身份 | identity=身份；belongs to 的定语从句在中文里倒装为「…所属的身份」 | `apps/web/src/components/alerts/InvestigationRail.tsx:870` |
+| `No recorded duty for this actor` | 该操作人没有已记录的值班职责 | §1.4 空态「没有…」；duty 见 §5 P-20 | `apps/web/src/components/alerts/InvestigationRail.tsx:871` |
+| `No expected activity is recorded for this tenant` | 本租户未记录任何预期活动 | §3.4 `Expected activity`=预期活动；tenant=租户 | `apps/web/src/components/alerts/InvestigationRail.tsx:872` |
+| `The event did not carry what is needed to check` | 事件中没有核对所需的信息 | carry=携带（从句拆成「核对所需的信息」）；check=核对 | `apps/web/src/components/alerts/InvestigationRail.tsx:873` |
+| `Triage could not read the recorded duties` | 研判无法读取已记录的值班职责 | §2 triage=研判；read=读取（同 §1.4 无法读取X） | `apps/web/src/components/alerts/InvestigationRail.tsx:874` |
+| `source is inside the duty’s networks` | 来源位于该值班职责的网络内 | 所有格不加「的」（§5 P-18 detection’s 口径）；networks=网络；`\u2019`→`’` 字节归正（偏差 D6） | `apps/web/src/components/alerts/InvestigationRail.tsx:878` |
+| `source is outside the duty’s networks` | 来源位于该值班职责的网络之外 | 上条的反向；outside=之外 | `apps/web/src/components/alerts/InvestigationRail.tsx:879` |
+| `source is an anonymising network` | 来源是匿名网络 | anonymising=匿名（「匿名网络」是行业说法，不写「正在匿名化的网络」）；source=来源 | `apps/web/src/components/alerts/InvestigationRail.tsx:880` |
+| `source has a risky reputation` | 来源信誉有风险 | reputation=信誉（IP 信誉是固定叫法）；risky=有风险 | `apps/web/src/components/alerts/InvestigationRail.tsx:881` |
+| `source has a clean reputation` | 来源信誉良好 | 上条的反向；clean=良好（不写「干净」） | `apps/web/src/components/alerts/InvestigationRail.tsx:882` |
+| `Expected activity` | 预期活动 | §3.4 既有行 `Expected activity`=预期活动（官方 `nav.expectedActivity`，逐字一致） | `apps/web/src/components/alerts/InvestigationRail.tsx:893` |
+| `Duty` | 值班职责 | §5 P-20 `duty`=值班职责（分区标题用短形） | `apps/web/src/components/alerts/InvestigationRail.tsx:901` |
+| `(version {version})` | （版本 {version}） | 括号全角（§1.2.8）；`{version}` 是版本号（数据） | `apps/web/src/components/alerts/InvestigationRail.tsx:902` |
+| `Observed` | 观测到 | 预期活动状态词：observed=观测到（与「已解决」类状态同为结果态，不写「已观测」以免与 `expired`=已过期 的时态混） | `apps/web/src/components/alerts/InvestigationRail.tsx:908` |
+| `Supports: {fact}` | 支持：{fact} | supports=支持（该证据对事实的支持）；冒号全角；`{fact}` 先经 `EXPECTED_ACTIVITY_FACT` 映射再插值（偏差 D7） | `apps/web/src/components/alerts/InvestigationRail.tsx:918` |
+| `Contradicts: {fact}` | 矛盾：{fact} | 上条的反向；contradicts=矛盾 | `apps/web/src/components/alerts/InvestigationRail.tsx:930` |
+| `Not in the event:` | 事件中缺少： | `missing` 字段的分区标题；取「事件中缺少：」（比「不在事件中：」顺）；冒号全角 | `apps/web/src/components/alerts/InvestigationRail.tsx:940` |
+| `Corroborated and not contradicted: ranked lower in the review queue (×0.8). Severity and status are unchanged, and it never closes an alert.` | 已获印证且无矛盾：在复核队列中排名靠后（×0.8）。严重级别与状态均不变，且绝不会关闭告警。 | corroborated=已获印证（§3.4a `Corroboration across sources`=跨来源的相互印证）；`×0.8` 的乘号是符号原样（§6.10，`\u00d7`→`×` 字节归正 D6）；severity=严重级别（§3.4）、status=状态 | `apps/web/src/components/alerts/InvestigationRail.tsx:946` |
+| `Context only: review priority, severity and status are unchanged.` | 仅供参考：复核优先级、严重级别与状态均不变。 | context=上下文（「仅供参考」比「仅上下文」可读）；unchanged=不变（同上条句尾） | `apps/web/src/components/alerts/InvestigationRail.tsx:947` |
+| `Recommended actions` | 建议处置动作 | §3.4 既有行 `Recommended actions`=建议处置动作（逐字一致） | `apps/web/src/components/alerts/InvestigationRail.tsx:959` |
 ### 3.5 dashboard（26 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
@@ -2877,6 +3011,65 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - **词表与接口词表不一致，本批不改、仅记录**：`apps/web/src/lib/api.ts:1977` 的 `AlertStatus` 是 `new | triaged | investigating | resolved | false_positive`，
   与 `STATUSES` 只有 `new`/`resolved` 两个成员重合（同一文件 `:3117` 已经记录过一次同类「状态词表漂移」导致的渲染缺陷）。
   中文化按组件**实际渲染**的五个值定词；词表本身该取哪一套属接口口径，不在本批动。
+
+### P-20 实体风险队列与调查侧栏的表外词（14 条）
+
+**定版（2026-12-31）：`groundedness`=依据充分度；`duty`=值班职责；`chunk`=分块；`envelope`=告警信封；
+`Story`=经过；`Details`=详情；`Seen on`=出现于；`decay window`=衰减窗口；`principal`=主体；`narrative`=叙事；
+`BAND`=档位；`entity-incidents`=实体安全事件；`Rail`=侧栏；`Matched on`=匹配依据。**
+
+14 条是 B4b 批次（实体风险队列 + 调查侧栏）遇到的表外词根。前 4 条（`groundedness`、`duty`、`chunk`、`envelope`）
+在 `zhFull.ts` 与 §3 表里都没有先例，本批新定；其余 10 条各有可沿用的先例或同位结构。
+
+- **`groundedness`=依据充分度**。调查侧栏自动研判块的指标（`apps/web/src/components/alerts/InvestigationRail.tsx:437`
+  的 `groundedness {value}`），取值来自后端字段 `triageGroundedness`（`:439`）；源码注释 `:402` 写明字段为 null 时
+  渲染 `not assessed`=未评估。grounded=有依据（与 §5 P-18 `Evidence`=证据 同族），「度」是标量后缀，与 `confidence`=置信度
+  （§3.4 `Detection Confidence`=检测置信度）并列而不重名。不写「落地度」「接地度」——LLM 语境下都是生造词。
+- **`duty`=值班职责**。调查侧栏预期活动块（`InvestigationRail.tsx:899-903` 的 `Duty`、`:866-871` 的匹配失败原因、
+  `:878-879` 的网络判定）。同族既有 `on-call`=值班（§3.1 `pages on-call`=呼叫值班人员，本表第 2432 行），
+  所以 duty 取「值班职责」而不是「值班」：duty 是「谁在什么网络、对什么动作被授权」的记录，与「值班人员」是两个对象；
+  同屏 `Matches a recorded duty`=与一条已记录的值班职责匹配 靠加「职责」才能成句。
+- **`chunk`=分块**。响应运行手册匹配里的检索分片计数（`InvestigationRail.tsx:672` 的 `chunk {index}/{total}`、
+  `:639` 的 `data?.chunks`）。RAG 检索单元在中文工程语境固定译「分块」；不写「片段」（与 `Evidence`=证据 同层易混）、不写单字「块」。
+- **`envelope`=告警信封**。`InvestigationRail.tsx:129` 的 `Couldn't load the alert envelope.`；源码注释 `:7`
+  写「the rail consumes the envelope」——它指后端一次交付的整份告警外壳（含 `narrative`、`ai_summary`、`triage_*`），
+  与 §6.11 不译的 `Payload`（事件载荷原文）不是同一层；取「信封」而不是「外壳」（外壳已被 UI 容器占用）。
+- **`Story`=经过**。调查侧栏的视图切换（`InvestigationRail.tsx:208` 的 `{ id: 'story', label: t2('Story') }`）。
+  沿用 §3.4 `Attack story`=攻击经过 的「经过」，两字对两字按钮（§1.2.5），不写「故事」。
+- **`Details`=详情**。同一处切换的另一半（`InvestigationRail.tsx:209`）。沿用既有 `details`=详情
+  （`zhFull.ts:196` 的 `Could not load workspace details`=无法加载工作区详情）；同页 `Open full detail →`=打开完整详情 → 同一面。
+- **`Seen on`=出现于**。实体行的「最后出现时间」列头（`apps/web/src/components/alerts/EntityRiskQueue.tsx:367`、`:548`）。
+  取介词短语「出现于」，与右侧时间戳连读成「出现于 05-06 12:42」；不写「最后出现」，给将来的 `last seen` 留位。
+- **`decay window`=衰减窗口**。`EntityRiskQueue.tsx:598`、`:747`、`:813`。词根 `decayed`=已衰减
+  （§3.2 `Rule confidence has decayed.`=规则置信度已衰减，本表第 1455 行），window 在带限定语的搭配里取「窗口」。
+  与裸键 `window`=时间窗 的关系见下面第一条口径注。
+- **`principal`=主体**。关联实体分组的一组（`InvestigationRail.tsx:72` 的 `principal: { label: 'Principals' }`、`:565`）。
+  沿用 §3.1 既有 `principals`=主体（`zhFull.ts:158` 的「…预配主体的 Bearer 凭据」），与 `tenant`=租户、`user`=用户 分层。
+- **`narrative`=叙事**。`InvestigationRail.tsx:548` 的 `SectionHeader title={t2('Narrative')}`；正文是后端 `build_narrative`
+  产出的 markdown-light 段落（`:541` 注释）。沿用 §3.3b 既有 `attack story`=攻击叙事（`zhFull.ts:1844` 的
+  `Not placed in an attack story`=未归入攻击叙事）的「叙事」；与 §3.4 `Attack story`=攻击经过 分属两个面
+  （后者是 ATT&CK 阶段链，前者是自然语言正文）。
+- **`BAND`=档位**。实体队列的列头全大写形态（`EntityRiskQueue.tsx:789`）。§3.2 已用「档位」指徽章分级
+  （本表第 1419 行），沿用；两字列头（§1.2.5）。档位取值直接走 §3.4 严重级别四档
+  （`t2(band.label)`，`EntityRiskQueue.tsx:440`，取值在 `:183-206`），不另设新词。
+- **`entity-incidents`=实体安全事件**。统计卡副标题（`EntityRiskQueue.tsx:733`）。`incident`=安全事件（§5 P-01）、
+  `entity`=实体（§3.4）；同屏 `Promoted to incident`=已提升为安全事件，`Promoted` 用 §3.2 「已提升」复用。
+- **`Rail`=侧栏**。`InvestigationRail.tsx:127`、`:255`、`:264`、`:280`（`Investigation rail`、`Close investigation rail`
+  与空态变体）、`:284` 说明句。沿用 §3.4a 既有译法（`… Escape to close the rail.`=…按 Esc 关闭侧栏），
+  `Investigation rail`=调查侧栏。
+- **`Matched on`=匹配依据**。响应运行手册命中的依据行（`InvestigationRail.tsx:693` 的 `Matched on: {query}`，
+  `{query}` 是检索串）。与 §3.4 `Matched via`=匹配方式 分成「依据／方式」两面：on 指命中所在的那个键，via 指命中的途径。
+
+两条口径注（均对照 `zhFull.ts` 既有条目，本批**未改** TSV）：
+
+- **`window`：裸键=时间窗，带限定语的搭配=…窗口。** `zhFull.ts:1725` 的裸键 `window`=时间窗 是一个时长标签；
+  本批涉及 `window` 的五处都带限定语（`decay window`、`risk window`、`Alerts (window)`），按行业惯例取「衰减窗口」，
+  五处目录取字统一为「窗口」。两者是不同键、不同面；若将来同一句里并存，按 §4.1 走 ctx。
+- **`Source`=来源 与 `Source address`=源地址 是两个面。** `zhFull.ts:372` 的 `Source`=来源 指告警／事件的来源系统；
+  本批 `Source address`=源地址 是调查侧栏 `IP_CLASS_CONFIG` 的分区标题，指数据包的地址字段，是 IP 上下文的固定译法，
+  不能译成「来源地址」。
+
+以上 14 条全部落进 B4b 的 115 条词条里，逐条出处见 §3.4b。
 
 ---
 

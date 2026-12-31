@@ -4257,6 +4257,238 @@ export const enFull = {
   '{count} total': '{count} total',
   // source: apps/web/src/components/alerts/AlertsView.tsx:1251
   '{count}/page': '{count}/page',
+
+  // ── batch B4b: the entity-risk queue and the investigation rail (2026-12-31)
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:39
+  'User': 'User',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:42
+  'Domain': 'Domain',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:147
+  'Cannot reach the API from this browser. The entity queue is unknown, not empty.': 'Cannot reach the API from this browser. The entity queue is unknown, not empty.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:150
+  'The API rejected this request as malformed, so this is a console bug rather than an outage. The entity queue is unknown, not empty.': 'The API rejected this request as malformed, so this is a console bug rather than an outage. The entity queue is unknown, not empty.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:153
+  'Not authorised to read the entity-risk queue. The queue is unknown, not empty.': 'Not authorised to read the entity-risk queue. The queue is unknown, not empty.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:156
+  'This deployment does not expose the entity-risk queue. Risk-Based Alerting needs the fusion service.': 'This deployment does not expose the entity-risk queue. Risk-Based Alerting needs the fusion service.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:159
+  'The fusion service returned {status}. The entity queue is unknown, not empty.': 'The fusion service returned {status}. The entity queue is unknown, not empty.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:163
+  'The entity-risk queue request failed with HTTP {status}. The queue is unknown, not empty.': 'The entity-risk queue request failed with HTTP {status}. The queue is unknown, not empty.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:168
+  'Could not load the entity-risk queue: {detail}. The queue is unknown, not empty.': 'Could not load the entity-risk queue: {detail}. The queue is unknown, not empty.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:232
+  'Alert → Incident': 'Alert → Incident',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:262
+  '2026 bar ≥ 50:1': '2026 bar ≥ 50:1',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:367
+  'Seen on': 'Seen on',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:375
+  '{count} alert on {host}': '{count} alert on {host}',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:376
+  '{count} alerts on {host}': '{count} alerts on {host}',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:424
+  'Risk contributions over time for {entity}': 'Risk contributions over time for {entity}',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:509
+  'Risk score': 'Risk score',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:515
+  'threshold {value}': 'threshold {value}',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:520
+  'Alerts (window)': 'Alerts (window)',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:537
+  'Promoted to incident': 'Promoted to incident',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:588
+  'View all alerts for this entity': 'View all alerts for this entity',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:591
+  'Includes matching alerts outside the current risk window.': 'Includes matching alerts outside the current risk window.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:594
+  'Contributing alerts': 'Contributing alerts',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:598
+  'No contributions in the current decay window.': 'No contributions in the current decay window.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:698
+  'Entity-risk queue unavailable:': 'Entity-risk queue unavailable:',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:700
+  'No entity or alert counts are shown below.': 'No entity or alert counts are shown below.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:707
+  'Active entities': 'Active entities',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:719
+  'threshold {value} pts': 'threshold {value} pts',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:733
+  'entity-incidents': 'entity-incidents',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:747
+  'current decay window': 'current decay window',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:765
+  'All entities': 'All entities',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:776
+  'Promoted only': 'Promoted only',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:780
+  '{count} shown': '{count} shown',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:787
+  'ENTITY': 'ENTITY',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:788
+  'RISK': 'RISK',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:789
+  'BAND': 'BAND',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:795
+  'The entity queue could not be loaded.': 'The entity queue could not be loaded.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:798
+  'Treat this as unknown rather than as an empty queue — see the message above.': 'Treat this as unknown rather than as an empty queue — see the message above.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:809
+  'No entities have crossed the promotion threshold yet.': 'No entities have crossed the promotion threshold yet.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:810
+  'No entities are currently being tracked.': 'No entities are currently being tracked.',
+  // source: apps/web/src/components/alerts/EntityRiskQueue.tsx:813
+  'Decay window: 24h · half-life: 4h': 'Decay window: 24h · half-life: 4h',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:72
+  'Principals': 'Principals',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:73
+  'Network': 'Network',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:74
+  'Workflow': 'Workflow',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:127
+  'Investigation rail': 'Investigation rail',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:129
+  "Couldn't load the alert envelope.": "Couldn't load the alert envelope.",
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:131
+  "The alert API didn't respond. Try selecting the alert again or open the full detail view.": "The alert API didn't respond. Try selecting the alert again or open the full detail view.",
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:208
+  'Story': 'Story',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:209
+  'Details': 'Details',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:215
+  'Investigation view': 'Investigation view',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:264
+  'Close investigation rail': 'Close investigation rail',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:280
+  'Investigation rail (no alert selected)': 'Investigation rail (no alert selected)',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:282
+  'Select an alert to investigate': 'Select an alert to investigate',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:284
+  'Click a row in the queue on the left. The rail will show the fusion narrative, related entities, recent events, and recommended actions.': 'Click a row in the queue on the left. The rail will show the fusion narrative, related entities, recent events, and recommended actions.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:327
+  'Alert summary': 'Alert summary',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:346
+  'risk {score}': 'risk {score}',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:355
+  'Open AI deep explain drawer': 'Open AI deep explain drawer',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:356
+  'Run the LLM deep-explain for this alert': 'Run the LLM deep-explain for this alert',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:27
+  'Deep Explain': 'Deep Explain',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:365
+  'Open full detail →': 'Open full detail →',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:418
+  'Automated triage': 'Automated triage',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:421
+  'Not triaged yet. Every fused alert is queued for the triage agent; if this stays empty, check the agents service.': 'Not triaged yet. Every fused alert is queued for the triage agent; if this stays empty, check the agents service.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:433
+  'confidence {value}/100': 'confidence {value}/100',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:437
+  'groundedness {value}': 'groundedness {value}',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:402
+  'not assessed': 'not assessed',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:450
+  'Cited but not present in the evidence: {list}': 'Cited but not present in the evidence: {list}',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:486
+  'Source address': 'Source address',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:498
+  'dataset {version}': 'dataset {version}',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:512
+  'Tor exit relay': 'Tor exit relay',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:514
+  'The address is published as a Tor exit relay. The originating network is not observable.': 'The address is published as a Tor exit relay. The originating network is not observable.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:517
+  'VPN exit': 'VPN exit',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:519
+  'The address is on a list of VPN exit nodes supplied by this tenant.': 'The address is on a list of VPN exit nodes supplied by this tenant.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:522
+  'Public proxy': 'Public proxy',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:524
+  'The address is on a list of open proxies supplied by this tenant.': 'The address is on a list of open proxies supplied by this tenant.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:527
+  'Residential proxy': 'Residential proxy',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:529
+  'The address is on a list of residential proxy exits supplied by this tenant.': 'The address is on a list of residential proxy exits supplied by this tenant.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:532
+  'Hosting provider': 'Hosting provider',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:534
+  'The address belongs to a cloud or hosting range, not to a consumer network.': 'The address belongs to a cloud or hosting range, not to a consumer network.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:548
+  'Narrative': 'Narrative',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:569
+  'Related entities': 'Related entities',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:639
+  'Response runbooks': 'Response runbooks',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:642
+  "The knowledge base didn't answer, so no runbook match is shown.": "The knowledge base didn't answer, so no runbook match is shown.",
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:645
+  'Matching runbooks…': 'Matching runbooks…',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:648
+  'No runbook, playbook or SOP in the library matches this alert.': 'No runbook, playbook or SOP in the library matches this alert.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:672
+  'chunk {index}/{total}': 'chunk {index}/{total}',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:684
+  'open source document': 'open source document',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:693
+  'Matched on:': 'Matched on:',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:709
+  'Recent events': 'Recent events',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:750
+  'Event timeline — hover or focus a point to highlight its row': 'Event timeline — hover or focus a point to highlight its row',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:835
+  'Business context': 'Business context',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:838
+  'Tenant rules applied before triage:': 'Tenant rules applied before triage:',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:854
+  '[cites: {list}]': '[cites: {list}]',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:866
+  'Matches a recorded duty': 'Matches a recorded duty',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:867
+  'The actor has a duty, but not for this target': 'The actor has a duty, but not for this target',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:868
+  'The actor has a duty, but not for this action': 'The actor has a duty, but not for this action',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:869
+  'The only matching duty has expired': 'The only matching duty has expired',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:870
+  'Someone else changed the identity a duty belongs to': 'Someone else changed the identity a duty belongs to',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:871
+  'No recorded duty for this actor': 'No recorded duty for this actor',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:872
+  'No expected activity is recorded for this tenant': 'No expected activity is recorded for this tenant',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:873
+  'The event did not carry what is needed to check': 'The event did not carry what is needed to check',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:874
+  'Triage could not read the recorded duties': 'Triage could not read the recorded duties',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:878
+  'source is inside the duty’s networks': 'source is inside the duty’s networks',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:879
+  'source is outside the duty’s networks': 'source is outside the duty’s networks',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:880
+  'source is an anonymising network': 'source is an anonymising network',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:881
+  'source has a risky reputation': 'source has a risky reputation',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:882
+  'source has a clean reputation': 'source has a clean reputation',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:893
+  'Expected activity': 'Expected activity',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:901
+  'Duty': 'Duty',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:902
+  '(version {version})': '(version {version})',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:908
+  'Observed': 'Observed',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:918
+  'Supports: {fact}': 'Supports: {fact}',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:930
+  'Contradicts: {fact}': 'Contradicts: {fact}',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:940
+  'Not in the event:': 'Not in the event:',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:946
+  'Corroborated and not contradicted: ranked lower in the review queue (×0.8). Severity and status are unchanged, and it never closes an alert.': 'Corroborated and not contradicted: ranked lower in the review queue (×0.8). Severity and status are unchanged, and it never closes an alert.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:947
+  'Context only: review priority, severity and status are unchanged.': 'Context only: review priority, severity and status are unchanged.',
+  // source: apps/web/src/components/alerts/InvestigationRail.tsx:959
+  'Recommended actions': 'Recommended actions',
 } as const;
 
 export type EnFull = typeof enFull;

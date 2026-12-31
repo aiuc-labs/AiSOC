@@ -25,6 +25,7 @@ import {
   type EntityType,
 } from '@/lib/api';
 import { useLocale } from '@/components/i18n/LocaleProvider';
+import { useT2 } from '@/components/i18n/useT2';
 import { demoFallback } from '@/lib/demoFallback';
 import { entityAlertsHref } from '@/lib/alertEntityFilter';
 import { Sparkline } from '@/components/viz';
@@ -129,27 +130,74 @@ const MOCK_ENTITY_STATS: EntityRiskStats = {
  * Anything that is not a recognised status stays vague on purpose rather
  * than guessing a subsystem.
  */
-export function describeQueueFailure(error: unknown): string {
+type TranslateSentence = (
+  sentence: string,
+  values?: Record<string, string | number>,
+) => string;
+
+/**
+ * `{name}` substitution, byte for byte the rule the catalogues use.
+ *
+ * Both `messages/` and `lib/i18n/full` keep their `interpolate` module-private,
+ * so this default translator carries its own copy rather than a second export.
+ * A value is inserted as text and never parsed; a placeholder with no value is
+ * left as written — otherwise a sentence whose key has not been registered yet
+ * would print `The queue failed with {status}.` to the reader.
+ */
+function interpolatePlaceholders(
+  sentence: string,
+  values?: Record<string, string | number>,
+): string {
+  if (!values) return sentence;
+  return sentence.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : whole,
+  );
+}
+
+/**
+ * The identity translator: a caller without a locale gets the English sentence,
+ * with its placeholders filled. Without the fill the caller sees the raw
+ * `{status}`/`{detail}` braces — a diagnostic that is not readable English.
+ */
+const NO_TRANSLATION: TranslateSentence = (sentence, values) =>
+  interpolatePlaceholders(sentence, values);
+
+/**
+ * `say`, not `t`: the official gate (`scripts/check_i18n_keys.py`) matches a
+ * bare `t('…')` and credits its argument to the official 178-key catalogue.
+ * These sentences live in the fork-private `lib/i18n/full` table, so under the
+ * name `t` every one of them reads as "a key the base catalogue lacks".
+ */
+export function describeQueueFailure(
+  error: unknown,
+  say: TranslateSentence = NO_TRANSLATION,
+): string {
   if (error instanceof ApiError) {
     if (error.status === 0) {
-      return 'Cannot reach the API from this browser. The entity queue is unknown, not empty.';
+      return say('Cannot reach the API from this browser. The entity queue is unknown, not empty.');
     }
     if (error.status === 422) {
-      return 'The API rejected this request as malformed, so this is a console bug rather than an outage. The entity queue is unknown, not empty.';
+      return say('The API rejected this request as malformed, so this is a console bug rather than an outage. The entity queue is unknown, not empty.');
     }
     if (error.status === 401 || error.status === 403) {
-      return 'Not authorised to read the entity-risk queue. The queue is unknown, not empty.';
+      return say('Not authorised to read the entity-risk queue. The queue is unknown, not empty.');
     }
     if (error.status === 404) {
-      return 'This deployment does not expose the entity-risk queue. Risk-Based Alerting needs the fusion service.';
+      return say('This deployment does not expose the entity-risk queue. Risk-Based Alerting needs the fusion service.');
     }
     if (error.status >= 500) {
-      return `The fusion service returned ${error.status}. The entity queue is unknown, not empty.`;
+      return say('The fusion service returned {status}. The entity queue is unknown, not empty.', {
+        status: error.status,
+      });
     }
-    return `The entity-risk queue request failed with HTTP ${error.status}. The queue is unknown, not empty.`;
+    return say('The entity-risk queue request failed with HTTP {status}. The queue is unknown, not empty.', {
+      status: error.status,
+    });
   }
   const detail = error instanceof Error ? error.message : String(error ?? 'unknown error');
-  return `Could not load the entity-risk queue: ${detail}. The queue is unknown, not empty.`;
+  return say('Could not load the entity-risk queue: {detail}. The queue is unknown, not empty.', {
+    detail,
+  });
 }
 
 function bandFor(score: number, threshold: number): {
@@ -202,6 +250,7 @@ function RatioStat({
   incidentCount: number | undefined;
 }) {
   const { t } = useLocale();
+  const t2 = useT2();
   // Alert-to-incident ratio is the published 2026 KPI bar (≥ 50:1) — the
   // single number that measures whether RBA is delivering, i.e. collapsing N
   // alerts into 1 entity-incident. It is derived from the two counts beside
@@ -210,7 +259,7 @@ function RatioStat({
   if (alertCount === undefined || incidentCount === undefined) {
     return (
       <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl px-4 py-3">
-        <p className="text-xs text-gray-500">Alert → Incident</p>
+        <p className="text-xs text-gray-500">{t2('Alert → Incident')}</p>
         <p className="text-2xl font-bold mt-1 text-gray-600">—</p>
         <p className="text-[10px] text-gray-600 mt-0.5">{t('common.notMeasured')}</p>
       </div>
@@ -230,7 +279,7 @@ function RatioStat({
     : `${ratio.toFixed(1)}:1`;
   return (
     <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl px-4 py-3">
-      <p className="text-xs text-gray-500">Alert → Incident</p>
+      <p className="text-xs text-gray-500">{t2('Alert → Incident')}</p>
       <p
         className={clsx(
           'text-2xl font-bold mt-1',
@@ -240,7 +289,7 @@ function RatioStat({
         {display}
       </p>
       <p className="text-[10px] text-gray-600 mt-0.5">
-        2026 bar ≥ 50:1 {meets ? '✓' : '↑'}
+        {t2('2026 bar ≥ 50:1')} {meets ? '✓' : '↑'}
       </p>
     </div>
   );
@@ -315,6 +364,7 @@ function EntityRow({
   onSelect: () => void;
 }) {
   const { t } = useLocale();
+  const t2 = useT2();
   const cfg = ENTITY_TYPE_CONFIG[record.entity_type] ?? ENTITY_TYPE_CONFIG.user;
   const band = bandFor(record.score, record.threshold);
   return (
@@ -330,27 +380,31 @@ function EntityRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className={clsx('text-xs uppercase tracking-wider', cfg.tint)}>
-            {cfg.label}
+            {t2(cfg.label)}
           </span>
           <span className="text-sm text-gray-200 truncate font-medium">
             {record.entity_value}
           </span>
           {record.promoted && (
             <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 shrink-0">
-              Promoted
+              {t2('Promoted')}
             </span>
           )}
         </div>
         {(record.hosts?.length ?? 0) > 0 && (
           <div className="flex items-center gap-1.5 mt-1 min-w-0" data-testid="entity-hosts">
             <span className="text-[10px] uppercase tracking-wider text-gray-600 shrink-0">
-              Seen on
+              {t2('Seen on')}
             </span>
             {(record.hosts ?? []).slice(0, 3).map((host) => (
               <span
                 key={host.name}
                 className="truncate rounded bg-gray-800/80 px-1.5 py-0.5 font-mono text-[11px] text-gray-300"
-                title={`${host.alert_count} alert${host.alert_count === 1 ? '' : 's'} on ${host.name}`}
+                title={
+                  host.alert_count === 1
+                    ? t2('{count} alert on {host}', { count: host.alert_count, host: host.name })
+                    : t2('{count} alerts on {host}', { count: host.alert_count, host: host.name })
+                }
               >
                 {host.name}
               </span>
@@ -364,7 +418,9 @@ function EntityRow({
         )}
         <div className="flex items-center gap-3 mt-1">
           <span className="text-xs text-gray-500">
-            {record.alert_count} alert{record.alert_count === 1 ? '' : 's'}
+            {record.alert_count === 1
+              ? t2('{count} alert', { count: record.alert_count })
+              : t2('{count} alerts', { count: record.alert_count })}
           </span>
           <span className="text-gray-700">·</span>
           <SeverityHistogram histogram={record.severity_histogram} />
@@ -395,7 +451,9 @@ function EntityRow({
               .map((contribution) => contribution.raw_points)}
             width={72}
             height={20}
-            ariaLabel={`Risk contributions over time for ${record.entity_value}`}
+            ariaLabel={t2('Risk contributions over time for {entity}', {
+              entity: record.entity_value,
+            })}
           />
         </span>
       )}
@@ -409,7 +467,7 @@ function EntityRow({
           band.bg,
         )}
       >
-        {band.label}
+        {t2(band.label)}
       </span>
     </button>
   );
@@ -425,6 +483,7 @@ function EntityDetailDrawer({
   onViewAlerts?: () => void;
 }) {
   const { t } = useLocale();
+  const t2 = useT2();
   const cfg = ENTITY_TYPE_CONFIG[entity.entity_type] ?? ENTITY_TYPE_CONFIG.user;
   // Pull a fresh detail record so contributions are up-to-date when the drawer
   // opens — falls back to the row data on error.
@@ -457,7 +516,7 @@ function EntityDetailDrawer({
                   cfg.tint,
                 )}
               >
-                {cfg.label}
+                {t2(cfg.label)}
               </span>
             </div>
             <h2 className="text-lg text-gray-100 font-medium truncate mt-1">
@@ -477,18 +536,18 @@ function EntityDetailDrawer({
           <div className="grid grid-cols-2 gap-3">
             <div className={clsx('rounded-xl px-3 py-2.5 border', band.bg)}>
               <p className="text-[10px] uppercase tracking-wider text-gray-500">
-                Risk score
+                {t2('Risk score')}
               </p>
               <p className={clsx('text-2xl font-bold', band.text)}>
                 {Math.round(record.score)}
               </p>
               <p className="text-[10px] text-gray-500 mt-0.5">
-                threshold {Math.round(record.threshold)}
+                {t2('threshold {value}', { value: Math.round(record.threshold) })}
               </p>
             </div>
             <div className="rounded-xl px-3 py-2.5 border border-gray-800/60 bg-gray-900/60">
               <p className="text-[10px] uppercase tracking-wider text-gray-500">
-                Alerts (window)
+                {t2('Alerts (window)')}
               </p>
               <p className="text-2xl font-bold text-gray-200">
                 {record.alert_count}
@@ -505,7 +564,7 @@ function EntityDetailDrawer({
           {record.promoted && record.promoted_incident_id && (
             <div className="rounded-xl px-3 py-2.5 border border-red-500/30 bg-red-500/10">
               <p className="text-[10px] uppercase tracking-wider text-red-300">
-                Promoted to incident
+                {t2('Promoted to incident')}
               </p>
               <p className="text-sm font-mono text-red-200 mt-1 break-all">
                 {record.promoted_incident_id}
@@ -516,7 +575,7 @@ function EntityDetailDrawer({
           {(record.hosts?.length ?? 0) > 0 && (
             <div>
               <h3 className="text-xs uppercase tracking-wider text-gray-500 mb-2">
-                Seen on
+                {t2('Seen on')}
               </h3>
               <ul className="space-y-1" data-testid="entity-hosts-detail">
                 {(record.hosts ?? []).map((host) => (
@@ -526,7 +585,9 @@ function EntityDetailDrawer({
                   >
                     <span className="truncate font-mono text-gray-200">{host.name}</span>
                     <span className="shrink-0 text-[11px] text-gray-500">
-                      {host.alert_count} alert{host.alert_count === 1 ? '' : 's'}
+                      {host.alert_count === 1
+                        ? t2('{count} alert', { count: host.alert_count })
+                        : t2('{count} alerts', { count: host.alert_count })}
                       {host.last_seen && (
                         <span suppressHydrationWarning>
                           {' · '}
@@ -554,15 +615,17 @@ function EntityDetailDrawer({
               }}
               className="mb-3 inline-flex rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300 hover:bg-blue-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
             >
-              View all alerts for this entity
+              {t2('View all alerts for this entity')}
             </Link>
-            <p className="mb-3 text-xs text-gray-500">Includes matching alerts outside the current risk window.</p>
+            <p className="mb-3 text-xs text-gray-500">
+              {t2('Includes matching alerts outside the current risk window.')}
+            </p>
             <h3 className="text-xs uppercase tracking-wider text-gray-500 mb-2">
-              Contributing alerts
+              {t2('Contributing alerts')}
             </h3>
             {record.contributions.length === 0 ? (
               <p className="text-sm text-gray-600">
-                No contributions in the current decay window.
+                {t2('No contributions in the current decay window.')}
               </p>
             ) : (
               <ol className="space-y-1.5">
@@ -617,6 +680,7 @@ function EntityDetailDrawer({
 
 export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } = {}) {
   const { t } = useLocale();
+  const t2 = useT2();
   const [promotedOnly, setPromotedOnly] = useState(false);
   const [selected, setSelected] = useState<EntityRiskRecord | null>(null);
 
@@ -661,16 +725,16 @@ export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } 
           role="status"
           className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-2 text-xs text-amber-200"
         >
-          <span className="font-semibold">Entity-risk queue unavailable:</span>{' '}
-          {describeQueueFailure(failure)} No entity or alert counts are shown
-          below.
+          <span className="font-semibold">{t2('Entity-risk queue unavailable:')}</span>{' '}
+          {describeQueueFailure(failure, t2)}{' '}
+          {t2('No entity or alert counts are shown below.')}
         </div>
       )}
 
       {/* Stats strip — anchored on the 2026 KPI bar */}
       <div className="grid grid-cols-4 gap-3">
         <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl px-4 py-3">
-          <p className="text-xs text-gray-500">Active entities</p>
+          <p className="text-xs text-gray-500">{t2('Active entities')}</p>
           <p
             className={clsx(
               'text-2xl font-bold mt-1',
@@ -682,11 +746,11 @@ export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } 
           <p className="text-[10px] text-gray-600 mt-0.5">
             {total === undefined
               ? t('common.notMeasured')
-              : `threshold ${Math.round(threshold)} pts`}
+              : t2('threshold {value} pts', { value: Math.round(threshold) })}
           </p>
         </div>
         <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl px-4 py-3">
-          <p className="text-xs text-gray-500">Promoted</p>
+          <p className="text-xs text-gray-500">{t2('Promoted')}</p>
           <p
             className={clsx(
               'text-2xl font-bold mt-1',
@@ -696,11 +760,11 @@ export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } 
             {promotedCount ?? '—'}
           </p>
           <p className="text-[10px] text-gray-600 mt-0.5">
-            {promotedCount === undefined ? t('common.notMeasured') : 'entity-incidents'}
+            {promotedCount === undefined ? t('common.notMeasured') : t2('entity-incidents')}
           </p>
         </div>
         <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl px-4 py-3">
-          <p className="text-xs text-gray-500">Contributing alerts</p>
+          <p className="text-xs text-gray-500">{t2('Contributing alerts')}</p>
           <p
             className={clsx(
               'text-2xl font-bold mt-1',
@@ -710,7 +774,7 @@ export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } 
             {alertCount ?? '—'}
           </p>
           <p className="text-[10px] text-gray-600 mt-0.5">
-            {alertCount === undefined ? t('common.notMeasured') : 'current decay window'}
+            {alertCount === undefined ? t('common.notMeasured') : t2('current decay window')}
           </p>
         </div>
         <RatioStat alertCount={alertCount} incidentCount={promotedCount} />
@@ -728,7 +792,7 @@ export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } 
                 : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800/60',
             )}
           >
-            All entities
+            {t2('All entities')}
           </button>
           <button
             onClick={() => setPromotedOnly(true)}
@@ -739,30 +803,29 @@ export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } 
                 : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800/60',
             )}
           >
-            Promoted only
+            {t2('Promoted only')}
           </button>
         </div>
         <span className="ml-auto text-xs text-gray-600">
-          {entities.length} shown
+          {t2('{count} shown', { count: entities.length })}
         </span>
       </div>
 
       {/* Queue */}
       <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl overflow-hidden">
         <div className="flex items-center px-4 py-2 border-b border-gray-800/60 bg-gray-900/80 gap-4">
-          <span className="text-xs text-gray-500 flex-1">ENTITY</span>
-          <span className="text-xs text-gray-500 w-32">RISK</span>
-          <span className="text-xs text-gray-500 w-20 text-center">BAND</span>
+          <span className="text-xs text-gray-500 flex-1">{t2('ENTITY')}</span>
+          <span className="text-xs text-gray-500 w-32">{t2('RISK')}</span>
+          <span className="text-xs text-gray-500 w-20 text-center">{t2('BAND')}</span>
         </div>
 
         {queueError ? (
           <div className="flex flex-col items-center justify-center h-32 text-gray-500 gap-1 px-4 text-center">
             <p className="text-sm text-amber-200/80">
-              The entity queue could not be loaded.
+              {t2('The entity queue could not be loaded.')}
             </p>
             <p className="text-[11px] text-gray-600">
-              Treat this as unknown rather than as an empty queue — see the
-              message above.
+              {t2('Treat this as unknown rather than as an empty queue — see the message above.')}
             </p>
           </div>
         ) : queueLoading && entities.length === 0 ? (
@@ -773,11 +836,11 @@ export function EntityRiskQueue({ onViewAlerts }: { onViewAlerts?: () => void } 
           <div className="flex flex-col items-center justify-center h-32 text-gray-500 gap-1">
             <p className="text-sm">
               {promotedOnly
-                ? 'No entities have crossed the promotion threshold yet.'
-                : 'No entities are currently being tracked.'}
+                ? t2('No entities have crossed the promotion threshold yet.')
+                : t2('No entities are currently being tracked.')}
             </p>
             <p className="text-[11px] text-gray-600">
-              Decay window: 24h · half-life: 4h
+              {t2('Decay window: 24h · half-life: 4h')}
             </p>
           </div>
         ) : (

@@ -53,6 +53,7 @@ import { AttackStory } from './AttackStory';
 import { ExplainDrawer } from './ExplainDrawer';
 import { NarrativeMarkdown } from './NarrativeMarkdown';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useT2 } from '@/components/i18n/useT2';
 
 // ─── Visual config ───────────────────────────────────────────────────────────
 
@@ -95,6 +96,7 @@ export interface InvestigationRailProps {
 // ─── Main component ──────────────────────────────────────────────────────────
 
 export function InvestigationRail({ alertId, onClose }: InvestigationRailProps) {
+  const t2 = useT2();
   const [view, setView] = useState<RailView>('story');
   // The drawer is mounted on demand and closed by default; we don't
   // burn the LLM call until the analyst explicitly asks for it.
@@ -122,12 +124,11 @@ export function InvestigationRail({ alertId, onClose }: InvestigationRailProps) 
 
   if (error || !alert) {
     return (
-      <RailShell title="Investigation rail" onClose={onClose}>
+      <RailShell title={t2('Investigation rail')} onClose={onClose}>
         <div className="px-4 py-6 text-sm text-red-300">
-          <p className="font-medium">Couldn&apos;t load the alert envelope.</p>
+          <p className="font-medium">{t2("Couldn't load the alert envelope.")}</p>
           <p className="mt-1 text-xs text-gray-500">
-            The alert API didn&apos;t respond. Try selecting the alert again or
-            open the full detail view.
+            {t2("The alert API didn't respond. Try selecting the alert again or open the full detail view.")}
           </p>
         </div>
       </RailShell>
@@ -202,15 +203,16 @@ function ViewToggle({
   view: RailView;
   onChange: (next: RailView) => void;
 }) {
+  const t2 = useT2();
   const tabs: { id: RailView; label: string }[] = [
-    { id: 'story', label: 'Story' },
-    { id: 'details', label: 'Details' },
+    { id: 'story', label: t2('Story') },
+    { id: 'details', label: t2('Details') },
   ];
   return (
     <div
       className="flex gap-1 border-b border-gray-800/60 px-4 py-2"
       role="tablist"
-      aria-label="Investigation view"
+      aria-label={t2('Investigation view')}
     >
       {tabs.map((tab) => (
         <button
@@ -244,12 +246,13 @@ function RailShell({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const t2 = useT2();
   return (
     // Command-glow Phase 1: the rail rides the shared spring entrance and
     // sits on glass (fill + blur + brand-tinted border from globals.css).
     <MotionRail
       className="surface-glass flex flex-col border border-gray-800/60 rounded-xl overflow-hidden h-full"
-      aria-label="Investigation rail"
+      aria-label={t2('Investigation rail')}
     >
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800/60 bg-gray-900/40">
         <h2 className="text-sm font-semibold text-gray-100 truncate" title={title}>
@@ -258,10 +261,10 @@ function RailShell({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close investigation rail"
+          aria-label={t2('Close investigation rail')}
           className="text-xs text-gray-500 hover:text-gray-300 px-2 py-0.5 rounded hover:bg-gray-800/60 transition-colors"
         >
-          Close
+          {t2('Close')}
         </button>
       </div>
       <div className="flex-1 overflow-y-auto">{children}</div>
@@ -270,23 +273,24 @@ function RailShell({
 }
 
 function RailPlaceholder() {
+  const t2 = useT2();
   return (
     <aside
       className="flex flex-col items-center justify-center bg-gray-900/30 border border-dashed border-gray-800/60 rounded-xl text-gray-500 text-sm h-full p-6 text-center"
-      aria-label="Investigation rail (no alert selected)"
+      aria-label={t2('Investigation rail (no alert selected)')}
     >
-      <p className="font-medium text-gray-400">Select an alert to investigate</p>
+      <p className="font-medium text-gray-400">{t2('Select an alert to investigate')}</p>
       <p className="mt-1 text-xs text-gray-600">
-        Click a row in the queue on the left. The rail will show the fusion
-        narrative, related entities, recent events, and recommended actions.
+        {t2('Click a row in the queue on the left. The rail will show the fusion narrative, related entities, recent events, and recommended actions.')}
       </p>
     </aside>
   );
 }
 
 function RailLoading({ onClose }: { onClose: () => void }) {
+  const t2 = useT2();
   return (
-    <RailShell title="Loading…" onClose={onClose}>
+    <RailShell title={t2('Loading…')} onClose={onClose}>
       <div className="p-4 space-y-4">
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-3 w-full" />
@@ -311,6 +315,7 @@ function RailHeader({
   alert: Alert;
   onDeepExplain: () => void;
 }) {
+  const t2 = useT2();
   return (
     // Labelled as a region so the summary metadata is addressable on its
     // own. The source and severity also appear inside the story's evidence
@@ -319,7 +324,7 @@ function RailHeader({
     <div
       className="px-4 py-3 border-b border-gray-800/60 bg-gray-900/40"
       role="region"
-      aria-label="Alert summary"
+      aria-label={t2('Alert summary')}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
         <span className="capitalize text-gray-300">{alert.severity}</span>
@@ -338,7 +343,7 @@ function RailHeader({
               {/* `normalizeAlert` already resolves this to a 0-100 integer.
                   The rounding here used to be the only thing standing between
                   a raw 0.85 and the page, and it printed "risk 1". */}
-              risk {alert.riskScore}
+              {t2('risk {score}', { score: alert.riskScore })}
             </span>
           </>
         )}
@@ -347,17 +352,17 @@ function RailHeader({
         <button
           type="button"
           onClick={onDeepExplain}
-          aria-label="Open AI deep explain drawer"
-          title="Run the LLM deep-explain for this alert"
+          aria-label={t2('Open AI deep explain drawer')}
+          title={t2('Run the LLM deep-explain for this alert')}
           className="text-xs font-medium px-2.5 py-1 rounded border border-violet-500/40 bg-violet-500/10 text-violet-300 hover:bg-violet-500/20 hover:border-violet-500/60 transition-colors"
         >
-          ✦ Deep Explain
+          ✦ {t2('Deep Explain')}
         </button>
         <Link
           href={`/alerts/${alert.id}`}
           className="text-xs text-blue-300 hover:text-blue-200 transition-colors"
         >
-          Open full detail →
+          {t2('Open full detail →')}
         </Link>
       </div>
     </div>
@@ -403,17 +408,17 @@ function SectionHeader({ title, count }: { title: string; count?: number }) {
  * a reason to go and look at the agents service.
  */
 function AutomatedTriageSection({ alert }: { alert: Alert }) {
+  const t2 = useT2();
   const verdict = alert.disposition ?? null;
   const rationale = (alert.aiSummary ?? '').trim();
   const hasRun = Boolean(verdict || rationale || typeof alert.aiScore === 'number');
 
   return (
     <section className="px-4 py-4 border-b border-gray-800/40">
-      <SectionHeader title="Automated triage" />
+      <SectionHeader title={t2('Automated triage')} />
       {!hasRun ? (
         <p className="text-xs text-gray-500">
-          Not triaged yet. Every fused alert is queued for the triage agent; if this stays empty,
-          check the agents service.
+          {t2('Not triaged yet. Every fused alert is queued for the triage agent; if this stays empty, check the agents service.')}
         </p>
       ) : (
         <div className="space-y-2">
@@ -425,14 +430,16 @@ function AutomatedTriageSection({ alert }: { alert: Alert }) {
             )}
             {typeof alert.aiScore === 'number' && (
               <span className="text-xs text-gray-400">
-                confidence {Math.round(alert.aiScore * 100)}/100
+                {t2('confidence {value}/100', { value: Math.round(alert.aiScore * 100) })}
               </span>
             )}
             <span className="text-xs text-gray-500">
-              groundedness{' '}
-              {typeof alert.triageGroundedness === 'number'
-                ? `${Math.round(alert.triageGroundedness * 100)}%`
-                : 'not assessed'}
+              {t2('groundedness {value}', {
+                value:
+                  typeof alert.triageGroundedness === 'number'
+                    ? `${Math.round(alert.triageGroundedness * 100)}%`
+                    : t2('not assessed'),
+              })}
             </span>
           </div>
           {rationale && (
@@ -440,7 +447,9 @@ function AutomatedTriageSection({ alert }: { alert: Alert }) {
           )}
           {alert.triageUngrounded && alert.triageUngrounded.length > 0 && (
             <p className="text-xs text-amber-400">
-              Cited but not present in the evidence: {alert.triageUngrounded.join(', ')}
+              {t2('Cited but not present in the evidence: {list}', {
+                list: alert.triageUngrounded.join(', '),
+              })}
             </p>
           )}
         </div>
@@ -464,6 +473,7 @@ function AutomatedTriageSection({ alert }: { alert: Alert }) {
  * able to tell a reclassification from a change in behaviour.
  */
 function SourceAddressClassSection({ alert }: { alert: Alert }) {
+  const t2 = useT2();
   if (!alert.srcIpClass) return null;
   // A value outside the closed set renders as nothing rather than as an
   // unlabelled chip. `normalizeAlert` already drops unknown classes, so this
@@ -473,7 +483,7 @@ function SourceAddressClassSection({ alert }: { alert: Alert }) {
   if (!cfg) return null;
   return (
     <section className="px-4 py-4 border-b border-gray-800/40">
-      <SectionHeader title="Source address" />
+      <SectionHeader title={t2('Source address')} />
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={clsx(
@@ -481,15 +491,15 @@ function SourceAddressClassSection({ alert }: { alert: Alert }) {
             cfg.tone,
           )}
         >
-          {cfg.label}
+          {t2(cfg.label)}
         </span>
         {alert.srcIpClassDatasetVersion && (
           <span className="text-[11px] text-gray-500">
-            dataset {alert.srcIpClassDatasetVersion}
+            {t2('dataset {version}', { version: alert.srcIpClassDatasetVersion })}
           </span>
         )}
       </div>
-      <p className="mt-1.5 text-xs text-gray-500">{cfg.detail}</p>
+      <p className="mt-1.5 text-xs text-gray-500">{t2(cfg.detail)}</p>
     </section>
   );
 }
@@ -526,6 +536,7 @@ const IP_CLASS_CONFIG: Record<
 };
 
 function NarrativeSection({ narrative }: { narrative: string | null }) {
+  const t2 = useT2();
   if (!narrative || !narrative.trim()) return null;
   // `build_narrative` emits a markdown-light dialect. Preserving newlines in a
   // `whitespace-pre-wrap` paragraph preserved the *markup* too, so the rail
@@ -534,13 +545,14 @@ function NarrativeSection({ narrative }: { narrative: string | null }) {
   // the narrative embeds attacker-influenceable entity names.
   return (
     <section className="px-4 py-4 border-b border-gray-800/40">
-      <SectionHeader title="Narrative" />
+      <SectionHeader title={t2('Narrative')} />
       <NarrativeMarkdown source={narrative} />
     </section>
   );
 }
 
 function RelatedEntitiesSection({ entities }: { entities: RelatedEntity[] }) {
+  const t2 = useT2();
   if (entities.length === 0) return null;
   // Server already groups by kind in the canonical order, but defensively
   // re-group on the client so an out-of-order payload (older API) still
@@ -554,7 +566,7 @@ function RelatedEntitiesSection({ entities }: { entities: RelatedEntity[] }) {
   );
   return (
     <section className="px-4 py-4 border-b border-gray-800/40">
-      <SectionHeader title="Related entities" count={entities.length} />
+      <SectionHeader title={t2('Related entities')} count={entities.length} />
       <div className="space-y-3">
         {(Object.keys(ENTITY_KIND_CONFIG) as Array<keyof typeof ENTITY_KIND_CONFIG>).map(
           (kind) => {
@@ -563,7 +575,7 @@ function RelatedEntitiesSection({ entities }: { entities: RelatedEntity[] }) {
             const cfg = ENTITY_KIND_CONFIG[kind];
             return (
               <div key={kind}>
-                <p className={clsx('text-xs font-medium', cfg.tone)}>{cfg.label}</p>
+                <p className={clsx('text-xs font-medium', cfg.tone)}>{t2(cfg.label)}</p>
                 <ul className="mt-1.5 flex flex-wrap gap-1.5">
                   {items.map((e) => (
                     <EntityChip key={`${e.type}:${e.value}`} entity={e} />
@@ -615,6 +627,7 @@ function EntityChip({ entity }: { entity: RelatedEntity }) {
  * hidden and an honest empty state when nothing matches.
  */
 function ResponseRunbooksSection({ alertId }: { alertId: string }) {
+  const t2 = useT2();
   const { data, error } = useSWR(
     ['alerts', alertId, 'runbooks'] as const,
     () => alertsApi.runbooks(alertId),
@@ -623,16 +636,16 @@ function ResponseRunbooksSection({ alertId }: { alertId: string }) {
 
   return (
     <section className="px-4 py-4 border-b border-gray-800/40">
-      <SectionHeader title="Response runbooks" count={data?.chunks.length} />
+      <SectionHeader title={t2('Response runbooks')} count={data?.chunks.length} />
       {error ? (
         <p className="text-xs text-gray-500">
-          The knowledge base didn&apos;t answer, so no runbook match is shown.
+          {t2("The knowledge base didn't answer, so no runbook match is shown.")}
         </p>
       ) : !data ? (
-        <p className="text-xs text-gray-600">Matching runbooks…</p>
+        <p className="text-xs text-gray-600">{t2('Matching runbooks…')}</p>
       ) : data.chunks.length === 0 ? (
         <p className="text-xs text-gray-500">
-          No runbook, playbook or SOP in the library matches this alert.
+          {t2('No runbook, playbook or SOP in the library matches this alert.')}
         </p>
       ) : (
         <>
@@ -656,7 +669,10 @@ function ResponseRunbooksSection({ alertId }: { alertId: string }) {
                 </p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <span className="text-[10px] text-gray-600">
-                    chunk {c.chunk_index + 1}/{c.chunk_total}
+                    {t2('chunk {index}/{total}', {
+                      index: c.chunk_index + 1,
+                      total: c.chunk_total,
+                    })}
                   </span>
                   {c.source_url && (
                     <a
@@ -665,7 +681,7 @@ function ResponseRunbooksSection({ alertId }: { alertId: string }) {
                       rel="noreferrer"
                       className="text-[10px] text-blue-400 hover:text-blue-300"
                     >
-                      open source document
+                      {t2('open source document')}
                     </a>
                   )}
                 </div>
@@ -674,7 +690,8 @@ function ResponseRunbooksSection({ alertId }: { alertId: string }) {
           </ol>
           {data.query && (
             <p className="mt-2 text-[10px] text-gray-600">
-              Matched on: <span className="font-mono">{data.query}</span>
+              {t2('Matched on:')}{' '}
+              <span className="font-mono">{data.query}</span>
             </p>
           )}
         </>
@@ -684,11 +701,12 @@ function ResponseRunbooksSection({ alertId }: { alertId: string }) {
 }
 
 function MiniTimelineSection({ events }: { events: MiniTimelineEvent[] }) {
+  const t2 = useT2();
   const [brushedId, setBrushedId] = useState<string | null>(null);
   if (events.length === 0) return null;
   return (
     <section className="px-4 py-4 border-b border-gray-800/40">
-      <SectionHeader title="Recent events" count={events.length} />
+      <SectionHeader title={t2('Recent events')} count={events.length} />
       <TimelineBrush events={events} brushedId={brushedId} onBrush={setBrushedId} />
       <ol className="space-y-2.5">
         {events.map((e) => (
@@ -717,6 +735,7 @@ function TimelineBrush({
   brushedId: string | null;
   onBrush: (id: string | null) => void;
 }) {
+  const t2 = useT2();
   const parsed = events
     .map((event) => ({ event, at: new Date(event.timestamp).getTime() }))
     .filter((entry) => Number.isFinite(entry.at));
@@ -728,7 +747,7 @@ function TimelineBrush({
     <div
       className="relative mb-3 h-6"
       role="group"
-      aria-label="Event timeline — hover or focus a point to highlight its row"
+      aria-label={t2('Event timeline — hover or focus a point to highlight its row')}
     >
       <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-gray-700/70" />
       {parsed.map(({ event, at }) => {
@@ -763,6 +782,7 @@ function TimelineBrush({
 }
 
 function TimelineRow({ event, brushed = false }: { event: MiniTimelineEvent; brushed?: boolean }) {
+  const t2 = useT2();
   let ts: string;
   try {
     ts = format(new Date(event.timestamp), 'MMM d HH:mm');
@@ -783,7 +803,7 @@ function TimelineRow({ event, brushed = false }: { event: MiniTimelineEvent; bru
           {ts}
         </span>
         <span className="px-1.5 py-0 text-[10px] font-mono rounded border border-gray-700/60 bg-gray-800/40 text-gray-400 uppercase">
-          {event.source === 'case_timeline' ? 'case' : 'audit'}
+          {event.source === 'case_timeline' ? t2('case') : t2('audit')}
         </span>
         <span className="text-[10px] uppercase text-gray-500 tracking-wide">
           {event.type}
@@ -794,13 +814,16 @@ function TimelineRow({ event, brushed = false }: { event: MiniTimelineEvent; bru
         <p className="mt-0.5 text-gray-500 line-clamp-2">{event.description}</p>
       )}
       {event.actor && (
-        <p className="mt-0.5 text-[10px] text-gray-600">by {event.actor}</p>
+        <p className="mt-0.5 text-[10px] text-gray-600">
+          {t2('by {actor}', { actor: event.actor })}
+        </p>
       )}
     </li>
   );
 }
 
 function BusinessContextSection({ ctx }: { ctx: BusinessContextRail | null }) {
+  const t2 = useT2();
   // Null means no tenant rule fired on this alert (or it predates the field).
   // Render nothing rather than an empty shell — absence here is honest
   // absence, not a measurement of zero.
@@ -809,15 +832,15 @@ function BusinessContextSection({ ctx }: { ctx: BusinessContextRail | null }) {
     ctx.severityBefore && ctx.severityAfter && ctx.severityBefore !== ctx.severityAfter;
   return (
     <section className="px-4 py-4 border-t border-gray-800/60">
-      <SectionHeader title="Business context" count={ctx.matchedRuleIds.length} />
+      <SectionHeader title={t2('Business context')} count={ctx.matchedRuleIds.length} />
       <div className="border border-gray-800/60 bg-gray-900/40 rounded-lg p-2.5 space-y-1.5">
         <p className="text-xs text-gray-400">
-          Tenant rules applied before triage:{' '}
+          {t2('Tenant rules applied before triage:')}{' '}
           <span className="font-mono text-gray-200">{ctx.matchedRuleIds.join(', ')}</span>
         </p>
         {mutated && (
           <p className="text-xs text-gray-400">
-            Severity{' '}
+            {t2('Severity')}{' '}
             <span className="font-mono text-gray-300">{ctx.severityBefore}</span>
             {' → '}
             <span className="font-mono text-amber-300">{ctx.severityAfter}</span>
@@ -828,7 +851,7 @@ function BusinessContextSection({ ctx }: { ctx: BusinessContextRail | null }) {
             {ctx.impactStatement}
             {ctx.impactCitations.length > 0 && (
               <span className="ml-1 text-[10px] font-mono text-gray-500">
-                [cites: {ctx.impactCitations.join(', ')}]
+                {t2('[cites: {list}]', { list: ctx.impactCitations.join(', ') })}
               </span>
             )}
           </p>
@@ -852,33 +875,37 @@ const EXPECTED_ACTIVITY_STATUS: Record<string, string> = {
 };
 
 const EXPECTED_ACTIVITY_FACT: Record<string, string> = {
-  source_in_expected_network: 'source is inside the duty\u2019s networks',
-  source_outside_expected_network: 'source is outside the duty\u2019s networks',
+  source_in_expected_network: 'source is inside the duty’s networks',
+  source_outside_expected_network: 'source is outside the duty’s networks',
   anonymising_network: 'source is an anonymising network',
   risky_source_reputation: 'source has a risky reputation',
   clean_source_reputation: 'source has a clean reputation',
 };
 
 function ExpectedActivitySection({ ea }: { ea: ExpectedActivityRail | null }) {
+  const t2 = useT2();
   // Null means triage has not recorded an assessment (or the alert predates
   // the feature). A tenant with nothing configured is recorded as
   // `not_configured`; that is not worth a panel on every alert.
   if (!ea || ea.status === 'not_configured') return null;
   const lowered = ea.effect === 'lower_review_priority';
   return (
-    <section className="px-4 py-4 border-t border-gray-800/60" aria-label="Expected activity">
-      <SectionHeader title="Expected activity" />
+    <section className="px-4 py-4 border-t border-gray-800/60" aria-label={t2('Expected activity')}>
+      <SectionHeader title={t2('Expected activity')} />
       <div className="border border-gray-800/60 bg-gray-900/40 rounded-lg p-2.5 space-y-1.5">
-        <p className="text-sm text-gray-200">{EXPECTED_ACTIVITY_STATUS[ea.status] ?? ea.status}</p>
+        <p className="text-sm text-gray-200">
+          {t2(EXPECTED_ACTIVITY_STATUS[ea.status] ?? ea.status)}
+        </p>
         {ea.duty && (
           <p className="text-xs text-gray-400">
-            Duty <span className="font-mono text-gray-300">{ea.duty.id}</span> (version {ea.duty.version})
+            {t2('Duty')}{' '}<span className="font-mono text-gray-300">{ea.duty.id}</span>{' '}
+            {t2('(version {version})', { version: ea.duty.version })}
             {ea.duty.reason && <span className="text-gray-500">: {ea.duty.reason}</span>}
           </p>
         )}
         {(ea.observed.actor || ea.observed.action || ea.observed.target) && (
           <p className="text-xs text-gray-400">
-            Observed{' '}
+            {t2('Observed')}{' '}
             <span className="font-mono text-gray-300">
               {[ea.observed.actor, ea.observed.action, ea.observed.target].map((v) => v ?? '?').join(' \u00b7 ')}
             </span>
@@ -888,7 +915,9 @@ function ExpectedActivitySection({ ea }: { ea: ExpectedActivityRail | null }) {
           <ul className="text-xs text-emerald-300/90 space-y-0.5">
             {ea.supporting.map((f) => (
               <li key={`s-${f.fact}`}>
-                Supports: {EXPECTED_ACTIVITY_FACT[f.fact] ?? f.fact}{' '}
+                {t2('Supports: {fact}', {
+                  fact: t2(EXPECTED_ACTIVITY_FACT[f.fact] ?? f.fact),
+                })}{' '}
                 <span className="font-mono text-gray-500">({f.source})</span>
               </li>
             ))}
@@ -898,7 +927,9 @@ function ExpectedActivitySection({ ea }: { ea: ExpectedActivityRail | null }) {
           <ul className="text-xs text-amber-300/90 space-y-0.5">
             {ea.contradicting.map((f) => (
               <li key={`c-${f.fact}`}>
-                Contradicts: {EXPECTED_ACTIVITY_FACT[f.fact] ?? f.fact}{' '}
+                {t2('Contradicts: {fact}', {
+                  fact: t2(EXPECTED_ACTIVITY_FACT[f.fact] ?? f.fact),
+                })}{' '}
                 <span className="font-mono text-gray-500">({f.source})</span>
               </li>
             ))}
@@ -906,13 +937,14 @@ function ExpectedActivitySection({ ea }: { ea: ExpectedActivityRail | null }) {
         )}
         {ea.missing.length > 0 && (
           <p className="text-xs text-gray-500">
-            Not in the event: <span className="font-mono">{ea.missing.join(', ')}</span>
+            {t2('Not in the event:')}{' '}
+            <span className="font-mono">{ea.missing.join(', ')}</span>
           </p>
         )}
         <p className="text-[11px] text-gray-500">
           {lowered
-            ? 'Corroborated and not contradicted: ranked lower in the review queue (\u00d70.8). Severity and status are unchanged, and it never closes an alert.'
-            : 'Context only: review priority, severity and status are unchanged.'}
+            ? t2('Corroborated and not contradicted: ranked lower in the review queue (×0.8). Severity and status are unchanged, and it never closes an alert.')
+            : t2('Context only: review priority, severity and status are unchanged.')}
         </p>
       </div>
     </section>
@@ -920,10 +952,11 @@ function ExpectedActivitySection({ ea }: { ea: ExpectedActivityRail | null }) {
 }
 
 function RecommendedActionsSection({ actions }: { actions: RecommendedAction[] }) {
+  const t2 = useT2();
   if (actions.length === 0) return null;
   return (
     <section className="px-4 py-4">
-      <SectionHeader title="Recommended actions" count={actions.length} />
+      <SectionHeader title={t2('Recommended actions')} count={actions.length} />
       <ul className="space-y-2">
         {actions.map((a, idx) => (
           <li
@@ -948,7 +981,7 @@ function RecommendedActionsSection({ actions }: { actions: RecommendedAction[] }
             )}
             {a.risk && (
               <p className="mt-1 text-xs text-amber-400/80 ml-[3.25rem]">
-                Risk: {a.risk}
+                {t2('Risk: {risk}', { risk: a.risk })}
               </p>
             )}
           </li>
