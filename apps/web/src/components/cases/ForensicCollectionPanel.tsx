@@ -19,6 +19,7 @@ import { useCallback, useState } from 'react';
 import useSWR from 'swr';
 
 import { ApiError, forensicsApi, type ForensicCollection } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 const OS_OPTIONS = [
   { value: 'windows', label: 'Windows' },
@@ -34,13 +35,18 @@ function errorText(err: unknown, fallback: string): string {
 }
 
 function StatusLine({ c }: { c: ForensicCollection }) {
-  if (c.status === 'pending') return <span className="text-amber-300">waiting for approval</span>;
-  if (c.status === 'denied') return <span className="text-gray-500">denied</span>;
-  if (c.status === 'expired') return <span className="text-gray-500">expired</span>;
+  const t2 = useT2();
+  if (c.status === 'pending') return <span className="text-amber-300">{t2('waiting for approval')}</span>;
+  if (c.status === 'denied') return <span className="text-gray-500">{t2('denied')}</span>;
+  if (c.status === 'expired') return <span className="text-gray-500">{t2('expired')}</span>;
   if (c.dispatch_state === 'failed' || c.dispatch_state === 'unknown') {
-    return <span className="text-red-400">approved; did not run ({c.dispatch_state})</span>;
+    return (
+      <span className="text-red-400">
+        {t2('approved; did not run ({state})', { state: c.dispatch_state })}
+      </span>
+    );
   }
-  const state = c.results?.collection?.state || c.action_status || 'started';
+  const state = c.results?.collection?.state || c.action_status || t2('started');
   return (
     <span className={state === 'FINISHED' || state === 'completed' ? 'text-emerald-400' : 'text-sky-300'}>
       {c.vendor_id ? `${c.vendor_id} · ` : ''}
@@ -50,12 +56,13 @@ function StatusLine({ c }: { c: ForensicCollection }) {
 }
 
 function Results({ c }: { c: ForensicCollection }) {
+  const t2 = useT2();
   const r = c.results;
   if (!r) return null;
   if (r.error) {
     return (
       <p className="text-xs text-red-400" role="alert">
-        Read failed: {r.error}
+        {t2('Read failed: {error}', { error: r.error })}
       </p>
     );
   }
@@ -63,18 +70,18 @@ function Results({ c }: { c: ForensicCollection }) {
   return (
     <div className="space-y-2">
       <p className="text-xs text-gray-400">
-        {r.summary} · read {new Date(r.read_at).toLocaleTimeString()}
+        {r.summary} · {t2('read {time}', { time: new Date(r.read_at).toLocaleTimeString() })}
       </p>
       {artifacts.length === 0 ? (
-        <p className="text-xs text-gray-500">No artifact has produced rows yet.</p>
+        <p className="text-xs text-gray-500">{t2('No artifact has produced rows yet.')}</p>
       ) : (
         artifacts.map((a) => (
           <details key={a.artifact} className="rounded-md border border-gray-800 bg-gray-950/50">
             <summary className="cursor-pointer px-3 py-1.5 text-xs text-gray-200">
               <span className="font-mono">{a.artifact}</span>
               <span className="ml-2 text-gray-500">
-                {a.rows.length} {a.rows.length === 1 ? 'row' : 'rows'}
-                {a.truncated ? ' shown (more on the Velociraptor server)' : ''}
+                {t2(a.rows.length === 1 ? '{count} row' : '{count} rows', { count: a.rows.length })}
+                {a.truncated ? t2(' shown (more on the Velociraptor server)') : ''}
               </span>
             </summary>
             <pre className="max-h-64 overflow-auto px-3 pb-2 text-[11px] leading-snug text-gray-300">
@@ -88,6 +95,7 @@ function Results({ c }: { c: ForensicCollection }) {
 }
 
 export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
+  const t2 = useT2();
   const [hostname, setHostname] = useState('');
   const [os, setOs] = useState('windows');
   const [busy, setBusy] = useState(false);
@@ -105,7 +113,7 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
       setHostname('');
       await list.mutate();
     } catch (err) {
-      setFailure(errorText(err, 'Request failed.'));
+      setFailure(errorText(err, t2('Request failed.')));
     } finally {
       setBusy(false);
     }
@@ -119,7 +127,7 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
         await forensicsApi.read(id);
         await list.mutate();
       } catch (err) {
-        setFailure(errorText(err, 'Read failed.'));
+        setFailure(errorText(err, t2('Read failed.')));
       } finally {
         setReading(null);
       }
@@ -128,11 +136,12 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
   );
 
   const collections = list.data?.collections ?? [];
+  const osLabel = (label: string) => (label === 'Unknown' ? t2('Unknown') : label);
 
   return (
-    <section className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-4 space-y-3" aria-label="Forensic collection">
+    <section className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-4 space-y-3" aria-label={t2('Forensic collection')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-gray-200">Forensic collection</h2>
+        <h2 className="text-sm font-semibold text-gray-200">{t2('Forensic collection')}</h2>
         <form
           className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
@@ -141,16 +150,16 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
           }}
         >
           <label className="sr-only" htmlFor={`fx-host-${caseId}`}>
-            Hostname
+            {t2('Hostname')}
           </label>
           <input
             id={`fx-host-${caseId}`}
             value={hostname}
             onChange={(e) => setHostname(e.target.value)}
-            placeholder="Hostname"
+            placeholder={t2('Hostname')}
             className="w-40 rounded-md border border-gray-700 bg-gray-950 px-2 py-1 text-xs text-gray-200"
           />
-          <div role="group" aria-label="Operating system" className="flex overflow-hidden rounded-md border border-gray-700">
+          <div role="group" aria-label={t2('Operating system')} className="flex overflow-hidden rounded-md border border-gray-700">
             {OS_OPTIONS.map((o) => (
               <button
                 key={o.label}
@@ -163,7 +172,7 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
                     : 'px-2 py-1 text-xs text-gray-400 hover:bg-gray-800'
                 }
               >
-                {o.label}
+                {osLabel(o.label)}
               </button>
             ))}
           </div>
@@ -172,24 +181,28 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
             disabled={busy || !hostname.trim()}
             className="text-xs px-3 py-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
           >
-            {busy ? 'Requesting…' : 'Request collection'}
+            {busy ? t2('Requesting…') : t2('Request collection')}
           </button>
         </form>
       </div>
 
       <div className="text-xs text-gray-400">
         {plan.isLoading ? (
-          <p>Planning…</p>
+          <p>{t2('Planning…')}</p>
         ) : plan.error ? (
           <p className="text-red-400" role="alert">
-            Couldn&apos;t load the collection plan.
+            {t2("Couldn't load the collection plan.")}
           </p>
         ) : plan.data ? (
           <>
             <p>
-              Would collect {plan.data.plan.length} {plan.data.plan.length === 1 ? 'artifact' : 'artifacts'}
-              {plan.data.stages.length ? ` for ${plan.data.stages.join(', ')}` : ' (the case has no ATT&CK tactics yet, so the baseline only)'}.
-              Requesting creates an approval; it runs once another analyst approves it.
+              {t2(plan.data.plan.length === 1 ? 'Would collect {count} artifact' : 'Would collect {count} artifacts', {
+                count: plan.data.plan.length,
+              })}
+              {plan.data.stages.length
+                ? t2(' for {stages}', { stages: plan.data.stages.join(', ') })
+                : t2(' (the case has no ATT&CK tactics yet, so the baseline only)')}
+              {t2('. Requesting creates an approval; it runs once another analyst approves it.')}
             </p>
             {plan.data.note && <p className="mt-1 text-gray-500">{plan.data.note}</p>}
             <ul className="mt-2 space-y-0.5">
@@ -211,13 +224,13 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
       )}
 
       {list.isLoading ? (
-        <p className="text-xs text-gray-500">Loading…</p>
+        <p className="text-xs text-gray-500">{t2('Loading…')}</p>
       ) : list.error ? (
         <p className="text-xs text-red-400" role="alert">
-          Couldn&apos;t load forensic collections for this case.
+          {t2("Couldn't load forensic collections for this case.")}
         </p>
       ) : collections.length === 0 ? (
-        <p className="text-xs text-gray-500">No collection requested on this case.</p>
+        <p className="text-xs text-gray-500">{t2('No collection requested on this case.')}</p>
       ) : (
         <ul className="space-y-3">
           {collections.map((c) => (
@@ -225,7 +238,9 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
               <div className="flex items-center justify-between gap-3">
                 <span className="text-gray-200">
                   <span className="font-mono">{c.hostname}</span>
-                  <span className="ml-2 text-gray-500">{c.plan.length} artifacts</span>
+                  <span className="ml-2 text-gray-500">
+                    {t2('{count} artifacts', { count: c.plan.length })}
+                  </span>
                 </span>
                 <span className="flex items-center gap-3">
                   <StatusLine c={c} />
@@ -236,7 +251,7 @@ export function ForensicCollectionPanel({ caseId }: { caseId: string }) {
                       disabled={reading === c.id}
                       className="rounded-md border border-gray-700 px-2 py-1 text-gray-300 hover:bg-gray-800 disabled:opacity-50"
                     >
-                      {reading === c.id ? 'Reading…' : 'Read results'}
+                      {reading === c.id ? t2('Reading…') : t2('Read results')}
                     </button>
                   )}
                 </span>

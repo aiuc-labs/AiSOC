@@ -6,6 +6,7 @@ import { clsx } from 'clsx';
 import { format } from 'date-fns';
 
 import { casesApi, getActiveTenantId, type RelatedCase } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 const SEVERITY_STYLE: Record<RelatedCase['severity'], string> = {
   critical: 'bg-red-500/15 text-red-300',
@@ -16,12 +17,15 @@ const SEVERITY_STYLE: Record<RelatedCase['severity'], string> = {
 };
 
 function SharedEvidence({ related }: { related: RelatedCase }) {
+  const t2 = useT2();
   return (
     <div className="mt-3 space-y-2 text-xs">
       {related.shared_alert_count > 0 && (
         <div>
           <p className="text-slate-300">
-            {related.shared_alert_count} shared {related.shared_alert_count === 1 ? 'alert' : 'alerts'}
+            {t2(related.shared_alert_count === 1 ? '{count} shared alert' : '{count} shared alerts', {
+              count: related.shared_alert_count,
+            })}
           </p>
           <ul className="mt-1 space-y-1">
             {related.shared_alert_ids.map((id) => (
@@ -37,7 +41,10 @@ function SharedEvidence({ related }: { related: RelatedCase }) {
           </ul>
           {related.shared_alert_count > related.shared_alert_ids.length && (
             <p className="mt-1 text-slate-400">
-              Showing {related.shared_alert_ids.length} of {related.shared_alert_count} shared alerts.
+              {t2('Showing {shown} of {total} shared alerts.', {
+                shown: related.shared_alert_ids.length,
+                total: related.shared_alert_count,
+              })}
             </p>
           )}
         </div>
@@ -45,8 +52,9 @@ function SharedEvidence({ related }: { related: RelatedCase }) {
       {related.shared_observable_count > 0 && (
         <div>
           <p className="text-slate-300">
-            {related.shared_observable_count} shared{' '}
-            {related.shared_observable_count === 1 ? 'observable' : 'observables'}
+            {t2(related.shared_observable_count === 1 ? '{count} shared observable' : '{count} shared observables', {
+              count: related.shared_observable_count,
+            })}
           </p>
           <ul className="mt-1 space-y-1">
             {related.shared_observables.map(({ kind, value }) => (
@@ -60,8 +68,10 @@ function SharedEvidence({ related }: { related: RelatedCase }) {
           </ul>
           {related.shared_observable_count > related.shared_observables.length && (
             <p className="mt-1 text-slate-400">
-              Showing {related.shared_observables.length} of {related.shared_observable_count} shared
-              observables.
+              {t2('Showing {shown} of {total} shared observables.', {
+                shown: related.shared_observables.length,
+                total: related.shared_observable_count,
+              })}
             </p>
           )}
         </div>
@@ -72,6 +82,7 @@ function SharedEvidence({ related }: { related: RelatedCase }) {
 
 /** Read-only case pivots backed by the current tenant's stored evidence. */
 export function RelatedCasesPanel({ caseId }: { caseId: string }) {
+  const t2 = useT2();
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     ['case:related', getActiveTenantId(), caseId],
     () => casesApi.getRelated(caseId),
@@ -80,15 +91,16 @@ export function RelatedCasesPanel({ caseId }: { caseId: string }) {
 
   return (
     <section
-      aria-label="Related cases"
+      aria-label={t2('Related cases')}
       className="space-y-3 rounded-xl border border-slate-800/80 bg-slate-900/40 p-4"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-200">Related cases</h2>
+          <h2 className="text-sm font-semibold text-slate-200">{t2('Related cases')}</h2>
           <p className="mt-1 text-xs text-slate-400">
-            Shared alerts or exact observable matches in this tenant. Review the evidence to decide
-            whether the cases belong to the same incident.
+            {t2(
+              'Shared alerts or exact observable matches in this tenant. Review the evidence to decide whether the cases belong to the same incident.',
+            )}
           </p>
         </div>
         {!error && (
@@ -98,33 +110,39 @@ export function RelatedCasesPanel({ caseId }: { caseId: string }) {
             disabled={isValidating}
             className="shrink-0 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-50"
           >
-            {isValidating ? 'Refreshing…' : 'Refresh'}
+            {isValidating ? t2('Refreshing…') : t2('Refresh')}
           </button>
         )}
       </div>
 
       {error ? (
         <div role="alert" className="rounded-md border border-red-500/30 bg-red-500/5 p-3">
-          <p className="text-sm text-red-300">Could not load related cases.</p>
-          <p className="mt-1 text-xs text-slate-400">Try again to check for shared evidence.</p>
+          <p className="text-sm text-red-300">{t2('Could not load related cases.')}</p>
+          <p className="mt-1 text-xs text-slate-400">{t2('Try again to check for shared evidence.')}</p>
           <button
             type="button"
             onClick={() => void mutate()}
             disabled={isValidating}
             className="mt-2 rounded-md border border-red-500/40 px-2.5 py-1.5 text-xs text-red-200 hover:bg-red-500/10 disabled:opacity-50"
           >
-            {isValidating ? 'Retrying…' : 'Retry'}
+            {isValidating ? t2('Retrying…') : t2('Retry')}
           </button>
         </div>
       ) : isLoading || !data ? (
-        <p role="status" className="text-xs text-slate-400">Finding related cases…</p>
+        <p role="status" className="text-xs text-slate-400">{t2('Finding related cases…')}</p>
       ) : data.related.length === 0 ? (
-        <p className="text-xs text-slate-400">No related cases found</p>
+        <p className="text-xs text-slate-400">{t2('No related cases found')}</p>
       ) : (
         <>
           <p className="text-xs text-slate-400">
-            Ranked by shared alerts, then shared observables, then newest case.
-            {data.has_more && ` Showing ${data.related.length} ${data.related.length === 1 ? 'match' : 'matches'}; additional related cases exist.`}
+            {t2('Ranked by shared alerts, then shared observables, then newest case.')}
+            {data.has_more &&
+              t2(
+                data.related.length === 1
+                  ? ' Showing {count} match; additional related cases exist.'
+                  : ' Showing {count} matches; additional related cases exist.',
+                { count: data.related.length },
+              )}
           </p>
           <ul className="grid max-h-[30rem] gap-3 overflow-y-auto md:grid-cols-2 xl:grid-cols-3">
             {data.related.map((related) => (
@@ -144,7 +162,7 @@ export function RelatedCasesPanel({ caseId }: { caseId: string }) {
                 </Link>
                 {related.created_at && (
                   <p className="mt-1 text-[11px] text-slate-400">
-                    Created{' '}
+                    {t2('Created')}{' '}
                     <time dateTime={related.created_at} suppressHydrationWarning>
                       {format(new Date(related.created_at), 'MMM d, yyyy HH:mm')}
                     </time>

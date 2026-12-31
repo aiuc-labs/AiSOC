@@ -3601,6 +3601,456 @@ export const enFull = {
   'low': 'low',
   // source: apps/web/src/components/cases/CaseWorkspace.tsx:240
   'info': 'info',
+
+  // ── batch B3b: the remaining case side panels (ten components, 2026-12-31)
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:87
+  'War room': 'War room',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:35
+  'not mirroring — {error}': 'not mirroring — {error}',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:42
+  'waiting for the first sync': 'waiting for the first sync',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:46
+  'mirroring · last synced {time}': 'mirroring · last synced {time}',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:75
+  'Open failed.': 'Open failed.',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:97
+  'Open in Slack': 'Open in Slack',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:105
+  'Open in Teams': 'Open in Teams',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:120
+  "Couldn't load war rooms for this case.": "Couldn't load war rooms for this case.",
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:125
+  'No war room yet. Opening one creates a channel, invites the assignees and mirrors the case timeline into it.': 'No war room yet. Opening one creates a channel, invites the assignees and mirrors the case timeline into it.',
+  // source: apps/web/src/components/cases/WarRoomPanel.tsx:135
+  '(closed)': '(closed)',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:44
+  'The case could not be loaded ({status}).': 'The case could not be loaded ({status}).',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:72
+  'The comment was not saved ({status}).': 'The comment was not saved ({status}).',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:87
+  'Shared from AiSOC': 'Shared from AiSOC',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:94
+  'Shared case': 'Shared case',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:98
+  'This page needs the full link you were sent, including the part after the #.': 'This page needs the full link you were sent, including the part after the #.',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:105
+  'not set': 'not set',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:111
+  'Shared with {recipient}{organisation} until {expires}. The sharing team can see each time this page is opened.': 'Shared with {recipient}{organisation} until {expires}. The sharing team can see each time this page is opened.',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:125
+  'No alerts are linked to this case.': 'No alerts are linked to this case.',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:134
+  'time not recorded': 'time not recorded',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:135
+  ' · hosts: {hosts}': ' · hosts: {hosts}',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:136
+  ' · users: {users}': ' · users: {users}',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:137
+  ' · IPs: {ips}': ' · IPs: {ips}',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:151
+  "No indicators are recorded on this case's alerts.": "No indicators are recorded on this case's alerts.",
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:170
+  'No comments yet.': 'No comments yet.',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:148
+  'Indicators': 'Indicators',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:168
+  'Comments': 'Comments',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:189
+  'Add a comment for the team': 'Add a comment for the team',
+  // source: apps/web/src/components/cases/SharedCaseView.tsx:202
+  'Send comment': 'Send comment',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:26
+  '{count} shared alert': '{count} shared alert',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:26
+  '{count} shared alerts': '{count} shared alerts',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:44
+  'Showing {shown} of {total} shared alerts.': 'Showing {shown} of {total} shared alerts.',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:55
+  '{count} shared observable': '{count} shared observable',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:55
+  '{count} shared observables': '{count} shared observables',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:71
+  'Showing {shown} of {total} shared observables.': 'Showing {shown} of {total} shared observables.',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:94
+  'Related cases': 'Related cases',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:102
+  'Shared alerts or exact observable matches in this tenant. Review the evidence to decide whether the cases belong to the same incident.': 'Shared alerts or exact observable matches in this tenant. Review the evidence to decide whether the cases belong to the same incident.',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:120
+  'Could not load related cases.': 'Could not load related cases.',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:121
+  'Try again to check for shared evidence.': 'Try again to check for shared evidence.',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:128
+  'Retrying…': 'Retrying…',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:132
+  'Finding related cases…': 'Finding related cases…',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:134
+  'No related cases found': 'No related cases found',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:138
+  'Ranked by shared alerts, then shared observables, then newest case.': 'Ranked by shared alerts, then shared observables, then newest case.',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:142
+  ' Showing {count} match; additional related cases exist.': ' Showing {count} match; additional related cases exist.',
+  // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:143
+  ' Showing {count} matches; additional related cases exist.': ' Showing {count} matches; additional related cases exist.',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:26
+  'Open': 'Open',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:27
+  'Overdue': 'Overdue',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:28
+  'Filed on time': 'Filed on time',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:29
+  'Filed late': 'Filed late',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:30
+  'Not required': 'Not required',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:77
+  'Due {due} UTC to {authority}': 'Due {due} UTC to {authority}',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:66
+  'Due {due} UTC to {authority} ({distance} left)': 'Due {due} UTC to {authority} ({distance} left)',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:72
+  'Due {due} UTC to {authority} ({distance} past due)': 'Due {due} UTC to {authority} ({distance} past due)',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:46
+  'the authority': 'the authority',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:82
+  'Reference: {reference}': 'Reference: {reference}',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:86
+  'Note: {note}': 'Note: {note}',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:102
+  'Draft report': 'Draft report',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:107
+  '{label} reference': '{label} reference',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:109
+  'Authority reference': 'Authority reference',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:118
+  'Mark filed': 'Mark filed',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:121
+  '{label} reason not required': '{label} reason not required',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:123
+  'Why not required': 'Why not required',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:172
+  'Choose at least one regime and when the clock starts.': 'Choose at least one regime and when the clock starts.',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:187
+  'Regulatory reporting': 'Regulatory reporting',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:190
+  'Start the clocks that apply to this incident. Deadlines are computed in UTC from the time you give.': 'Start the clocks that apply to this incident. Deadlines are computed in UTC from the time you give.',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:195
+  'Could not load clocks: {reason}': 'Could not load clocks: {reason}',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:199
+  'No reporting clocks started.': 'No reporting clocks started.',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:211
+  'Start a clock': 'Start a clock',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:214
+  'Starts {from}': 'Starts {from}',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:227
+  'Clock starts at': 'Clock starts at',
+  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:236
+  'Start': 'Start',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:125
+  'Incident timeline': 'Incident timeline',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:127
+  '{count} alert': '{count} alert',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:129
+  ' · {count} event': ' · {count} event',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:129
+  ' · {count} events': ' · {count} events',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:151
+  'No alerts are linked to this case yet, so there is no chronology to show.': 'No alerts are linked to this case yet, so there is no chronology to show.',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:155
+  'Incident chronology': 'Incident chronology',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:162
+  'Not placed in an attack story': 'Not placed in an attack story',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:95
+  'alert': 'alert',
+  // source: apps/web/src/components/cases/IncidentTimeline.tsx:193
+  'event': 'event',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:142
+  'Forensic collection': 'Forensic collection',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:39
+  'waiting for approval': 'waiting for approval',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:40
+  'denied': 'denied',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:41
+  'expired': 'expired',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:49
+  'started': 'started',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:45
+  'approved; did not run ({state})': 'approved; did not run ({state})',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:65
+  'Read failed: {error}': 'Read failed: {error}',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:73
+  'read {time}': 'read {time}',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:76
+  'No artifact has produced rows yet.': 'No artifact has produced rows yet.',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:83
+  '{count} row': '{count} row',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:83
+  '{count} rows': '{count} rows',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:84
+  ' shown (more on the Velociraptor server)': ' shown (more on the Velociraptor server)',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:116
+  'Request failed.': 'Request failed.',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:130
+  'Read failed.': 'Read failed.',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:153
+  'Hostname': 'Hostname',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:162
+  'Operating system': 'Operating system',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:184
+  'Requesting…': 'Requesting…',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:184
+  'Request collection': 'Request collection',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:191
+  'Planning…': 'Planning…',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:194
+  "Couldn't load the collection plan.": "Couldn't load the collection plan.",
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:199
+  'Would collect {count} artifact': 'Would collect {count} artifact',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:199
+  'Would collect {count} artifacts': 'Would collect {count} artifacts',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:203
+  ' for {stages}': ' for {stages}',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:204
+  ' (the case has no ATT&CK tactics yet, so the baseline only)': ' (the case has no ATT&CK tactics yet, so the baseline only)',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:205
+  '. Requesting creates an approval; it runs once another analyst approves it.': '. Requesting creates an approval; it runs once another analyst approves it.',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:230
+  "Couldn't load forensic collections for this case.": "Couldn't load forensic collections for this case.",
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:233
+  'No collection requested on this case.': 'No collection requested on this case.',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:242
+  '{count} artifacts': '{count} artifacts',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:254
+  'Reading…': 'Reading…',
+  // source: apps/web/src/components/cases/ForensicCollectionPanel.tsx:13
+  'Read results': 'Read results',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:114
+  'Outside responders': 'Outside responders',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:118
+  'could not load shares': 'could not load shares',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:119
+  '{count} active link': '{count} active link',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:119
+  '{count} active links': '{count} active links',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:122
+  'Share this case': 'Share this case',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:122
+  'Close': 'Close',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:130
+  'Recipient email': 'Recipient email',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:139
+  'Organisation (optional)': 'Organisation (optional)',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:147
+  'Expires after': 'Expires after',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:36
+  '3 days': '3 days',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:37
+  '7 days': '7 days',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:38
+  '30 days': '30 days',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:163
+  'They always see the title, severity, status and description. Also share:': 'They always see the title, severity, status and description. Also share:',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:28
+  'Alerts (title, severity, time, hosts, users, IPs)': 'Alerts (title, severity, time, hosts, users, IPs)',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:30
+  'Comment thread, including internal comments': 'Comment thread, including internal comments',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:31
+  'Let them add comments': 'Let them add comments',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:177
+  'Create link': 'Create link',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:181
+  'Copy this link now. It will not be shown again.': 'Copy this link now. It will not be shown again.',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:201
+  'revoked': 'revoked',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:203
+  'until {time}': 'until {time}',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:207
+  'summary only': 'summary only',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:210
+  'used {count} time': 'used {count} time',
+  // source: apps/web/src/components/cases/CaseSharesPanel.tsx:210
+  'used {count} times': 'used {count} times',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:60
+  'Analyst workload': 'Analyst workload',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:64
+  'last {count} days': 'last {count} days',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:71
+  "Couldn't load workload. The cases API didn't respond.": "Couldn't load workload. The cases API didn't respond.",
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:75
+  'No case has an assignee in this window, so there is no workload to show.': 'No case has an assignee in this window, so there is no workload to show.',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:77
+  ' {count} open case(s) are unassigned.': ' {count} open case(s) are unassigned.',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:37
+  'This analyst has closed no cases in the window, so there is nothing to average.': 'This analyst has closed no cases in the window, so there is nothing to average.',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:16
+  'no data': 'no data',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:46
+  'over {count}': 'over {count}',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:84
+  'Analyst': 'Analyst',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:86
+  'High / critical': 'High / critical',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:89
+  'Mean to close': 'Mean to close',
+  // source: apps/web/src/components/cases/AnalystWorkload.tsx:107
+  'Unassigned': 'Unassigned',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:74
+  'Investigation replay controls': 'Investigation replay controls',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:83
+  'Fixed': 'Fixed',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:81
+  'Fixed 1s cadence per step (good for screen recording)': 'Fixed 1s cadence per step (good for screen recording)',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:90
+  'Realtime': 'Realtime',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:88
+  "Use each step's own duration (real agent pacing, clamped 50–8000ms)": "Use each step's own duration (real agent pacing, clamped 50–8000ms)",
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:101
+  'Step backward': 'Step backward',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:102
+  'Previous step': 'Previous step',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:111
+  'Pause replay': 'Pause replay',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:111
+  'Play replay': 'Play replay',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:113
+  'Pause': 'Pause',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:113
+  'Play': 'Play',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:115
+  '⏸︎ Pause': '⏸︎ Pause',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:115
+  '▶︎ Play': '▶︎ Play',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:122
+  'Step forward': 'Step forward',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:123
+  'Next step': 'Next step',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:132
+  'Stop and rewind': 'Stop and rewind',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:133
+  'Rewind to first step': 'Rewind to first step',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:142
+  'Speed': 'Speed',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:149
+  'Replay speed': 'Replay speed',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:169
+  'Seek to step': 'Seek to step',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:191
+  'No events': 'No events',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:192
+  'Step {current} of {total}': 'Step {current} of {total}',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:218
+  'Replay playing': 'Replay playing',
+  // source: apps/web/src/components/cases/replay/ReplayControls.tsx:218
+  'Replay paused': 'Replay paused',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:306
+  'Ledger unavailable': 'Ledger unavailable',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:308
+  "The investigation ledger API isn't reachable. Make sure the API service is running.": "The investigation ledger API isn't reachable. Make sure the API service is running.",
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:317
+  'No investigations recorded yet': 'No investigations recorded yet',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:319
+  'Click ‘Investigate with AI’ in the header to launch the agent. Every prompt, tool call, and decision will be logged here for replay and audit.': 'Click ‘Investigate with AI’ in the header to launch the agent. Every prompt, tool call, and decision will be logged here for replay and audit.',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:352
+  'Filter by event kind': 'Filter by event kind',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:354
+  'All kinds ({count})': 'All kinds ({count})',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:368
+  'Filter by agent': 'Filter by agent',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:370
+  'All agents': 'All agents',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:381
+  'Export signed JSON for auditor handoff': 'Export signed JSON for auditor handoff',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:383
+  'Export': 'Export',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:417
+  'Decision timeline': 'Decision timeline',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:420
+  '{shown} of {total}': '{shown} of {total}',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:432
+  "Couldn't load events: {reason}": "Couldn't load events: {reason}",
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:437
+  'Waiting for the agent…': 'Waiting for the agent…',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:441
+  'The agent is still planning. Steps will stream in here as soon as it makes its first decision.': 'The agent is still planning. Steps will stream in here as soon as it makes its first decision.',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:437
+  'No events recorded': 'No events recorded',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:444
+  'This run has no events that match the active filters. Clear filters or pick a different run from the toolbar.': 'This run has no events that match the active filters. Clear filters or pick a different run from the toolbar.',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:466
+  'Live — tailing for new events': 'Live — tailing for new events',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:475
+  'Why this step?': 'Why this step?',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:477
+  'Select a step': 'Select a step',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:479
+  'Click any decision in the timeline to see the literal prompt, response, evidence, and downstream effects.': 'Click any decision in the timeline to see the literal prompt, response, evidence, and downstream effects.',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:534
+  'Run ID': 'Run ID',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:537
+  'Iterations': 'Iterations',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:539
+  'Tokens / cost': 'Tokens / cost',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:548
+  'Started · duration': 'Started · duration',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:558
+  'Error:': 'Error:',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:562
+  '{count} events recorded': '{count} events recorded',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:599
+  'Cost by model': 'Cost by model',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:602
+  '{count} model': '{count} model',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:602
+  '{count} models': '{count} models',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:607
+  'Prompt tokens include cache reads and writes. Reported cache costs are already included in the total. Coverage shows how many calls reported each component.': 'Prompt tokens include cache reads and writes. Reported cache costs are already included in the total. Coverage shows how many calls reported each component.',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:615
+  'Calls': 'Calls',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:616
+  'Prompt tok': 'Prompt tok',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:617
+  'Completion tok': 'Completion tok',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:618
+  'Prompt cache': 'Prompt cache',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:619
+  'Cost (USD)': 'Cost (USD)',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:620
+  'Latency': 'Latency',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:669
+  '~{cost} est.': '~{cost} est.',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:670
+  'cost not measured': 'cost not measured',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:746
+  '(no summary)': '(no summary)',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:793
+  'step #{seq}': 'step #{seq}',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:851
+  'Artifacts ({count})': 'Artifacts ({count})',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:862
+  'Came from': 'Came from',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:864
+  '(beginning of run)': '(beginning of run)',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:867
+  'Led to': 'Led to',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:869
+  '(end of run)': '(end of run)',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:893
+  'copy': 'copy',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:891
+  'Copy hash': 'Copy hash',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:888
+  'Hash copied': 'Hash copied',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:957
+  '{count} bytes': '{count} bytes',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:972
+  'Stored externally:': 'Stored externally:',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:975
+  'Empty artifact': 'Empty artifact',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:282
+  'Ledger exported — verifiable JSON': 'Ledger exported — verifiable JSON',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:285
+  'Export failed: {reason}': 'Export failed: {reason}',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:285
+  'Export failed': 'Export failed',
+  // source: apps/web/src/components/cases/InvestigationLedger.tsx:780
+  "Couldn't load explanation: {reason}": "Couldn't load explanation: {reason}",
 } as const;
 
 export type EnFull = typeof enFull;

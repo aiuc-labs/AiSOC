@@ -1506,7 +1506,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - `SimpleRuleBuilder.tsx:141 t2(op.label) → equals / contains / starts with / ends with`
 - `ContributorLeaderboard.tsx:114 t2(BADGE_LABEL[t.tier]) → Platinum / Gold / Silver / Bronze`
 - `ContributorLeaderboard.tsx:163 t2(BADGE_LABEL[c.badge]) → 同上`
-### 3.3 cases（220 条）
+### 3.3 cases（444 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -1773,6 +1773,257 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `medium` | 中危 | §3.4 `Medium`=中危 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:238` |
 | `low` | 低危 | §3.4 `Low`=低危 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:239` |
 | `info` | 信息 | §3.4 `Info`=信息 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:240` |
+
+#### 3.3b 批次 B3b：案件侧面板（224 条，2026-12-31）
+
+本批接线 cases 区其余十个侧面板：`InvestigationLedger.tsx`（56 条）、`ForensicCollectionPanel.tsx`（30 条）、`RegulatoryClocksPanel.tsx`（26 条）、`replay/ReplayControls.tsx`（24 条）、`CaseSharesPanel.tsx`（23 条）、`SharedCaseView.tsx`（18 条）、`RelatedCasesPanel.tsx`（16 条）、`AnalystWorkload.tsx`（12 条）、`WarRoomPanel.tsx`（10 条）、`IncidentTimeline.tsx`（9 条），合计登记 224 条。
+
+交接清单实测 223 条（先前按 150 条估算，属过期估计），收尾时补登 1 条——`InvestigationLedger.tsx:780` 的 `Couldn't load explanation: {reason}`（explanation=解读，§5 P-16），故本批为 224 条；224 条全部是本次新增登记，既有 key 一个未重复。
+
+其中 14 条的展示词沿用 §3.3 首轮表已预留的行，本轮接线后才真正登记，用词与首轮表逐字一致：`Incident timeline`、`Incident chronology`、`Forensic collection`、`Related cases`、`Shared case`、`Outside responders`、`Expires after`、`Regulatory reporting`、`Start a clock`、`Mark filed`、`Analyst workload`、`Mean to close`、`Overdue`、`Export signed JSON for auditor handoff`。其余 210 条为本批新定词。
+
+§3.3 标题计数沿用 §3.3a 的「批次累计新增」记账法，从 220 累加到 444（220 + 224）。该口径按批次各自计数、不与首轮表的预留行去重：§3.3 去重后的 key 数为 430（28 + 192 + 224 − 14）。
+
+口径要点（与下文各行一一对应）：
+
+- **面板名与既有术语一律沿用定版**：war room=作战室（§5 P-09）、ledger=台账（§5 P-08）、incident=安全事件（§5 P-01）、chronology=时序（与 timeline=时间线 分开）、explanation=解读（§5 P-16）、indicator=指标（§3.4）、severity 取 §3.4 五档；`agent`=智能体（§2），筛选器读作「按智能体筛选」。
+- **回放控件**：`replay`=回放；`Pause replay`/`Play replay`=暂停回放／播放回放，`Replay playing`/`Replay paused`=回放播放中／回放已暂停；节奏二选一 `Fixed`=固定步长、`Realtime`=实时；`Speed`=播放速度与 `Replay speed`=回放速度是两个 key，不合并。
+- **监管报送**：`regime`=报送制度、`clock`=计时（法定时限）、`filed`=报送、`authority`=主管机关；`Open` 在计时卡里是状态「未结」，与动作 open（`Open failed.`=打开失败）分开。
+- **取证采集状态机**：`waiting for approval`/`denied`/`expired`/`started` = 等待审批／已拒绝／已过期／已启动；`approved; did not run ({state})` 保留分号连接，取「已批准；未执行（{state}）」。
+- **共享链接**：`scope`=可见范围、`expiry`=有效期、`recipient`=接收人、`organisation`=组织（保留英式拼写）、`revoked`=已撤销；`Shared with {recipient}{organisation} until {expires}.` 两个相邻占位符之间不加中文标点。
+- **量词**：告警用「条」、案件用「起」、事件用「个」、步骤用「步」、数据行用「行」、模型用「个」、采集项用「个」、匹配项用「个」、链接用「个」；`{count} bytes` 保留原单位「字节」。
+- **单复数两个英文 key、一条中文**：` · {count} event`/` · {count} events`、`Would collect {count} artifact`/`Would collect {count} artifacts`、`{count} row`/`{count} rows`、`{count} model`/`{count} models`、`{count} active link`/`{count} active links`、`{count} shared alert`/`{count} shared alerts`、`{count} shared observable`/`{count} shared observables`、`used {count} time`/`used {count} times`，以及 ` Showing {count} match; …`/` Showing {count} matches; …`。
+- **前导空格与句子片段是原句的一部分**：` · hosts: {hosts}`、` · users: {users}`、` · IPs: {ips}`、` · {count} event(s)`、` Showing {count} match(es)…`、` shown (more on the Velociraptor server)`、` for {stages}`、`. Requesting creates an approval; …`、` (the case has no ATT&CK tactics yet, so the baseline only)`，拼接处既不加空格也不删空格。
+- **禁区未包**（§6）：`Slack`/`Teams`/`Velociraptor`/`AiSOC`/`JSON`/`API`/`UTC`/`USD`/`ID`/`IP`/`ATT&CK` 等厂商名、单位与框架标识原样；`▶︎`/`⏸︎` 图标字形原样；载荷区四处按 §6.11 保持英文——`Replay hashes`（`InvestigationLedger.tsx:826`）、`input`（`:831`）、`output`（`:834`）、`Payload`（`:842`）。
+
+遗留项（本批未改，待下一轮定夺）：`InvestigationLedger.tsx:319` 的提示句英文写作 `Investigate with AI`，而页头按钮是 `Investigate with agent`（§3.3a 定版「用智能体调查」）；译文按英文原句取「用 AI 调查」，与按钮显示不一致。改英文原句或改译文都超出本批「只译文案、不动组件措辞」的范围，先记为遗留。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `War room` | 作战室 | 面板名与 aria 同词；war room=作战室（§5 P-09），Slack 频道隐喻不外译 | `apps/web/src/components/cases/WarRoomPanel.tsx:87` |
+| `not mirroring — {error}` | 未在镜像 —— {error} | 破折号「——」；mirror=镜像，`{error}` 是上游错误（数据） | `apps/web/src/components/cases/WarRoomPanel.tsx:35` |
+| `waiting for the first sync` | 等待首次同步 | 状态句；首次同步未发生，直译兜底 | `apps/web/src/components/cases/WarRoomPanel.tsx:42` |
+| `mirroring · last synced {time}` | 正在镜像 · 上次同步 {time} | 间隔号「·」原样（§6.10）；`{time}` 是本地格式化时间（数据） | `apps/web/src/components/cases/WarRoomPanel.tsx:46` |
+| `Open failed.` | 打开失败。 | §1.4 错误句；open 在此是「打开作战室」的动作 | `apps/web/src/components/cases/WarRoomPanel.tsx:75` |
+| `Open in Slack` | 在 Slack 中打开 | `Slack` 是厂商名，保留原文（§6.8） | `apps/web/src/components/cases/WarRoomPanel.tsx:97` |
+| `Open in Teams` | 在 Teams 中打开 | `Teams` 是厂商名，保留原文（§6.8） | `apps/web/src/components/cases/WarRoomPanel.tsx:105` |
+| `Couldn't load war rooms for this case.` | 无法加载该案件的作战室。 | war room=作战室（§5 P-09）；§1.4 错误句模板（现象直陈，不写成「找不到」） | `apps/web/src/components/cases/WarRoomPanel.tsx:120` |
+| `No war room yet. Opening one creates a channel, invites the assignees and mirrors the case timeline into it.` | 尚无作战室。开设一个会创建频道、邀请负责人，并把案件时间线镜像到其中。 | war room=作战室（§5 P-09）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/WarRoomPanel.tsx:125` |
+| `(closed)` | （已关闭） | 状态后缀；closed=已关闭（§3.3 首轮表 `Closed` 同词根），括号取全角 | `apps/web/src/components/cases/WarRoomPanel.tsx:135` |
+| `The case could not be loaded ({status}).` | 无法加载该案件（{status}）。 | case=案件（官方）；§1.4 错误句模板（现象直陈，不写成「找不到」）；括号取全角（§1.2.8） | `apps/web/src/components/cases/SharedCaseView.tsx:44` |
+| `The comment was not saved ({status}).` | 评论未保存（{status}）。 | comment=评论；括号取全角（§1.2.8） | `apps/web/src/components/cases/SharedCaseView.tsx:72` |
+| `Shared from AiSOC` | 由 AiSOC 共享 | 来源标识；`AiSOC` 保留原文（§6.8） | `apps/web/src/components/cases/SharedCaseView.tsx:87` |
+| `Shared case` | 共享案件 | §3.3 首轮表 `Shared case`=共享案件 | `apps/web/src/components/cases/SharedCaseView.tsx:94` |
+| `This page needs the full link you were sent, including the part after the #.` | 本页面需要您收到的完整链接，包含 # 之后的部分。 | `#` 是 URL 片段分隔符，原样（§6.6） | `apps/web/src/components/cases/SharedCaseView.tsx:98` |
+| `not set` | 未设置 | 空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/SharedCaseView.tsx:105` |
+| `Shared with {recipient}{organisation} until {expires}. The sharing team can see each time this page is opened.` | 共享给 {recipient}{organisation}，有效期至 {expires}。共享团队可以看到本页面每次被打开的时间。 | 两个相邻占位符之间不加中文标点；`{expires}` 是格式化时间（数据） | `apps/web/src/components/cases/SharedCaseView.tsx:111` |
+| `No alerts are linked to this case.` | 该案件尚未关联任何告警。 | alert=告警（§2）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/SharedCaseView.tsx:125` |
+| `time not recorded` | 时间未记录 | 空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/SharedCaseView.tsx:134` |
+| ` · hosts: {hosts}` |  · 主机：{hosts} | 前导空格与间隔号属原句（同 §3.3 首轮表 ` — SSO default` 处理）；`IP`/`hosts` 作字段名取「主机」 | `apps/web/src/components/cases/SharedCaseView.tsx:135` |
+| ` · users: {users}` |  · 用户：{users} | 同上；users=用户 | `apps/web/src/components/cases/SharedCaseView.tsx:136` |
+| ` · IPs: {ips}` |  · IP 地址：{ips} | 同上；IP 保留原文（§6.6） | `apps/web/src/components/cases/SharedCaseView.tsx:137` |
+| `No indicators are recorded on this case's alerts.` | 该案件的告警上没有记录任何指标。 | indicator=指标（§3.4）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/SharedCaseView.tsx:151` |
+| `No comments yet.` | 尚无评论。 | comment=评论；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/SharedCaseView.tsx:170` |
+| `Indicators` | 指标 | §3.4 `Indicators`=指标（`Indicators of Compromise` 的短形式） | `apps/web/src/components/cases/SharedCaseView.tsx:148` |
+| `Comments` | 评论 | comment=评论（与 `Notes & comments`=备注与评论 同词根，§3.3） | `apps/web/src/components/cases/SharedCaseView.tsx:168` |
+| `Add a comment for the team` | 为团队添加评论 | comment=评论 | `apps/web/src/components/cases/SharedCaseView.tsx:189` |
+| `Send comment` | 发送评论 | comment=评论 | `apps/web/src/components/cases/SharedCaseView.tsx:202` |
+| `{count} shared alert` | {count} 条共享告警 | share=共享；告警用「条」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:26` |
+| `{count} shared alerts` | {count} 条共享告警 | share=共享；告警用「条」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:26` |
+| `Showing {shown} of {total} shared alerts.` | 显示 {total} 条共享告警中的 {shown} 条。 | share=共享；告警用「条」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:44` |
+| `{count} shared observable` | {count} 个共享可观测对象 | observable=可观测对象；可观测对象用「个」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:55` |
+| `{count} shared observables` | {count} 个共享可观测对象 | observable=可观测对象；可观测对象用「个」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:55` |
+| `Showing {shown} of {total} shared observables.` | 显示 {total} 个共享可观测对象中的 {shown} 个。 | observable=可观测对象；可观测对象用「个」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:71` |
+| `Related cases` | 关联案件 | case=案件（官方） | `apps/web/src/components/cases/RelatedCasesPanel.tsx:94` |
+| `Shared alerts or exact observable matches in this tenant. Review the evidence to decide whether the cases belong to the same incident.` | 本租户内的共享告警或完全匹配的可观测对象。请审阅证据，判断这些案件是否属于同一起安全事件。 | incident=安全事件（§5 P-01） | `apps/web/src/components/cases/RelatedCasesPanel.tsx:102` |
+| `Could not load related cases.` | 无法加载关联案件。 | case=案件（官方）；§1.4 错误句模板（现象直陈，不写成「找不到」） | `apps/web/src/components/cases/RelatedCasesPanel.tsx:120` |
+| `Try again to check for shared evidence.` | 重试以检查共享证据。 | share=共享 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:121` |
+| `Retrying…` | 正在重试… | `…` 原样（§1.2.8） | `apps/web/src/components/cases/RelatedCasesPanel.tsx:128` |
+| `Finding related cases…` | 正在查找关联案件… | case=案件（官方）；`…` 原样（§1.2.8） | `apps/web/src/components/cases/RelatedCasesPanel.tsx:132` |
+| `No related cases found` | 未找到关联案件 | case=案件（官方）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/RelatedCasesPanel.tsx:134` |
+| `Ranked by shared alerts, then shared observables, then newest case.` | 依次按共享告警、共享可观测对象与最新案件排序。 | observable=可观测对象 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:138` |
+| ` Showing {count} match; additional related cases exist.` | 显示 {count} 个匹配项；还存在其他关联案件。 | case=案件（官方）；匹配项用「个」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:142` |
+| ` Showing {count} matches; additional related cases exist.` | 显示 {count} 个匹配项；还存在其他关联案件。 | case=案件（官方）；匹配项用「个」 | `apps/web/src/components/cases/RelatedCasesPanel.tsx:143` |
+| `Open` | 未结 | 计时状态首态；此处指「时限尚未结案」取「未结」，非动作 open（动作见 ctx=case／marketplace 两条） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:26` |
+| `Overdue` | 已超期 | 与 §3.3 首轮表 `Overdue`=已超期 同词根 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:27` |
+| `Filed on time` | 按时报送 | file a report=报送；on time=按时 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:28` |
+| `Filed late` | 逾期报送 | 同上；late=逾期 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:29` |
+| `Not required` | 无需报送 | 无需报送；与 `Why not required` 成对 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:30` |
+| `Due {due} UTC to {authority}` | 应于 {due}（UTC）向{authority}报送 | `UTC` 保留原文（§6.10）；due=应于…报送 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:77` |
+| `Due {due} UTC to {authority} ({distance} left)` | 应于 {due}（UTC）向{authority}报送（剩余 {distance}） | authority=主管机关；括号取全角（§1.2.8） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:66` |
+| `Due {due} UTC to {authority} ({distance} past due)` | 应于 {due}（UTC）向{authority}报送（已超出 {distance}） | authority=主管机关；括号取全角（§1.2.8） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:72` |
+| `the authority` | 该主管机关 | 原因兜底片段；authority=主管机关 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:46` |
+| `Reference: {reference}` | 报送编号：{reference} | 报送编号；reference 在此是监管回执号（数据） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:82` |
+| `Note: {note}` | 备注：{note} | 冒号取全角「：」（§1.2.8） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:86` |
+| `Draft report` | 起草报告 | 直译兜底 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:102` |
+| `{label} reference` | {label} 报送编号 | `{label}` 插的是已译监管制度名 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:107` |
+| `Authority reference` | 主管机关报送编号 | 同上报送编号的口径 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:109` |
+| `Mark filed` | 标记为已报送 | §3.3 首轮表 `Mark filed`=标记为已报送 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:118` |
+| `{label} reason not required` | {label} 无需报送的原因 | 同上；reason not required=无需报送的原因 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:121` |
+| `Why not required` | 为何无需报送 | 直译兜底 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:123` |
+| `Choose at least one regime and when the clock starts.` | 请至少选择一个报送制度，并选择计时开始时间。 | regime=报送制度 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:172` |
+| `Regulatory reporting` | 监管报送 | §3.3 首轮表 `Regulatory reporting`=监管报送 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:187` |
+| `Start the clocks that apply to this incident. Deadlines are computed in UTC from the time you give.` | 为本安全事件启动适用的计时。截止时间按您给出的时间以 UTC 计算。 | incident=安全事件（§5 P-01） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:190` |
+| `Could not load clocks: {reason}` | 无法加载计时：{reason} | clock=计时（法定时限）；§1.4 错误句模板（现象直陈，不写成「找不到」）；冒号取全角「：」（§1.2.8） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:195` |
+| `No reporting clocks started.` | 尚无已启动的报送计时。 | clock=计时（法定时限）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:199` |
+| `Start a clock` | 启动计时 | §3.3 首轮表 `Start a clock`=启动计时 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:211` |
+| `Starts {from}` | 起算于 {from} | 直译兜底 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:214` |
+| `Clock starts at` | 计时开始时间 | 直译兜底 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:227` |
+| `Start` | 启动 | 按钮；与 `Start a clock` 同一动作，取「启动」 | `apps/web/src/components/cases/RegulatoryClocksPanel.tsx:236` |
+| `Incident timeline` | 事件时间线 | §3.3 首轮表 `Incident timeline`=事件时间线 | `apps/web/src/components/cases/IncidentTimeline.tsx:125` |
+| `{count} alert` | {count} 条告警 | alert=告警（§2）；告警用「条」 | `apps/web/src/components/cases/IncidentTimeline.tsx:127` |
+| ` · {count} event` |  · {count} 个事件 | 事件用「个」 | `apps/web/src/components/cases/IncidentTimeline.tsx:129` |
+| ` · {count} events` |  · {count} 个事件 | 事件用「个」 | `apps/web/src/components/cases/IncidentTimeline.tsx:129` |
+| `No alerts are linked to this case yet, so there is no chronology to show.` | 该案件尚未关联告警，因此没有可展示的时序。 | chronology=时序（与 timeline=时间线 分开，§3.3）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/IncidentTimeline.tsx:151` |
+| `Incident chronology` | 事件时序 | §3.3 首轮表 `Incident chronology`=事件时序 | `apps/web/src/components/cases/IncidentTimeline.tsx:155` |
+| `Not placed in an attack story` | 未归入攻击叙事 | attack story=攻击叙事；与 attack chain／attack path 分开（§3.3、P-10） | `apps/web/src/components/cases/IncidentTimeline.tsx:162` |
+| `alert` | 告警 | 单字词条（步骤类型）；alert=告警 | `apps/web/src/components/cases/IncidentTimeline.tsx:95` |
+| `event` | 事件 | 单字词条（步骤类型）；event=事件 | `apps/web/src/components/cases/IncidentTimeline.tsx:193` |
+| `Forensic collection` | 取证采集 | §3.3 首轮表 `Forensic collection`=取证采集 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:142` |
+| `waiting for approval` | 等待审批 | 审批态；与 `approved; did not run ({state})` 同一状态机 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:39` |
+| `denied` | 已拒绝 | 审批态；取「已拒绝」 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:40` |
+| `expired` | 已过期 | 审批态；取「已过期」（与共享链接 `expired` 同词） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:41` |
+| `started` | 已启动 | 采集态；取「已启动」 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:49` |
+| `approved; did not run ({state})` | 已批准；未执行（{state}） | 分号连接两段，`{state}` 是上游状态码（数据） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:45` |
+| `Read failed: {error}` | 读取失败：{error} | §1.4 错误句模板（现象直陈，不写成「找不到」）；冒号取全角「：」（§1.2.8） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:65` |
+| `read {time}` | 读取于 {time} | 直译兜底 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:73` |
+| `No artifact has produced rows yet.` | 尚无采集项产生数据行。 | artifact=产物；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:76` |
+| `{count} row` | {count} 行 | 数据行用「行」 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:83` |
+| `{count} rows` | {count} 行 | 数据行用「行」 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:83` |
+| ` shown (more on the Velociraptor server)` | 已展示（更多内容在 Velociraptor 服务器上） | `Velociraptor` 是产品名，保留原文（§6.8）；本片段紧接 `{count} rows` | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:84` |
+| `Request failed.` | 请求失败。 | §1.4 错误句模板（现象直陈，不写成「找不到」） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:116` |
+| `Read failed.` | 读取失败。 | §1.4 错误句模板（现象直陈，不写成「找不到」） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:130` |
+| `Hostname` | 主机名 | 主机名；与 `主机` 区分（hostname 是字段名，host 是实体） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:153` |
+| `Operating system` | 操作系统 | 操作系统；直译兜底 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:162` |
+| `Requesting…` | 正在请求… | `…` 原样（§1.2.8） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:184` |
+| `Request collection` | 请求采集 | 直译兜底 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:184` |
+| `Planning…` | 正在规划… | `…` 原样（§1.2.8） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:191` |
+| `Couldn't load the collection plan.` | 无法加载采集计划。 | §1.4 错误句模板（现象直陈，不写成「找不到」） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:194` |
+| `Would collect {count} artifact` | 将采集 {count} 个采集项 | 单复数两条 key（`artifact`／`artifacts`），中文同一条 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:199` |
+| `Would collect {count} artifacts` | 将采集 {count} 个采集项 | artifact=产物；采集项用「个」 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:199` |
+| ` for {stages}` | 针对 {stages} | 句子片段；`{stages}` 是已译阶段名列表（数据） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:203` |
+| ` (the case has no ATT&CK tactics yet, so the baseline only)` | （该案件尚无 ATT&CK 战术，因此只采集基线项） | `ATT&CK` 是框架名，保留原文（§2、§6.2） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:204` |
+| `. Requesting creates an approval; it runs once another analyst approves it.` | 。请求会创建一条审批；需另一位分析员批准后才会执行。 | 句子片段：前接 `{count} artifacts`，故以「。」起句 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:205` |
+| `Couldn't load forensic collections for this case.` | 无法加载该案件的取证采集。 | forensic=取证；§1.4 错误句模板（现象直陈，不写成「找不到」） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:230` |
+| `No collection requested on this case.` | 该案件尚无采集请求。 | case=案件（官方）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:233` |
+| `{count} artifacts` | {count} 个采集项 | artifact=产物；采集项用「个」 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:242` |
+| `Reading…` | 正在读取… | `…` 原样（§1.2.8） | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:254` |
+| `Read results` | 读取结果 | 直译兜底 | `apps/web/src/components/cases/ForensicCollectionPanel.tsx:13` |
+| `Outside responders` | 外部响应人员 | §3.3 首轮表 `Outside responders`=外部响应人员 | `apps/web/src/components/cases/CaseSharesPanel.tsx:114` |
+| `could not load shares` | 无法加载共享 | §1.4 错误句；原因兜底片段（首字母小写是原句形态） | `apps/web/src/components/cases/CaseSharesPanel.tsx:118` |
+| `{count} active link` | {count} 个有效链接 | 链接用「个」 | `apps/web/src/components/cases/CaseSharesPanel.tsx:119` |
+| `{count} active links` | {count} 个有效链接 | 链接用「个」 | `apps/web/src/components/cases/CaseSharesPanel.tsx:119` |
+| `Share this case` | 共享此案件 | 按钮；share=共享、case=案件 | `apps/web/src/components/cases/CaseSharesPanel.tsx:122` |
+| `Close` | 关闭 | 按钮；取「关闭」动词（与 `(closed)` 的状态义分开） | `apps/web/src/components/cases/CaseSharesPanel.tsx:122` |
+| `Recipient email` | 接收人邮箱 | 直译兜底 | `apps/web/src/components/cases/CaseSharesPanel.tsx:130` |
+| `Organisation (optional)` | 组织（可选） | 英式拼写 organisation；括号取全角 | `apps/web/src/components/cases/CaseSharesPanel.tsx:139` |
+| `Expires after` | 过期时间 | §3.3 首轮表 `Expires after`=过期时间 | `apps/web/src/components/cases/CaseSharesPanel.tsx:147` |
+| `3 days` | 3 天 | 时长选项；数字与单位之间加空格对齐 `24 hours` | `apps/web/src/components/cases/CaseSharesPanel.tsx:36` |
+| `7 days` | 7 天 | 同上 | `apps/web/src/components/cases/CaseSharesPanel.tsx:37` |
+| `30 days` | 30 天 | 同上 | `apps/web/src/components/cases/CaseSharesPanel.tsx:38` |
+| `They always see the title, severity, status and description. Also share:` | 他们始终可以看到标题、严重级别、状态与描述。另外共享： | share=共享 | `apps/web/src/components/cases/CaseSharesPanel.tsx:163` |
+| `Alerts (title, severity, time, hosts, users, IPs)` | 告警（标题、严重级别、时间、主机、用户、IP） | 共享范围枚举，逐项按 §2 词根；`IP` 保留原文 | `apps/web/src/components/cases/CaseSharesPanel.tsx:28` |
+| `Comment thread, including internal comments` | 评论串，含内部评论 | thread=评论串；internal comments=内部评论 | `apps/web/src/components/cases/CaseSharesPanel.tsx:30` |
+| `Let them add comments` | 允许其添加评论 | 动态取词（`SCOPE_LABELS`）的显示值；直译兜底 | `apps/web/src/components/cases/CaseSharesPanel.tsx:31` |
+| `Create link` | 创建链接 | 直译兜底 | `apps/web/src/components/cases/CaseSharesPanel.tsx:177` |
+| `Copy this link now. It will not be shown again.` | 立即复制此链接。它不会再次显示。 | 直译兜底 | `apps/web/src/components/cases/CaseSharesPanel.tsx:181` |
+| `revoked` | 已撤销 | 共享链接状态；取「已撤销」，与 `Revoke`=撤销 同词根 | `apps/web/src/components/cases/CaseSharesPanel.tsx:201` |
+| `until {time}` | 有效期至 {time} | 有效期至；`{time}` 是本地格式化时间（数据） | `apps/web/src/components/cases/CaseSharesPanel.tsx:203` |
+| `summary only` | 仅摘要 | 共享范围；summary=摘要 | `apps/web/src/components/cases/CaseSharesPanel.tsx:207` |
+| `used {count} time` | 已使用 {count} 次 | 单复数两条 key，中文同一条（次数用「次」） | `apps/web/src/components/cases/CaseSharesPanel.tsx:210` |
+| `used {count} times` | 已使用 {count} 次 | 同上 | `apps/web/src/components/cases/CaseSharesPanel.tsx:210` |
+| `Analyst workload` | 分析员工作量 | §3.3 首轮表 `Analyst workload`=分析员工作量 | `apps/web/src/components/cases/AnalystWorkload.tsx:60` |
+| `last {count} days` | 最近 {count} 天 | 直译兜底 | `apps/web/src/components/cases/AnalystWorkload.tsx:64` |
+| `Couldn't load workload. The cases API didn't respond.` | 无法加载工作量。案件 API 没有响应。 | case=案件（官方）；§1.4 错误句模板（现象直陈，不写成「找不到」） | `apps/web/src/components/cases/AnalystWorkload.tsx:71` |
+| `No case has an assignee in this window, so there is no workload to show.` | 此时间窗内没有案件有负责人，因此没有可展示的工作量。 | case=案件（官方）；空态／缺省态模板（§1.4「尚无／没有」句） | `apps/web/src/components/cases/AnalystWorkload.tsx:75` |
+| ` {count} open case(s) are unassigned.` | 另有 {count} 起未结案件未分配负责人。 | case=案件（官方）；案件用「起」 | `apps/web/src/components/cases/AnalystWorkload.tsx:77` |
+| `This analyst has closed no cases in the window, so there is nothing to average.` | 该分析员在此时间窗内没有关闭任何案件，因此没有可平均的数据。 | case=案件（官方） | `apps/web/src/components/cases/AnalystWorkload.tsx:37` |
+| `no data` | 无数据 | 空值占位；取「无数据」 | `apps/web/src/components/cases/AnalystWorkload.tsx:16` |
+| `over {count}` | 基于 {count} 起 | 工具提示；over 在此是「基于多少次关闭计算」，补出量词「起」 | `apps/web/src/components/cases/AnalystWorkload.tsx:46` |
+| `Analyst` | 分析员 | 表头；analyst=分析员（与 `分析人员` 区分：本表统一「分析员」） | `apps/web/src/components/cases/AnalystWorkload.tsx:84` |
+| `High / critical` | 高危 / 严重 | 严重级别嵌套写法；按 §3.4 五档取「高危 / 严重」 | `apps/web/src/components/cases/AnalystWorkload.tsx:86` |
+| `Mean to close` | 平均关闭时长 | §3.3 首轮表 `Mean to close`=平均关闭时长 | `apps/web/src/components/cases/AnalystWorkload.tsx:89` |
+| `Unassigned` | 未分配 | §3.4 `Unassigned`=未分配 | `apps/web/src/components/cases/AnalystWorkload.tsx:107` |
+| `Investigation replay controls` | 调查回放控件 | replay=回放 | `apps/web/src/components/cases/replay/ReplayControls.tsx:74` |
+| `Fixed` | 固定步长 | 回放节奏二选一；fixed cadence=固定步长 | `apps/web/src/components/cases/replay/ReplayControls.tsx:83` |
+| `Fixed 1s cadence per step (good for screen recording)` | 每步固定 1 秒节奏（适合录屏） | title；`1s` 单位原样（§6.10） | `apps/web/src/components/cases/replay/ReplayControls.tsx:81` |
+| `Realtime` | 实时 | 回放节奏二选一；取「实时」 | `apps/web/src/components/cases/replay/ReplayControls.tsx:90` |
+| `Use each step's own duration (real agent pacing, clamped 50–8000ms)` | 按每步自身时长播放（真实智能体节奏，限制在 50–8000ms） | title；`ms` 与范围连字符原样（§6.10） | `apps/web/src/components/cases/replay/ReplayControls.tsx:88` |
+| `Step backward` | 后退一步 | aria；step=步骤、backward=后退一步 | `apps/web/src/components/cases/replay/ReplayControls.tsx:101` |
+| `Previous step` | 上一步 | title；与 `Next step` 成对 | `apps/web/src/components/cases/replay/ReplayControls.tsx:102` |
+| `Pause replay` | 暂停回放 | aria；replay=回放 | `apps/web/src/components/cases/replay/ReplayControls.tsx:111` |
+| `Play replay` | 播放回放 | aria；同上 | `apps/web/src/components/cases/replay/ReplayControls.tsx:111` |
+| `Pause` | 暂停 | title；动作词，取「暂停」 | `apps/web/src/components/cases/replay/ReplayControls.tsx:113` |
+| `Play` | 播放 | title；动作词，取「播放」 | `apps/web/src/components/cases/replay/ReplayControls.tsx:113` |
+| `⏸︎ Pause` | ⏸︎ 暂停 | 按钮内文字含图标字形 `⏸︎`，字形原样保留（§6.10） | `apps/web/src/components/cases/replay/ReplayControls.tsx:115` |
+| `▶︎ Play` | ▶︎ 播放 | 按钮内文字含图标字形 `▶︎`，字形原样保留（§6.10） | `apps/web/src/components/cases/replay/ReplayControls.tsx:115` |
+| `Step forward` | 前进一步 | aria；与 `Step backward` 成对 | `apps/web/src/components/cases/replay/ReplayControls.tsx:122` |
+| `Next step` | 下一步 | title；同上 | `apps/web/src/components/cases/replay/ReplayControls.tsx:123` |
+| `Stop and rewind` | 停止并回退 | aria；rewind=回退 | `apps/web/src/components/cases/replay/ReplayControls.tsx:132` |
+| `Rewind to first step` | 回退到第一步 | title；first step=第一步 | `apps/web/src/components/cases/replay/ReplayControls.tsx:133` |
+| `Speed` | 播放速度 | 标签；取「播放速度」的短形 | `apps/web/src/components/cases/replay/ReplayControls.tsx:142` |
+| `Replay speed` | 回放速度 | aria；与 `Speed` 是两个 key | `apps/web/src/components/cases/replay/ReplayControls.tsx:149` |
+| `Seek to step` | 跳转到步骤 | aria；seek=跳转到 | `apps/web/src/components/cases/replay/ReplayControls.tsx:169` |
+| `No events` | 无事件 | 空态（§1.4） | `apps/web/src/components/cases/replay/ReplayControls.tsx:191` |
+| `Step {current} of {total}` | 第 {current} 步，共 {total} 步 | 计数句；两个占位符都要保住（gate 按多重集比对） | `apps/web/src/components/cases/replay/ReplayControls.tsx:192` |
+| `Replay playing` | 回放播放中 | 状态播报；aria-live | `apps/web/src/components/cases/replay/ReplayControls.tsx:218` |
+| `Replay paused` | 回放已暂停 | 状态播报；与 `Replay playing` 成对 | `apps/web/src/components/cases/replay/ReplayControls.tsx:218` |
+| `Ledger unavailable` | 台账不可用 | §1.4 错误句（不可用）；ledger=台账（§5 P-08） | `apps/web/src/components/cases/InvestigationLedger.tsx:306` |
+| `The investigation ledger API isn't reachable. Make sure the API service is running.` | 调查台账 API 不可达。请确认 API 服务正在运行。 | `API` 保留原文（§2）；撤销缩写会与运维口径脱节 | `apps/web/src/components/cases/InvestigationLedger.tsx:308` |
+| `No investigations recorded yet` | 尚无调查记录 | 空态模板「尚无X」；investigation=调查 | `apps/web/src/components/cases/InvestigationLedger.tsx:317` |
+| `Click ‘Investigate with AI’ in the header to launch the agent. Every prompt, tool call, and decision will be logged here for replay and audit.` | 请点击页头的“用 AI 调查”启动智能体。每一次提示、工具调用与决策都会记录在这里，供回放与审计。 | 弯引号 `‘…’` 取全角「“…”」（§1.2.7）；英文原句里的按钮名是 `Investigate with AI`，按原句取「用 AI 调查」；页头按钮实为 `Investigate with agent`（§3.3a `用智能体调查`），两处名称待统一，见 §3.3b 遗留项 | `apps/web/src/components/cases/InvestigationLedger.tsx:319` |
+| `Filter by event kind` | 按事件类型筛选 | aria；event kind=事件类型 | `apps/web/src/components/cases/InvestigationLedger.tsx:352` |
+| `All kinds ({count})` | 全部类型（{count}） | 筛选项；括号取全角 | `apps/web/src/components/cases/InvestigationLedger.tsx:354` |
+| `Filter by agent` | 按智能体筛选 | agent=智能体（§2） | `apps/web/src/components/cases/InvestigationLedger.tsx:368` |
+| `All agents` | 全部智能体 | 筛选项；agent=智能体（§2） | `apps/web/src/components/cases/InvestigationLedger.tsx:370` |
+| `Export signed JSON for auditor handoff` | 导出带签名的 JSON 供审计交接 | §3.3 首轮表同条；`JSON` 保留原文 | `apps/web/src/components/cases/InvestigationLedger.tsx:381` |
+| `Export` | 导出 | 按钮；取「导出」 | `apps/web/src/components/cases/InvestigationLedger.tsx:383` |
+| `Decision timeline` | 决策时间线 | 面板名；decision=决策、timeline=时间线 | `apps/web/src/components/cases/InvestigationLedger.tsx:417` |
+| `{shown} of {total}` | {shown} / 共 {total} | 计数句；斜杠两侧留空格（与 `第 x 页` 类句式区分） | `apps/web/src/components/cases/InvestigationLedger.tsx:420` |
+| `Couldn't load events: {reason}` | 无法加载事件：{reason} | §1.4 错误句模板（现象直陈，不写成「找不到」）；冒号取全角「：」（§1.2.8） | `apps/web/src/components/cases/InvestigationLedger.tsx:432` |
+| `Waiting for the agent…` | 正在等待智能体… | 进行时句式（§1.4 同族）；`…` 原样 | `apps/web/src/components/cases/InvestigationLedger.tsx:437` |
+| `The agent is still planning. Steps will stream in here as soon as it makes its first decision.` | 智能体仍在规划。它做出第一个决策后，步骤会立即在此处实时显示。 | 两段独立成句，与原句分句结构一致 | `apps/web/src/components/cases/InvestigationLedger.tsx:441` |
+| `No events recorded` | 尚无已记录的事件 | 空态模板「尚无X」 | `apps/web/src/components/cases/InvestigationLedger.tsx:437` |
+| `This run has no events that match the active filters. Clear filters or pick a different run from the toolbar.` | 本次运行没有符合当前筛选条件的事件。请清除筛选，或从工具栏选择其他运行。 | 「没有符合…的…」句式（§1.4）；run=运行 | `apps/web/src/components/cases/InvestigationLedger.tsx:444` |
+| `Live — tailing for new events` | 实时 —— 正在追踪新事件 | 破折号「——」；tail=追踪（tail -f 的运维用法） | `apps/web/src/components/cases/InvestigationLedger.tsx:466` |
+| `Why this step?` | 为什么是这一步？ | AI 解读面板标题；取问句形态（§5 P-16 解读） | `apps/web/src/components/cases/InvestigationLedger.tsx:475` |
+| `Select a step` | 选择一个步骤 | 空态；select=选择 | `apps/web/src/components/cases/InvestigationLedger.tsx:477` |
+| `Click any decision in the timeline to see the literal prompt, response, evidence, and downstream effects.` | 点击时间线中的任一决策，查看原始提示、响应、证据与后续影响。 | literal=原始；downstream effects=后续影响 | `apps/web/src/components/cases/InvestigationLedger.tsx:479` |
+| `Run ID` | 运行 ID | 统计项；`ID` 保留原文（§3.3a 同口径） | `apps/web/src/components/cases/InvestigationLedger.tsx:534` |
+| `Iterations` | 迭代次数 | 统计项；取「迭代次数」 | `apps/web/src/components/cases/InvestigationLedger.tsx:537` |
+| `Tokens / cost` | Token 数 / 成本 | 统计项；Token 原词保留（§6.10），斜杠两侧留空格 | `apps/web/src/components/cases/InvestigationLedger.tsx:539` |
+| `Started · duration` | 开始时间 · 时长 | 统计项；间隔号「·」原样（§6.10） | `apps/web/src/components/cases/InvestigationLedger.tsx:548` |
+| `Error:` | 错误： | 标签；冒号取全角（§1.2.8） | `apps/web/src/components/cases/InvestigationLedger.tsx:558` |
+| `{count} events recorded` | 已记录 {count} 个事件 | 计数句；事件用「个」，过去时用「已记录」 | `apps/web/src/components/cases/InvestigationLedger.tsx:562` |
+| `Cost by model` | 各模型成本 | 表头；by 取「各」 | `apps/web/src/components/cases/InvestigationLedger.tsx:599` |
+| `{count} model` | {count} 个模型 | model=模型；模型用「个」 | `apps/web/src/components/cases/InvestigationLedger.tsx:602` |
+| `{count} models` | {count} 个模型 | 模型用「个」 | `apps/web/src/components/cases/InvestigationLedger.tsx:602` |
+| `Prompt tokens include cache reads and writes. Reported cache costs are already included in the total. Coverage shows how many calls reported each component.` | 提示 Token 数包含缓存读取与写入。已上报的缓存成本已计入总计。覆盖率表示有多少次调用上报了该组成项。 | 长说明；prompt/completion/cache 三个计量词与表头保持一致 | `apps/web/src/components/cases/InvestigationLedger.tsx:607` |
+| `Calls` | 调用次数 | 表头；取「调用次数」 | `apps/web/src/components/cases/InvestigationLedger.tsx:615` |
+| `Prompt tok` | 提示 Token | 表头缩写；按 `prompt`=提示 保留缩写「Token」 | `apps/web/src/components/cases/InvestigationLedger.tsx:616` |
+| `Completion tok` | 补全 Token | 表头缩写；completion=补全 | `apps/web/src/components/cases/InvestigationLedger.tsx:617` |
+| `Prompt cache` | 提示缓存 | 表头；cache=缓存 | `apps/web/src/components/cases/InvestigationLedger.tsx:618` |
+| `Cost (USD)` | 成本（USD） | 表头；`USD` 是货币代码，原样（§6.10） | `apps/web/src/components/cases/InvestigationLedger.tsx:619` |
+| `Latency` | 延迟 | 表头；取「延迟」 | `apps/web/src/components/cases/InvestigationLedger.tsx:620` |
+| `~{cost} est.` | ~{cost}（估算） | `~` 与 `est.`（估算）分离：`~` 原样、est. 取「估算」 | `apps/web/src/components/cases/InvestigationLedger.tsx:669` |
+| `cost not measured` | 成本未计量 | 现象直陈；measured=计量 | `apps/web/src/components/cases/InvestigationLedger.tsx:670` |
+| `(no summary)` | （无摘要） | 占位；括号取全角 | `apps/web/src/components/cases/InvestigationLedger.tsx:746` |
+| `step #{seq}` | 步骤 #{seq} | `#` 与序号相连，原样（§6.10） | `apps/web/src/components/cases/InvestigationLedger.tsx:793` |
+| `Artifacts ({count})` | 产物（{count}） | 产物=artifact；括号取全角 | `apps/web/src/components/cases/InvestigationLedger.tsx:851` |
+| `Came from` | 来自 | 关系标签；与 `Led to` 成对（来源／去向） | `apps/web/src/components/cases/InvestigationLedger.tsx:862` |
+| `(beginning of run)` | （运行的开始） | 占位；run=运行 | `apps/web/src/components/cases/InvestigationLedger.tsx:864` |
+| `Led to` | 导致 | 同上 | `apps/web/src/components/cases/InvestigationLedger.tsx:867` |
+| `(end of run)` | （运行的结束） | 同上；与 `(beginning of run)` 成对 | `apps/web/src/components/cases/InvestigationLedger.tsx:869` |
+| `copy` | 复制 | 微标签；取「复制」短形（与 `Copy hash` 是两个 key） | `apps/web/src/components/cases/InvestigationLedger.tsx:893` |
+| `Copy hash` | 复制哈希 | title；hash=哈希 | `apps/web/src/components/cases/InvestigationLedger.tsx:891` |
+| `Hash copied` | 哈希已复制 | 成就句；取「哈希已复制」 | `apps/web/src/components/cases/InvestigationLedger.tsx:888` |
+| `{count} bytes` | {count} 字节 | 单位按原单位（§6.10） | `apps/web/src/components/cases/InvestigationLedger.tsx:957` |
+| `Stored externally:` | 存储于外部： | 冒号取全角；externally=外部 | `apps/web/src/components/cases/InvestigationLedger.tsx:972` |
+| `Empty artifact` | 空产物 | 空态；artifact=产物 | `apps/web/src/components/cases/InvestigationLedger.tsx:975` |
+| `Ledger exported — verifiable JSON` | 台账已导出 —— 可校验的 JSON | 破折号「——」；`JSON` 保留原文 | `apps/web/src/components/cases/InvestigationLedger.tsx:282` |
+| `Export failed: {reason}` | 导出失败：{reason} | §1.4 错误句 + 全角冒号；`{reason}` 是错误片段 | `apps/web/src/components/cases/InvestigationLedger.tsx:285` |
+| `Export failed` | 导出失败 | §1.4 错误句 | `apps/web/src/components/cases/InvestigationLedger.tsx:285` |
+| `Couldn't load explanation: {reason}` | 无法加载解读：{reason} | §1.4 错误句（无法加载X）；explanation=解读（§5 P-16） | `apps/web/src/components/cases/InvestigationLedger.tsx:780` |
 
 ### 3.4 alerts（27 条）
 
@@ -2355,8 +2606,8 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - 候选 A：作战室。理由：行业直译、识别度高；代价是偏军事味，对外分享链接时略显夸张。
 - 候选 B：协同处置室。理由：准确描述「把人拉进一个频道一起处置」；代价是五个字，且产品里没别处用「处置室」。
 - 候选 C：应急会议室。理由：最中性，跨部门读者也懂；代价是丢了「处置」这层动作。
-- 受影响：`War room`（`apps/web/src/components/cases/WarRoomPanel.tsx:80`）、
-  `No war room yet. Opening one creates a channel, invites the assignees and mirrors the case timeline into it.`（`apps/web/src/components/cases/WarRoomPanel.tsx:117`）。
+- 受影响：`War room`（`apps/web/src/components/cases/WarRoomPanel.tsx:87`、`:89`）、
+  `No war room yet. Opening one creates a channel, invites the assignees and mirrors the case timeline into it.`（`apps/web/src/components/cases/WarRoomPanel.tsx:125`）。
 
 ### P-10 kill-chain 与 attack chain 的撞词
 

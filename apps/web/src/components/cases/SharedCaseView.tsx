@@ -11,6 +11,8 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
+import { useT2 } from "@/components/i18n/useT2";
+
 interface SharedCase {
   case: { caseNumber: string | null; title: string; description: string | null; severity: string | null; status: string | null; updatedAt: string | null };
   grant: { recipient: string; organisation: string | null; scopes: string[]; expiresAt: string; canComment: boolean };
@@ -22,6 +24,7 @@ interface SharedCase {
 const noop = () => () => {};
 
 export default function SharedCaseView() {
+  const t2 = useT2();
   const token = useSyncExternalStore(
     noop,
     () => window.location.hash.replace(/^#/, ""),
@@ -37,12 +40,14 @@ export default function SharedCaseView() {
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
       setView(null);
-      setProblem(typeof body?.detail === "string" ? body.detail : `The case could not be loaded (${res.status}).`);
+      setProblem(
+        typeof body?.detail === "string" ? body.detail : t2("The case could not be loaded ({status}).", { status: res.status }),
+      );
       return;
     }
     setProblem(null);
     setView((await res.json()) as SharedCase);
-  }, [token]);
+  }, [token, t2]);
 
   useEffect(() => {
     if (!token) return;
@@ -61,7 +66,11 @@ export default function SharedCaseView() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        setProblem(typeof body?.detail === "string" ? body.detail : `The comment was not saved (${res.status}).`);
+        setProblem(
+          typeof body?.detail === "string"
+            ? body.detail
+            : t2("The comment was not saved ({status}).", { status: res.status }),
+        );
         return;
       }
       setComment("");
@@ -75,40 +84,45 @@ export default function SharedCaseView() {
     <main className="min-h-screen bg-gray-950 text-gray-200 p-6">
       <div className="max-w-4xl mx-auto space-y-6">
         <header>
-          <p className="text-xs uppercase tracking-wide text-gray-500">Shared from AiSOC</p>
+          <p className="text-xs uppercase tracking-wide text-gray-500">{t2("Shared from AiSOC")}</p>
           {view ? (
             <h1 className="text-2xl font-bold text-gray-100">
               {view.case.caseNumber ? `${view.case.caseNumber}: ` : ""}
               {view.case.title}
             </h1>
           ) : (
-            <h1 className="text-2xl font-bold text-gray-100">Shared case</h1>
+            <h1 className="text-2xl font-bold text-gray-100">{t2("Shared case")}</h1>
           )}
         </header>
 
-        {!token && <p className="text-gray-400">This page needs the full link you were sent, including the part after the #.</p>}
+        {!token && <p className="text-gray-400">{t2("This page needs the full link you were sent, including the part after the #.")}</p>}
         {problem && <p role="alert" className="text-red-400">{problem}</p>}
 
         {view && (
           <>
             <section className="rounded-lg border border-gray-700 p-4 space-y-1">
               <p>
-                <span className="text-gray-500">Severity</span> {view.case.severity ?? "not set"} ·{" "}
-                <span className="text-gray-500">Status</span> {view.case.status ?? "not set"}
+                <span className="text-gray-500">{t2("Severity")}</span> {view.case.severity ?? t2("not set")} ·{" "}
+                <span className="text-gray-500">{t2("Status")}</span> {view.case.status ?? t2("not set")}
               </p>
               {view.case.description && <p className="whitespace-pre-wrap">{view.case.description}</p>}
               <p className="text-xs text-gray-500">
-                Shared with {view.grant.recipient}
-                {view.grant.organisation ? ` (${view.grant.organisation})` : ""} until{" "}
-                {new Date(view.grant.expiresAt).toLocaleString()}. The sharing team can see each time this page is opened.
+                {t2(
+                  "Shared with {recipient}{organisation} until {expires}. The sharing team can see each time this page is opened.",
+                  {
+                    recipient: view.grant.recipient,
+                    organisation: view.grant.organisation ? ` (${view.grant.organisation})` : "",
+                    expires: new Date(view.grant.expiresAt).toLocaleString(),
+                  },
+                )}
               </p>
             </section>
 
             {view.alerts && (
               <section>
-                <h2 className="text-lg font-semibold text-gray-100 mb-2">Alerts</h2>
+                <h2 className="text-lg font-semibold text-gray-100 mb-2">{t2("Alerts")}</h2>
                 {view.alerts.length === 0 ? (
-                  <p className="text-gray-400">No alerts are linked to this case.</p>
+                  <p className="text-gray-400">{t2("No alerts are linked to this case.")}</p>
                 ) : (
                   <ul className="space-y-2">
                     {view.alerts.map((a, i) => (
@@ -117,10 +131,10 @@ export default function SharedCaseView() {
                           {a.title} <span className="text-gray-500">({a.severity})</span>
                         </p>
                         <p className="text-xs text-gray-500">
-                          {a.eventTime ? new Date(a.eventTime).toLocaleString() : "time not recorded"}
-                          {a.hosts.length ? ` · hosts: ${a.hosts.join(", ")}` : ""}
-                          {a.users.length ? ` · users: ${a.users.join(", ")}` : ""}
-                          {a.ips.length ? ` · IPs: ${a.ips.join(", ")}` : ""}
+                          {a.eventTime ? new Date(a.eventTime).toLocaleString() : t2("time not recorded")}
+                          {a.hosts.length ? t2(" · hosts: {hosts}", { hosts: a.hosts.join(", ") }) : ""}
+                          {a.users.length ? t2(" · users: {users}", { users: a.users.join(", ") }) : ""}
+                          {a.ips.length ? t2(" · IPs: {ips}", { ips: a.ips.join(", ") }) : ""}
                         </p>
                       </li>
                     ))}
@@ -131,9 +145,11 @@ export default function SharedCaseView() {
 
             {view.iocs && (
               <section>
-                <h2 className="text-lg font-semibold text-gray-100 mb-2">Indicators</h2>
+                <h2 className="text-lg font-semibold text-gray-100 mb-2">{t2("Indicators")}</h2>
                 {view.iocs.length === 0 ? (
-                  <p className="text-gray-400">No indicators are recorded on this case&apos;s alerts.</p>
+                  <p className="text-gray-400">
+                    {t2("No indicators are recorded on this case's alerts.")}
+                  </p>
                 ) : (
                   <ul className="font-mono text-sm">
                     {view.iocs.map((i) => (
@@ -149,15 +165,15 @@ export default function SharedCaseView() {
 
             {view.comments && (
               <section>
-                <h2 className="text-lg font-semibold text-gray-100 mb-2">Comments</h2>
+                <h2 className="text-lg font-semibold text-gray-100 mb-2">{t2("Comments")}</h2>
                 {view.comments.length === 0 ? (
-                  <p className="text-gray-400">No comments yet.</p>
+                  <p className="text-gray-400">{t2("No comments yet.")}</p>
                 ) : (
                   <ul className="space-y-2">
                     {view.comments.map((c, i) => (
                       <li key={i} className="rounded border border-gray-800 p-2">
                         <p className="text-xs text-gray-500">
-                          {c.author ?? "system"} · {new Date(c.createdAt).toLocaleString()}
+                          {c.author ?? t2("system")} · {new Date(c.createdAt).toLocaleString()}
                         </p>
                         <p className="whitespace-pre-wrap">{c.body}</p>
                       </li>
@@ -170,7 +186,7 @@ export default function SharedCaseView() {
             {view.grant.canComment && (
               <section className="space-y-2">
                 <label className="block text-gray-300">
-                  Add a comment for the team
+                  {t2("Add a comment for the team")}
                   <textarea
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
@@ -183,7 +199,7 @@ export default function SharedCaseView() {
                   disabled={sending || !comment.trim()}
                   className="px-3 py-1.5 bg-blue-700 text-white rounded hover:bg-blue-600 disabled:opacity-50"
                 >
-                  Send comment
+                  {t2("Send comment")}
                 </button>
               </section>
             )}

@@ -40,6 +40,7 @@ import {
 } from '@/lib/api';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useT2 } from '@/components/i18n/useT2';
 import { PromptCacheBreakdown } from '@/components/costs/PromptCacheBreakdown';
 import { ReplayControls } from '@/components/cases/replay/ReplayControls';
 import { useReplayController } from '@/components/cases/replay/useReplayController';
@@ -110,6 +111,7 @@ export function InvestigationLedger({
   activeRunId,
   onSelectRun,
 }: InvestigationLedgerProps) {
+  const t2 = useT2();
   // ─── Run list ─────────────────────────────────────────────────────────────
   const {
     data: runs,
@@ -277,12 +279,10 @@ export function InvestigationLedger({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success('Ledger exported — verifiable JSON');
+      toast.success(t2('Ledger exported — verifiable JSON'));
     } catch (err) {
       toast.error(
-        err instanceof Error
-          ? `Export failed: ${err.message}`
-          : 'Export failed',
+        err instanceof Error ? t2('Export failed: {reason}', { reason: err.message }) : t2('Export failed'),
       );
     }
   };
@@ -303,8 +303,10 @@ export function InvestigationLedger({
   if (runsError || !runs) {
     return (
       <EmptyState
-        title="Ledger unavailable"
-        description="The investigation ledger API isn't reachable. Make sure the API service is running."
+        title={t2('Ledger unavailable')}
+        description={t2(
+          "The investigation ledger API isn't reachable. Make sure the API service is running.",
+        )}
       />
     );
   }
@@ -312,8 +314,10 @@ export function InvestigationLedger({
   if (runs.length === 0) {
     return (
       <EmptyState
-        title="No investigations recorded yet"
-        description="Click ‘Investigate with AI’ in the header to launch the agent. Every prompt, tool call, and decision will be logged here for replay and audit."
+        title={t2('No investigations recorded yet')}
+        description={t2(
+          'Click ‘Investigate with AI’ in the header to launch the agent. Every prompt, tool call, and decision will be logged here for replay and audit.',
+        )}
       />
     );
   }
@@ -323,7 +327,7 @@ export function InvestigationLedger({
       {/* Toolbar: run picker + filters + export */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-900/40 px-3 py-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Run
+          {t2('Run')}
         </span>
         <select
           value={resolvedRunId ?? ''}
@@ -345,9 +349,9 @@ export function InvestigationLedger({
               value={kindFilter ?? ''}
               onChange={(e) => setKindFilter(e.target.value || null)}
               className="rounded-md border border-slate-700/70 bg-slate-900/60 px-2 py-1.5 text-xs text-slate-200 focus:border-emerald-500/40 focus:outline-none"
-              aria-label="Filter by event kind"
+              aria-label={t2('Filter by event kind')}
             >
-              <option value="">All kinds ({events?.length ?? 0})</option>
+              <option value="">{t2('All kinds ({count})', { count: events?.length ?? 0 })}</option>
               {distinctKinds.map((k) => (
                 <option key={k} value={k}>
                   {kindLabel(k)}
@@ -361,9 +365,9 @@ export function InvestigationLedger({
               value={agentFilter ?? ''}
               onChange={(e) => setAgentFilter(e.target.value || null)}
               className="rounded-md border border-slate-700/70 bg-slate-900/60 px-2 py-1.5 text-xs text-slate-200 focus:border-emerald-500/40 focus:outline-none"
-              aria-label="Filter by agent"
+              aria-label={t2('Filter by agent')}
             >
-              <option value="">All agents</option>
+              <option value="">{t2('All agents')}</option>
               {distinctAgents.map((a) => (
                 <option key={a} value={a}>
                   {a}
@@ -374,14 +378,14 @@ export function InvestigationLedger({
           <button
             onClick={() => void exportLedger()}
             className="rounded-md border border-slate-700/70 bg-slate-800/50 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600"
-            title="Export signed JSON for auditor handoff"
+            title={t2('Export signed JSON for auditor handoff')}
           >
-            Export
+            {t2('Export')}
           </button>
           <button
             onClick={() => void refreshEvents()}
             className="rounded-md border border-slate-700/70 bg-slate-800/50 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600"
-            title="Refresh"
+            title={t2('Refresh')}
           >
             ↻
           </button>
@@ -410,10 +414,10 @@ export function InvestigationLedger({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Panel
-            title="Decision timeline"
+            title={t2('Decision timeline')}
             actions={
               <span className="text-[11px] text-slate-500">
-                {filteredEvents.length} of {events?.length ?? 0}
+                {t2('{shown} of {total}', { shown: filteredEvents.length, total: events?.length ?? 0 })}
               </span>
             }
           >
@@ -425,16 +429,20 @@ export function InvestigationLedger({
               </div>
             ) : eventsError ? (
               <p className="p-4 text-xs text-red-400">
-                Couldn&apos;t load events: {String(eventsError)}
+                {t2("Couldn't load events: {reason}", { reason: String(eventsError) })}
               </p>
             ) : filteredEvents.length === 0 ? (
               <div className="p-3">
                 <EmptyState
-                  title={isLive ? 'Waiting for the agent…' : 'No events recorded'}
+                  title={isLive ? t2('Waiting for the agent…') : t2('No events recorded')}
                   description={
                     isLive
-                      ? 'The agent is still planning. Steps will stream in here as soon as it makes its first decision.'
-                      : 'This run has no events that match the active filters. Clear filters or pick a different run from the toolbar.'
+                      ? t2(
+                          'The agent is still planning. Steps will stream in here as soon as it makes its first decision.',
+                        )
+                      : t2(
+                          'This run has no events that match the active filters. Clear filters or pick a different run from the toolbar.',
+                        )
                   }
                   className="bg-transparent py-8"
                 />
@@ -455,7 +463,7 @@ export function InvestigationLedger({
                 {isLive && (
                   <li className="px-3 py-2 text-[11px] text-slate-500">
                     <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                    Live — tailing for new events
+                    {t2('Live — tailing for new events')}
                   </li>
                 )}
               </ol>
@@ -464,10 +472,12 @@ export function InvestigationLedger({
         </div>
         <div className="lg:col-span-7">
           {selectedSeq == null || !resolvedRunId ? (
-            <Panel title="Why this step?">
+            <Panel title={t2('Why this step?')}>
               <EmptyState
-                title="Select a step"
-                description="Click any decision in the timeline to see the literal prompt, response, evidence, and downstream effects."
+                title={t2('Select a step')}
+                description={t2(
+                  'Click any decision in the timeline to see the literal prompt, response, evidence, and downstream effects.',
+                )}
               />
             </Panel>
           ) : (
@@ -510,31 +520,32 @@ function RunSummaryCard({
   run: LedgerRunSummary;
   eventCount: number;
 }) {
+  const t2 = useT2();
   const startedAt = new Date(run.started_at);
   const completedAt = run.completed_at ? new Date(run.completed_at) : null;
   const duration = completedAt
     ? `${Math.round((completedAt.getTime() - startedAt.getTime()) / 1000)}s`
     : run.status === 'running'
-      ? 'in progress'
+      ? t2('in progress')
       : '—';
 
   return (
     <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 text-xs sm:grid-cols-3 lg:grid-cols-6">
-      <Stat label="Run ID" value={<span className="font-mono">{run.id.slice(0, 8)}…</span>} />
-      <Stat label="Status" value={<RunStatusBadge run={run} />} />
-      <Stat label="Model" value={run.model_used ?? '—'} />
-      <Stat label="Iterations" value={String(run.iterations)} />
+      <Stat label={t2('Run ID')} value={<span className="font-mono">{run.id.slice(0, 8)}…</span>} />
+      <Stat label={t2('Status')} value={<RunStatusBadge run={run} />} />
+      <Stat label={t2('Model')} value={run.model_used ?? '—'} />
+      <Stat label={t2('Iterations')} value={String(run.iterations)} />
       <Stat
-        label="Tokens / cost"
+        label={t2('Tokens / cost')}
         value={
           <span>
             {run.total_tokens.toLocaleString()}{' '}
-            <span className="text-slate-500">·</span> {formatRunCost(run)}
+            <span className="text-slate-500">·</span> {formatRunCost(run, t2)}
           </span>
         }
       />
       <Stat
-        label="Started · duration"
+        label={t2('Started · duration')}
         value={
           <span suppressHydrationWarning>
             {format(startedAt, 'HH:mm:ss')}{' '}
@@ -544,11 +555,11 @@ function RunSummaryCard({
       />
       {run.error && (
         <div className="col-span-full rounded-md border border-red-800/40 bg-red-900/20 px-3 py-1.5 text-[11px] text-red-300">
-          <span className="font-semibold">Error:</span> {run.error}
+          <span className="font-semibold">{t2('Error:')}</span> {run.error}
         </div>
       )}
       <div className="col-span-full text-[11px] text-slate-500">
-        {eventCount} events recorded
+        {t2('{count} events recorded', { count: eventCount })}
       </div>
     </div>
   );
@@ -568,6 +579,7 @@ function RunSummaryCard({
  * Sorted by spend descending so the most expensive model surfaces first.
  */
 function ModelCostsCard({ costs }: { costs: LedgerModelCost[] }) {
+  const t2 = useT2();
   // Defensive sort — backend already orders by measured cost DESC, but a
   // future caller could pass an arbitrary list and we want the UI invariant
   // (most expensive first) to hold regardless. Falls through to the estimate
@@ -584,27 +596,28 @@ function ModelCostsCard({ costs }: { costs: LedgerModelCost[] }) {
     <div className="overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/40">
       <div className="flex items-center justify-between border-b border-slate-800/80 px-3 py-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-          Cost by model
+          {t2('Cost by model')}
         </h3>
         <span className="text-[10px] text-slate-500">
-          {sorted.length} model{sorted.length === 1 ? '' : 's'}
+          {t2(sorted.length === 1 ? '{count} model' : '{count} models', { count: sorted.length })}
         </span>
       </div>
       <p className="border-b border-slate-800/80 px-3 py-2 text-[11px] text-slate-400">
-        Prompt tokens include cache reads and writes. Reported cache costs are already included in
-        the total. Coverage shows how many calls reported each component.
+        {t2(
+          'Prompt tokens include cache reads and writes. Reported cache costs are already included in the total. Coverage shows how many calls reported each component.',
+        )}
       </p>
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-800/60 text-xs">
           <thead className="bg-slate-950/40">
             <tr className="text-left text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-              <th className="px-3 py-2">Model</th>
-              <th className="px-3 py-2 text-right">Calls</th>
-              <th className="px-3 py-2 text-right">Prompt tok</th>
-              <th className="px-3 py-2 text-right">Completion tok</th>
-              <th className="px-3 py-2">Prompt cache</th>
-              <th className="px-3 py-2 text-right">Cost (USD)</th>
-              <th className="px-3 py-2 text-right">Latency</th>
+              <th className="px-3 py-2">{t2('Model')}</th>
+              <th className="px-3 py-2 text-right">{t2('Calls')}</th>
+              <th className="px-3 py-2 text-right">{t2('Prompt tok')}</th>
+              <th className="px-3 py-2 text-right">{t2('Completion tok')}</th>
+              <th className="px-3 py-2">{t2('Prompt cache')}</th>
+              <th className="px-3 py-2 text-right">{t2('Cost (USD)')}</th>
+              <th className="px-3 py-2 text-right">{t2('Latency')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/40">
@@ -627,7 +640,7 @@ function ModelCostsCard({ costs }: { costs: LedgerModelCost[] }) {
                   <PromptCacheBreakdown data={c} calls={c.call_count} />
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">
-                  {formatModelCost(c)}
+                  {formatModelCost(c, t2)}
                 </td>
                 <td className="px-3 py-2 text-right text-slate-400">
                   {formatLatencyMs(c.total_latency_ms)}
@@ -650,16 +663,20 @@ function ModelCostsCard({ costs }: { costs: LedgerModelCost[] }) {
  * list-price guess made against a gateway alias. Both were a dollar figure
  * the product could not support.
  */
-function formatRunCost(run: LedgerRunSummary): string {
+function formatRunCost(run: LedgerRunSummary, t2: (s: string, values?: Record<string, string | number>) => string): string {
   if (run.measured_call_count > 0) return `$${run.total_cost_usd.toFixed(4)}`;
-  if (run.estimated_call_count > 0) return `~$${run.estimated_cost_usd.toFixed(4)} est.`;
-  return 'cost not measured';
+  if (run.estimated_call_count > 0)
+    return t2('~{cost} est.', { cost: `$${run.estimated_cost_usd.toFixed(4)}` });
+  return t2('cost not measured');
 }
 
 /** Same three-way rule for one model's row in the per-model breakdown. */
-function formatModelCost(c: LedgerModelCost): string {
+function formatModelCost(
+  c: LedgerModelCost,
+  t2: (s: string, values?: Record<string, string | number>) => string,
+): string {
   if (c.measured_call_count > 0) return `$${c.total_cost_usd.toFixed(4)}`;
-  if (c.estimated_call_count > 0) return `~$${c.estimated_cost_usd.toFixed(4)} est.`;
+  if (c.estimated_call_count > 0) return t2('~{cost} est.', { cost: `$${c.estimated_cost_usd.toFixed(4)}` });
   return '—';
 }
 
@@ -681,6 +698,7 @@ function TimelineRow({
   selected: boolean;
   onClick: () => void;
 }) {
+  const t2 = useT2();
   // `data-seq` is consumed by the parent's replay scroll-into-view effect so
   // we can auto-track the cursor through the list without threading refs.
   return (
@@ -725,7 +743,7 @@ function TimelineRow({
             </span>
           </div>
           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">
-            {event.summary || <span className="text-slate-600 italic">(no summary)</span>}
+            {event.summary || <span className="text-slate-600 italic">{t2('(no summary)')}</span>}
           </p>
         </div>
       </button>
@@ -736,6 +754,7 @@ function TimelineRow({
 // ─── Explain panel ────────────────────────────────────────────────────────────
 
 function ExplainPanel({ runId, step }: { runId: string; step: number }) {
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR<LedgerExplain>(
     ['ledger.explain', runId, step],
     () => ledgerApi.explain(runId, step),
@@ -744,7 +763,7 @@ function ExplainPanel({ runId, step }: { runId: string; step: number }) {
 
   if (isLoading && !data) {
     return (
-      <Panel title="Why this step?">
+      <Panel title={t2('Why this step?')}>
         <div className="space-y-2">
           <Skeleton className="h-6 w-1/3 rounded-md" />
           <Skeleton className="h-32 w-full rounded-md" />
@@ -756,9 +775,9 @@ function ExplainPanel({ runId, step }: { runId: string; step: number }) {
 
   if (error || !data) {
     return (
-      <Panel title="Why this step?">
+      <Panel title={t2('Why this step?')}>
         <p className="p-4 text-xs text-red-400">
-          Couldn&apos;t load explanation: {String(error)}
+          {t2("Couldn't load explanation: {reason}", { reason: String(error) })}
         </p>
       </Panel>
     );
@@ -768,10 +787,10 @@ function ExplainPanel({ runId, step }: { runId: string; step: number }) {
 
   return (
     <Panel
-      title="Why this step?"
+      title={t2('Why this step?')}
       actions={
         <span className="font-mono text-[10px] text-slate-500">
-          step #{focus.seq}
+          {t2('step #{seq}', { seq: focus.seq })}
         </span>
       }
     >
@@ -829,7 +848,7 @@ function ExplainPanel({ runId, step }: { runId: string; step: number }) {
         {artifacts.length > 0 && (
           <div className="space-y-2">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-              Artifacts ({artifacts.length})
+              {t2('Artifacts ({count})', { count: artifacts.length })}
             </p>
             {artifacts.map((art) => (
               <ArtifactBlock key={art.id} artifact={art} />
@@ -840,14 +859,14 @@ function ExplainPanel({ runId, step }: { runId: string; step: number }) {
         {/* Previous / next decisions for context */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <NeighbourCard
-            label="Came from"
+            label={t2('Came from')}
             event={previous}
-            placeholder="(beginning of run)"
+            placeholder={t2('(beginning of run)')}
           />
           <NeighbourCard
-            label="Led to"
+            label={t2('Led to')}
             event={next}
-            placeholder="(end of run)"
+            placeholder={t2('(end of run)')}
           />
         </div>
       </div>
@@ -856,6 +875,7 @@ function ExplainPanel({ runId, step }: { runId: string; step: number }) {
 }
 
 function HashRow({ label, value }: { label: string; value: string }) {
+  const t2 = useT2();
   return (
     <div className="flex items-center gap-1.5">
       <span className="w-12 shrink-0 text-slate-500">{label}</span>
@@ -865,12 +885,12 @@ function HashRow({ label, value }: { label: string; value: string }) {
       <button
         onClick={() => {
           void navigator.clipboard.writeText(value);
-          toast.success('Hash copied');
+          toast.success(t2('Hash copied'));
         }}
         className="text-[10px] text-slate-500 hover:text-slate-300"
-        title="Copy hash"
+        title={t2('Copy hash')}
       >
-        copy
+        {t2('copy')}
       </button>
     </div>
   );
@@ -921,6 +941,7 @@ function NeighbourCard({
 }
 
 function ArtifactBlock({ artifact }: { artifact: LedgerArtifactDetail }) {
+  const t2 = useT2();
   const [open, setOpen] = useState(false);
   const isText = !!artifact.content;
   return (
@@ -933,7 +954,7 @@ function ArtifactBlock({ artifact }: { artifact: LedgerArtifactDetail }) {
           {artifact.kind}
         </span>
         <span className="text-[10px] text-slate-500">
-          {artifact.size_bytes.toLocaleString()} bytes
+          {t2('{count} bytes', { count: artifact.size_bytes.toLocaleString() })}
         </span>
         <code className="ml-auto truncate font-mono text-[10px] text-slate-500">
           sha256:{artifact.sha256.slice(0, 12)}…
@@ -948,10 +969,10 @@ function ArtifactBlock({ artifact }: { artifact: LedgerArtifactDetail }) {
             </pre>
           ) : artifact.blob_ref ? (
             <p className="text-[11px] text-slate-400">
-              Stored externally: <code className="text-slate-300">{artifact.blob_ref}</code>
+              {t2('Stored externally:')} <code className="text-slate-300">{artifact.blob_ref}</code>
             </p>
           ) : (
-            <p className="text-[11px] italic text-slate-500">Empty artifact</p>
+            <p className="text-[11px] italic text-slate-500">{t2('Empty artifact')}</p>
           )}
         </div>
       )}

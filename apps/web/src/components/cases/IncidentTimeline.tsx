@@ -24,6 +24,7 @@
 import { clsx } from "clsx";
 import { Fragment } from "react";
 
+import { useT2 } from "@/components/i18n/useT2";
 import type { IncidentTimeline, IncidentTimelineEntry } from "@/lib/api";
 
 /** MITRE's own order, so stage groups read as the attack unfolded. */
@@ -115,15 +116,18 @@ function groupByStage(
 }
 
 export function IncidentTimelineView({ data }: { data: IncidentTimeline }) {
+  const t2 = useT2();
   const grouped = groupByStage(data.entries);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="text-sm font-semibold text-slate-200">Incident timeline</h3>
+        <h3 className="text-sm font-semibold text-slate-200">{t2("Incident timeline")}</h3>
         <span className="text-xs text-slate-500">
-          {data.alertCount} alert{data.alertCount === 1 ? "" : "s"}
-          {data.eventsAvailable ? ` · ${data.eventCount} event${data.eventCount === 1 ? "" : "s"}` : null}
+          {t2(data.alertCount === 1 ? "{count} alert" : "{count} alerts", { count: data.alertCount })}
+          {data.eventsAvailable
+            ? t2(data.eventCount === 1 ? " · {count} event" : " · {count} events", { count: data.eventCount })
+            : null}
         </span>
       </div>
 
@@ -144,18 +148,18 @@ export function IncidentTimelineView({ data }: { data: IncidentTimeline }) {
 
       {data.entries.length === 0 ? (
         <p className="rounded-lg border border-slate-800/80 bg-slate-900/40 px-3 py-6 text-center text-sm text-slate-400">
-          No alerts are linked to this case yet, so there is no chronology to show.
+          {t2("No alerts are linked to this case yet, so there is no chronology to show.")}
         </p>
       ) : (
         <ol
-          aria-label="Incident chronology"
+          aria-label={t2("Incident chronology")}
           className="relative space-y-4 border-l border-slate-800/60 pl-5"
         >
           {grouped.map((group) => (
             <Fragment key={group.stage ?? "_unstaged"}>
               <li className="relative">
                 <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                  {group.stage ?? "Not placed in an attack story"}
+                  {group.stage ?? t2("Not placed in an attack story")}
                 </span>
               </li>
               {group.entries.map((e, index) => (
@@ -182,11 +186,11 @@ export function IncidentTimelineView({ data }: { data: IncidentTimeline }) {
                             severityChip(e.severity),
                           )}
                         >
-                          {e.severity ?? "alert"}
+                          {e.severity ?? t2("alert")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400 ring-1 ring-slate-700/60">
-                          event
+                          {t2("event")}
                         </span>
                       )}
                       <span className="text-sm text-slate-200">{e.title}</span>

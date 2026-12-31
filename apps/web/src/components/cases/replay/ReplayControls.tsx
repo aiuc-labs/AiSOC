@@ -19,6 +19,7 @@
  */
 
 import { clsx } from 'clsx';
+import { useT2 } from '@/components/i18n/useT2';
 import type { LedgerEvent } from '@/lib/api';
 import {
   REPLAY_SPEEDS,
@@ -39,6 +40,7 @@ const accentBtn =
   'inline-flex items-center justify-center rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:border-emerald-400/60 disabled:opacity-40 disabled:hover:border-emerald-500/40';
 
 export function ReplayControls({ controller, currentEvent }: ReplayControlsProps) {
+  const t2 = useT2();
   // We deliberately use `toggle` for the play/pause button rather than
   // destructuring `play`/`pause` separately — keeps the click handler simple
   // and makes the play→pause→play cycle feel like a single keyboard target.
@@ -69,23 +71,23 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
     <div
       className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-900/40 px-3 py-2"
       role="region"
-      aria-label="Investigation replay controls"
+      aria-label={t2('Investigation replay controls')}
     >
       {/* Mode toggle — fixed vs realtime */}
       <div className="flex items-center gap-1 rounded-md border border-slate-700/70 bg-slate-900/60 p-0.5">
         <ModeButton
           active={mode === 'fixed'}
           onClick={() => setMode('fixed')}
-          title="Fixed 1s cadence per step (good for screen recording)"
+          title={t2('Fixed 1s cadence per step (good for screen recording)')}
         >
-          Fixed
+          {t2('Fixed')}
         </ModeButton>
         <ModeButton
           active={mode === 'realtime'}
           onClick={() => setMode('realtime')}
-          title="Use each step's own duration (real agent pacing, clamped 50–8000ms)"
+          title={t2("Use each step's own duration (real agent pacing, clamped 50–8000ms)")}
         >
-          Realtime
+          {t2('Realtime')}
         </ModeButton>
       </div>
 
@@ -96,8 +98,8 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
           onClick={stepBackward}
           disabled={disabled || (currentIndex ?? 0) <= 0}
           className={baseBtn}
-          aria-label="Step backward"
-          title="Previous step"
+          aria-label={t2('Step backward')}
+          title={t2('Previous step')}
         >
           ◀︎
         </button>
@@ -106,19 +108,19 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
           onClick={toggle}
           disabled={disabled}
           className={accentBtn}
-          aria-label={isPlaying ? 'Pause replay' : 'Play replay'}
+          aria-label={isPlaying ? t2('Pause replay') : t2('Play replay')}
           aria-pressed={isPlaying}
-          title={isPlaying ? 'Pause' : 'Play'}
+          title={isPlaying ? t2('Pause') : t2('Play')}
         >
-          {isPlaying ? '⏸︎ Pause' : '▶︎ Play'}
+          {isPlaying ? t2('⏸︎ Pause') : t2('▶︎ Play')}
         </button>
         <button
           type="button"
           onClick={stepForward}
           disabled={disabled || (currentIndex ?? -1) >= total - 1}
           className={baseBtn}
-          aria-label="Step forward"
-          title="Next step"
+          aria-label={t2('Step forward')}
+          title={t2('Next step')}
         >
           ▶︎
         </button>
@@ -127,8 +129,8 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
           onClick={stop}
           disabled={disabled}
           className={baseBtn}
-          aria-label="Stop and rewind"
-          title="Rewind to first step"
+          aria-label={t2('Stop and rewind')}
+          title={t2('Rewind to first step')}
         >
           ⏮︎
         </button>
@@ -137,14 +139,14 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
       {/* Speed picker */}
       <div className="flex items-center gap-1">
         <span className="text-[11px] uppercase tracking-wide text-slate-500">
-          Speed
+          {t2('Speed')}
         </span>
         <select
           value={String(speed)}
           onChange={(e) => setSpeed(Number(e.target.value) as ReplaySpeed)}
           disabled={disabled}
           className="rounded-md border border-slate-700/70 bg-slate-900/60 px-2 py-1.5 text-xs text-slate-200 focus:border-emerald-500/40 focus:outline-none"
-          aria-label="Replay speed"
+          aria-label={t2('Replay speed')}
         >
           {REPLAY_SPEEDS.map((s) => (
             <option key={s} value={String(s)}>
@@ -164,7 +166,7 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
           value={scrubberValue}
           onChange={(e) => seekToIndex(Number(e.target.value))}
           disabled={disabled || total <= 1}
-          aria-label="Seek to step"
+          aria-label={t2('Seek to step')}
           className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-800 accent-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
           // Browsers don't expose progress styling for native range inputs, so
           // a simple gradient fills the played portion to the left of the
@@ -186,8 +188,8 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
           )}
         >
           {disabled
-            ? 'No events'
-            : `Step ${(currentIndex ?? 0) + 1} of ${total}`}
+            ? t2('No events')
+            : t2('Step {current} of {total}', { current: (currentIndex ?? 0) + 1, total })}
         </span>
       </div>
 
@@ -213,7 +215,7 @@ export function ReplayControls({ controller, currentEvent }: ReplayControlsProps
       {/* Live-region hint so screen readers announce the playback transition
           without us having to wire a separate aria-live element. */}
       <span className="sr-only" aria-live="polite">
-        {isPlaying ? 'Replay playing' : 'Replay paused'}
+        {isPlaying ? t2('Replay playing') : t2('Replay paused')}
       </span>
     </div>
   );

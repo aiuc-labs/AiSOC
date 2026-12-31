@@ -10,6 +10,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { apiFetch, apiHeaders } from "@/lib/api";
+import { useT2 } from "@/components/i18n/useT2";
 
 interface Share {
   id: string;
@@ -55,6 +56,7 @@ async function errorText(res: Response): Promise<string> {
 }
 
 export function CaseSharesPanel({ caseId }: { caseId: string }) {
+  const t2 = useT2();
   const key = ["case-shares", caseId] as const;
   const url = `/api/v1/cases/${encodeURIComponent(caseId)}/shares`;
   const { data, error, mutate } = useSWR(key, () => getJson<Share[]>(url));
@@ -109,11 +111,15 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
     <section aria-labelledby={`case-shares-${caseId}`} className="rounded-lg border border-gray-700 bg-gray-900/60 p-4 text-sm">
       <div className="flex items-center gap-3">
         <h2 id={`case-shares-${caseId}`} className="font-semibold text-gray-100">
-          Outside responders
+          {t2("Outside responders")}
         </h2>
-        <span className="text-gray-500">{error ? "could not load shares" : `${active} active link${active === 1 ? "" : "s"}`}</span>
+        <span className="text-gray-500">
+          {error
+            ? t2("could not load shares")
+            : t2(active === 1 ? "{count} active link" : "{count} active links", { count: active })}
+        </span>
         <button onClick={() => setOpen((o) => !o)} className="ml-auto px-2 py-1 text-xs bg-gray-700 text-gray-200 rounded hover:bg-gray-600">
-          {open ? "Close" : "Share this case"}
+          {open ? t2("Close") : t2("Share this case")}
         </button>
       </div>
 
@@ -121,7 +127,7 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
         <div className="mt-3 space-y-3">
           <div className="flex flex-wrap gap-3">
             <label className="text-gray-300">
-              Recipient email
+              {t2("Recipient email")}
               <input
                 type="email"
                 value={email}
@@ -130,7 +136,7 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
               />
             </label>
             <label className="text-gray-300">
-              Organisation (optional)
+              {t2("Organisation (optional)")}
               <input
                 value={org}
                 onChange={(e) => setOrg(e.target.value)}
@@ -138,7 +144,7 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
               />
             </label>
             <label className="text-gray-300">
-              Expires after
+              {t2("Expires after")}
               <select
                 value={hours}
                 onChange={(e) => setHours(Number(e.target.value))}
@@ -146,7 +152,7 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
               >
                 {EXPIRY.map((x) => (
                   <option key={x.hours} value={x.hours}>
-                    {x.label}
+                    {t2(x.label)}
                   </option>
                 ))}
               </select>
@@ -154,12 +160,12 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
           </div>
           <fieldset className="space-y-1">
             <legend className="text-gray-300">
-              They always see the title, severity, status and description. Also share:
+              {t2("They always see the title, severity, status and description. Also share:")}
             </legend>
             {Object.entries(SCOPE_LABELS).map(([scope, label]) => (
               <label key={scope} className="flex items-center gap-2 text-gray-400">
                 <input type="checkbox" checked={scopes.includes(scope)} onChange={() => toggle(scope)} />
-                {label}
+                {t2(label)}
               </label>
             ))}
           </fieldset>
@@ -168,17 +174,17 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
             disabled={busy || !email.trim()}
             className="px-3 py-1.5 bg-blue-700 text-white rounded hover:bg-blue-600 disabled:opacity-50"
           >
-            Create link
+            {t2("Create link")}
           </button>
           {link && (
             <div className="rounded border border-amber-700 bg-amber-950/40 p-2">
-              <p className="text-amber-200">Copy this link now. It will not be shown again.</p>
+              <p className="text-amber-200">{t2("Copy this link now. It will not be shown again.")}</p>
               <code className="block break-all text-gray-100 mt-1">{link}</code>
               <button
                 onClick={() => void navigator.clipboard?.writeText(link)}
                 className="mt-1 px-2 py-1 text-xs bg-gray-700 text-gray-200 rounded hover:bg-gray-600"
               >
-                Copy
+                {t2("Copy")}
               </button>
             </div>
           )}
@@ -191,18 +197,24 @@ export function CaseSharesPanel({ caseId }: { caseId: string }) {
                   <span className="text-gray-100">{s.recipientEmail}</span>
                   {s.recipientOrg && <span className="text-gray-500">{s.recipientOrg}</span>}
                   <span className={s.active ? "text-green-300" : "text-gray-500"}>
-                    {s.revokedAt ? "revoked" : s.active ? `until ${new Date(s.expiresAt).toLocaleString()}` : "expired"}
+                    {s.revokedAt
+                      ? t2("revoked")
+                      : s.active
+                        ? t2("until {time}", { time: new Date(s.expiresAt).toLocaleString() })
+                        : t2("expired")}
                   </span>
-                  <span className="text-gray-500">{s.scopes.length ? s.scopes.join(", ") : "summary only"}</span>
                   <span className="text-gray-500">
-                    used {s.useCount} time{s.useCount === 1 ? "" : "s"}
+                    {s.scopes.length ? s.scopes.join(", ") : t2("summary only")}
+                  </span>
+                  <span className="text-gray-500">
+                    {t2(s.useCount === 1 ? "used {count} time" : "used {count} times", { count: s.useCount })}
                   </span>
                   {s.active && (
                     <button
                       onClick={() => void revoke(s.id)}
                       className="ml-auto px-2 py-1 text-xs bg-red-800 text-white rounded hover:bg-red-700"
                     >
-                      Revoke
+                      {t2("Revoke")}
                     </button>
                   )}
                 </li>

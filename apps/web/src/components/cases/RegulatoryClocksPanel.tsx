@@ -12,6 +12,7 @@ import {
   type RegulatoryClock,
   type RegulatoryClockState,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 const STATE_STYLE: Record<RegulatoryClockState, string> = {
   open: 'bg-amber-500/15 text-amber-200',
@@ -29,17 +30,20 @@ const STATE_LABEL: Record<RegulatoryClockState, string> = {
   not_required: 'Not required',
 };
 
-function errorText(err: unknown): string {
+function errorText(err: unknown, t2: (s: string) => string): string {
   const body = (err as { body?: string })?.body;
-  return (body && apiErrorDetail(body)) || (err instanceof Error ? err.message : 'request failed');
+  return (body && apiErrorDetail(body)) || (err instanceof Error ? err.message : t2('request failed'));
 }
 
 function ClockRow({ caseId, clock, onChanged }: { caseId: string; clock: RegulatoryClock; onChanged: () => void }) {
+  const t2 = useT2();
   const [draft, setDraft] = useState<string | null>(null);
   const [reference, setReference] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const due = new Date(clock.due_at);
+  const dueText = due.toISOString().slice(0, 16).replace('T', ' ');
+  const authority = clock.authority ?? t2('the authority');
 
   const close = async (status: 'filed' | 'not_required') => {
     setError(null);
@@ -47,7 +51,7 @@ function ClockRow({ caseId, clock, onChanged }: { caseId: string; clock: Regulat
       await regulatoryClocksApi.close(caseId, clock.id, status, reference || null, reason || null);
       onChanged();
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t2));
     }
   };
 
@@ -55,16 +59,32 @@ function ClockRow({ caseId, clock, onChanged }: { caseId: string; clock: Regulat
     <li className="rounded-lg border border-slate-800 bg-slate-900/40 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-slate-100">{clock.label}</span>
-        <span className={clsx('rounded px-2 py-0.5 text-xs', STATE_STYLE[clock.state])}>{STATE_LABEL[clock.state]}</span>
+        <span className={clsx('rounded px-2 py-0.5 text-xs', STATE_STYLE[clock.state])}>{t2(STATE_LABEL[clock.state])}</span>
       </div>
       <p className="mt-1 text-xs text-slate-400">
-        Due {due.toISOString().slice(0, 16).replace('T', ' ')} UTC to {clock.authority ?? 'the authority'}
-        {clock.state === 'open' && ` (${formatDistanceStrict(due, new Date())} left)`}
-        {clock.state === 'overdue' && ` (${formatDistanceStrict(new Date(), due)} past due)`}
+        {clock.state === 'open'
+          ? t2('Due {due} UTC to {authority} ({distance} left)', {
+              due: dueText,
+              authority,
+              distance: formatDistanceStrict(due, new Date()),
+            })
+          : clock.state === 'overdue'
+            ? t2('Due {due} UTC to {authority} ({distance} past due)', {
+                due: dueText,
+                authority,
+                distance: formatDistanceStrict(new Date(), due),
+              })
+            : t2('Due {due} UTC to {authority}', { due: dueText, authority })}
       </p>
       {clock.rule_note && <p className="mt-1 text-xs text-slate-500">{clock.rule_note}</p>}
-      {clock.reference && <p className="mt-1 text-xs text-slate-300">Reference: {clock.reference}</p>}
-      {clock.note && <p className="mt-1 text-xs text-slate-300">Note: {clock.note}</p>}
+      {clock.reference && (
+        <p className="mt-1 text-xs text-slate-300">
+          {t2('Reference: {reference}', { reference: clock.reference })}
+        </p>
+      )}
+      {clock.note && (
+        <p className="mt-1 text-xs text-slate-300">{t2('Note: {note}', { note: clock.note })}</p>
+      )}
 
       <div className="mt-2 flex flex-wrap gap-2">
         <button
@@ -75,18 +95,18 @@ function ClockRow({ caseId, clock, onChanged }: { caseId: string; clock: Regulat
             try {
               setDraft((await regulatoryClocksApi.draft(caseId, clock.regime)).text);
             } catch (err) {
-              setError(errorText(err));
+              setError(errorText(err, t2));
             }
           }}
         >
-          Draft report
+          {t2('Draft report')}
         </button>
         {(clock.state === 'open' || clock.state === 'overdue') && (
           <>
             <input
-              aria-label={`${clock.label} reference`}
+              aria-label={t2('{label} reference', { label: clock.label })}
               className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200"
-              placeholder="Authority reference"
+              placeholder={t2('Authority reference')}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
             />
@@ -95,12 +115,12 @@ function ClockRow({ caseId, clock, onChanged }: { caseId: string; clock: Regulat
               className="rounded bg-emerald-600/80 px-2 py-1 text-xs text-white hover:bg-emerald-500"
               onClick={() => close('filed')}
             >
-              Mark filed
+              {t2('Mark filed')}
             </button>
             <input
-              aria-label={`${clock.label} reason not required`}
+              aria-label={t2('{label} reason not required', { label: clock.label })}
               className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200"
-              placeholder="Why not required"
+              placeholder={t2('Why not required')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -109,7 +129,7 @@ function ClockRow({ caseId, clock, onChanged }: { caseId: string; clock: Regulat
               className="rounded bg-slate-700 px-2 py-1 text-xs text-slate-200 hover:bg-slate-600"
               onClick={() => close('not_required')}
             >
-              Not required
+              {t2('Not required')}
             </button>
           </>
         )}
@@ -129,6 +149,7 @@ function ClockRow({ caseId, clock, onChanged }: { caseId: string; clock: Regulat
  * case holds, with every unknown left as a marked blank.
  */
 export function RegulatoryClocksPanel({ caseId }: { caseId: string }) {
+  const t2 = useT2();
   const clocks = useSWR(['case:regulatory-clocks', getActiveTenantId(), caseId], () => regulatoryClocksApi.forCase(caseId), {
     revalidateOnFocus: false,
     shouldRetryOnError: false,
@@ -148,7 +169,7 @@ export function RegulatoryClocksPanel({ caseId }: { caseId: string }) {
   const start = async () => {
     setError(null);
     if (!chosen.length || !startedAt) {
-      setError('Choose at least one regime and when the clock starts.');
+      setError(t2('Choose at least one regime and when the clock starts.'));
       return;
     }
     try {
@@ -156,21 +177,27 @@ export function RegulatoryClocksPanel({ caseId }: { caseId: string }) {
       setChosen([]);
       await clocks.mutate();
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t2));
     }
   };
 
   return (
     <section aria-labelledby="regulatory-clocks-heading" className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
       <h2 id="regulatory-clocks-heading" className="text-sm font-semibold text-slate-100">
-        Regulatory reporting
+        {t2('Regulatory reporting')}
       </h2>
       <p className="mt-1 text-xs text-slate-400">
-        Start the clocks that apply to this incident. Deadlines are computed in UTC from the time you give.
+        {t2('Start the clocks that apply to this incident. Deadlines are computed in UTC from the time you give.')}
       </p>
 
-      {clocks.error && <p className="mt-2 text-xs text-red-300">Could not load clocks: {errorText(clocks.error)}</p>}
-      {clocks.data && clocks.data.length === 0 && <p className="mt-2 text-xs text-slate-500">No reporting clocks started.</p>}
+      {clocks.error && (
+        <p className="mt-2 text-xs text-red-300">
+          {t2('Could not load clocks: {reason}', { reason: errorText(clocks.error, t2) })}
+        </p>
+      )}
+      {clocks.data && clocks.data.length === 0 && (
+        <p className="mt-2 text-xs text-slate-500">{t2('No reporting clocks started.')}</p>
+      )}
       {clocks.data && clocks.data.length > 0 && (
         <ul className="mt-3 space-y-2">
           {clocks.data.map((clock) => (
@@ -181,10 +208,10 @@ export function RegulatoryClocksPanel({ caseId }: { caseId: string }) {
 
       {available.length > 0 && (
         <fieldset className="mt-4 space-y-2 text-xs text-slate-300">
-          <legend className="text-xs font-medium text-slate-200">Start a clock</legend>
+          <legend className="text-xs font-medium text-slate-200">{t2('Start a clock')}</legend>
           <div className="flex flex-wrap gap-3">
             {available.map((r) => (
-              <label key={r.key} className="flex items-center gap-1" title={`Starts ${r.starts_from}`}>
+              <label key={r.key} className="flex items-center gap-1" title={t2('Starts {from}', { from: r.starts_from })}>
                 <input
                   type="checkbox"
                   checked={chosen.includes(r.key)}
@@ -197,7 +224,7 @@ export function RegulatoryClocksPanel({ caseId }: { caseId: string }) {
             ))}
           </div>
           <label className="flex items-center gap-2">
-            Clock starts at
+            {t2('Clock starts at')}
             <input
               type="datetime-local"
               className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-200"
@@ -206,7 +233,7 @@ export function RegulatoryClocksPanel({ caseId }: { caseId: string }) {
             />
           </label>
           <button type="button" className="rounded bg-amber-600/80 px-3 py-1 text-white hover:bg-amber-500" onClick={start}>
-            Start
+            {t2('Start')}
           </button>
           {error && <p className="text-red-300">{error}</p>}
         </fieldset>

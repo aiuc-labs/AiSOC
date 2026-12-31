@@ -24,29 +24,32 @@
 import { useCallback, useState } from 'react';
 import useSWR from 'swr';
 
+import { useT2 } from '@/components/i18n/useT2';
 import { ApiError, warRoomApi, type WarRoom } from '@/lib/api';
 
 function SyncState({ room }: { room: WarRoom }) {
+  const t2 = useT2();
   if (room.last_error) {
     return (
       <span className="text-red-400" role="alert">
-        not mirroring — {room.last_error}
+        {t2('not mirroring — {error}', { error: room.last_error })}
       </span>
     );
   }
   if (!room.last_synced_at) {
     // Distinct from "synced and had nothing to say". An analyst must be able
     // to tell a room nobody has swept from a case nobody has touched.
-    return <span className="text-gray-500">waiting for the first sync</span>;
+    return <span className="text-gray-500">{t2('waiting for the first sync')}</span>;
   }
   return (
     <span className="text-emerald-400">
-      mirroring · last synced {new Date(room.last_synced_at).toLocaleTimeString()}
+      {t2('mirroring · last synced {time}', { time: new Date(room.last_synced_at).toLocaleTimeString() })}
     </span>
   );
 }
 
 export function WarRoomPanel({ caseId }: { caseId: string }) {
+  const t2 = useT2();
   const { data, error, isLoading, mutate } = useSWR(['war-rooms', caseId], () => warRoomApi.forCase(caseId), {
     refreshInterval: 30_000,
   });
@@ -65,21 +68,25 @@ export function WarRoomPanel({ caseId }: { caseId: string }) {
         // operator to debug the wrong thing; "the slack bot is not
         // configured" tells them exactly what to do.
         setFailure(
-          err instanceof ApiError ? err.body || err.message : err instanceof Error ? err.message : 'Open failed.',
+          err instanceof ApiError
+            ? err.body || err.message
+            : err instanceof Error
+              ? err.message
+              : t2('Open failed.'),
         );
       } finally {
         setOpening(false);
       }
     },
-    [caseId, mutate],
+    [caseId, mutate, t2],
   );
 
   const rooms = data ?? [];
 
   return (
-    <section className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-4 space-y-3" aria-label="War room">
+    <section className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-4 space-y-3" aria-label={t2('War room')}>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-gray-200">War room</h2>
+        <h2 className="text-sm font-semibold text-gray-200">{t2('War room')}</h2>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -87,7 +94,7 @@ export function WarRoomPanel({ caseId }: { caseId: string }) {
             onClick={() => void open('slack')}
             className="text-xs px-3 py-1.5 rounded-md border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 disabled:opacity-50"
           >
-            {opening ? 'Opening…' : 'Open in Slack'}
+            {opening ? t2('Opening…') : t2('Open in Slack')}
           </button>
           <button
             type="button"
@@ -95,7 +102,7 @@ export function WarRoomPanel({ caseId }: { caseId: string }) {
             onClick={() => void open('teams')}
             className="text-xs px-3 py-1.5 rounded-md border border-gray-700 text-gray-300 hover:bg-gray-800 disabled:opacity-50"
           >
-            Open in Teams
+            {t2('Open in Teams')}
           </button>
         </div>
       </div>
@@ -107,15 +114,16 @@ export function WarRoomPanel({ caseId }: { caseId: string }) {
       )}
 
       {isLoading ? (
-        <p className="text-xs text-gray-500">Loading…</p>
+        <p className="text-xs text-gray-500">{t2('Loading…')}</p>
       ) : error ? (
         <p className="text-xs text-red-400" role="alert">
-          Couldn&apos;t load war rooms for this case.
+          {t2("Couldn't load war rooms for this case.")}
         </p>
       ) : rooms.length === 0 ? (
         <p className="text-xs text-gray-500">
-          No war room yet. Opening one creates a channel, invites the assignees and mirrors the case
-          timeline into it.
+          {t2(
+            'No war room yet. Opening one creates a channel, invites the assignees and mirrors the case timeline into it.',
+          )}
         </p>
       ) : (
         <ul className="space-y-2">
@@ -124,7 +132,7 @@ export function WarRoomPanel({ caseId }: { caseId: string }) {
               <span className="text-gray-300 truncate">
                 <span className="uppercase text-[10px] text-gray-500 mr-2">{room.provider}</span>
                 {room.channel_name || room.channel_id}
-                {room.state === 'closed' && <span className="text-gray-600 ml-2">(closed)</span>}
+                {room.state === 'closed' && <span className="text-gray-600 ml-2">{t2('(closed)')}</span>}
               </span>
               <SyncState room={room} />
             </li>
