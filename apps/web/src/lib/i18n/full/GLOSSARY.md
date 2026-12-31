@@ -11,7 +11,7 @@
 - 句子已在官方 `messages/**` 里的（178 key），**官方译法优先**，本表不覆盖；`t2` 的查找链也是官方先命中
   （`index.ts:88-94`）。
 - 本表 §3 的每条都是「英文原句或词 → 中文 → 依据 → 来源」。落地时直接抄「中文」列，不改字、不改标点。
-- §5 的条目**尚未定版**。落在这些条目上的句子先不接线，等用户拍板；不许在批次里自己挑一个。
+- §5 的 17 条**已于 2026-12-31 全部定版**（见 §5）。落在这些条目上的句子按定版值接线。
 - 本表**不改变英文**：英文句子是 key（`enFull.ts:18-27`），任何「换个英文更好翻」的想法都要先改组件、再改本表。
 
 状态（2026-12-31）：§1–§6 全部定稿；§5 的 17 条已于 2026-12-31 由用户全部定版。
@@ -540,6 +540,7 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 - 受影响：`kill-chain`（`apps/web/src/components/detections/DetectionsView.tsx:158`）、
   `kill-chain phase`（`apps/web/src/components/detections/MitreRuleHeatmap.tsx:108`）、
   `Attack chain`（`apps/web/src/components/cases/CaseWorkspace.tsx:1024`）。
+
 ### P-11 runbook 与 playbook、SOP 挤在一句里
 
 **定版（2026-12-31）：runbook=运行手册；SOP=标准操作流程。**
