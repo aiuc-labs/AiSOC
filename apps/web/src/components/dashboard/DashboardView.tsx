@@ -32,12 +32,14 @@ import { PipelineHealth } from './PipelineHealth';
 import { demoFallback } from '@/lib/demoFallback';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useT2 } from '@/components/i18n/useT2';
 import { NumberTicker, Sparkline, TrendStrip } from '@/components/viz';
 
 const RechartsArea = dynamic(
   () => import('recharts').then((m) => {
     const { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } = m;
     function RechartsAreaInner(props: { data: { time: string; count: number }[] }) {
+      const t2 = useT2();
       return (
         <ResponsiveContainer width="100%" height={180}>
           <AreaChart data={props.data}>
@@ -51,7 +53,7 @@ const RechartsArea = dynamic(
             <XAxis dataKey="time" tick={{ fill: '#6b7280', fontSize: 10 }} tickLine={false} axisLine={false} interval={3} />
             <YAxis tick={{ fill: '#6b7280', fontSize: 10 }} tickLine={false} axisLine={false} />
             <Tooltip content={<CustomTooltip />} />
-            <Area type="monotone" dataKey="count" stroke="#3b82f6" fill="url(#alertGrad)" strokeWidth={2} name="Alerts" />
+            <Area type="monotone" dataKey="count" stroke="#3b82f6" fill="url(#alertGrad)" strokeWidth={2} name={t2('Alerts')} />
           </AreaChart>
         </ResponsiveContainer>
       );
@@ -87,6 +89,7 @@ const RechartsBar = dynamic(
   () => import('recharts').then((m) => {
     const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } = m;
     function RechartsBarInner(props: { data: { tactic: string; count: number }[] }) {
+      const t2 = useT2();
       return (
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={props.data} layout="vertical">
@@ -94,7 +97,7 @@ const RechartsBar = dynamic(
             <XAxis type="number" tick={{ fill: '#6b7280', fontSize: 10 }} tickLine={false} axisLine={false} />
             <YAxis type="category" dataKey="tactic" tick={{ fill: '#9ca3af', fontSize: 10 }} tickLine={false} axisLine={false} width={100} />
             <Tooltip content={<CustomTooltip />} />
-            <Bar dataKey="count" fill="#8b5cf6" radius={[0, 4, 4, 0]} name="Alerts" />
+            <Bar dataKey="count" fill="#8b5cf6" radius={[0, 4, 4, 0]} name={t2('Alerts')} />
           </BarChart>
         </ResponsiveContainer>
       );
@@ -104,18 +107,24 @@ const RechartsBar = dynamic(
   { ssr: false, loading: () => <div className="h-[180px] bg-gray-800/30 animate-pulse rounded" /> },
 );
 
+/** The fallback is a function component: a class boundary cannot call hooks. */
+function DashboardErrorFallback({ onRetry }: { onRetry: () => void }) {
+  const t2 = useT2();
+  return (
+    <div className="p-6 text-center text-gray-400">
+      <p className="text-sm">{t2('Dashboard encountered an error. Please refresh.')}</p>
+      <button onClick={onRetry} className="mt-2 text-xs text-blue-400 underline">{t2('Retry')}</button>
+    </div>
+  );
+}
+
 class DashboardErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
   componentDidCatch(error: Error, info: ErrorInfo) { console.error('[DashboardView] render error:', error, info); }
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="p-6 text-center text-gray-400">
-          <p className="text-sm">Dashboard encountered an error. Please refresh.</p>
-          <button onClick={() => this.setState({ hasError: false })} className="mt-2 text-xs text-blue-400 underline">Retry</button>
-        </div>
-      );
+      return <DashboardErrorFallback onRetry={() => this.setState({ hasError: false })} />;
     }
     return this.props.children;
   }
@@ -227,6 +236,7 @@ const GLOW_MAP: Record<NonNullable<MetricCardProps['color']>, string> = {
 };
 
 export function MetricCard({ label, value, sub, color = 'blue', trend, href, hero, sparkline }: MetricCardProps) {
+  const t2 = useT2();
   const cardClass = clsx(
     'relative overflow-hidden bg-gray-900/60 border border-gray-800/60 rounded-xl p-5',
     'transition-shadow duration-200',
@@ -259,7 +269,7 @@ export function MetricCard({ label, value, sub, color = 'blue', trend, href, her
             width={hero ? 320 : 120}
             height={hero ? 56 : 28}
             className="w-full"
-            ariaLabel={`${label} trend over the selected window`}
+            ariaLabel={t2('{label} trend over the selected window', { label })}
           />
         </div>
       )}
@@ -329,11 +339,12 @@ function PanelUnavailable({
   emptyDescription: string;
   action?: ReactNode;
 }) {
+  const t2 = useT2();
   if (error) {
     return (
       <ErrorState
-        title="Could not load this panel"
-        description="The metrics API did not respond. Nothing is rendered here rather than a placeholder number."
+        title={t2('Could not load this panel')}
+        description={t2('The metrics API did not respond. Nothing is rendered here rather than a placeholder number.')}
         error={error}
         onRetry={onRetry}
         className="px-4 py-6"
@@ -343,8 +354,8 @@ function PanelUnavailable({
   if (pending) {
     return (
       <EmptyState
-        title="Not loaded yet"
-        description="Waiting on the metrics API. This panel will say what it found once it answers."
+        title={t2('Not loaded yet')}
+        description={t2('Waiting on the metrics API. This panel will say what it found once it answers.')}
         className="px-4 py-6"
       />
     );
@@ -438,6 +449,7 @@ interface DraggableWidgetProps {
  * clicking anywhere else in the widget works normally.
  */
 function DraggableWidget({ id, dragState, onDragStart, onDragOver, onDrop, onDragEnd, children }: DraggableWidgetProps) {
+  const t2 = useT2();
   const widgetRef = useRef<HTMLDivElement>(null);
   const isDragging = dragState.dragId === id;
   const isOver = dragState.overId === id && dragState.dragId !== id;
@@ -461,14 +473,14 @@ function DraggableWidget({ id, dragState, onDragStart, onDragOver, onDrop, onDra
         isDragging && 'opacity-40',
         isOver && 'ring-2 ring-blue-500/60 ring-offset-2 ring-offset-gray-950 rounded-xl',
       )}
-      aria-label={`Dashboard widget: ${id}`}
+      aria-label={t2('Dashboard widget: {id}', { id })}
     >
       {/* Drag handle — visible on hover */}
       <button
         type="button"
         draggable
-        aria-label="Drag to reorder"
-        title="Drag to reorder"
+        aria-label={t2('Drag to reorder')}
+        title={t2('Drag to reorder')}
         className={clsx(
           'absolute top-2 right-2 z-10 cursor-grab active:cursor-grabbing',
           'px-1.5 py-0.5 rounded text-gray-600 hover:text-gray-400',
@@ -568,17 +580,25 @@ export function countConnectedSources(
  * configured" — a tenant with no connectors at all can still have five, via
  * the ingest webhook. So the caption lists the real names rather than a
  * fixed taxonomy that happened to have five entries too.
+ *
+ * The translator is a required argument rather than a module-level default, so
+ * this module needs no direct import of the catalogue; callers in a component
+ * pass `t2` from `useT2()`.
  */
 export function describeConnectedSources(
   sources: DashboardMetrics['sources'],
+  t: (sentence: string, values?: Record<string, string | number>) => string,
 ): string {
   const named = sources
     .filter((s) => s.status === 'active' || s.count > 0)
     .map((s) => s.name)
     .filter(Boolean);
-  if (named.length === 0) return 'no source has produced an alert yet';
+  if (named.length === 0) return t('no source has produced an alert yet');
   if (named.length <= 3) return named.join(', ');
-  return `${named.slice(0, 3).join(', ')} +${named.length - 3} more`;
+  return t('{names} +{count} more', {
+    names: named.slice(0, 3).join(', '),
+    count: named.length - 3,
+  });
 }
 
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
@@ -588,6 +608,7 @@ export function DashboardView() {
   // changing the window actually changes what is shown -- it used to drive
   // nothing at all.
   const { window: timeWindow } = useTimeWindow();
+  const t2 = useT2();
 
   const {
     data: rawMetrics,
@@ -692,11 +713,11 @@ export function DashboardView() {
 
   const SEVERITY_CHART_DATA = metrics
     ? [
-        { name: 'Critical', value: metrics.alerts.critical, color: '#ef4444' },
-        { name: 'High', value: metrics.alerts.high, color: '#f97316' },
-        { name: 'Medium', value: metrics.alerts.medium, color: '#eab308' },
-        { name: 'Low', value: metrics.alerts.low, color: '#3b82f6' },
-        { name: 'Info', value: metrics.alerts.info ?? 0, color: '#64748b' },
+        { name: t2('Critical'), value: metrics.alerts.critical, color: '#ef4444' },
+        { name: t2('High'), value: metrics.alerts.high, color: '#f97316' },
+        { name: t2('Medium'), value: metrics.alerts.medium, color: '#eab308' },
+        { name: t2('Low'), value: metrics.alerts.low, color: '#3b82f6' },
+        { name: t2('Info'), value: metrics.alerts.info ?? 0, color: '#64748b' },
       ]
     : [];
 
@@ -725,11 +746,11 @@ export function DashboardView() {
         {/* Section header */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-xl font-semibold text-gray-100">Security Operations Center</h2>
+            <h2 className="text-xl font-semibold text-gray-100">{t2('Security Operations Center')}</h2>
             <p className="text-sm text-gray-500 mt-0.5">
-              Entity-risk alerting, confidence-scored triage, and{' '}
-              {metrics ? activeSourceCount : '—'}
-              {' '}connected sources
+              {t2('Entity-risk alerting, confidence-scored triage, and {count} connected sources', {
+                count: metrics ? activeSourceCount : '—',
+              })}
             </p>
           </div>
         </div>
@@ -746,9 +767,9 @@ export function DashboardView() {
                 funnel strip above does publish real deltas. */}
             <div className="col-span-2 row-span-2">
               <MetricCard
-                label="Active Alerts"
+                label={t2('Active Alerts')}
                 value={metrics.alerts.active ?? metrics.alerts.total}
-                sub={`${metrics.alerts.total} in last ${periodLabel}`}
+                sub={t2('{count} in last {period}', { count: metrics.alerts.total, period: periodLabel })}
                 color="blue"
                 href="/alerts?unresolved_only=true"
                 hero
@@ -756,16 +777,20 @@ export function DashboardView() {
               />
             </div>
             <MetricCard
-              label="Critical Active"
+              label={t2('Critical Active')}
               value={metrics.alerts.criticalActive ?? metrics.alerts.critical}
-              sub={`${metrics.alerts.resolved ?? 0} resolved`}
+              sub={t2('{count} resolved', { count: metrics.alerts.resolved ?? 0 })}
               color={metrics.alerts.criticalActive ? 'red' : 'gray'}
               href="/alerts?unresolved_only=true&severity=critical"
             />
             <MetricCard
-              label="Open Cases"
+              label={t2('Open Cases')}
               value={metrics.cases.open}
-              sub={`${metrics.cases.inProgress} in progress · ${metrics.cases.openedThisWeek ?? 0} opened / ${metrics.cases.closedThisWeek ?? 0} closed (7d)`}
+              sub={t2('{inProgress} in progress · {opened} opened / {closed} closed (7d)', {
+                inProgress: metrics.cases.inProgress,
+                opened: metrics.cases.openedThisWeek ?? 0,
+                closed: metrics.cases.closedThisWeek ?? 0,
+              })}
               color="orange"
               href="/cases"
             />
@@ -783,13 +808,13 @@ export function DashboardView() {
               }
               sub={
                 metrics.alerts.mttr_sample_count === 0
-                  ? 'not measured · no cases closed'
-                  : 'Mean time to resolve'
+                  ? t2('not measured · no cases closed')
+                  : t2('Mean time to resolve')
               }
               color="green"
             />
             <MetricCard
-              label="Total Connectors"
+              label={t2('Total Connectors')}
               value={connectorInventory?.total ?? demoFallback(sources.length) ?? '—'}
               // The caption used to be the literal "EDR, SIEM, Cloud, IAM,
               // SaaS" beside a live count, so the card read "5 — EDR, SIEM,
@@ -798,7 +823,7 @@ export function DashboardView() {
               // with zero connectors configured. A dynamic number paired
               // with a fixed caption describes a different set from the one
               // it counted.
-              sub={describeConnectedSources(sources)}
+              sub={describeConnectedSources(sources, t2)}
               color="purple"
               href="/connectors"
             />
@@ -807,17 +832,17 @@ export function DashboardView() {
                 all-zero window says so in words (TrendStrip's contract). */}
             <div className="col-span-2 sm:col-span-4 rounded-xl border border-gray-800/60 bg-gray-900/60 p-4">
               <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">
-                Severity distribution ({periodLabel})
+                {t2('Severity distribution ({period})', { period: periodLabel })}
               </p>
               <TrendStrip
-                ariaLabel="Alert severity distribution"
-                emptyMessage={`No alerts in the last ${periodLabel}`}
+                ariaLabel={t2('Alert severity distribution')}
+                emptyMessage={t2('No alerts in the last {period}', { period: periodLabel })}
                 segments={[
-                  { key: 'critical', label: 'Critical', value: metrics.alerts.critical, colorClass: 'bg-severity-critical' },
-                  { key: 'high', label: 'High', value: metrics.alerts.high, colorClass: 'bg-severity-high' },
-                  { key: 'medium', label: 'Medium', value: metrics.alerts.medium, colorClass: 'bg-severity-medium' },
-                  { key: 'low', label: 'Low', value: metrics.alerts.low, colorClass: 'bg-severity-low' },
-                  { key: 'info', label: 'Info', value: metrics.alerts.info ?? 0, colorClass: 'bg-gray-500' },
+                  { key: 'critical', label: t2('Critical'), value: metrics.alerts.critical, colorClass: 'bg-severity-critical' },
+                  { key: 'high', label: t2('High'), value: metrics.alerts.high, colorClass: 'bg-severity-high' },
+                  { key: 'medium', label: t2('Medium'), value: metrics.alerts.medium, colorClass: 'bg-severity-medium' },
+                  { key: 'low', label: t2('Low'), value: metrics.alerts.low, colorClass: 'bg-severity-low' },
+                  { key: 'info', label: t2('Info'), value: metrics.alerts.info ?? 0, colorClass: 'bg-gray-500' },
                 ]}
               />
             </div>
@@ -827,8 +852,8 @@ export function DashboardView() {
             error={metricsError}
             pending={metricsPending}
             onRetry={retryMetrics}
-            emptyTitle="No dashboard metrics yet"
-            emptyDescription="Connect a data source to start populating alert, case and MTTR counters."
+            emptyTitle={t2('No dashboard metrics yet')}
+            emptyDescription={t2('Connect a data source to start populating alert, case and MTTR counters.')}
           />
         )}
       </div>
@@ -838,8 +863,8 @@ export function DashboardView() {
       <div className="grid grid-cols-3 gap-4">
         <div className="col-span-2 bg-gray-900/60 border border-gray-800/60 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-gray-300">Alert Volume ({periodLabel})</h3>
-            <span className="text-xs text-gray-500">Last {periodLabel}</span>
+            <h3 className="text-sm font-medium text-gray-300">{t2('Alert Volume ({period})', { period: periodLabel })}</h3>
+            <span className="text-xs text-gray-500">{t2('Last {period}', { period: periodLabel })}</span>
           </div>
           {trendData.length > 0 ? (
             <RechartsArea data={trendData} />
@@ -848,15 +873,15 @@ export function DashboardView() {
               error={metricsError}
               pending={metricsPending}
               onRetry={retryMetrics}
-              emptyTitle={`No alerts in the last ${TIME_WINDOW_LONG_LABEL[
-                timeWindow
-              ].replace(/^Last /, '')}`}
-              emptyDescription="The volume curve plots alert counts once alerts start arriving."
+              emptyTitle={t2('No alerts in the last {window}', {
+                window: TIME_WINDOW_LONG_LABEL[timeWindow].replace(/^Last /, ''),
+              })}
+              emptyDescription={t2('The volume curve plots alert counts once alerts start arriving.')}
             />
           )}
         </div>
         <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-5">
-          <h3 className="text-sm font-medium text-gray-300 mb-4">Severity Breakdown</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-4">{t2('Severity Breakdown')}</h3>
           {metrics ? (
             <>
               <RechartsPie data={SEVERITY_CHART_DATA} />
@@ -877,8 +902,8 @@ export function DashboardView() {
               error={metricsError}
               pending={metricsPending}
               onRetry={retryMetrics}
-              emptyTitle="No severity data"
-              emptyDescription="Severity counts appear once the API returns alert metrics."
+              emptyTitle={t2('No severity data')}
+              emptyDescription={t2('Severity counts appear once the API returns alert metrics.')}
             />
           )}
         </div>
@@ -888,7 +913,7 @@ export function DashboardView() {
     'bottom-row': (
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-5">
-          <h3 className="text-sm font-medium text-gray-300 mb-4">Top MITRE ATT&CK Tactics</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-4">{t2('Top MITRE ATT&CK Tactics')}</h3>
           {topMitre.length > 0 ? (
             <RechartsBar data={topMitre} />
           ) : (
@@ -904,26 +929,26 @@ export function DashboardView() {
               // detections start firing", which is not true: the detection
               // engine writes `mitre_techniques` and never `mitre_tactics`,
               // so a tenant whose rules fire all day still sees this empty.
-              emptyTitle="No tactic coverage yet"
-              emptyDescription="Ranks ATT&CK tactics by alert count. Alerts tagged only with technique IDs are counted under MITRE coverage in SOC Performance instead."
+              emptyTitle={t2('No tactic coverage yet')}
+              emptyDescription={t2('Ranks ATT&CK tactics by alert count. Alerts tagged only with technique IDs are counted under MITRE coverage in SOC Performance instead.')}
             />
           )}
         </div>
         <div className="bg-gray-900/60 border border-gray-800/60 rounded-xl p-5">
-          <h3 className="text-sm font-medium text-gray-300 mb-4">Connected Sources</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-4">{t2('Connected Sources')}</h3>
           {sources.length === 0 ? (
             <PanelUnavailable
               error={metricsError}
               pending={metricsPending}
               onRetry={retryMetrics}
-              emptyTitle="No sources connected"
-              emptyDescription="Connect a data source and its event volume appears here."
+              emptyTitle={t2('No sources connected')}
+              emptyDescription={t2('Connect a data source and its event volume appears here.')}
               action={
                 <Link
                   href="/connectors"
                   className="text-xs text-blue-400 underline underline-offset-2 hover:text-blue-300"
                 >
-                  Go to connectors
+                  {t2('Go to connectors')}
                 </Link>
               }
             />
@@ -961,9 +986,9 @@ export function DashboardView() {
       <div className="pt-2">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h2 className="text-base font-semibold text-gray-100">SOC Performance</h2>
+            <h2 className="text-base font-semibold text-gray-100">{t2('SOC Performance')}</h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Outcome metrics, agent calibration, and technique coverage. Auto-computed every 30s.
+              {t2('Outcome metrics, agent calibration, and technique coverage. Auto-computed every 30s.')}
             </p>
           </div>
         </div>
@@ -977,13 +1002,12 @@ export function DashboardView() {
       <div className="space-y-5">
         {metricsErrorMessage && (
           <div className="rounded-xl border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-            <p className="font-semibold">Dashboard metrics unavailable</p>
+            <p className="font-semibold">{t2('Dashboard metrics unavailable')}</p>
             <p className="mt-1 text-xs text-red-300/80">
               {metricsErrorMessage}
             </p>
             <p className="mt-1 text-xs text-red-300/60">
-              Panels below are blank rather than showing placeholder figures.
-              Retrying every 4s.
+              {t2('Panels below are blank rather than showing placeholder figures. Retrying every 4s.')}
             </p>
           </div>
         )}

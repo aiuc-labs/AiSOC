@@ -302,7 +302,7 @@ export function FunnelKpiBar({
           value={formatNumber(data.analyst_queue_depth)}
           delta={deltas.analyst_queue_depth}
           lowerIsBetter
-          unit={t2('open')}
+          unit={t2('Open', undefined, 'dashboard')}
         />
       </div>
     </div>

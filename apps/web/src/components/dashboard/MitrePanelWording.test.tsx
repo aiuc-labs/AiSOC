@@ -51,7 +51,7 @@ describe('the tactics panel describes tactics', () => {
   });
 
   it('names tactics in its empty title', () => {
-    expect(tacticsPanelEmptyState()).toMatch(/emptyTitle="[^"]*tactic/i);
+    expect(tacticsPanelEmptyState()).toMatch(/emptyTitle=\{t2\('[^']*tactic/i);
   });
 
   it('does not promise tactics appear once detections fire', () => {
@@ -69,12 +69,12 @@ describe('the coverage row describes techniques', () => {
    * states the denominator, so the two that remain on the console cannot be
    * read as the same measurement.
    */
-  const ROW_LABEL = 'label="ATT&CK techniques in scope"';
+  const ROW_LABEL = "label={t2('ATT&CK techniques in scope')}";
 
   it('does not claim to count tactics', () => {
     // The `<BarRow>`, not the `<LoadingBar>` placeholder above it — only the
     // former carries a description.
-    const start = efficiency.indexOf(`${ROW_LABEL}\n`);
+    const start = efficiency.indexOf(`${ROW_LABEL}\r\n`);
     expect(start, 'the coverage row has been renamed').toBeGreaterThan(-1);
     const row = efficiency.slice(start, start + 800);
 
@@ -91,7 +91,7 @@ describe('the coverage row describes techniques', () => {
   });
 
   it('names the denominator it divides by', () => {
-    const start = efficiency.indexOf(`${ROW_LABEL}\n`);
+    const start = efficiency.indexOf(`${ROW_LABEL}\r\n`);
     const row = efficiency.slice(start, start + 800);
 
     expect(row).toMatch(/ATT&CK Enterprise total/i);

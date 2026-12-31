@@ -3386,8 +3386,6 @@ export const enFull = {
   'No alerts linked': 'No alerts linked',
   // source: apps/web/src/components/cases/CaseWorkspace.tsx:1184
   'Link alerts from the alerts feed.': 'Link alerts from the alerts feed.',
-  // source: apps/web/src/components/cases/CaseWorkspace.tsx:930
-  'open': 'open',
   // source: apps/web/src/components/cases/CaseWorkspace.tsx:1205
   'Tasks': 'Tasks',
   // source: apps/web/src/components/cases/CaseWorkspace.tsx:1208
@@ -3691,8 +3689,6 @@ export const enFull = {
   ' Showing {count} match; additional related cases exist.': ' Showing {count} match; additional related cases exist.',
   // source: apps/web/src/components/cases/RelatedCasesPanel.tsx:143
   ' Showing {count} matches; additional related cases exist.': ' Showing {count} matches; additional related cases exist.',
-  // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:26
-  'Open': 'Open',
   // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:27
   'Overdue': 'Overdue',
   // source: apps/web/src/components/cases/RegulatoryClocksPanel.tsx:28
@@ -5181,6 +5177,97 @@ export const enFull = {
   'over {count} {label} in {window}': 'over {count} {label} in {window}',
   // source: apps/web/src/components/dashboard/SOCMetricsDashboard.tsx:146
   'hrs': 'hrs',
+
+  // ── batch B5d: DashboardView, the last dashboard top level (2026-12-31)
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:115
+  'Dashboard encountered an error. Please refresh.': 'Dashboard encountered an error. Please refresh.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:272
+  '{label} trend over the selected window': '{label} trend over the selected window',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:346
+  'Could not load this panel': 'Could not load this panel',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:347
+  'The metrics API did not respond. Nothing is rendered here rather than a placeholder number.': 'The metrics API did not respond. Nothing is rendered here rather than a placeholder number.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:357
+  'Not loaded yet': 'Not loaded yet',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:358
+  'Waiting on the metrics API. This panel will say what it found once it answers.': 'Waiting on the metrics API. This panel will say what it found once it answers.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:476
+  'Dashboard widget: {id}': 'Dashboard widget: {id}',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:448
+  'Drag to reorder': 'Drag to reorder',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:596
+  'no source has produced an alert yet': 'no source has produced an alert yet',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:598
+  '{names} +{count} more': '{names} +{count} more',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:749
+  'Security Operations Center': 'Security Operations Center',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:751
+  'Entity-risk alerting, confidence-scored triage, and {count} connected sources': 'Entity-risk alerting, confidence-scored triage, and {count} connected sources',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:770
+  'Active Alerts': 'Active Alerts',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:772
+  '{count} in last {period}': '{count} in last {period}',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:780
+  'Critical Active': 'Critical Active',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:782
+  '{count} resolved': '{count} resolved',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:787
+  'Open Cases': 'Open Cases',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:789
+  '{inProgress} in progress · {opened} opened / {closed} closed (7d)': '{inProgress} in progress · {opened} opened / {closed} closed (7d)',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:811
+  'not measured · no cases closed': 'not measured · no cases closed',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:812
+  'Mean time to resolve': 'Mean time to resolve',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:642
+  'Total Connectors': 'Total Connectors',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:835
+  'Severity distribution ({period})': 'Severity distribution ({period})',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:838
+  'Alert severity distribution': 'Alert severity distribution',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:839
+  'No alerts in the last {period}': 'No alerts in the last {period}',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:876
+  'No alerts in the last {window}': 'No alerts in the last {window}',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:855
+  'No dashboard metrics yet': 'No dashboard metrics yet',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:856
+  'Connect a data source to start populating alert, case and MTTR counters.': 'Connect a data source to start populating alert, case and MTTR counters.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:879
+  'The volume curve plots alert counts once alerts start arriving.': 'The volume curve plots alert counts once alerts start arriving.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:884
+  'Severity Breakdown': 'Severity Breakdown',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:905
+  'No severity data': 'No severity data',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:906
+  'Severity counts appear once the API returns alert metrics.': 'Severity counts appear once the API returns alert metrics.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:916
+  'Top MITRE ATT&CK Tactics': 'Top MITRE ATT&CK Tactics',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:932
+  'No tactic coverage yet': 'No tactic coverage yet',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:933
+  'Ranks ATT&CK tactics by alert count. Alerts tagged only with technique IDs are counted under MITRE coverage in SOC Performance instead.': 'Ranks ATT&CK tactics by alert count. Alerts tagged only with technique IDs are counted under MITRE coverage in SOC Performance instead.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:938
+  'Connected Sources': 'Connected Sources',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:944
+  'No sources connected': 'No sources connected',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:945
+  'Connect a data source and its event volume appears here.': 'Connect a data source and its event volume appears here.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:951
+  'Go to connectors': 'Go to connectors',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:989
+  'SOC Performance': 'SOC Performance',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:991
+  'Outcome metrics, agent calibration, and technique coverage. Auto-computed every 30s.': 'Outcome metrics, agent calibration, and technique coverage. Auto-computed every 30s.',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:1005
+  'Dashboard metrics unavailable': 'Dashboard metrics unavailable',
+  // source: apps/web/src/components/dashboard/DashboardView.tsx:1010
+  'Panels below are blank rather than showing placeholder figures. Retrying every 4s.': 'Panels below are blank rather than showing placeholder figures. Retrying every 4s.',
+  // source: apps/web/src/components/dashboard/FunnelKpiBar.tsx:305
+  //   The `unit` under the Analyst Queue tile (B5c surface). `Open` is
+  //   ctx-only, so the count reading carries its own label rather than a
+  //   bare entry: 「未结」, the value of `Open||case`.
+  'Open||dashboard': 'Open',
 } as const;
 
 export type EnFull = typeof enFull;

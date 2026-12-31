@@ -1193,7 +1193,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                         >
                           <span className="font-mono">{id}</span>
                           <span className="text-[10px] uppercase tracking-wide text-slate-500">
-                            {t2('open')}
+                            open
                           </span>
                         </Link>
                       </li>
