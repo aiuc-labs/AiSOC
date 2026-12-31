@@ -14,7 +14,7 @@
 - §5 的条目**尚未定版**。落在这些条目上的句子先不接线，等用户拍板；不许在批次里自己挑一个。
 - 本表**不改变英文**：英文句子是 key（`enFull.ts:18-27`），任何「换个英文更好翻」的想法都要先改组件、再改本表。
 
-状态（2026-12-31）：§1–§4、§6 为本版定稿；§5 共 17 条待用户拍板。
+状态（2026-12-31）：§1–§6 全部定稿；§5 的 17 条已于 2026-12-31 由用户全部定版。
 
 ---
 
@@ -398,12 +398,14 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ---
 
-## 5. 待用户拍板
+## 5. 已定版术语决策（2026-12-31）
 
-下列 17 条**没有定版结论**。每条给候选与理由，以及会被影响的真实句子；拍板前，落在这些词上的句子
-不接线、不写入 `zhFull`。
+下列 17 条已于 2026-12-31 由用户全部定版。每条保留候选记录并标注定版结果；后续批次落在这些条目上的句子，
+一律按定版值接线。
 
 ### P-01 case 与 incident 的边界
+
+**定版（2026-12-31）：incident=安全事件；event=事件；case=案件。**
 
 - 现状：`case` = 案件（官方已定版），但五个区域里 `incident` 独立出现，且中文「事件」已被 `event` 占用
   （`最近事件`，`apps/web/src/lib/i18n/messages/zh.ts:183`）。
@@ -420,6 +422,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-02 Disposition / Verdict / Resolution 三个词
 
+**定版（2026-12-31）：Verdict=研判结论；Disposition=处置结论；Resolution=结案意见。**
+
 - 现状：三词同屏不同面，中文若都取「结论」会撞车。
 - 候选 A：Disposition=研判结论、Verdict=判定、Resolution=处置结论。理由：保留三个层次（研判→判定→处置）；
   代价是「研判结论」与官方「未研判」连读顺，但「处置结论」偏新词。
@@ -433,6 +437,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-03 研判的四个取值（True Positive / False Positive / Benign / Escalate）
 
+**定版（2026-12-31）：True Positive=真阳性；False Positive=误报；Benign=正常行为；Escalate=升级。**
+
 - 候选 A：真阳性／误报／正常行为／升级。理由：与「误报率」「升级率」同根，指标面板不用再换词；代价是「真阳性」偏统计腔。
 - 候选 B：真实威胁／误报／预期行为／上报。理由：分析师白话，与 `Expected activity`=预期活动 呼应；
   代价是与「误报率」不同根（误报 vs 真实威胁），同一页两种语气。
@@ -443,6 +449,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
   `Escalate`（`apps/web/src/components/alerts/AlertDetailView.tsx:563`）。
 
 ### P-04 stale 的用词与量词
+
+**定版（2026-12-31）：规则侧 stale=长期未触发、连接器侧 stale=过期，走 ctx 区分。**
 
 - 现状：官方已有 `stale` = 「过期」（`apps/web/src/lib/i18n/messages/zh.ts:227`），但同一英文在
   「规则长期未触发」与「连接器落后轮询」两个面出现，含义不同。
@@ -457,6 +465,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-05 connector 健康态五个取值
 
+**定版（2026-12-31）：Healthy=正常；Degraded=降级；Failed=失败；Never synced=从未同步；Disabled=已停用。**
+
 - 现状：仪表盘五态 `Healthy` / `Degraded` / `Failed` / `Never synced` / `Disabled`
   （`apps/web/src/components/dashboard/operations/ConnectorFleetPanel.tsx:27`、`:28`、`:29`、`:30`、`:31`），
   而官方 `mssp.cardConnectorHealth` 用的是「{stale} 过期，{error} 出错」（`apps/web/src/lib/i18n/messages/zh.ts:171`）。
@@ -470,6 +480,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-06 Info 与 Informational
 
+**定版（2026-12-31）：Info=信息；Informational=信息。**
+
 - 现状：官方 `severity.info` 档 = 「信息」（`info`，`apps/web/src/lib/i18n/messages/zh.ts:111`），
   但检测目录里第五档写的是 `Informational`（`apps/web/src/components/detections/DetectionCatalog.tsx:346`），
   告警侧是 `Info`（`apps/web/src/components/alerts/AlertDetailView.tsx:37`）。
@@ -482,6 +494,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-07 置信度徽标 HIGH / MED / LOW
 
+**定版（2026-12-31）：置信度徽标 HIGH=高、MED=中、LOW=低。**
+
 - 现状：告警列表里是三个全大写缩写，等宽字体、10px、固定宽度的 chip
   （`apps/web/src/components/alerts/AlertsView.tsx:142`、`:143`、`:144`），而详情页用全称 `High Confidence`。
 - 候选 A：保留 `HIGH`/`MED`/`LOW` 原文。理由：chip 极窄，中文两字会挤；代价是列表页永远中英混排。
@@ -493,6 +507,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-08 ledger 的叫法
 
+**定版（2026-12-31）：ledger=台账。**
+
 - 候选 A：账本。理由：与 `ledger` 的会计隐喻一致、字数短；代价是安全语境里「账本」像区块链。
 - 候选 B：台账。理由：中文运维语境里「台账」就是逐笔记录，读者不需要解释；代价是略偏行政味。
 - 候选 C：调查记录。理由：最直白，与 `Investigation` 连读；代价是与普通日志混，丢了「不可改、可回放」的含义。
@@ -502,6 +518,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-09 war room 的叫法
 
+**定版（2026-12-31）：war room=作战室。**
+
 - 候选 A：作战室。理由：行业直译、识别度高；代价是偏军事味，对外分享链接时略显夸张。
 - 候选 B：协同处置室。理由：准确描述「把人拉进一个频道一起处置」；代价是五个字，且产品里没别处用「处置室」。
 - 候选 C：应急会议室。理由：最中性，跨部门读者也懂；代价是丢了「处置」这层动作。
@@ -509,6 +527,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
   `No war room yet. Opening one creates a channel, invites the assignees and mirrors the case timeline into it.`（`apps/web/src/components/cases/WarRoomPanel.tsx:117`）。
 
 ### P-10 kill-chain 与 attack chain 的撞词
+
+**定版（2026-12-31）：kill-chain=杀伤链；Attack chain=攻击链 不变。**
 
 - 现状：`Attack chain` 已定「攻击链」（§3.3），但 MITRE 语境里 `kill-chain stage/phase` 是另一个概念：
   `apps/web/src/components/detections/DetectionsView.tsx:158`、
@@ -522,6 +542,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
   `Attack chain`（`apps/web/src/components/cases/CaseWorkspace.tsx:1024`）。
 ### P-11 runbook 与 playbook、SOP 挤在一句里
 
+**定版（2026-12-31）：runbook=运行手册；SOP=标准操作流程。**
+
 - 现状：`playbook` = 剧本（官方），但同一句里还有 runbook 与 SOP：
   `No runbook, playbook or SOP in the library matches this alert.`（`apps/web/src/components/alerts/InvestigationRail.tsx:635`）。
 - 候选 A：runbook=运行手册、SOP=标准操作流程。理由：三个词三个中文，语义不串；代价是这句会很长。
@@ -533,6 +555,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-12 fixtures 的叫法
 
+**定版（2026-12-31）：fixtures=样例事件。**
+
 - 候选 A：夹具。理由：测试语境的标准译法，指「固定输入样本」；代价是安全分析师多数没听过这个词。
 - 候选 B：样例事件。理由：直白，且与 `Test against a sample event`（§3.2）同词根；代价是丢了「用于回归验证」这层。
 - 候选 C：固定样本。理由：兼顾「固定」与「样本」；代价是四个字，列头略长。
@@ -541,6 +565,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-13 precision 的译法（recall 已定「召回率」）
 
+**定版（2026-12-31）：precision=精确率。**
+
 - 候选 A：精确率。理由：与召回率成对，ML 标准译法；代价是小白读者易与「准确率」混。
 - 候选 B：准确率。理由：最通俗；代价是技术上 accuracy≠precision，严格场景会被挑错。
 - 候选 C：查准率。理由：中文信息检索的老译法，与「查全率」成对；代价是与「召回率」不成对，同页两套体系。
@@ -548,6 +574,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
   `Recall on malicious`（`apps/web/src/components/settings/AutonomyScorecard.tsx:394`）。
 
 ### P-14 agreement 的译法（智能体判定与分析师判定的一致程度）
+
+**定版（2026-12-31）：agreement=一致率。**
 
 - 候选 A：一致率。理由：直译且准确，指标面板一眼懂；代价是三个字，图表轴标签略长。
 - 候选 B：符合率。理由：比「一致率」更书面，常见于质量指标；代价是与「一致」这个词脱钩。
@@ -558,6 +586,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-15 sweep 的译法
 
+**定版（2026-12-31）：狩猎侧 sweep=扫描、噪声侧 sweep=清扫，走 ctx 区分。**
+
 - 现状：同一英文用在两个面：回溯狩猎的一次「扫描」，和批量收尾的「清扫」。
 - 候选 A：一律「扫描」。理由：一处译法、零歧义成本；代价是 `noise sweep` 读成「噪声扫描」不通。
 - 候选 B：狩猎侧「扫描」、噪声侧「清扫」。理由：两个面各自准确；代价是同一英文两个中文，需 ctx 支持。
@@ -567,6 +597,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
 
 ### P-16 Explain 的译法
 
+**定版（2026-12-31）：Explain=解读；Deep Explain=深度解读。**
+
 - 候选 A：解读。理由：与告警叙事、AI 解释的气质相符，且不是「解释一下」的口语感；代价是「解读」偏媒体用语。
 - 候选 B：解释。理由：最直白，与 `Why this score` 等问句自然衔接；代价是与「展开/收起」类动词混在一起时偏平。
 - 候选 C：深度解读（仅 `Deep Explain`）／解释（按钮）。理由：把 AI 增值能力与普通说明分开；代价是一句英文对应两个中文层级，实现上要两条条目。
@@ -575,6 +607,8 @@ terminology in the zh catalogue，落在官方 `messages/zh.ts`）。**新词条
   `Open AI deep explain drawer`（`apps/web/src/components/alerts/InvestigationRail.tsx:350`）。
 
 ### P-17 blast radius 的译法
+
+**定版（2026-12-31）：blast radius=影响范围。**
 
 - 候选 A：影响范围。理由：中文读者零门槛；代价是丢了「以某个点为中心向外扩散」的意象。
 - 候选 B：波及范围。理由：比「影响范围」更有扩散感，且不夸张；代价是略书面。
