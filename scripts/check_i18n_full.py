@@ -13,25 +13,42 @@ neither translated nor unknown, because it never opens it.
 
 So this file is the arm the separation gives up, and it is deliberately narrow:
 
-1. **Key sets match, both ways.** A key in `enFull` and not in `zhFull` is an
-   untranslated string that renders English (correct, and invisible — which is
-   why it is reported here rather than discovered on a page). A key in `zhFull`
-   and not in `enFull` is never rendered at all: no English to degrade to, so
-   the lookup falls through to the raw key slug. Neither direction is visible
-   from using the console, so both are fatal here.
-2. **Placeholders match, as multisets.** A translation that drops `{count}`
+1. **One flat level, in both files.** Keys are English sentences
+   (`'Save retention policy'`) or sentences plus a context label
+   (`'Open||case'`), so the lookup is an exact match, not a walk over `.`.
+   A nested object would be silently unreachable at runtime — the sentence it
+   holds renders English, which looks correct and is never noticed — so
+   nesting is fatal here rather than tolerated.
+2. **`enFull` is a registry, not a translation.** Every value must equal its
+   own sentence (`'Save retention policy': 'Save retention policy'`), and a
+   context entry must map to the bare sentence (`'Open||case': 'Open'`). This
+   is the invariant that makes "degrade to English" the same thing as "render
+   the component's own text": an English value that drifted from its key would
+   quietly change the English console the moment a component adopted it. The
+   context label itself must be a short lowercase kebab token — a convention
+   that is only documented is a convention that is only followed until the next
+   contributor.
+3. **Key sets, asymmetrically.** A key in `zhFull` and not in `enFull` is fatal:
+   there is no English to degrade to, so the lookup falls through to the raw
+   key. The opposite direction — in `enFull`, not yet in `zhFull` — is
+   **backlog**, and it is counted and listed rather than failed: during a
+   3,000-sentence migration, an untranslated sentence that renders its English
+   original is the designed, visible, correct state. Failing it would make the
+   gate refuse every commit until the migration were finished, which is the
+   same as not running it.
+4. **Placeholders match, as multisets.** A translation that drops `{count}`
    renders a sentence with no number in it; one that renames it renders the
    braces. Counting rather than comparing sets catches the second `{count}`
    that got dropped from a sentence with two.
-3. **No empty strings.** An empty value renders as nothing at all, which is the
+5. **No empty strings.** An empty value renders as nothing at all, which is the
    one outcome indistinguishable from correct empty copy.
-4. **No Traditional characters.** The catalogue is 简体中文 (`zh`); a
+6. **No Traditional characters.** The catalogue is 简体中文 (`zh`); a
    Traditional glyph that slipped in through a copy-paste from a Taiwan or
    Hong Kong source is invisible to a reader of the other script and shows up
    as a single wrong character in the middle of a correct sentence. The list is
    a high-frequency sample, not a complete converter: it catches the glyphs
    that actually travel in security-dashboard copy.
-5. **Every Chinese value is Chinese.** A value with no CJK character at all is
+7. **Every Chinese value is Chinese.** A value with no CJK character at all is
    usually an English string pasted into `zhFull` and never translated — the
    silent failure that makes a translated page look machine-made. Product and
    standard names legitimately stay Latin (`EASM`, `SLA`, `MTTR`, `OCSF`), so
@@ -51,11 +68,18 @@ It is **not** in CI and it does not replace `check_i18n_keys.py`. The official
 gate stays the authority on `messages/**`; this one is run by the person doing
 the migration, before a batch commit.
 
-Known limit
------------
+Known limits
+------------
 Values are read as single string literals. A template literal is read as opaque
 text, so `${...}` inside one is not evaluated here — that would already be a
 bug at runtime, since placeholders in this catalogue are `{name}`.
+
+Keys and values are compared **in source form**, with escapes left as written.
+An apostrophe written as `\\'` is the same text on the key side and the value
+side, so the identity check still holds; what is not checked is whether the
+runtime string equals the component's text after unescaping. Sentence keys make
+that form reachable (`Couldn\\'t load the policy`), which is why it is written
+down here rather than assumed.
 """
 
 from __future__ import annotations
@@ -64,6 +88,7 @@ import argparse
 import re
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -74,6 +99,14 @@ REPO_ROOT = repo_root()
 FULL_DIR = REPO_ROOT / "apps" / "web" / "src" / "lib" / "i18n" / "full"
 EN_NAME = "enFull"
 ZH_NAME = "zhFull"
+
+#: The separator between a sentence and its disambiguating context label.
+CTX_SEPARATOR = "||"
+
+#: A context label: lowercase, kebab. Short by construction — `case`,
+#: `marketplace`, `dialog-title` — because the label is a lookup detail, not a
+#: namespace.
+_CTX_LABEL_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 
 #: High-frequency Traditional glyphs, each the Traditional form of a Simplified
 #: character that appears in console copy. Thirty-one of them: enough to catch
@@ -164,14 +197,19 @@ def _strip_comments(source: str) -> str:
     return "".join(out)
 
 
-def parse_catalogue(source: str, name: str) -> tuple[dict[str, str], list[str]]:
-    """``(leaves, non_string_leaves)`` of the exported object literal ``name``.
+def parse_catalogue(source: str, name: str) -> tuple[dict[str, str], list[str], list[str]]:
+    """``(leaves, non_string_leaves, nested_paths)`` of ``export const name``.
 
     Walks braces instead of matching ``word:`` across the file, for the two
     reasons the official parser records: a docstring or a comment that names a
     key is not a key, and ``'{count} alerts'`` must not open a nesting level.
     The difference here is that the *values* are wanted too, which is why this
-    is not simply the official parser reused.
+    is not simply the official parser reused — and that nesting is *reported*
+    rather than flattened: this catalogue is one flat level, so a nested path is
+    a defect the gate has to name, not a shape to walk.
+
+    ``nested_paths`` lists the dotted paths of every leaf found below the first
+    level. Empty is the healthy state.
     """
     body = _strip_comments(source)
 
@@ -179,10 +217,11 @@ def parse_catalogue(source: str, name: str) -> tuple[dict[str, str], list[str]]:
     if anchor is None:
         raise CatalogueError(f"no `export const {name} = {{` literal found")
 
-    token = re.compile(r"""\s*(?:([A-Za-z_$][A-Za-z0-9_$]*)|'([^'\\]*)'|"([^"\\]*)")\s*:""")
+    token = re.compile(r"""\s*(?:([A-Za-z_$][A-Za-z0-9_$]*)|'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*:""")
 
     leaves: dict[str, str] = {}
     non_string: list[str] = []
+    nested: list[str] = []
     stack: list[str] = []
     pending: str | None = None
     depth = 0
@@ -194,7 +233,10 @@ def parse_catalogue(source: str, name: str) -> tuple[dict[str, str], list[str]]:
         if ch in "\"'`":
             end = _skip_string(body, i)
             if pending is not None:
-                leaves[".".join([*stack, pending])] = body[i + 1 : end - 1]
+                path = ".".join([*stack, pending])
+                leaves[path] = body[i + 1 : end - 1]
+                if stack:
+                    nested.append(path)
                 pending = None
             i = end
             continue
@@ -238,14 +280,44 @@ def parse_catalogue(source: str, name: str) -> tuple[dict[str, str], list[str]]:
 
     if depth != 0:
         raise CatalogueError("the exported object literal never closes")
-    return leaves, non_string
+    return leaves, non_string, nested
 
 
 # ─── Checks ───────────────────────────────────────────────────────────────
 
 
+def split_ctx(key: str) -> tuple[str, str | None]:
+    """``(sentence, label)`` — ``label`` is ``None`` for a plain sentence key."""
+    sentence, sep, label = key.partition(CTX_SEPARATOR)
+    return (sentence, label) if sep else (key, None)
+
+
+def registry_drift(en: dict[str, str], nested: Sequence[str] = ()) -> list[tuple[str, str, str]]:
+    """``(key, value, the sentence it must repeat)`` for every drifting entry.
+
+    Paths reported as nested are skipped: their dotted form is an artefact of
+    the parser walking into an object, not a sentence the value should repeat,
+    so reporting them here would print a "must be" that nobody can satisfy.
+    They are already fatal under the shape check.
+    """
+    skipped = set(nested)
+    drift: list[tuple[str, str, str]] = []
+    for key in sorted(en):
+        if key in skipped:
+            continue
+        sentence, _ = split_ctx(key)
+        if en[key] != sentence:
+            drift.append((key, en[key], sentence))
+    return drift
+
+
+def invalid_ctx_labels(keys: list[str]) -> list[str]:
+    """Context keys whose label is not a short lowercase kebab token."""
+    return [key for key in sorted(keys) if (label := split_ctx(key)[1]) is not None and not _CTX_LABEL_RE.fullmatch(label)]
+
+
 def key_drift(en: dict[str, str], zh: dict[str, str]) -> tuple[list[str], list[str]]:
-    """``(missing, unknown)`` — in en not zh, in zh not en."""
+    """``(backlog, fatal)`` — in en not zh (counted), in zh not en (fatal)."""
     return sorted(set(en) - set(zh)), sorted(set(zh) - set(en))
 
 
@@ -317,7 +389,7 @@ def _self_test() -> int:
     # The parser's whole job is to read the nesting the runtime sees and
     # nothing else. Each sample below is a shape that a regex over the file
     # gets wrong, plus the two shapes that broke the official parser first.
-    parser_cases: tuple[tuple[str, str, str, dict[str, str], list[str]], ...] = (
+    parser_cases: tuple[tuple[str, str, str, dict[str, str], list[str], list[str]], ...] = (
         (
             EN_NAME,
             "a key named only in a comment is not a key",
@@ -327,10 +399,11 @@ def _self_test() -> int:
              */
             export const enFull = {
               // nav.alerts: 'comment, not a key'
-              settings: { title: 'Retention' },
+              Retention: 'Retention',
             } as const;
             """,
-            {"settings.title": "Retention"},
+            {"Retention": "Retention"},
+            [],
             [],
         ),
         (
@@ -338,48 +411,54 @@ def _self_test() -> int:
             "a brace inside a value does not open a nesting level",
             """
             export const enFull = {
-              alerts: { count: '{count} alerts', countOne: '1 alert' },
+              '{count} alerts are open': '{count} alerts are open',
             } as const;
             """,
-            {"alerts.count": "{count} alerts", "alerts.countOne": "1 alert"},
+            {"{count} alerts are open": "{count} alerts are open"},
+            [],
             [],
         ),
         (
             ZH_NAME,
-            "a nested object reads three levels deep",
+            "a nested object is read and reported as nested",
             """
-            export const zhFull: DeepPartial<EnFull> = {
+            export const zhFull = {
               settings: { retentionPanel: { title: '保留期', save: '保存' } },
             };
             """,
             {"settings.retentionPanel.title": "保留期", "settings.retentionPanel.save": "保存"},
             [],
+            ["settings.retentionPanel.title", "settings.retentionPanel.save"],
         ),
         (
             EN_NAME,
             "a comment between entries does not eat the next one",
             """
             export const enFull = {
-              a: {
-                // a: 'shadowed by the comment'
-                b: 'kept',
-                /* c: 'also a comment' */
-                d: 'also kept',
-              },
+              'Save': 'Save',
+              // 'Dropped': 'shadowed by the comment'
+              /* 'Also dropped': 'also a comment' */
+              'Retention': 'Retention',
             } as const;
             """,
-            {"a.b": "kept", "a.d": "also kept"},
+            {"Save": "Save", "Retention": "Retention"},
+            [],
             [],
         ),
         (
             EN_NAME,
-            "a quoted key is a key",
+            "a sentence key with spaces, punctuation and a context label",
             """
             export const enFull = {
-              settings: { 'retention-panel': 'Retention' },
+              'Could not load the retention policy': 'Could not load the retention policy',
+              'Open||case': 'Open',
             } as const;
             """,
-            {"settings.retention-panel": "Retention"},
+            {
+                "Could not load the retention policy": "Could not load the retention policy",
+                "Open||case": "Open",
+            },
+            [],
             [],
         ),
         (
@@ -387,19 +466,21 @@ def _self_test() -> int:
             "a non-string value is reported rather than parsed",
             """
             export const enFull = {
-              settings: { title: 'Retention', enabled: true },
+              'Retention': 'Retention',
+              'Odd value': true,
             } as const;
             """,
-            {"settings.title": "Retention"},
-            ["settings.enabled"],
+            {"Retention": "Retention"},
+            ["Odd value"],
+            [],
         ),
     )
 
-    for export_name, name, source, want_leaves, want_non_string in parser_cases:
+    for export_name, name, source, want_leaves, want_non_string, want_nested in parser_cases:
         try:
-            leaves, non_string = parse_catalogue(source, export_name)
-            ok = leaves == want_leaves and non_string == want_non_string
-            report(name, ok, f"leaves={leaves} non_string={non_string}")
+            leaves, non_string, nested = parse_catalogue(source, export_name)
+            ok = leaves == want_leaves and non_string == want_non_string and nested == want_nested
+            report(name, ok, f"leaves={leaves} non_string={non_string} nested={nested}")
         except CatalogueError as exc:
             report(name, False, str(exc))
 
@@ -411,21 +492,50 @@ def _self_test() -> int:
     except CatalogueError:
         report("a missing export is an error, not an empty catalogue", True)
 
-    en = {"a.one": "One", "a.two": "{count} alerts", "a.three": "Three", "a.multi": "{n} of {n}"}
-    zh = {"a.one": "一", "a.two": "{count} 条告警", "a.multi": "{n}/{n}"}
-    missing, unknown = key_drift(en, zh)
+    # 2 — the registry invariant. The three samples are the three ways an
+    # English value can drift: a tidied wording, a context entry mapped to the
+    # suffixed key instead of the sentence, and a plain identity that is fine.
     report(
-        "key drift is reported in both directions",
-        missing == ["a.three"] and unknown == [],
-        f"missing={missing} unknown={unknown}",
+        "a tidied en value drifts from its sentence",
+        registry_drift({"Retention": "Data retention"}) == [("Retention", "Data retention", "Retention")],
     )
-    missing, unknown = key_drift({"a.one": "One"}, {"a.one": "一", "a.typo": "错"})
     report(
-        "a key zh has and en lacks is unknown, not translated",
-        missing == [] and unknown == ["a.typo"],
-        f"missing={missing} unknown={unknown}",
+        "a context entry must repeat the bare sentence, not the suffixed key",
+        registry_drift({"Open||case": "Open||case"}) == [("Open||case", "Open||case", "Open")],
+    )
+    report(
+        "a correct identity and a correct context entry do not drift",
+        registry_drift({"Save retention policy": "Save retention policy", "Open||case": "Open"}) == [],
     )
 
+    report(
+        "a lowercase kebab context label is valid",
+        invalid_ctx_labels(["Open||case", "Open||dialog-title", "Open||case2"]) == [],
+    )
+    report(
+        "a capitalised, spaced or underscored context label is invalid",
+        invalid_ctx_labels(["Open||Case", "Open||two words", "Open||case_1", "Open||", "Open"]) == [
+            "Open||",
+            "Open||Case",
+            "Open||case_1",
+            "Open||two words",
+        ],
+    )
+
+    # 3 — the asymmetric key sets. This is the check that must *not* fail on a
+    # lagging translation, and must fail on a key with no English behind it.
+    en = {"A": "A", "B": "B"}
+    zh = {"A": "甲", "C": "丙"}
+    backlog, fatal = key_drift(en, zh)
+    report(
+        "an en key the translation lags on is backlog, not a failure",
+        backlog == ["B"] and fatal == ["C"],
+        f"backlog={backlog} fatal={fatal}",
+    )
+    backlog, fatal = key_drift({"A": "A"}, {"A": "甲"})
+    report("a fully covered catalogue has no backlog and no fatal keys", backlog == [] and fatal == [])
+
+    # 4 — placeholders
     report(
         "a dropped or renamed placeholder is a mismatch",
         [key for key, _, _ in placeholder_drift({"a.b": "{count} alerts", "a.c": "{a} and {b}"}, {"a.b": "{n} 条", "a.c": "{a}"})]
@@ -440,8 +550,10 @@ def _self_test() -> int:
         placeholder_drift({"a.b": "{a} {b}"}, {"a.b": "{b} {a}"}) == [],
     )
 
+    # 5 — empty strings
     report("an empty value is reported", empty_values({"a.b": "", "a.c": "   ", "a.d": "x"}) == ["a.b", "a.c"])
 
+    # 6 — Traditional characters
     report(
         "a Traditional glyph is reported with its key",
         traditional_hits({"a.b": "這個設定"}) == [("a.b", "這"), ("a.b", "個"), ("a.b", "設")],
@@ -453,8 +565,8 @@ def _self_test() -> int:
         f"count={len(TRADITIONAL_CHARS)} unique={len(set(TRADITIONAL_CHARS))}",
     )
 
-    # The exemption is exact-match only, in both directions. Each sample is the
-    # behaviour a wildcard would have hidden.
+    # 7 — the exemption is exact-match only, in both directions. Each sample is
+    # the behaviour a wildcard would have hidden.
     original_keys, original_values = dict(ALLOW_NON_CJK_KEYS), dict(ALLOW_NON_CJK_VALUES)
     try:
         ALLOW_NON_CJK_VALUES.clear()
@@ -501,13 +613,14 @@ def check() -> int:
         return 2
 
     catalogues: dict[str, dict[str, str]] = {}
+    nested: dict[str, list[str]] = {}
     for name in (EN_NAME, ZH_NAME):
         path = FULL_DIR / f"{name}.ts"
         if not path.is_file():
             print(f"check_i18n_full.py: {path.name} is missing", file=sys.stderr)
             return 2
         try:
-            leaves, non_string = parse_catalogue(path.read_text(encoding="utf-8"), name)
+            leaves, non_string, nested_paths = parse_catalogue(path.read_text(encoding="utf-8"), name)
         except CatalogueError as exc:
             print(f"check_i18n_full.py: {path.name}: {exc}", file=sys.stderr)
             return 2
@@ -518,55 +631,85 @@ def check() -> int:
             )
             return 2
         catalogues[name] = leaves
+        nested[name] = nested_paths
         print(f"i18n/full: {path.name} has {len(leaves)} key(s)")
 
     en, zh = catalogues[EN_NAME], catalogues[ZH_NAME]
     failed = False
 
-    # 1 — both directions
-    missing, unknown = key_drift(en, zh)
-    print(f"\n[1] key sets: {len(missing)} missing in {ZH_NAME}, {len(unknown)} unknown to {EN_NAME}")
-    if missing:
+    # 1 — one flat level
+    print(f"\n[1] shape: {len(nested[EN_NAME])} nested path(s) in {EN_NAME}.ts, {len(nested[ZH_NAME])} in {ZH_NAME}.ts")
+    for name in (EN_NAME, ZH_NAME):
+        if nested[name]:
+            failed = True
+            for path in nested[name]:
+                print(f"    nested:   {name}.ts: {path}")
+            print("      A sentence key is matched exactly, not walked: a nested entry")
+            print("      is unreachable and renders English, which looks correct.")
+
+    # 2 — enFull is a registry
+    drift = registry_drift(en, nested[EN_NAME])
+    bad_labels = invalid_ctx_labels(list(en) + list(zh))
+    print(
+        f"\n[2] {EN_NAME} registry: {len(drift)} value(s) differ from their sentence, "
+        f"{len(bad_labels)} context label(s) malformed"
+    )
+    if drift:
         failed = True
-        for key in missing:
-            print(f"    missing:  {key}")
-        print("      These render the English original. Correct and invisible, so")
-        print("      they are reported here rather than found on a page.")
+        for key, value, expected in drift:
+            print(f"    {key!r}: {value!r} — must be {expected!r}")
+        print("      The English side is a registry: a value that differs from its key")
+        print("      changes the English console the moment a component adopts it.")
+    if bad_labels:
+        failed = True
+        for key in bad_labels:
+            print(f"    {key!r}: context label must be lowercase kebab (e.g. `case`, `dialog-title`)")
+
+    # 3 — key sets, asymmetric
+    backlog, unknown = key_drift(en, zh)
+    print(
+        f"\n[3] key sets: {len(unknown)} in {ZH_NAME} but not {EN_NAME} (fatal), "
+        f"{len(backlog)} backlog ({EN_NAME} only, renders English)"
+    )
     if unknown:
         failed = True
         for key in unknown:
             print(f"    unknown:  {key}")
-        print("      These have no English to degrade to, so they render the key slug.")
+        print("      These have no English to degrade to, so they render the key.")
+    if backlog:
+        for key in backlog:
+            print(f"    backlog:  {key}")
+        print("      Untranslated rather than wrong: each renders its English sentence.")
 
-    # 2 — placeholders
-    drift = placeholder_drift(en, zh)
-    print(f"\n[2] placeholders: {len(drift)} key(s) differ, across {len(set(en) & set(zh))} shared key(s)")
-    if drift:
+    # 4 — placeholders
+    drift_ph = placeholder_drift(en, zh)
+    print(f"\n[4] placeholders: {len(drift_ph)} key(s) differ, across {len(set(en) & set(zh))} shared key(s)")
+    if drift_ph:
         failed = True
-        for key, expected, found in drift:
+        for key, expected, found in drift_ph:
             print(f"    {key}: {EN_NAME} {expected} vs {ZH_NAME} {found}")
 
-    # 3 — empty strings
+    # 5 — empty strings
     for name, catalogue in ((EN_NAME, en), (ZH_NAME, zh)):
         blanks = empty_values(catalogue)
-        print(f"\n[3] empty values in {name}.ts: {len(blanks)}")
+        print(f"\n[5] empty values in {name}.ts: {len(blanks)}")
         if blanks:
             failed = True
             for key in blanks:
                 print(f"    {key}: ''")
 
-    # 4 — Traditional characters
+    # 6 — Traditional characters
     hits = traditional_hits(zh)
-    print(f"\n[4] Traditional characters in {ZH_NAME}.ts: {len(hits)}")
+    print(f"\n[6] Traditional characters in {ZH_NAME}.ts: {len(hits)}")
     if hits:
         failed = True
         for key, char in hits:
             print(f"    {key}: {char}")
 
-    # 5 — values that are not Chinese
+    # 7 — values that are not Chinese
     unexempted, stale_keys, stale_values = exemption_drift(zh)
     print(
-        f"\n[5] values with no CJK character in {ZH_NAME}.ts: {len(unexempted)} unexempted, "
+        f"\n[7] values with no CJK character in {ZH_NAME}.ts: {len(unexempted)} unexempted, "
         f"{len(ALLOW_NON_CJK_KEYS)} key exemption(s), {len(ALLOW_NON_CJK_VALUES)} value exemption(s)"
     )
     if unexempted:
@@ -585,14 +728,15 @@ def check() -> int:
             print(f"    stale exemption (no value renders it): {value!r}")
 
     print()
+    coverage = f"{len(set(en) & set(zh))} of {len(en)} translated"
     if failed:
-        print("check_i18n_full.py: FAIL")
+        print(f"check_i18n_full.py: FAIL — {coverage}, {len(backlog)} backlog")
         return 1
 
     print(
-        f"check_i18n_full.py: OK — {len(en)} key(s) in both catalogues, "
-        f"{len(set(en) & set(zh))} with matching placeholders, no blanks, "
-        "no Traditional glyphs, every Chinese value in Chinese."
+        f"check_i18n_full.py: OK — {len(en)} sentence(s) registered, {coverage} "
+        f"({len(backlog)} backlog), matching placeholders, no blanks, no Traditional "
+        "glyphs, every Chinese value in Chinese."
     )
     return 0
 
