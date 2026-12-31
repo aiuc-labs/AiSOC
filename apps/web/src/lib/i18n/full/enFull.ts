@@ -3182,6 +3182,425 @@ export const enFull = {
   'not published': 'not published',
   // source: apps/web/src/components/detections/CommunityPrecisionPanel.tsx:204
   'your own rule, not pooled': 'your own rule, not pooled',
+
+  // ─── B3a: the case workspace core (CaseWorkspace, CasesView, CaseResolutionEditor) ──
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:59
+  'the response did not confirm the resolution for this case': 'the response did not confirm the resolution for this case',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:90
+  'Resolution saved; a {kind} value is shown': 'Resolution saved; a {kind} value is shown',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:62
+  'newer': 'newer',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:62
+  'different': 'different',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:93
+  'Resolution saved': 'Resolution saved',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:99
+  'Resolution kept as a draft (writes disabled in demo)': 'Resolution kept as a draft (writes disabled in demo)',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:101
+  'no confirmation was received': 'no confirmation was received',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:103
+  'Resolution not saved — {reason}': 'Resolution not saved — {reason}',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:105
+  'Resolution save could not be confirmed — {reason}': 'Resolution save could not be confirmed — {reason}',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:139
+  'Final summary, root cause, remediation…': 'Final summary, root cause, remediation…',
+  // source: apps/web/src/components/cases/CaseResolutionEditor.tsx:149
+  'Save resolution': 'Save resolution',
+  // source: apps/web/src/components/cases/CasesView.tsx:77
+  'New': 'New',
+  // source: apps/web/src/components/cases/CasesView.tsx:82
+  'Triaged': 'Triaged',
+  // source: apps/web/src/components/cases/CasesView.tsx:87
+  'Investigating': 'Investigating',
+  // source: apps/web/src/components/cases/CasesView.tsx:92
+  'Contained': 'Contained',
+  // source: apps/web/src/components/cases/CasesView.tsx:97
+  'Resolved': 'Resolved',
+  // source: apps/web/src/components/cases/CasesView.tsx:102
+  'Closed': 'Closed',
+  // source: apps/web/src/components/cases/CasesView.tsx:149
+  '{count} alerts': '{count} alerts',
+  // source: apps/web/src/components/cases/CasesView.tsx:181
+  'Open summary for {id}': 'Open summary for {id}',
+  // source: apps/web/src/components/cases/CasesView.tsx:182
+  'Open a print-ready case summary (HTML → Save as PDF)': 'Open a print-ready case summary (HTML → Save as PDF)',
+  // source: apps/web/src/components/cases/CasesView.tsx:189
+  'Summary unavailable': 'Summary unavailable',
+  // source: apps/web/src/components/cases/CasesView.tsx:196
+  'Opening…': 'Opening…',
+  // source: apps/web/src/components/cases/CasesView.tsx:196
+  'Open summary': 'Open summary',
+  // source: apps/web/src/components/cases/CasesView.tsx:295
+  'Manage security investigations and incidents': 'Manage security investigations and incidents',
+  // source: apps/web/src/components/cases/CasesView.tsx:312
+  'New Case': 'New Case',
+  // source: apps/web/src/components/cases/CasesView.tsx:316
+  'New case': 'New case',
+  // source: apps/web/src/components/cases/CasesView.tsx:317
+  'Create case': 'Create case',
+  // source: apps/web/src/components/cases/CasesView.tsx:319
+  'What happened, and how it was reported': 'What happened, and how it was reported',
+  // source: apps/web/src/components/cases/CasesView.tsx:327
+  'Created {id}': 'Created {id}',
+  // source: apps/web/src/components/cases/CasesView.tsx:327
+  'case': 'case',
+  // source: apps/web/src/components/cases/CasesView.tsx:344
+  'Status counts show only the {count} newest cases.': 'Status counts show only the {count} newest cases.',
+  // source: apps/web/src/components/cases/CasesView.tsx:346
+  'Case status counts': 'Case status counts',
+  // source: apps/web/src/components/cases/CasesView.tsx:376
+  'All Cases': 'All Cases',
+  // source: apps/web/src/components/cases/CasesView.tsx:424
+  'Search cases…': 'Search cases…',
+  // source: apps/web/src/components/cases/CasesView.tsx:438
+  'Filter cases by severity': 'Filter cases by severity',
+  // source: apps/web/src/components/cases/CasesView.tsx:443
+  'All Severities': 'All Severities',
+  // source: apps/web/src/components/cases/CasesView.tsx:451
+  '— cases': '— cases',
+  // source: apps/web/src/components/cases/CasesView.tsx:452
+  'Showing {from}–{to} cases': 'Showing {from}–{to} cases',
+  // source: apps/web/src/components/cases/CasesView.tsx:453
+  '{count} cases': '{count} cases',
+  // source: apps/web/src/components/cases/CasesView.tsx:458
+  'Case pages': 'Case pages',
+  // source: apps/web/src/components/cases/CasesView.tsx:461
+  'Previous page': 'Previous page',
+  // source: apps/web/src/components/cases/CasesView.tsx:463
+  'Page {number}': 'Page {number}',
+  // source: apps/web/src/components/cases/CasesView.tsx:466
+  'Next page': 'Next page',
+  // source: apps/web/src/components/cases/CasesView.tsx:480
+  'The case service did not answer. This is not a report that no cases exist — retry, or check the API is reachable.': 'The case service did not answer. This is not a report that no cases exist — retry, or check the API is reachable.',
+  // source: apps/web/src/components/cases/CasesView.tsx:491
+  'No cases on this page': 'No cases on this page',
+  // source: apps/web/src/components/cases/CasesView.tsx:492
+  'The case list may have changed. Return to a previous page to see the remaining cases.': 'The case list may have changed. Return to a previous page to see the remaining cases.',
+  // source: apps/web/src/components/cases/CasesView.tsx:501
+  'No cases match these filters': 'No cases match these filters',
+  // source: apps/web/src/components/cases/CasesView.tsx:502
+  'Try clearing the status, severity, or search filter to widen the view.': 'Try clearing the status, severity, or search filter to widen the view.',
+  // source: apps/web/src/components/cases/CasesView.tsx:521
+  'Cases bundle related alerts, evidence, and analyst notes into a single investigation. Promote alerts to a case from the Alerts tab, or click ‘New Case’ to start a manual investigation.': 'Cases bundle related alerts, evidence, and analyst notes into a single investigation. Promote alerts to a case from the Alerts tab, or click ‘New Case’ to start a manual investigation.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:348
+  'Mark task {status}': 'Mark task {status}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:349
+  'Move to {status}': 'Move to {status}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:546
+  'Investigation complete — report ready': 'Investigation complete — report ready',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:567
+  'Investigation failed: {reason}': 'Investigation failed: {reason}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:598
+  'Agent investigation started': 'Agent investigation started',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:623
+  'unknown error': 'unknown error',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:638
+  'Could not reach the investigation service': 'Could not reach the investigation service',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:643
+  'Investigation could not start: {reason}': 'Investigation could not start: {reason}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:694
+  'Summary opened — use Print → Save as PDF to archive': 'Summary opened — use Print → Save as PDF to archive',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:696
+  'Backend offline': 'Backend offline',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:697
+  'Summary unavailable: {reason}': 'Summary unavailable: {reason}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:724
+  'Case reopened — {status}': 'Case reopened — {status}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:725
+  'Status set to {status}': 'Status set to {status}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:732
+  'the case service rejected the write': 'the case service rejected the write',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:733
+  'Status unchanged — {reason}': 'Status unchanged — {reason}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:762
+  'Saved locally (writes disabled in demo)': 'Saved locally (writes disabled in demo)',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:766
+  'the case service did not return a task ID': 'the case service did not return a task ID',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:773
+  'Task added': 'Task added',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:777
+  'Task not saved — {reason}': 'Task not saved — {reason}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:779
+  'Could not confirm the task was saved. Check the task list before retrying.': 'Could not confirm the task was saved. Check the task list before retrying.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:804
+  'the case service did not confirm the task': 'the case service did not confirm the task',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:818
+  'Task status not saved — {reason}': 'Task status not saved — {reason}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:820
+  'Could not confirm the task status. Check the task before retrying.': 'Could not confirm the task status. Check the task before retrying.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:846
+  'Couldn\'t load case': 'Couldn\'t load case',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:854
+  'Back to cases': 'Back to cases',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:877
+  'Cases': 'Cases',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:885
+  'Demo data — writes disabled': 'Demo data — writes disabled',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:935
+  'Change case status': 'Change case status',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:960
+  'Investigating…': 'Investigating…',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:960
+  'Investigate with agent': 'Investigate with agent',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:993
+  'Assignee': 'Assignee',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1010
+  '{when} left': '{when} left',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:65
+  'overview': 'overview',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:66
+  'investigation': 'investigation',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:71
+  'report': 'report',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:249
+  'Ledger': 'Ledger',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1038
+  'Auditable agent decision log — every prompt, tool call, and decision is durably stored and replayable forever': 'Auditable agent decision log — every prompt, tool call, and decision is durably stored and replayable forever',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1040
+  'audit': 'audit',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:246
+  'Attack path': 'Attack path',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1048
+  'Reconstructed attack graph from the Attack-Path Investigation Agent': 'Reconstructed attack graph from the Attack-Path Investigation Agent',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1050
+  'graph': 'graph',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:248
+  'Timeline': 'Timeline',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1058
+  'Every linked alert at its own event time, with the raw events behind it': 'Every linked alert at its own event time, with the raw events behind it',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1060
+  'chronology': 'chronology',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:247
+  'Attack chain': 'Attack chain',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1068
+  'Ranked temporal timeline of related alerts that form the attack chain': 'Ranked temporal timeline of related alerts that form the attack chain',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1070
+  'timeline': 'timeline',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1154
+  'Ask AiSOC about this case': 'Ask AiSOC about this case',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1177
+  'Linked alerts': 'Linked alerts',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1179
+  'Linked alerts ({count})': 'Linked alerts ({count})',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1183
+  'No alerts linked': 'No alerts linked',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1184
+  'Link alerts from the alerts feed.': 'Link alerts from the alerts feed.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:930
+  'open': 'open',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1205
+  'Tasks': 'Tasks',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1208
+  'Couldn\'t refresh tasks. Showing the last loaded tasks.': 'Couldn\'t refresh tasks. Showing the last loaded tasks.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1208
+  'Couldn\'t load tasks.': 'Couldn\'t load tasks.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1214
+  'Retry tasks': 'Retry tasks',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1218
+  'Loading tasks…': 'Loading tasks…',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1232
+  'No tasks yet': 'No tasks yet',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1232
+  'Add the first one below.': 'Add the first one below.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1253
+  'Add task and press ↵': 'Add task and press ↵',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1261
+  'Add': 'Add',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1277
+  'Quiet so far': 'Quiet so far',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1278
+  'Activity, comments, and agent runs will appear here.': 'Activity, comments, and agent runs will appear here.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1291
+  'Notes and comments': 'Notes and comments',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1292
+  'Notes & comments': 'Notes & comments',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1298
+  'Drop your findings, IOCs, or next steps…': 'Drop your findings, IOCs, or next steps…',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1313
+  'Post': 'Post',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1318
+  'Could not confirm comment': 'Could not confirm comment',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1320
+  'It may have been saved. Check the timeline before posting again.': 'It may have been saved. Check the timeline before posting again.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1327
+  'Check timeline': 'Check timeline',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1329
+  'Finish the current draft before restoring this comment.': 'Finish the current draft before restoring this comment.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1336
+  'Restore failed draft': 'Restore failed draft',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1343
+  'Resolution': 'Resolution',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1373
+  'Agent investigation': 'Agent investigation',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1375
+  'Use “Investigate with agent” in the header to run the recon, forensic, and responder agents on this case.': 'Use “Investigate with agent” in the header to run the recon, forensic, and responder agents on this case.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1387
+  'Investigation in progress…': 'Investigation in progress…',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1389
+  'Agents are working. Steps appear below in real-time.': 'Agents are working. Steps appear below in real-time.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1401
+  'Investigation failed': 'Investigation failed',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1427
+  'Investigation complete': 'Investigation complete',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1433
+  'View full report': 'View full report',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1440
+  'Recon': 'Recon',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1446
+  'IOCs found:': 'IOCs found:',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1473
+  'Forensic': 'Forensic',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1480
+  'Root cause hypothesis:': 'Root cause hypothesis:',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1493
+  '{percent}% confidence': '{percent}% confidence',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1501
+  'Response': 'Response',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:254
+  'Critical risk': 'Critical risk',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:255
+  'High risk': 'High risk',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:256
+  'Medium risk': 'Medium risk',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:257
+  'Low risk': 'Low risk',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1558
+  'Agent audit log ({count} steps)': 'Agent audit log ({count} steps)',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1590
+  'Loading case context…': 'Loading case context…',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1592
+  'The attack-path graph appears once the case is loaded.': 'The attack-path graph appears once the case is loaded.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1611
+  'Failed to load attack path': 'Failed to load attack path',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1635
+  'No attack path yet': 'No attack path yet',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1637
+  'The Attack-Path Investigation Agent reconstructs lateral movement and blast radius from linked alerts and graph entities. Run an investigation or link more alerts to surface a path here.': 'The Attack-Path Investigation Agent reconstructs lateral movement and blast radius from linked alerts and graph entities. Run an investigation or link more alerts to surface a path here.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1655
+  'Reconstructed attack path': 'Reconstructed attack path',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1657
+  'node': 'node',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1645
+  'nodes': 'nodes',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1658
+  'edge': 'edge',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1658
+  'edges': 'edges',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1658
+  'depth ≤ 4': 'depth ≤ 4',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1662
+  'attack path': 'attack path',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1682
+  'risk score:': 'risk score:',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1689
+  '+{count} more': '+{count} more',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1701
+  'Relationships': 'Relationships',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1718
+  '+{count} more relationships': '+{count} more relationships',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1821
+  'The attack-chain timeline appears once the case is loaded.': 'The attack-chain timeline appears once the case is loaded.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1841
+  'Failed to load attack chain': 'Failed to load attack chain',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1870
+  'No attack chain yet': 'No attack chain yet',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1872
+  'An attack chain forms once two or more alerts in the {window} window share entities or MITRE techniques. Link more alerts to the case or widen the window.': 'An attack chain forms once two or more alerts in the {window} window share entities or MITRE techniques. Link more alerts to the case or widen the window.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1898
+  'Reconstructed attack chain': 'Reconstructed attack chain',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1900
+  'link': 'link',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1900
+  'links': 'links',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1646
+  'entity': 'entity',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1901
+  'entities': 'entities',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2063
+  'connection': 'connection',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2063
+  'connections': 'connections',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1792
+  'window': 'window',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1906
+  'signature:': 'signature:',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1916
+  'Confidence is derived from average link score and chain length': 'Confidence is derived from average link score and chain length',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1918
+  'confidence {percent}%': 'confidence {percent}%',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1931
+  'Ranked by relevance to the seed alert, read oldest-first. Deltas are measured from the seed': 'Ranked by relevance to the seed alert, read oldest-first. Deltas are measured from the seed',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1935
+  'at': 'at',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1941
+  ', which is not itself a step below.': ', which is not itself a step below.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1975
+  'offset from the seed alert, not from the row above': 'offset from the seed alert, not from the row above',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:1998
+  'score {value}': 'score {value}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2000
+  'distance {value}': 'distance {value}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2013
+  'Shared with previous link: {kind}': 'Shared with previous link: {kind}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2059
+  'Entities in chain ({count})': 'Entities in chain ({count})',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2087
+  'Chain computed at': 'Chain computed at',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2095
+  'seed alert': 'seed alert',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2113
+  'Attack chain time window': 'Attack chain time window',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2156
+  'recon': 'recon',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2157
+  'forensic': 'forensic',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2158
+  'responder': 'responder',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:153
+  'done': 'done',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:564
+  'error': 'error',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2175
+  'Live agent steps': 'Live agent steps',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2244
+  'No report yet': 'No report yet',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2245
+  'Run an investigation to generate a report.': 'Run an investigation to generate a report.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2254
+  'Incident Report': 'Incident Report',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2270
+  'Download .md': 'Download .md',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2290
+  'Download PDF': 'Download PDF',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2298
+  'PDF error: {reason}': 'PDF error: {reason}',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2235
+  'PDF download failed': 'PDF download failed',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2384
+  'Failed to load the incident timeline': 'Failed to load the incident timeline',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2393
+  'No timeline yet': 'No timeline yet',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:2394
+  'This case has no chronology to show.': 'This case has no chronology to show.',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:306
+  'by': 'by',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:167
+  'todo': 'todo',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:231
+  'in progress': 'in progress',
+
+  // ── the same enum values the components render through `t2`; `Critical`..`Info` in B2a
+  //    are capitalised, so `t2`'s exact match needs these lowercase keys as well.
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:236
+  'critical': 'critical',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:237
+  'high': 'high',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:238
+  'medium': 'medium',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:239
+  'low': 'low',
+  // source: apps/web/src/components/cases/CaseWorkspace.tsx:240
+  'info': 'info',
 } as const;
 
 export type EnFull = typeof enFull;

@@ -59,6 +59,7 @@ import { ContextualActions } from "@/components/copilot/ContextualActions";
 import { canUseDemoData } from "@/lib/demoFallback";
 import { useUrlTab } from "@/hooks/useUrlTab";
 import { useCaseComments } from "./useCaseComments";
+import { useT2 } from "@/components/i18n/useT2";
 
 type WorkspaceTab =
   | "overview"
@@ -222,6 +223,40 @@ const TASK_STATUS_BADGE: Record<CaseTask["status"], string> = {
   done: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30",
 };
 
+// Display words for the values that arrive as database enums. The English
+// text is exactly what these surfaces rendered before they were translatable,
+// so wrapping the value in `t2` changes nothing on an English page.
+const TASK_STATUS_LABEL: Record<CaseTask["status"], string> = {
+  todo: "todo",
+  in_progress: "in progress",
+  done: "done",
+};
+
+const SEVERITY_LABEL: Record<string, string> = {
+  critical: "critical",
+  high: "high",
+  medium: "medium",
+  low: "low",
+  info: "info",
+};
+
+const TAB_LABEL: Record<WorkspaceTab, string> = {
+  overview: "overview",
+  investigation: "investigation",
+  "attack-path": "Attack path",
+  "attack-chain": "Attack chain",
+  "incident-timeline": "Timeline",
+  ledger: "Ledger",
+  report: "report",
+};
+
+const RISK_LABEL: Record<string, string> = {
+  critical: "Critical risk",
+  high: "High risk",
+  medium: "Medium risk",
+  low: "Low risk",
+};
+
 const TIMELINE_ICON: Record<string, string> = {
   created: "new",
   assigned: "asn",
@@ -235,10 +270,11 @@ const TIMELINE_ICON: Record<string, string> = {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function StatusPill({ status }: { status: CaseStatus }) {
+  const t2 = useT2();
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/70 bg-slate-800/40 px-2 py-0.5 text-xs font-medium text-slate-200">
       <span className={clsx("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])} />
-      {STATUS_LABEL[status]}
+      {t2(STATUS_LABEL[status])}
     </span>
   );
 }
@@ -257,6 +293,7 @@ function MitreChip({ id }: { id: string }) {
 }
 
 function TimelineItem({ event }: { event: CaseTimelineEvent }) {
+  const t2 = useT2();
   const icon = TIMELINE_ICON[event.type] ?? "·";
   return (
     <li className="relative pl-10">
@@ -266,7 +303,7 @@ function TimelineItem({ event }: { event: CaseTimelineEvent }) {
       <div className="rounded-lg border border-slate-800/60 bg-slate-900/40 p-3">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <p className="text-sm font-medium text-slate-100">{event.title}</p>
-          {event.actor && <span className="text-[11px] text-slate-500">by {event.actor}</span>}
+          {event.actor && <span className="text-[11px] text-slate-500">{t2('by')} {event.actor}</span>}
           <span className="ml-auto text-[11px] text-slate-500" suppressHydrationWarning>
             {formatDistanceToNow(new Date(event.timestamp), { addSuffix: true })}
           </span>
@@ -291,6 +328,7 @@ interface TaskRowProps {
 }
 
 function TaskRow({ task, statusDisabled, onChangeStatus }: TaskRowProps) {
+  const t2 = useT2();
   const next: CaseTask["status"] =
     task.status === "todo" ? "in_progress" : task.status === "in_progress" ? "done" : "todo";
 
@@ -307,8 +345,8 @@ function TaskRow({ task, statusDisabled, onChangeStatus }: TaskRowProps) {
               ? "border-blue-500/40 bg-blue-500/15 text-blue-300"
               : "border-slate-600 text-slate-500 hover:border-slate-400"
         )}
-        aria-label={`Mark task ${next}`}
-        title={`Move to ${next}`}
+        aria-label={t2('Mark task {status}', { status: next })}
+        title={t2('Move to {status}', { status: next })}
       >
         {task.status === "done" ? "✓" : task.status === "in_progress" ? "·" : ""}
       </button>
@@ -328,7 +366,7 @@ function TaskRow({ task, statusDisabled, onChangeStatus }: TaskRowProps) {
               TASK_STATUS_BADGE[task.status]
             )}
           >
-            {task.status.replace("_", " ")}
+            {t2(TASK_STATUS_LABEL[task.status])}
           </span>
           {task.assignee && <span>@{task.assignee}</span>}
           <span suppressHydrationWarning>
@@ -344,6 +382,7 @@ function TaskRow({ task, statusDisabled, onChangeStatus }: TaskRowProps) {
 
 export function CaseWorkspace({ caseId }: { caseId: string }) {
   const { mutate: mutateCaseCache } = useSWRConfig();
+  const t2 = useT2();
   const [activeTab, setActiveTab] = useUrlTab(VALID_TABS, "overview");
   const { data, error, isLoading, mutate } = useSWR<Case>(
     ["case", caseId],
@@ -504,7 +543,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 if (kind === "completed") {
                   setInvestigationStatus("completed");
                   setInvestigating(false);
-                  toast.success("Investigation complete — report ready");
+                  toast.success(t2('Investigation complete — report ready'));
                   // Fetch the Markdown report
                   apiFetch(`/api/v1/cases/${caseId}/investigations/${runId}/report.md`)
                     .then((r) => (r.ok ? r.text() : ""))
@@ -525,7 +564,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 } else if (kind === "error") {
                   setInvestigationStatus("failed");
                   setInvestigating(false);
-                  toast.error(`Investigation failed: ${summary}`);
+                  toast.error(t2('Investigation failed: {reason}', { reason: summary }));
                   closeWs();
                 }
               }
@@ -556,7 +595,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       const result = await casesApi.investigate(caseId, caseRecord.description ?? caseRecord.title);
       setInvestigationRunId(result.run_id);
       setInvestigationStatus("running");
-      toast.success("Agent investigation started");
+      toast.success(t2('Agent investigation started'));
 
       // Connect via WebSocket for live updates (falls back to polling on error)
       connectWs(result.run_id);
@@ -571,7 +610,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             stopPolling();
             setInvestigating(false);
             if (inv.status === "completed") {
-              toast.success("Investigation complete — report ready");
+              toast.success(t2('Investigation complete — report ready'));
               try {
                 const resp = await apiFetch(
                   `/api/v1/cases/${caseId}/investigations/${result.run_id}/report.md`
@@ -581,7 +620,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 /* best-effort */
               }
             } else {
-              toast.error(`Investigation failed: ${inv.error ?? "unknown error"}`);
+              toast.error(t2('Investigation failed: {reason}', { reason: String(inv.error ?? t2('unknown error')) }));
             }
           }
         } catch {
@@ -596,12 +635,12 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       // structured panels that carried no caveat of their own, behind a toast
       // that is gone by the time anyone reads them. An analyst cannot tell
       // that verdict apart from one the agents actually produced.
-      const message = e instanceof Error ? e.message : "Could not reach the investigation service";
+      const message = e instanceof Error ? e.message : t2('Could not reach the investigation service');
       setInvestigationStatus("failed");
       setInvestigationData({ status: "failed", error: message });
       setReportMd("");
       setInvestigating(false);
-      toast.error(`Investigation could not start: ${message}`);
+      toast.error(t2('Investigation could not start: {reason}', { reason: message }));
     }
   }, [caseRecord, caseId, investigating, stopPolling, connectWs, setActiveTab]);
 
@@ -652,10 +691,10 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     setSummaryDownloading(true);
     try {
       await casesApi.openAutoSummaryHtml(caseRecord.id || caseId);
-      toast.success("Summary opened — use Print → Save as PDF to archive");
+      toast.success(t2('Summary opened — use Print → Save as PDF to archive'));
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "Backend offline";
-      toast.error(`Summary unavailable: ${message}`);
+      const message = e instanceof Error ? e.message : t2('Backend offline');
+      toast.error(t2('Summary unavailable: {reason}', { reason: message }));
     } finally {
       setSummaryDownloading(false);
     }
@@ -682,16 +721,16 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       if (saved.status !== status) void setCachedStatus(saved.status);
       toast.success(
         reopenTo
-          ? `Case reopened — ${STATUS_LABEL[saved.status]}`
-          : `Status set to ${STATUS_LABEL[saved.status]}`
+          ? t2('Case reopened — {status}', { status: t2(STATUS_LABEL[saved.status]) })
+          : t2('Status set to {status}', { status: t2(STATUS_LABEL[saved.status]) }),
       );
     } catch (e: unknown) {
       // The optimistic mutation has to come back off. Leaving it applied
       // showed a status the database does not have, on the one screen an
       // analyst uses to decide whether an incident is still open.
       void setCachedStatus(previous);
-      const message = e instanceof Error ? e.message : "the case service rejected the write";
-      toast.error(`Status unchanged — ${message}`);
+      const message = e instanceof Error ? e.message : t2('the case service rejected the write');
+      toast.error(t2('Status unchanged — {reason}', { reason: message }));
     } finally {
       setStatusUpdating(false);
     }
@@ -720,24 +759,24 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     try {
       if (useDemoTasks) {
         clearSubmittedDraft();
-        toast("Saved locally (writes disabled in demo)");
+        toast(t2('Saved locally (writes disabled in demo)'));
         return;
       }
       const saved = await casesApi.addTask(caseRecord.id, { title: trimmed, status: "todo" });
-      if (!TASK_UUID.test(saved.id)) throw new Error("the case service did not return a task ID");
+      if (!TASK_UUID.test(saved.id)) throw new Error(t2('the case service did not return a task ID'));
       updateCaseTasks((tasks) => {
         if (tasks.some((task) => task.id === saved.id)) return tasks.filter((task) => task.id !== optimistic.id);
         if (!tasks.some((task) => task.id === optimistic.id)) return [...tasks, saved];
         return tasks.map((task) => task.id === optimistic.id ? saved : task);
       });
       clearSubmittedDraft();
-      toast.success("Task added");
+      toast.success(t2('Task added'));
     } catch (e: unknown) {
       updateCaseTasks((tasks) => tasks.filter((task) => task.id !== optimistic.id));
       if (isDefinitiveTaskRejection(e)) {
-        toast.error(`Task not saved — ${e.message}`);
+        toast.error(t2('Task not saved — {reason}', { reason: e.message }));
       } else {
-        toast.error("Could not confirm the task was saved. Check the task list before retrying.");
+        toast.error(t2('Could not confirm the task was saved. Check the task list before retrying.'));
         await mutateCaseCache(taskCacheKey);
       }
     } finally {
@@ -762,7 +801,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     updateCaseTasks((tasks) => tasks.map((item) => item.id === taskId ? pending : item));
     try {
       const saved = await casesApi.updateTask(caseRecord.id, taskId, { status });
-      if (saved.id !== taskId) throw new Error("the case service did not confirm the task");
+      if (saved.id !== taskId) throw new Error(t2('the case service did not confirm the task'));
       // A refresh may have replaced the optimistic row with the old server
       // status before the PATCH response. Apply the acknowledgment to that
       // stale row too, while keeping unrelated fields or a distinct new status.
@@ -776,9 +815,9 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       // more recent refresh survive.
       updateCaseTasks((tasks) => tasks.map((item) => item === pending ? task : item));
       if (isDefinitiveTaskRejection(e)) {
-        toast.error(`Task status not saved — ${e.message}`);
+        toast.error(t2('Task status not saved — {reason}', { reason: e.message }));
       } else {
-        toast.error("Could not confirm the task status. Check the task before retrying.");
+        toast.error(t2('Could not confirm the task status. Check the task before retrying.'));
         await mutateCaseCache(taskCacheKey);
       }
     } finally {
@@ -804,7 +843,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
   if (!caseRecord) {
     return (
       <ErrorState
-        title="Couldn't load case"
+        title={t2("Couldn't load case")}
         error={error}
         onRetry={() => void mutate()}
         action={
@@ -812,7 +851,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             href="/cases"
             className="rounded-md border border-slate-700/70 bg-slate-800/50 px-3 py-1.5 text-sm font-medium text-slate-200 hover:border-slate-600"
           >
-            Back to cases
+            {t2('Back to cases')}
           </Link>
         }
       />
@@ -835,7 +874,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs">
           <Link href="/cases" className="text-slate-500 hover:text-slate-300">
-            Cases
+            {t2('Cases')}
           </Link>
           <span className="text-slate-600">/</span>
           <span className="font-mono text-slate-400">{caseRecord.id}</span>
@@ -843,7 +882,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
         {useFallback && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-300 ring-1 ring-amber-500/30">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            Demo data — writes disabled
+            {t2('Demo data — writes disabled')}
           </span>
         )}
       </div>
@@ -859,7 +898,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   SEVERITY_BADGE[caseRecord.severity]
                 )}
               >
-                {caseRecord.severity}
+                {t2(SEVERITY_LABEL[caseRecord.severity] ?? caseRecord.severity)}
               </span>
               <StatusPill status={caseRecord.status} />
               {caseRecord.tags?.map((t) => (
@@ -893,7 +932,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 writes, so an unlabelled one is a state change somebody
                 cannot see they are making. */}
             <select
-              aria-label="Change case status"
+              aria-label={t2('Change case status')}
               value={caseRecord.status}
               onChange={(e) => void updateStatus(e.target.value as CaseStatus)}
               disabled={statusUpdating}
@@ -901,7 +940,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             >
               {[caseRecord.status, ...(STATUS_TARGETS[caseRecord.status] ?? [])].map((s) => (
                 <option key={s} value={s}>
-                  {STATUS_LABEL[s]}
+                  {t2(STATUS_LABEL[s])}
                 </option>
               ))}
             </select>
@@ -918,7 +957,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
               {investigating && (
                 <span className="h-3 w-3 animate-spin rounded-full border border-emerald-500/30 border-t-emerald-400" />
               )}
-              {investigating ? "Investigating…" : "Investigate with agent"}
+              {investigating ? t2('Investigating…') : t2('Investigate with agent')}
             </button>
             {/*
               WS-D2 — deterministic, analyst-ready snapshot of the entire case
@@ -939,26 +978,26 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   ? "cursor-not-allowed border-slate-700/40 bg-slate-800/40 text-slate-500"
                   : "border-indigo-500/40 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20"
               )}
-              title="Open a print-ready case summary (HTML → Save as PDF)"
+              title={t2('Open a print-ready case summary (HTML → Save as PDF)')}
             >
               {summaryDownloading && (
                 <span className="h-3 w-3 animate-spin rounded-full border border-indigo-500/30 border-t-indigo-400" />
               )}
-              {summaryDownloading ? "Generating…" : "Summary"}
+              {summaryDownloading ? t2('Generating…') : t2('Summary')}
             </button>
           </div>
         </div>
 
         {/* Meta row */}
         <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-800/60 pt-4 text-xs text-slate-400 sm:grid-cols-4">
-          <Meta label="Assignee" value={caseRecord.assignee?.split("@")[0] ?? "—"} />
+          <Meta label={t2('Assignee')} value={caseRecord.assignee?.split("@")[0] ?? "—"} />
           <Meta
-            label="Created"
+            label={t2('Created')}
             value={format(new Date(caseRecord.createdAt), "MMM d, HH:mm")}
             suppressHydrationWarning
           />
           <Meta
-            label="Updated"
+            label={t2('Updated')}
             value={formatDistanceToNow(new Date(caseRecord.updatedAt), {
               addSuffix: true,
             })}
@@ -967,7 +1006,9 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
           <Meta
             label="SLA"
             value={
-              caseRecord.dueAt ? `${formatDistanceToNow(new Date(caseRecord.dueAt))} left` : "—"
+              caseRecord.dueAt
+                ? t2('{when} left', { when: formatDistanceToNow(new Date(caseRecord.dueAt)) })
+                : "—"
             }
             suppressHydrationWarning
           />
@@ -991,46 +1032,46 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             )}
             {tab === "ledger" ? (
               <span className="inline-flex items-center gap-1">
-                Ledger
+                {t2('Ledger')}
                 <span
                   className="rounded bg-emerald-500/15 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-500/30"
-                  title="Auditable agent decision log — every prompt, tool call, and decision is durably stored and replayable forever"
+                  title={t2('Auditable agent decision log — every prompt, tool call, and decision is durably stored and replayable forever')}
                 >
-                  audit
+                  {t2('audit')}
                 </span>
               </span>
             ) : tab === "attack-path" ? (
               <span className="inline-flex items-center gap-1">
-                Attack path
+                {t2('Attack path')}
                 <span
                   className="rounded bg-orange-500/15 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider text-orange-300 ring-1 ring-orange-500/30"
-                  title="Reconstructed attack graph from the Attack-Path Investigation Agent"
+                  title={t2('Reconstructed attack graph from the Attack-Path Investigation Agent')}
                 >
-                  graph
+                  {t2('graph')}
                 </span>
               </span>
             ) : tab === "incident-timeline" ? (
               <span className="inline-flex items-center gap-1">
-                Timeline
+                {t2('Timeline')}
                 <span
                   className="rounded bg-sky-500/15 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider text-sky-300 ring-1 ring-sky-500/30"
-                  title="Every linked alert at its own event time, with the raw events behind it"
+                  title={t2('Every linked alert at its own event time, with the raw events behind it')}
                 >
-                  chronology
+                  {t2('chronology')}
                 </span>
               </span>
             ) : tab === "attack-chain" ? (
               <span className="inline-flex items-center gap-1">
-                Attack chain
+                {t2('Attack chain')}
                 <span
                   className="rounded bg-rose-500/15 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-500/30"
-                  title="Ranked temporal timeline of related alerts that form the attack chain"
+                  title={t2('Ranked temporal timeline of related alerts that form the attack chain')}
                 >
-                  timeline
+                  {t2('timeline')}
                 </span>
               </span>
             ) : (
-              tab
+              t2(TAB_LABEL[tab])
             )}
             {activeTab === tab && (
               <span className="absolute inset-x-0 bottom-0 h-px bg-emerald-400" />
@@ -1110,7 +1151,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
               updated_at: caseRecord.updatedAt,
               due_at: caseRecord.dueAt,
             }}
-            eyebrow="Ask AiSOC about this case"
+            eyebrow={t2('Ask AiSOC about this case')}
           />
 
           {/* Depth 9.4 — one action opens a Slack or Teams channel for this case
@@ -1133,12 +1174,14 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             {/* Two <aside> landmarks sit side by side here. Unnamed they
             are indistinguishable in a landmark list, which is the one
             place a screen-reader user navigates this page from. */}
-            <aside aria-label="Linked alerts" className="lg:col-span-3 space-y-4">
-              <Panel title={`Linked alerts (${caseRecord.alertIds?.length ?? 0})`}>
+            <aside aria-label={t2('Linked alerts')} className="lg:col-span-3 space-y-4">
+              <Panel
+                title={t2('Linked alerts ({count})', { count: caseRecord.alertIds?.length ?? 0 })}
+              >
                 {(caseRecord.alertIds ?? []).length === 0 ? (
                   <EmptyState
-                    title="No alerts linked"
-                    description="Link alerts from the alerts feed."
+                    title={t2('No alerts linked')}
+                    description={t2('Link alerts from the alerts feed.')}
                   />
                 ) : (
                   <ul className="space-y-1.5">
@@ -1150,7 +1193,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                         >
                           <span className="font-mono">{id}</span>
                           <span className="text-[10px] uppercase tracking-wide text-slate-500">
-                            open
+                            {t2('open')}
                           </span>
                         </Link>
                       </li>
@@ -1159,20 +1202,20 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 )}
               </Panel>
 
-              <Panel title="Tasks">
+              <Panel title={t2('Tasks')}>
                 {tasksError ? (
                   <div role="alert" className="mb-2 space-y-2 text-xs text-amber-300">
-                    <p>{caseTasks ? "Couldn't refresh tasks. Showing the last loaded tasks." : "Couldn't load tasks."}</p>
+                    <p>{caseTasks ? t2("Couldn't refresh tasks. Showing the last loaded tasks.") : t2("Couldn't load tasks.")}</p>
                     <button
                       type="button"
                       className="rounded border border-slate-700/70 px-2 py-1 text-slate-300 hover:text-white"
                       onClick={() => void retryCaseTasks()}
                     >
-                      Retry tasks
+                      {t2('Retry tasks')}
                     </button>
                   </div>
                 ) : !caseTasks ? (
-                  <p role="status" className="mb-2 text-xs text-slate-400">Loading tasks…</p>
+                  <p role="status" className="mb-2 text-xs text-slate-400">{t2('Loading tasks…')}</p>
                 ) : null}
                 {!tasksUnavailable && <div className="mb-2 flex items-center gap-2 text-[11px] text-slate-400">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
@@ -1186,7 +1229,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                   </span>
                 </div>}
                 {tasks.length === 0 ? (
-                  !tasksUnavailable && <EmptyState title="No tasks yet" description="Add the first one below." />
+                  !tasksUnavailable && <EmptyState title={t2('No tasks yet')} description={t2('Add the first one below.')} />
                 ) : (
                   <ul className="space-y-1.5">
                     {tasks.map((t) => (
@@ -1207,7 +1250,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                     onKeyDown={(e) => {
                       if (e.key === "Enter") void addTask();
                     }}
-                    placeholder="Add task and press ↵"
+                    placeholder={t2('Add task and press ↵')}
                     className="flex-1 rounded-md border border-slate-700/70 bg-slate-900/40 px-2 py-1.5 text-xs text-slate-100 placeholder-slate-600 focus:border-emerald-500/40 focus:outline-none"
                   />
                   <button
@@ -1215,7 +1258,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                     className="rounded-md bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-emerald-950 transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
                     disabled={tasksUnavailable || taskCreatePending || !newTask.trim()}
                   >
-                    Add
+                    {t2('Add')}
                   </button>
                 </div>
               </Panel>
@@ -1224,15 +1267,15 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             {/* Center: Timeline */}
             <section className="lg:col-span-6">
               <Panel
-                title="Timeline"
+                title={t2('Timeline')}
                 actions={
-                  <span className="text-[11px] text-slate-500">{sortedTimeline.length} events</span>
+                  <span className="text-[11px] text-slate-500">{t2('{count} events', { count: sortedTimeline.length })}</span>
                 }
               >
                 {sortedTimeline.length === 0 ? (
                   <EmptyState
-                    title="Quiet so far"
-                    description="Activity, comments, and agent runs will appear here."
+                    title={t2('Quiet so far')}
+                    description={t2('Activity, comments, and agent runs will appear here.')}
                   />
                 ) : (
                   <ol className="relative space-y-3 before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-px before:bg-slate-800/80">
@@ -1245,14 +1288,14 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             </section>
 
             {/* Right: Notes / activity composer */}
-            <aside aria-label="Notes and comments" className="lg:col-span-3 space-y-4">
-              <Panel title="Notes & comments">
+            <aside aria-label={t2('Notes and comments')} className="lg:col-span-3 space-y-4">
+              <Panel title={t2('Notes & comments')}>
                 <div className="space-y-2">
                   <textarea
                     value={comments.draft}
                     onChange={(e) => comments.setDraft(e.target.value)}
                     rows={4}
-                    placeholder="Drop your findings, IOCs, or next steps…"
+                    placeholder={t2('Drop your findings, IOCs, or next steps…')}
                     className="w-full resize-none rounded-md border border-slate-700/70 bg-slate-900/40 px-2 py-1.5 text-xs text-slate-100 placeholder-slate-600 focus:border-emerald-500/40 focus:outline-none"
                   />
                   <div className="flex items-center justify-end gap-2">
@@ -1260,44 +1303,44 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                       onClick={() => comments.setDraft("")}
                       className="rounded-md border border-slate-700/70 px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-600"
                     >
-                      Clear
+                      {t2('Clear')}
                     </button>
                     <button
                       onClick={() => void comments.post()}
                       disabled={!comments.draft.trim()}
                       className="rounded-md bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-emerald-950 transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
                     >
-                      Post
+                      {t2('Post')}
                     </button>
                   </div>
                   {comments.failedDrafts.map((failed) => (
                     <div key={failed.id} className="rounded-md border border-amber-500/30 px-2 py-1.5 text-xs text-amber-200">
-                      <p>Could not confirm comment</p>
+                      <p>{t2('Could not confirm comment')}</p>
                       <p className="mt-1 whitespace-pre-wrap break-words">{failed.text}</p>
-                      <p className="mt-1">It may have been saved. Check the timeline before posting again.</p>
+                      <p className="mt-1">{t2('It may have been saved. Check the timeline before posting again.')}</p>
                       <button
                         type="button"
                         disabled={comments.checkingTimeline}
                         onClick={() => void comments.checkTimeline(failed)}
                         className="mt-1 mr-3 underline disabled:opacity-50"
                       >
-                        {comments.checkingTimeline ? "Checking…" : "Check timeline"}
+                        {comments.checkingTimeline ? t2('Checking…') : t2('Check timeline')}
                       </button>
-                      {comments.draft !== "" && <p className="mt-1">Finish the current draft before restoring this comment.</p>}
+                      {comments.draft !== "" && <p className="mt-1">{t2('Finish the current draft before restoring this comment.')}</p>}
                       <button
                         type="button"
                         disabled={comments.checkingTimeline || !failed.checked || comments.draft !== ""}
                         onClick={() => comments.restore(failed)}
                         className="mt-1 underline disabled:opacity-50"
                       >
-                        Restore failed draft
+                        {t2('Restore failed draft')}
                       </button>
                     </div>
                   ))}
                 </div>
               </Panel>
 
-              <Panel title="Resolution">
+              <Panel title={t2('Resolution')}>
                 <CaseResolutionEditor {...resolutionEditor} />
               </Panel>
             </aside>
@@ -1323,13 +1366,13 @@ function InvestigationPanel({
   liveSteps: LiveStep[];
   onViewReport: () => void;
 }) {
+  const t2 = useT2();
   if (status === "idle" || status === "starting") {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700/60 bg-slate-900/30 py-16 text-center">
-        <p className="text-sm font-medium text-slate-300">Agent investigation</p>
+        <p className="text-sm font-medium text-slate-300">{t2('Agent investigation')}</p>
         <p className="mt-1 max-w-md text-xs text-slate-500">
-          Use &ldquo;Investigate with agent&rdquo; in the header to run the recon, forensic, and
-          responder agents on this case.
+          {t2('Use “Investigate with agent” in the header to run the recon, forensic, and responder agents on this case.')}
         </p>
       </div>
     );
@@ -1341,9 +1384,9 @@ function InvestigationPanel({
         <div className="flex items-center gap-3">
           <span className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400 shrink-0" />
           <div>
-            <p className="text-sm font-medium text-slate-300">Investigation in progress…</p>
+            <p className="text-sm font-medium text-slate-300">{t2('Investigation in progress…')}</p>
             <p className="text-xs text-slate-500">
-              Agents are working. Steps appear below in real-time.
+              {t2('Agents are working. Steps appear below in real-time.')}
             </p>
           </div>
         </div>
@@ -1355,9 +1398,9 @@ function InvestigationPanel({
   if (status === "failed") {
     return (
       <div className="rounded-xl border border-red-800/40 bg-red-900/10 p-5">
-        <p className="text-sm font-semibold text-red-300">Investigation failed</p>
+        <p className="text-sm font-semibold text-red-300">{t2('Investigation failed')}</p>
         <p className="mt-1 text-xs text-slate-400">
-          {String((data as { error?: string })?.error ?? "Unknown error")}
+          {String((data as { error?: string })?.error ?? t2('Unknown error'))}
         </p>
         {liveSteps.length > 0 && (
           <div className="mt-3">
@@ -1381,26 +1424,26 @@ function InvestigationPanel({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30">
-          Investigation complete
+          {t2('Investigation complete')}
         </span>
         <button
           onClick={onViewReport}
           className="rounded-md border border-slate-700/70 bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600"
         >
-          View full report
+          {t2('View full report')}
         </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Recon */}
         <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-blue-300">Recon</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-blue-300">{t2('Recon')}</h4>
           {recon?.summary != null && (
             <p className="text-xs text-slate-400">{String(recon.summary)}</p>
           )}
           {Array.isArray(recon?.iocs) && recon.iocs.length > 0 && (
             <div>
-              <p className="text-[11px] text-slate-500 mb-1">IOCs found:</p>
+              <p className="text-[11px] text-slate-500 mb-1">{t2('IOCs found:')}</p>
               <ul className="space-y-0.5">
                 {(recon.iocs as Array<{ type: string; value: string }>).slice(0, 5).map((ioc) => (
                   <li key={ioc.value} className="text-[11px] font-mono text-slate-300">
@@ -1427,14 +1470,14 @@ function InvestigationPanel({
         {/* Forensic */}
         <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-2">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-purple-300">
-            Forensic
+            {t2('Forensic')}
           </h4>
           {forensic?.summary != null && (
             <p className="text-xs text-slate-400">{String(forensic.summary)}</p>
           )}
           {forensic?.root_cause_hypothesis != null && (
             <div>
-              <p className="text-[11px] text-slate-500">Root cause hypothesis:</p>
+              <p className="text-[11px] text-slate-500">{t2('Root cause hypothesis:')}</p>
               <p className="text-xs text-slate-300">{String(forensic.root_cause_hypothesis)}</p>
             </div>
           )}
@@ -1447,7 +1490,7 @@ function InvestigationPanel({
                 />
               </div>
               <span className="text-[11px] text-slate-400">
-                {Math.round((forensic.confidence as number) * 100)}% confidence
+                {t2('{percent}% confidence', { percent: Math.round((forensic.confidence as number) * 100) })}
               </span>
             </div>
           )}
@@ -1455,7 +1498,7 @@ function InvestigationPanel({
 
         {/* Responder */}
         <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-amber-300">Response</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-amber-300">{t2('Response')}</h4>
           {responder?.summary != null && (
             <p className="text-xs text-slate-400">{String(responder.summary)}</p>
           )}
@@ -1503,7 +1546,7 @@ function InvestigationPanel({
                     : "bg-emerald-500/10 text-emerald-300 ring-emerald-500/20"
               )}
             >
-              {String(responder.risk_level)} risk
+              {t2(RISK_LABEL[String(responder.risk_level)] ?? `${String(responder.risk_level)} risk`)}
             </span>
           )}
         </div>
@@ -1512,7 +1555,7 @@ function InvestigationPanel({
       {auditLog.length > 0 && (
         <details className="rounded-xl border border-slate-800/80">
           <summary className="cursor-pointer px-4 py-2 text-xs text-slate-400 hover:text-slate-200">
-            Agent audit log ({auditLog.length} steps)
+            {t2('Agent audit log ({count} steps)', { count: auditLog.length })}
           </summary>
           <AuditLogPreview log={auditLog} />
         </details>
@@ -1534,6 +1577,7 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
   // backend response without an id field) we render the empty state instead of
   // firing /api/v1/graph/attack-path/undefined which 500s and pollutes the UI.
   const hasCaseId = Boolean(caseId);
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR<CaseAttackPath | null>(
     hasCaseId ? `case:${caseId}:attack-path` : null,
     () => graphApi.getCaseAttackPath(caseId, { maxDepth: 4 }),
@@ -1543,9 +1587,9 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
   if (!hasCaseId) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700/60 bg-slate-900/30 py-16 text-center">
-        <p className="text-sm font-medium text-slate-300">Loading case context…</p>
+        <p className="text-sm font-medium text-slate-300">{t2('Loading case context…')}</p>
         <p className="mt-1 max-w-md text-xs text-slate-500">
-          The attack-path graph appears once the case is loaded.
+          {t2('The attack-path graph appears once the case is loaded.')}
         </p>
       </div>
     );
@@ -1564,8 +1608,8 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
   if (error) {
     return (
       <ErrorState
-        title="Failed to load attack path"
-        description={error instanceof Error ? error.message : "Unknown error"}
+        title={t2('Failed to load attack path')}
+        description={error instanceof Error ? error.message : t2('Unknown error')}
       />
     );
   }
@@ -1588,11 +1632,9 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
             />
           </svg>
         </div>
-        <p className="text-sm font-medium text-slate-300">No attack path yet</p>
+        <p className="text-sm font-medium text-slate-300">{t2('No attack path yet')}</p>
         <p className="mt-1 max-w-md text-xs text-slate-500">
-          The Attack-Path Investigation Agent reconstructs lateral movement and blast radius from
-          linked alerts and graph entities. Run an investigation or link more alerts to surface a
-          path here.
+          {t2('The Attack-Path Investigation Agent reconstructs lateral movement and blast radius from linked alerts and graph entities. Run an investigation or link more alerts to surface a path here.')}
         </p>
       </div>
     );
@@ -1610,14 +1652,14 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-medium text-slate-200">Reconstructed attack path</h3>
+          <h3 className="text-sm font-medium text-slate-200">{t2('Reconstructed attack path')}</h3>
           <p className="text-xs text-slate-500">
-            {data.nodeCount} node{data.nodeCount === 1 ? "" : "s"} · {data.edgeCount} edge
-            {data.edgeCount === 1 ? "" : "s"} · depth ≤ 4
+            {data.nodeCount} {t2(data.nodeCount === 1 ? 'node' : 'nodes')} · {data.edgeCount}{" "}
+            {t2(data.edgeCount === 1 ? 'edge' : 'edges')} · {t2('depth ≤ 4')}
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-2.5 py-0.5 text-xs font-medium text-orange-300 ring-1 ring-orange-500/30">
-          attack path
+          {t2('attack path')}
         </span>
       </div>
 
@@ -1637,14 +1679,14 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
                     <p className="truncate font-mono text-slate-300">{node.label || node.id}</p>
                     {typeof node.properties?.risk_score === "number" && (
                       <p className="text-[10px] text-slate-500">
-                        risk score: {(node.properties.risk_score as number).toFixed(2)}
+                        {t2('risk score:')} {(node.properties.risk_score as number).toFixed(2)}
                       </p>
                     )}
                   </div>
                 </li>
               ))}
               {nodes.length > 8 && (
-                <li className="text-[10px] italic text-slate-500">+{nodes.length - 8} more</li>
+                <li className="text-[10px] italic text-slate-500">{t2('+{count} more', { count: nodes.length - 8 })}</li>
               )}
             </ul>
           </div>
@@ -1656,7 +1698,7 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
       {data.edges.length > 0 && (
         <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4">
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Relationships
+            {t2('Relationships')}
           </h4>
           <ul className="space-y-1">
             {data.edges.slice(0, 12).map((edge, i) => (
@@ -1673,7 +1715,7 @@ function AttackPathPanel({ caseId }: { caseId: string }) {
             ))}
             {data.edges.length > 12 && (
               <li className="text-[10px] italic text-slate-500">
-                +{data.edges.length - 12} more relationships
+                {t2('+{count} more relationships', { count: data.edges.length - 12 })}
               </li>
             )}
           </ul>
@@ -1736,6 +1778,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
   // between route hydration and the case fetch resolving. Calling the API with
   // `undefined` returns a 5xx and confuses analysts during the demo flow.
   const hasCaseId = Boolean(caseId);
+  const t2 = useT2();
 
   // Honor `?window=…` so a deep-link like
   // `/cases/INC-001?tab=attack-chain&window=24h` lands the analyst on
@@ -1773,9 +1816,9 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
   if (!hasCaseId) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700/60 bg-slate-900/30 py-16 text-center">
-        <p className="text-sm font-medium text-slate-300">Loading case context…</p>
+        <p className="text-sm font-medium text-slate-300">{t2('Loading case context…')}</p>
         <p className="mt-1 max-w-md text-xs text-slate-500">
-          The attack-chain timeline appears once the case is loaded.
+          {t2('The attack-chain timeline appears once the case is loaded.')}
         </p>
       </div>
     );
@@ -1795,8 +1838,8 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
   if (error) {
     return (
       <ErrorState
-        title="Failed to load attack chain"
-        description={error instanceof Error ? error.message : "Unknown error"}
+        title={t2('Failed to load attack chain')}
+        description={error instanceof Error ? error.message : t2('Unknown error')}
       />
     );
   }
@@ -1824,10 +1867,9 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
               />
             </svg>
           </div>
-          <p className="text-sm font-medium text-slate-300">No attack chain yet</p>
+          <p className="text-sm font-medium text-slate-300">{t2('No attack chain yet')}</p>
           <p className="mt-1 max-w-md text-xs text-slate-500">
-            An attack chain forms once two or more alerts in the {windowParam} window share entities
-            or MITRE techniques. Link more alerts to the case or widen the window.
+            {t2('An attack chain forms once two or more alerts in the {window} window share entities or MITRE techniques. Link more alerts to the case or widen the window.', { window: windowParam })}
           </p>
         </div>
       </div>
@@ -1853,15 +1895,15 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-medium text-slate-200">Reconstructed attack chain</h3>
+          <h3 className="text-sm font-medium text-slate-200">{t2('Reconstructed attack chain')}</h3>
           <p className="text-xs text-slate-500">
-            {data.chain.length} link{data.chain.length === 1 ? "" : "s"} · {nodeCount} entit
-            {nodeCount === 1 ? "y" : "ies"} · {edgeCount} edge{edgeCount === 1 ? "" : "s"} · window{" "}
-            {data.window}
+            {data.chain.length} {t2(data.chain.length === 1 ? 'link' : 'links')} · {nodeCount}{" "}
+            {t2(nodeCount === 1 ? 'entity' : 'entities')} · {edgeCount}{" "}
+            {t2(edgeCount === 1 ? 'edge' : 'edges')} · {t2('window')} {data.window}
           </p>
           {data.chainSignature && (
             <p className="mt-0.5 font-mono text-[10px] text-slate-600 truncate">
-              signature: {data.chainSignature}
+              {t2('signature:')} {data.chainSignature}
             </p>
           )}
         </div>
@@ -1871,9 +1913,9 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
               "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1",
               confidenceClass
             )}
-            title="Confidence is derived from average link score and chain length"
+            title={t2('Confidence is derived from average link score and chain length')}
           >
-            confidence {confidencePct}%
+            {t2('confidence {percent}%', { percent: confidencePct })}
           </span>
           <WindowSelector value={windowParam} onChange={handleWindowChange} />
         </div>
@@ -1886,18 +1928,17 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
           is never one of these rows: the backend scores every *non-seed*
           candidate, which is why row 0 must not be labelled "seed". */}
       <p className="mb-3 text-xs text-slate-500">
-        Ranked by relevance to the seed alert, read oldest-first. Deltas are
-        measured from the seed
+        {t2('Ranked by relevance to the seed alert, read oldest-first. Deltas are measured from the seed')}
         {data.seedEventTime ? (
           <>
             {" "}
-            at{" "}
+            {t2('at')}{" "}
             <span className="font-mono text-slate-400">
               {new Date(data.seedEventTime).toLocaleString()}
             </span>
           </>
         ) : null}
-        , which is not itself a step below.
+        {t2(', which is not itself a step below.')}
       </p>
       <ol className="relative space-y-3 border-l border-slate-800/60 pl-5">
         {orderChainChronologically(data.chain).map((link) => {
@@ -1922,7 +1963,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
                           sevClass
                         )}
                       >
-                        {link.severity}
+                        {t2(SEVERITY_LABEL[link.severity] ?? link.severity)}
                       </span>
                       {link.connectorType && (
                         <span className="inline-flex items-center rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400 ring-1 ring-slate-700/60">
@@ -1931,7 +1972,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
                       )}
                       <span
                         className="text-[10px] font-mono text-slate-500"
-                        title="offset from the seed alert, not from the row above"
+                        title={t2('offset from the seed alert, not from the row above')}
                       >
                         Δt {dtLabel}
                       </span>
@@ -1954,9 +1995,9 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     <span className="rounded-md bg-slate-800/60 px-2 py-0.5 text-[10px] font-mono text-slate-300 ring-1 ring-slate-700/60">
-                      score {link.score.toFixed(2)}
+                      {t2('score {value}', { value: link.score.toFixed(2) })}
                     </span>
-                    <span className="text-[10px] text-slate-600">distance {link.distance}</span>
+                    <span className="text-[10px] text-slate-600">{t2('distance {value}', { value: link.distance })}</span>
                   </div>
                 </div>
 
@@ -1969,7 +2010,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
                       <span
                         key={`${entity.kind ?? "entity"}-${entity.value ?? i}`}
                         className="inline-flex items-center gap-1 rounded bg-slate-800/70 px-1.5 py-0.5 text-[10px] font-mono text-slate-300 ring-1 ring-slate-700/60"
-                        title={`Shared with previous link: ${entity.kind ?? ""}`}
+                        title={t2('Shared with previous link: {kind}', { kind: entity.kind ?? "" })}
                       >
                         <span className="text-slate-500">{entity.kind}</span>
                         <span>{entity.value}</span>
@@ -1977,7 +2018,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
                     ))}
                     {link.sharedEntities.length > 6 && (
                       <span className="text-[10px] italic text-slate-500">
-                        +{link.sharedEntities.length - 6} more
+                        {t2('+{count} more', { count: link.sharedEntities.length - 6 })}
                       </span>
                     )}
                   </div>
@@ -1997,7 +2038,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
                     ))}
                     {link.mitreTechniques.length > 4 && (
                       <span className="text-[10px] italic text-slate-500">
-                        +{link.mitreTechniques.length - 4} more
+                        {t2('+{count} more', { count: link.mitreTechniques.length - 4 })}
                       </span>
                     )}
                   </div>
@@ -2015,11 +2056,11 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
         <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Entities in chain ({data.entityGraph.nodes.length})
+              {t2('Entities in chain ({count})', { count: data.entityGraph.nodes.length })}
             </h4>
             <span className="text-[10px] text-slate-500">
-              {data.entityGraph.edges.length} connection
-              {data.entityGraph.edges.length === 1 ? "" : "s"}
+              {data.entityGraph.edges.length}{" "}
+              {t2(data.entityGraph.edges.length === 1 ? 'connection' : 'connections')}
             </span>
           </div>
           <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -2035,7 +2076,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
             ))}
             {data.entityGraph.nodes.length > 24 && (
               <li className="text-[10px] italic text-slate-500 self-center">
-                +{data.entityGraph.nodes.length - 24} more
+                {t2('+{count} more', { count: data.entityGraph.nodes.length - 24 })}
               </li>
             )}
           </ul>
@@ -2043,7 +2084,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
       )}
 
       <p className="text-[10px] text-slate-600">
-        Chain computed at{" "}
+        {t2('Chain computed at')}{" "}
         {(() => {
           try {
             return format(new Date(data.generatedAt), "MMM d, HH:mm:ss");
@@ -2051,7 +2092,7 @@ function AttackChainPanel({ caseId }: { caseId: string }) {
             return data.generatedAt;
           }
         })()}{" "}
-        · seed alert <span className="font-mono">{data.seedAlertId}</span>
+        · {t2('seed alert')} <span className="font-mono">{data.seedAlertId}</span>
       </p>
     </div>
   );
@@ -2064,11 +2105,12 @@ function WindowSelector({
   value: AttackChainWindow;
   onChange: (next: AttackChainWindow) => void;
 }) {
+  const t2 = useT2();
   return (
     <div
       className="inline-flex items-center rounded-md border border-slate-800/80 bg-slate-900/40 p-0.5"
       role="group"
-      aria-label="Attack chain time window"
+      aria-label={t2('Attack chain time window')}
     >
       {CHAIN_WINDOWS.map((opt) => (
         <button
@@ -2120,6 +2162,7 @@ const AGENT_LABELS: Record<string, string> = {
 };
 
 function LiveStepsFeed({ steps }: { steps: LiveStep[] }) {
+  const t2 = useT2();
   const bottomRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -2129,9 +2172,9 @@ function LiveStepsFeed({ steps }: { steps: LiveStep[] }) {
     <div className="rounded-lg border border-slate-800/60 bg-slate-950/60 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-800/60">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-          Live agent steps
+          {t2('Live agent steps')}
         </span>
-        <span className="text-[10px] text-slate-600">{steps.length} events</span>
+        <span className="text-[10px] text-slate-600">{t2('{count} events', { count: steps.length })}</span>
       </div>
       <ul className="max-h-56 overflow-y-auto divide-y divide-slate-800/40">
         {steps.map((step, i) => {
@@ -2139,7 +2182,7 @@ function LiveStepsFeed({ steps }: { steps: LiveStep[] }) {
           return (
             <li key={i} className="flex items-start gap-2.5 px-3 py-2">
               <span className="shrink-0 mt-0.5 rounded border border-slate-700/60 bg-slate-900 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-slate-400">
-                {label}
+                {t2(label)}
               </span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -2178,6 +2221,7 @@ function ReportPanel({
   caseId: string;
   runId: string;
 }) {
+  const t2 = useT2();
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
@@ -2188,7 +2232,7 @@ function ReportPanel({
     try {
       await casesApi.downloadReportPdf(caseId, runId);
     } catch (err) {
-      setPdfError(err instanceof Error ? err.message : "PDF download failed");
+      setPdfError(err instanceof Error ? err.message : t2('PDF download failed'));
     } finally {
       setPdfDownloading(false);
     }
@@ -2197,8 +2241,8 @@ function ReportPanel({
   if (!markdown) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700/60 bg-slate-900/30 py-16 text-center">
-        <p className="text-sm font-medium text-slate-300">No report yet</p>
-        <p className="mt-1 text-xs text-slate-500">Run an investigation to generate a report.</p>
+        <p className="text-sm font-medium text-slate-300">{t2('No report yet')}</p>
+        <p className="mt-1 text-xs text-slate-500">{t2('Run an investigation to generate a report.')}</p>
       </div>
     );
   }
@@ -2207,7 +2251,7 @@ function ReportPanel({
     <div className="rounded-xl border border-slate-800/80 bg-slate-900/40">
       <div className="flex items-center justify-between border-b border-slate-800/80 px-4 py-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-          Incident Report
+          {t2('Incident Report')}
         </h2>
         <div className="flex items-center gap-3">
           {/* Download Markdown */}
@@ -2223,7 +2267,7 @@ function ReportPanel({
             }}
             className="text-[11px] text-slate-400 hover:text-slate-200"
           >
-            Download .md
+            {t2('Download .md')}
           </button>
           {/* Download PDF */}
           {runId && (
@@ -2240,10 +2284,10 @@ function ReportPanel({
               {pdfDownloading ? (
                 <>
                   <span className="inline-block h-2.5 w-2.5 animate-spin rounded-full border-2 border-indigo-400 border-t-transparent" />
-                  Generating…
+                  {t2('Generating…')}
                 </>
               ) : (
-                <>Download PDF</>
+                <>{t2('Download PDF')}</>
               )}
             </button>
           )}
@@ -2251,7 +2295,7 @@ function ReportPanel({
       </div>
       {pdfError && (
         <div className="border-b border-red-900/40 bg-red-950/30 px-4 py-2 text-[11px] text-red-400">
-          PDF error: {pdfError}
+          {t2('PDF error: {reason}', { reason: pdfError })}
         </div>
       )}
       <pre className="overflow-auto whitespace-pre-wrap p-4 font-mono text-[11px] leading-relaxed text-slate-300">
@@ -2317,6 +2361,7 @@ function Panel({
  */
 function IncidentTimelinePanel({ caseId }: { caseId: string }) {
   const hasCaseId = Boolean(caseId);
+  const t2 = useT2();
   const { data, error, isLoading } = useSWR<IncidentTimeline>(
     hasCaseId ? ["case:incident-timeline", caseId] : null,
     () => casesApi.getIncidentTimeline(caseId),
@@ -2336,7 +2381,7 @@ function IncidentTimelinePanel({ caseId }: { caseId: string }) {
   if (error) {
     return (
       <ErrorState
-        title="Failed to load the incident timeline"
+        title={t2('Failed to load the incident timeline')}
         error={error}
       />
     );
@@ -2345,8 +2390,8 @@ function IncidentTimelinePanel({ caseId }: { caseId: string }) {
   if (!data) {
     return (
       <EmptyState
-        title="No timeline yet"
-        description="This case has no chronology to show."
+        title={t2('No timeline yet')}
+        description={t2('This case has no chronology to show.')}
       />
     );
   }

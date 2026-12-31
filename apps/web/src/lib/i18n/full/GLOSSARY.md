@@ -1506,7 +1506,7 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 - `SimpleRuleBuilder.tsx:141 t2(op.label) → equals / contains / starts with / ends with`
 - `ContributorLeaderboard.tsx:114 t2(BADGE_LABEL[t.tier]) → Platinum / Gold / Silver / Bronze`
 - `ContributorLeaderboard.tsx:163 t2(BADGE_LABEL[c.badge]) → 同上`
-### 3.3 cases（28 条）
+### 3.3 cases（220 条）
 
 | 英文原句或词 | 中文 | 依据 | 来源 |
 |---|---|---|---|
@@ -1538,6 +1538,241 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Export signed JSON for auditor handoff` | 导出带签名的 JSON 供审计交接 | 直译兜底（`JSON` 保留原文） | `apps/web/src/components/cases/InvestigationLedger.tsx:377` |
 | `Run an investigation to generate a report.` | 运行调查以生成报告。 | 直译兜底 | `apps/web/src/components/cases/CaseWorkspace.tsx:2201` |
 | `No cases match these filters` | 没有案件符合这些筛选条件 | 官方 `mssp.noMatch` 句式 | `apps/web/src/components/cases/CasesView.tsx:498` |
+
+#### 3.3a 批次 B3a：案件工作区核心（207 条，2026-12-31）
+
+本批接线 `CaseWorkspace.tsx`（153 条）、`CasesView.tsx`（38 条）、`CaseResolutionEditor.tsx`（11 条），扫描登记 202 条。其中 15 条沿用既有定版、不重复登记：`New Case`、`Change case status`、`Triaged`、`Investigating`、`Contained`、`Resolved`、`Closed`、`Attack path`、`Attack chain`、`Notes & comments`、`Tasks`、`Linked alerts`、`No cases match these filters`、`Run an investigation to generate a report.` 见 §3.3 首轮表，`Assignee` 见 §3.4。
+
+收尾体检另登记 5 条：`CaseWorkspace.tsx` 的 `SEVERITY_LABEL`（`:235-241`）把数据库枚举拼成显示值，渲染点是 `t2(SEVERITY_LABEL[…] ?? …)`（`:901`、`:1966`）。`t2` 是精确匹配，小写 `critical` 与 §3.4 首字母大写的 `Critical` 是两个 key——只登记后者，中文页会把大小写两种形态之一的英文原样渲染出来（`uppercase` 类下读作 `CRITICAL`）。故本批按 §3.4 五档口径补登 5 条，英文侧仍与改造前渲染值逐字一致（未改组件）。
+
+合计登记 207 条，其中 15 条沿用既有定版，本批新增 192 条；§3.3 标题计数因此从 28 累加到 220。
+
+口径要点（与下文各行一一对应）：
+
+- **状态词与页签名沿用既有词根**：`New`/`New case`=新建、`Triaged`…`Closed` 取 §3.3 首轮表；页签 `overview`/`investigation`/`report`=概览／调查／报告，`Ledger`=台账（§5 P-08）、`Timeline`=时间线、`chronology`=时序（§3.3 `Incident chronology`=事件时序）。
+- **`Resolution`=结案意见（§5 P-02）、`Incident Report`=安全事件报告（§5 P-01）**：同一屏既有 case=案件 又有 incident=安全事件，两个词不互换。
+- **任务三态**：`todo`/`in progress`/`done` = 待处理／进行中／完成，取中文项目管理惯用词；`done` 同时服务任务态与智能体步骤态（`AGENT_LABELS` 的 `completed` 也映射到它），故取「完成」而非「已完成」。
+- **风险四档**：`Critical risk`…`Low risk` = 严重／高／中／低 + 风险；与 severity 五档（严重／高危／中危／低危／信息）分层，前者是 risk 档位，后者是严重级别。
+- **图论用语分开**：`node`=节点、`edge`=边、`entity`=实体、`connection`=连接、`link`=链节（攻击链上的一段，与「链接」「关联」区分）、`graph`=关系图（页面单字眉标，避免与对象名「攻击图」撞词）。
+- **量词**：告警用「条」（官方 `{count} 条告警`）、案件用「起」、步骤用「步」、关系用「条」、泛指的 `+{count} more` 用「个」。
+- **单复数两个英文 key、一条中文**：`node`/`nodes`、`edge`/`edges`、`link`/`links`、`entity`/`entities`、`connection`/`connections`，以及 `New Case`/`New case`、`Couldn't`/`Could not`。
+- **禁区未包**（§6）：演示数据（如 `Suspected lateral movement from finance subnet`、`Assigned to Sasha Lin`）、`↵` 键符、`Download PDF` / `Download .md` 的 `PDF` 与 `.md`、`HTML`、`Δ pp`/`Δt`、`MITRE ATT&CK:`、`P{prio}`、`h-*`/`bg-*`/`text-*` 类名、`MMM d, HH:mm`。
+- **保留原文术语不进 `t2`**：`SLA` 是 §1.2.1 保留原文术语，`CaseWorkspace.tsx` 的 `SLA` 标签位已由 `t2('SLA')` 回退为字面量 `label="SLA"`（同 §6.10 口径）：中文渲染原文即正确行为，`t2` 是精确匹配，包成 key 只会产生永不命中的调用；本批无其他保留原文术语被 `t2` 包裹的调用点。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `the response did not confirm the resolution for this case` | 该案件的响应未确认结案意见 | 错误句模板（§1.4 现象直陈）；resolution 取 §5 P-02 定版「结案意见」；本句是 Error 消息兜底片段，首字母小写是原句形态 | `apps/web/src/components/cases/CaseResolutionEditor.tsx:59` |
+| `Resolution saved; a {kind} value is shown` | 结案意见已保存；当前显示的是{kind}的取值 | 「结案意见已保存」+ `{kind}` 插值；英文分号在中文取「；」，kind 是数据（较新／不同） | `apps/web/src/components/cases/CaseResolutionEditor.tsx:90` |
+| `newer` | 较新 | 结案意见版本比对结果，取「较新」保留形容词词性，与下一条成对 | `apps/web/src/components/cases/CaseResolutionEditor.tsx:62` |
+| `different` | 不同 | 同上，取「不同」 | `apps/web/src/components/cases/CaseResolutionEditor.tsx:62` |
+| `Resolution saved` | 结案意见已保存 | 成就句；resolution=结案意见（§5 P-02） | `apps/web/src/components/cases/CaseResolutionEditor.tsx:93` |
+| `Resolution kept as a draft (writes disabled in demo)` | 结案意见已保留为草稿（演示环境已禁用写入） | demo 在此是状态说明而非演示数据，取「演示环境」；writes disabled 与 `Demo data — writes disabled` 同译「已禁用写入」 | `apps/web/src/components/cases/CaseResolutionEditor.tsx:99` |
+| `no confirmation was received` | 未收到确认 | 原因兜底片段，§1.4 现象直陈「未收到确认」 | `apps/web/src/components/cases/CaseResolutionEditor.tsx:101` |
+| `Resolution not saved — {reason}` | 结案意见未保存 —— {reason} | 破折号「——」（§1.2.9）；`{reason}` 是上游错误片段（数据） | `apps/web/src/components/cases/CaseResolutionEditor.tsx:103` |
+| `Resolution save could not be confirmed — {reason}` | 无法确认结案意见已保存 —— {reason} | §1.4 错误句模板（无法+动词）+ 破折号 | `apps/web/src/components/cases/CaseResolutionEditor.tsx:105` |
+| `Final summary, root cause, remediation…` | 最终总结、根因、补救措施… | placeholder 提示；root cause=根因、remediation=补救措施、summary=总结；`…` 原样（§1.2.8） | `apps/web/src/components/cases/CaseResolutionEditor.tsx:139` |
+| `Save resolution` | 保存结案意见 | 按钮；save 走官方 `common.save`=保存，resolution=结案意见 | `apps/web/src/components/cases/CaseResolutionEditor.tsx:149` |
+| `New` | 新建 | 案件状态首态；取「新建」，与 `New Case`=新建案件 同一词根 | `apps/web/src/components/cases/CasesView.tsx:77` |
+| `Triaged` | 已研判 | 沿用 §3.3 首轮表 `Triaged`=已研判 | `apps/web/src/components/cases/CasesView.tsx:82` |
+| `Investigating` | 调查中 | 沿用 §3.3 首轮表 `Investigating`=调查中 | `apps/web/src/components/cases/CasesView.tsx:87` |
+| `Contained` | 已遏制 | 沿用 §3.3 首轮表 `Contained`=已遏制 | `apps/web/src/components/cases/CasesView.tsx:92` |
+| `Resolved` | 已解决 | 沿用 §3.3 首轮表 `Resolved`=已解决 | `apps/web/src/components/cases/CasesView.tsx:97` |
+| `Closed` | 已关闭 | 沿用 §3.3 首轮表 `Closed`=已关闭 | `apps/web/src/components/cases/CasesView.tsx:102` |
+| `{count} alerts` | {count} 条告警 | 量词取「条」，对齐官方 `{count} 条告警`；alert=告警（§2） | `apps/web/src/components/cases/CasesView.tsx:149` |
+| `Open summary for {id}` | 打开 {id} 的摘要 | aria 文案；open 的动作用法取「打开」（§4），`{id}` 是案件号（数据） | `apps/web/src/components/cases/CasesView.tsx:181` |
+| `Open a print-ready case summary (HTML → Save as PDF)` | 打开可打印的案件摘要（HTML → 另存为 PDF） | title；print-ready=可打印；`→` 原样（§6.10）；`Save as PDF` 取浏览器中文菜单原词「另存为 PDF」 | `apps/web/src/components/cases/CasesView.tsx:182` |
+| `Summary unavailable` | 摘要不可用 | §1.4 错误句（不可用），与 §3.3 `Summary unavailable` 同词根 | `apps/web/src/components/cases/CasesView.tsx:189` |
+| `Opening…` | 正在打开… | 进行时句式（§1.4 同族）；`…` 原样 | `apps/web/src/components/cases/CasesView.tsx:196` |
+| `Open summary` | 打开摘要 | 按钮，与上一条互为交互态，两个 key | `apps/web/src/components/cases/CasesView.tsx:196` |
+| `Manage security investigations and incidents` | 管理安全调查与安全事件 | incident 按 §5 P-01 取「安全事件」，与 case=案件 分层；investigation=调查 | `apps/web/src/components/cases/CasesView.tsx:295` |
+| `New Case` | 新建案件 | 沿用 §3.3 首轮表 `New Case`=新建案件 | `apps/web/src/components/cases/CasesView.tsx:312` |
+| `New case` | 新建案件 | 弹窗标题；与 `New Case` 是大小写两个 key，中文同词 | `apps/web/src/components/cases/CasesView.tsx:316` |
+| `Create case` | 创建案件 | 提交按钮；create=创建，与 new=新建 分层（一个开弹窗、一个真写库） | `apps/web/src/components/cases/CasesView.tsx:317` |
+| `What happened, and how it was reported` | 发生了什么，以及是如何上报的 | 描述框占位；直译兜底，保留原句「现象+来源」两段结构 | `apps/web/src/components/cases/CasesView.tsx:319` |
+| `Created {id}` | 已创建 {id} | 成就句；`{id}` 是案件号，缺号时走下一条 `case` 兜底 | `apps/web/src/components/cases/CasesView.tsx:327` |
+| `case` | 案件 | 兜底名词（`created.caseNumber ?? t2('case')`），取「案件」 | `apps/web/src/components/cases/CasesView.tsx:327` |
+| `Status counts show only the {count} newest cases.` | 状态计数只统计最新的 {count} 起案件。 | 量词取「起」（案件），与 §3.3 `{count} 起案件` 同口径；newest=最新 | `apps/web/src/components/cases/CasesView.tsx:344` |
+| `Case status counts` | 案件状态计数 | aria 分组名；直译兜底 | `apps/web/src/components/cases/CasesView.tsx:346` |
+| `All Cases` | 全部案件 | 筛选默认项；取「全部案件」，对齐 §3.1b `All roles`=全部角色 的「全部」 | `apps/web/src/components/cases/CasesView.tsx:376` |
+| `Search cases…` | 搜索案件… | 官方 `common.search`=搜索 + `…` 原样（§1.2.8） | `apps/web/src/components/cases/CasesView.tsx:424` |
+| `Filter cases by severity` | 按严重级别筛选案件 | aria 文案；severity 作字段名取「严重级别」（官方 `alerts.severity`） | `apps/web/src/components/cases/CasesView.tsx:438` |
+| `All Severities` | 全部严重级别 | 同上；取「全部严重级别」，对齐 §3.4 `All severities` | `apps/web/src/components/cases/CasesView.tsx:443` |
+| `— cases` | — 案件 | 计数兜底片段；前导破折号属于英文原句，两侧一并保留（§3.1b ` — SSO default` 同例） | `apps/web/src/components/cases/CasesView.tsx:451` |
+| `Showing {from}–{to} cases` | 显示第 {from}–{to} 起案件 | 量词「起」；范围连字符 `–` 原样；Showing 取「显示第…起」以补出中文量词 | `apps/web/src/components/cases/CasesView.tsx:452` |
+| `{count} cases` | {count} 起案件 | 同上 | `apps/web/src/components/cases/CasesView.tsx:453` |
+| `Case pages` | 案件分页 | aria 分页名；pagination=分页 | `apps/web/src/components/cases/CasesView.tsx:458` |
+| `Previous page` | 上一页 | 分页按钮，对齐 §3.1b `← Prev`=上一页 | `apps/web/src/components/cases/CasesView.tsx:461` |
+| `Page {number}` | 第 {number} 页 | 分页当前页；`{number}` 是页码（数据） | `apps/web/src/components/cases/CasesView.tsx:463` |
+| `Next page` | 下一页 | 分页按钮，对齐 §3.1b `Next →`=下一页 | `apps/web/src/components/cases/CasesView.tsx:466` |
+| `The case service did not answer. This is not a report that no cases exist — retry, or check the API is reachable.` | 案件服务没有响应。这并不是“没有案件”的结论 —— 请重试，或检查 API 是否可达。 | §1.1.3（先说现象再说明原因）+ §1.4「不许把未知写成空」；`API` 保留原文 | `apps/web/src/components/cases/CasesView.tsx:480` |
+| `No cases on this page` | 本页没有案件 | 空态模板（§1.4），平台内「本页没有…」句式 | `apps/web/src/components/cases/CasesView.tsx:491` |
+| `The case list may have changed. Return to a previous page to see the remaining cases.` | 案件列表可能已变化。请返回上一页查看剩余的案件。 | 直译兜底；保留「可能已变化」的不确定性，不写成「已变化」 | `apps/web/src/components/cases/CasesView.tsx:492` |
+| `No cases match these filters` | 没有案件符合这些筛选条件 | 沿用 §3.3 首轮表 `No cases match these filters`=没有案件符合这些筛选条件 | `apps/web/src/components/cases/CasesView.tsx:501` |
+| `Try clearing the status, severity, or search filter to widen the view.` | 请清除状态、严重级别或搜索筛选，以扩大查看范围。 | 「请」句式；status=状态（官方 `alerts.status`）、severity=严重级别 | `apps/web/src/components/cases/CasesView.tsx:502` |
+| `Cases bundle related alerts, evidence, and analyst notes into a single investigation. Promote alerts to a case from the Alerts tab, or click ‘New Case’ to start a manual investigation.` | 案件把相关告警、证据与分析员备注归并为同一次调查。请在“告警”标签页把告警升级为案件，或点击“新建案件”开始手动调查。 | 长说明；弯引号 `‘New Case’` 在中文取全角「“新建案件”」（§1.2.7）并与按钮译法一致；`Promote`=升级（把告警升级为案件） | `apps/web/src/components/cases/CasesView.tsx:521` |
+| `Mark task {status}` | 将任务标记为 {status} | aria 文案；`{status}` 插的是已译任务态（待处理／进行中／完成） | `apps/web/src/components/cases/CaseWorkspace.tsx:348` |
+| `Move to {status}` | 移动到 {status} | title 属性，与上一条同源；两个 key（Mark task / Move to） | `apps/web/src/components/cases/CaseWorkspace.tsx:349` |
+| `Investigation complete — report ready` | 调查已完成 —— 报告已就绪 | 破折号「——」；两个短句各自成句，与原句分句结构一致 | `apps/web/src/components/cases/CaseWorkspace.tsx:546` |
+| `Investigation failed: {reason}` | 调查失败：{reason} | 冒号取全角（§1.2.8）；`{reason}` 是错误片段数据 | `apps/web/src/components/cases/CaseWorkspace.tsx:567` |
+| `Agent investigation started` | 智能体调查已启动 | 成就句；agent=智能体（§2） | `apps/web/src/components/cases/CaseWorkspace.tsx:598` |
+| `unknown error` | 未知错误 | 官方 `common.unknown`=未知 + error=错误，作原因兜底的小写片段 | `apps/web/src/components/cases/CaseWorkspace.tsx:623` |
+| `Could not reach the investigation service` | 无法连接调查服务 | §1.4 错误句模板（无法+动词） | `apps/web/src/components/cases/CaseWorkspace.tsx:638` |
+| `Investigation could not start: {reason}` | 调查无法启动：{reason} | 同上，句式换成「无法启动」的表态 | `apps/web/src/components/cases/CaseWorkspace.tsx:643` |
+| `Summary opened — use Print → Save as PDF to archive` | 摘要已打开 —— 请使用“打印”→“另存为 PDF”归档 | 破折号「——」；`Print` / `Save as PDF` 取浏览器中文菜单原词「打印」「另存为 PDF」，`→` 原样 | `apps/web/src/components/cases/CaseWorkspace.tsx:694` |
+| `Backend offline` | 后端离线 | 直译兜底；backend=后端 | `apps/web/src/components/cases/CaseWorkspace.tsx:696` |
+| `Summary unavailable: {reason}` | 摘要不可用：{reason} | 错误句 + 全角冒号；`{reason}` 数据 | `apps/web/src/components/cases/CaseWorkspace.tsx:697` |
+| `Case reopened — {status}` | 案件已重新打开 —— {status} | 破折号「——」；`{status}` 插的是已译状态名（`STATUS_LABEL`） | `apps/web/src/components/cases/CaseWorkspace.tsx:724` |
+| `Status set to {status}` | 状态已设为 {status} | 同上，非重开路径的表述 | `apps/web/src/components/cases/CaseWorkspace.tsx:725` |
+| `the case service rejected the write` | 案件服务拒绝了本次写入 | 原因片段；write 取「写入」（与 `writes disabled`=已禁用写入 同词） | `apps/web/src/components/cases/CaseWorkspace.tsx:732` |
+| `Status unchanged — {reason}` | 状态未更改 —— {reason} | 破折号「——」；「未更改」比「未变」更贴状态列语义 | `apps/web/src/components/cases/CaseWorkspace.tsx:733` |
+| `Saved locally (writes disabled in demo)` | 已保存在本地（演示环境已禁用写入） | 与第 6 行同口径（演示环境已禁用写入） | `apps/web/src/components/cases/CaseWorkspace.tsx:762` |
+| `the case service did not return a task ID` | 案件服务未返回任务 ID | 原因片段；`ID` 保留原文（§1.2.1 同类） | `apps/web/src/components/cases/CaseWorkspace.tsx:766` |
+| `Task added` | 任务已添加 | 成就句 | `apps/web/src/components/cases/CaseWorkspace.tsx:773` |
+| `Task not saved — {reason}` | 任务未保存 —— {reason} | 破折号「——」；`{reason}` 数据 | `apps/web/src/components/cases/CaseWorkspace.tsx:777` |
+| `Could not confirm the task was saved. Check the task list before retrying.` | 无法确认任务已保存。重试前请先检查任务列表。 | §1.4「无法确认…」+ 指令句；retry=重试（官方 `common.retry`） | `apps/web/src/components/cases/CaseWorkspace.tsx:779` |
+| `the case service did not confirm the task` | 案件服务未确认该任务 | 原因片段；confirm=确认 | `apps/web/src/components/cases/CaseWorkspace.tsx:804` |
+| `Task status not saved — {reason}` | 任务状态未保存 —— {reason} | 破折号「——」 | `apps/web/src/components/cases/CaseWorkspace.tsx:818` |
+| `Could not confirm the task status. Check the task before retrying.` | 无法确认任务状态。重试前请先检查该任务。 | 同上句式，宾语换成「任务状态」 | `apps/web/src/components/cases/CaseWorkspace.tsx:820` |
+| `Couldn't load case` | 无法加载案件 | §1.4 错误句（无法加载X）；`Couldn't` 与 `Could not` 是两个 key、中文同译（§1.3） | `apps/web/src/components/cases/CaseWorkspace.tsx:846` |
+| `Back to cases` | 返回案件列表 | 返回导航；back to=返回 | `apps/web/src/components/cases/CaseWorkspace.tsx:854` |
+| `Cases` | 案件 | 面包屑；取「案件」（§2） | `apps/web/src/components/cases/CaseWorkspace.tsx:877` |
+| `Demo data — writes disabled` | 演示数据 —— 已禁用写入 | 演示数据（§6.9 该词是界面状态说明，取「演示数据」）+ 破折号「——」 | `apps/web/src/components/cases/CaseWorkspace.tsx:885` |
+| `Change case status` | 更改案件状态 | 沿用 §3.3 首轮表 `Change case status`=更改案件状态 | `apps/web/src/components/cases/CaseWorkspace.tsx:935` |
+| `Investigating…` | 调查中… | 进行时句式；与状态名 `Investigating` 是两个 key，中文一并取「调查中…」 | `apps/web/src/components/cases/CaseWorkspace.tsx:960` |
+| `Investigate with agent` | 用智能体调查 | 按钮；agent=智能体（§2）、investigate=用…调查 | `apps/web/src/components/cases/CaseWorkspace.tsx:960` |
+| `Assignee` | 负责人 | 沿用 §3.4 官方 `alerts.assignee`=负责人 | `apps/web/src/components/cases/CaseWorkspace.tsx:993` |
+| `{when} left` | 剩余 {when} | 「剩余 + 时长」语序；`{when}` 是 `formatDistanceToNow` 生成的相对时长（数据，不进词条） | `apps/web/src/components/cases/CaseWorkspace.tsx:1010` |
+| `overview` | 概览 | 工作区页签（`TAB_LABEL`）；取「概览」，对齐 §3.2／§3.1 的「概览」 | `apps/web/src/components/cases/CaseWorkspace.tsx:244` |
+| `investigation` | 调查 | 页签；调查 | `apps/web/src/components/cases/CaseWorkspace.tsx:245` |
+| `report` | 报告 | 页签；报告 | `apps/web/src/components/cases/CaseWorkspace.tsx:250` |
+| `Ledger` | 台账 | 页签；§5 P-08 定版「台账」 | `apps/web/src/components/cases/CaseWorkspace.tsx:249` |
+| `Auditable agent decision log — every prompt, tool call, and decision is durably stored and replayable forever` | 可审计的智能体决策日志 —— 每一次提示、工具调用与决策都会被持久保存，并且永久可回放 | title；durably stored=持久保存、replayable=可回放、prompt=提示；破折号「——」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1038` |
+| `audit` | 审计 | 页签眉标；审计（官方 `nav.auditLog`=审计日志 同词根） | `apps/web/src/components/cases/CaseWorkspace.tsx:1040` |
+| `Attack path` | 攻击路径 | 沿用 §3.3 首轮表 `Attack path`=攻击路径 | `apps/web/src/components/cases/CaseWorkspace.tsx:246` |
+| `Reconstructed attack graph from the Attack-Path Investigation Agent` | 由攻击路径调查智能体重构的攻击图 | title；智能体名按其职能译「攻击路径调查智能体」，graph 在此指对象「攻击图」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1048` |
+| `graph` | 关系图 | 页签眉标；取「关系图」，与对象名「攻击图」分层，避免同屏两个「攻击图」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1050` |
+| `Timeline` | 时间线 | 页签；时间线，对齐 §3.3 `Incident timeline`=事件时间线 的词根 | `apps/web/src/components/cases/CaseWorkspace.tsx:248` |
+| `Every linked alert at its own event time, with the raw events behind it` | 每条关联告警都按其自身的事件时间排列，并附上它背后的原始事件 | 直译兜底；event time=事件时间、raw events=原始事件（§3.1） | `apps/web/src/components/cases/CaseWorkspace.tsx:1058` |
+| `chronology` | 时序 | 页签眉标；时序，对齐 §3.3 `Incident chronology`=事件时序（chronology 与 timeline 同页不同词） | `apps/web/src/components/cases/CaseWorkspace.tsx:1060` |
+| `Attack chain` | 攻击链 | 沿用 §3.3 首轮表 `Attack chain`=攻击链 | `apps/web/src/components/cases/CaseWorkspace.tsx:247` |
+| `Ranked temporal timeline of related alerts that form the attack chain` | 构成攻击链的关联告警按时间排序的时间线 | 直译兜底；ranked=按…排序、temporal=按时间 | `apps/web/src/components/cases/CaseWorkspace.tsx:1068` |
+| `timeline` | 时间线 | 页签眉标；时间线 | `apps/web/src/components/cases/CaseWorkspace.tsx:1070` |
+| `Ask AiSOC about this case` | 就本案件询问 AiSOC | 产品名保留；ask=询问 | `apps/web/src/components/cases/CaseWorkspace.tsx:1154` |
+| `Linked alerts` | 关联告警 | 沿用 §3.3 首轮表 `Linked alerts`=关联告警 | `apps/web/src/components/cases/CaseWorkspace.tsx:1177` |
+| `Linked alerts ({count})` | 关联告警（{count}） | 同上 + 计数；括号取全角（§1.2.8） | `apps/web/src/components/cases/CaseWorkspace.tsx:1179` |
+| `No alerts linked` | 尚未关联告警 | 空态模板「尚无X」（§1.4） | `apps/web/src/components/cases/CaseWorkspace.tsx:1183` |
+| `Link alerts from the alerts feed.` | 请从告警列表中关联告警。 | 「请」句式；feed=列表 | `apps/web/src/components/cases/CaseWorkspace.tsx:1184` |
+| `open` | 未结 | 关联告警条目上的状态词；取「未结」，与 §2 `Open||case`=未结、官方 `mssp.openAlertsTitle`=未处理告警 同一口径 | `apps/web/src/components/cases/CaseWorkspace.tsx:1196` |
+| `Tasks` | 任务 | 沿用 §3.3 首轮表 `Tasks`=任务 | `apps/web/src/components/cases/CaseWorkspace.tsx:1205` |
+| `Couldn't refresh tasks. Showing the last loaded tasks.` | 无法刷新任务。这里显示的是最近一次加载的任务。 | §1.1.3（先说现象再说明原因）：刷新失败但仍显示上次加载的数据 | `apps/web/src/components/cases/CaseWorkspace.tsx:1208` |
+| `Couldn't load tasks.` | 无法加载任务。 | §1.4 错误句（无法加载X） | `apps/web/src/components/cases/CaseWorkspace.tsx:1208` |
+| `Retry tasks` | 重试任务 | 官方 `common.retry`=重试 + 宾语「任务」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1214` |
+| `Loading tasks…` | 正在加载任务… | §1.4 加载句式 + `…` 原样 | `apps/web/src/components/cases/CaseWorkspace.tsx:1218` |
+| `No tasks yet` | 尚无任务 | §1.4 空态模板「尚无X」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1232` |
+| `Add the first one below.` | 请在下方添加第一项。 | 「请」句式；one 指任务，中文不硬塞「任务」二字 | `apps/web/src/components/cases/CaseWorkspace.tsx:1232` |
+| `Add task and press ↵` | 添加任务后按 ↵ | `↵` 是键符，原样保留（§6.10）；add task=添加任务 | `apps/web/src/components/cases/CaseWorkspace.tsx:1253` |
+| `Add` | 添加 | 按钮；官方 `common` 无 add，取「添加」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1261` |
+| `Quiet so far` | 暂无动态 | 活动流空态；取「暂无动态」，不写成「安静」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1277` |
+| `Activity, comments, and agent runs will appear here.` | 活动、评论与智能体运行记录都会显示在这里。 | 直译兜底；agent runs=智能体运行记录 | `apps/web/src/components/cases/CaseWorkspace.tsx:1278` |
+| `Notes and comments` | 备注与评论 | 沿用 §3.3 首轮表 `Notes & comments`=备注与评论（与 `Notes and comments` 两条路径、两个 key） | `apps/web/src/components/cases/CaseWorkspace.tsx:1291` |
+| `Notes & comments` | 备注与评论 | 同上；`&amp;` 解码后是 `&`（§3.1c 同例） | `apps/web/src/components/cases/CaseWorkspace.tsx:1292` |
+| `Drop your findings, IOCs, or next steps…` | 写下您的发现、IOC 或后续步骤… | IOC 保留原文（§1.2.1）；next steps=后续步骤（§3.4 同词） | `apps/web/src/components/cases/CaseWorkspace.tsx:1298` |
+| `Post` | 发布 | 评论动作按钮；post=发布 | `apps/web/src/components/cases/CaseWorkspace.tsx:1313` |
+| `Could not confirm comment` | 无法确认评论 | §1.4 错误句（无法确认…） | `apps/web/src/components/cases/CaseWorkspace.tsx:1318` |
+| `It may have been saved. Check the timeline before posting again.` | 它可能已经保存。再次发布前请先检查时间线。 | §1.1.3 + 指令句；timeline=时间线 | `apps/web/src/components/cases/CaseWorkspace.tsx:1320` |
+| `Check timeline` | 检查时间线 | 按钮；check=检查 | `apps/web/src/components/cases/CaseWorkspace.tsx:1327` |
+| `Finish the current draft before restoring this comment.` | 恢复这条评论前，请先完成当前草稿。 | 句式保留原语序；restore=恢复、draft=草稿 | `apps/web/src/components/cases/CaseWorkspace.tsx:1329` |
+| `Restore failed draft` | 恢复失败的草稿 | restore=恢复、failed draft=失败的草稿 | `apps/web/src/components/cases/CaseWorkspace.tsx:1336` |
+| `Resolution` | 结案意见 | §5 P-02 定版：Resolution=结案意见 | `apps/web/src/components/cases/CaseWorkspace.tsx:1343` |
+| `Agent investigation` | 智能体调查 | agent=智能体（§2）+ investigation=调查 | `apps/web/src/components/cases/CaseWorkspace.tsx:1373` |
+| `Use “Investigate with agent” in the header to run the recon, forensic, and responder agents on this case.` | 请使用页头的“用智能体调查”，在本案件上运行侦察、取证与响应智能体。 | 引号内文案与按钮 `Investigate with agent`=用智能体调查 一致，取全角引号（§1.2.7）；recon/forensic/responder=侦察/取证/响应 | `apps/web/src/components/cases/CaseWorkspace.tsx:1375` |
+| `Investigation in progress…` | 调查进行中… | 进行时句式；in progress 在此是调查进度而非任务态，取「进行中」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1387` |
+| `Agents are working. Steps appear below in real-time.` | 智能体正在工作，步骤会实时显示在下方。 | 直译兜底；real-time=实时（§3.1c `Real-time`） | `apps/web/src/components/cases/CaseWorkspace.tsx:1389` |
+| `Investigation failed` | 调查失败 | 现象直陈（§1.4） | `apps/web/src/components/cases/CaseWorkspace.tsx:1401` |
+| `Investigation complete` | 调查已完成 | 成就句；complete=已完成 | `apps/web/src/components/cases/CaseWorkspace.tsx:1427` |
+| `View full report` | 查看完整报告 | 按钮；view full report=查看完整报告 | `apps/web/src/components/cases/CaseWorkspace.tsx:1433` |
+| `Recon` | 侦察 | 阶段名；reconnaissance 取「侦察」，与眉标 `recon` 同词 | `apps/web/src/components/cases/CaseWorkspace.tsx:1440` |
+| `IOCs found:` | 发现的 IOC： | `IOC` 保留原文；冒号取全角 | `apps/web/src/components/cases/CaseWorkspace.tsx:1446` |
+| `Forensic` | 取证 | 阶段名；取证，对齐 §3.3 `Forensic collection`=取证采集 的词根 | `apps/web/src/components/cases/CaseWorkspace.tsx:1473` |
+| `Root cause hypothesis:` | 根因假设： | 根因（§3.3 `Run an investigation…` 同词根）+ hypothesis=假设；冒号全角 | `apps/web/src/components/cases/CaseWorkspace.tsx:1480` |
+| `{percent}% confidence` | {percent}% 置信度 | confidence=置信度（§3.2）；`{percent}%` 是数值插值，数字与 `%` 间不加空格（官方百分比写法） | `apps/web/src/components/cases/CaseWorkspace.tsx:1493` |
+| `Response` | 响应 | 阶段名；responder=响应（响应人员／响应智能体），取「响应」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1501` |
+| `Critical risk` | 严重风险 | 风险四档首位；severity 五档的 critical 取「严重」，此处是 risk 档位，加「风险」以区分 | `apps/web/src/components/cases/CaseWorkspace.tsx:254` |
+| `High risk` | 高风险 | 「高风险」，与 §3.4 `High`=高危 分层（高危是严重级别，高风险是风险档） | `apps/web/src/components/cases/CaseWorkspace.tsx:255` |
+| `Medium risk` | 中风险 | 同上；「中风险」 | `apps/web/src/components/cases/CaseWorkspace.tsx:256` |
+| `Low risk` | 低风险 | 同上；「低风险」 | `apps/web/src/components/cases/CaseWorkspace.tsx:257` |
+| `Agent audit log ({count} steps)` | 智能体审计日志（{count} 步） | 审计日志（官方 `nav.auditLog`）；量词取「步」（智能体步骤） | `apps/web/src/components/cases/CaseWorkspace.tsx:1558` |
+| `Loading case context…` | 正在加载案件上下文… | §1.4 加载句式；context=上下文 | `apps/web/src/components/cases/CaseWorkspace.tsx:1590` |
+| `The attack-path graph appears once the case is loaded.` | 案件加载完成后会显示攻击路径图。 | 直译兜底；loaded=加载完成 | `apps/web/src/components/cases/CaseWorkspace.tsx:1592` |
+| `Failed to load attack path` | 无法加载攻击路径 | §1.4 错误句（无法加载X） | `apps/web/src/components/cases/CaseWorkspace.tsx:1611` |
+| `No attack path yet` | 尚无攻击路径 | 空态模板「尚无X」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1635` |
+| `The Attack-Path Investigation Agent reconstructs lateral movement and blast radius from linked alerts and graph entities. Run an investigation or link more alerts to surface a path here.` | 攻击路径调查智能体会根据关联告警与图实体重构横向移动与影响范围。请运行一次调查，或关联更多告警，以便在这里呈现路径。 | lateral movement=横向移动、blast radius=影响范围（§5 P-17）、graph entities=图实体；「请」句式 | `apps/web/src/components/cases/CaseWorkspace.tsx:1637` |
+| `Reconstructed attack path` | 重构后的攻击路径 | reconstructed=重构后的 | `apps/web/src/components/cases/CaseWorkspace.tsx:1655` |
+| `node` | 节点 | 图节点，取「节点」（单数形式） | `apps/web/src/components/cases/CaseWorkspace.tsx:1657` |
+| `nodes` | 节点 | 同上；英文单复数两个 key、中文一条口径（§3.1b 同例） | `apps/web/src/components/cases/CaseWorkspace.tsx:1645` |
+| `edge` | 边 | 图边，取「边」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1658` |
+| `edges` | 边 | 同上；英文单复数两个 key、中文一条 | `apps/web/src/components/cases/CaseWorkspace.tsx:1658` |
+| `depth ≤ 4` | 深度 ≤ 4 | `≤` 与数字原样（§6.10）；depth=深度 | `apps/web/src/components/cases/CaseWorkspace.tsx:1658` |
+| `attack path` | 攻击路径 | 面板眉标的小写形式；与页签名 `Attack path` 是两个 key、中文同词 | `apps/web/src/components/cases/CaseWorkspace.tsx:1662` |
+| `risk score:` | 风险评分： | 风险评分（§3.4 `Risk score` 同词）+ 全角冒号 | `apps/web/src/components/cases/CaseWorkspace.tsx:1682` |
+| `+{count} more` | 另有 {count} 个 | `+` 是省略计数符号，中文改写成「另有 {count} 个」；量词「个」（节点） | `apps/web/src/components/cases/CaseWorkspace.tsx:1689` |
+| `Relationships` | 关系 | 图面板标题；relationship=关系，不写成「关系数」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1701` |
+| `+{count} more relationships` | 另有 {count} 条关系 | 同上；量词取「条」（关系） | `apps/web/src/components/cases/CaseWorkspace.tsx:1718` |
+| `The attack-chain timeline appears once the case is loaded.` | 案件加载完成后会显示攻击链时间线。 | 直译兜底 | `apps/web/src/components/cases/CaseWorkspace.tsx:1821` |
+| `Failed to load attack chain` | 无法加载攻击链 | §1.4 错误句（无法加载X） | `apps/web/src/components/cases/CaseWorkspace.tsx:1841` |
+| `No attack chain yet` | 尚无攻击链 | 空态模板「尚无X」 | `apps/web/src/components/cases/CaseWorkspace.tsx:1870` |
+| `An attack chain forms once two or more alerts in the {window} window share entities or MITRE techniques. Link more alerts to the case or widen the window.` | 当 {window} 时间窗内至少有两条告警共享实体或 MITRE 技术时，才会形成攻击链。请为该案件关联更多告警，或放宽时间窗。 | two or more=至少两条；window=时间窗（`{window}` 是查询参数数据）；`MITRE` 保留原文 | `apps/web/src/components/cases/CaseWorkspace.tsx:1872` |
+| `Reconstructed attack chain` | 重构后的攻击链 | reconstructed=重构后的 | `apps/web/src/components/cases/CaseWorkspace.tsx:1898` |
+| `link` | 链节 | 攻击链上的一段取「链节」，与「链接」「关联」区分；与 `{count} 条关系` 的量词分层 | `apps/web/src/components/cases/CaseWorkspace.tsx:1900` |
+| `links` | 链节 | 同上；英文单复数两个 key、中文一条 | `apps/web/src/components/cases/CaseWorkspace.tsx:1900` |
+| `entity` | 实体 | 实体，对齐 §3.4 `Entities`=实体 | `apps/web/src/components/cases/CaseWorkspace.tsx:1646` |
+| `entities` | 实体 | 同上；英文单复数两个 key、中文一条 | `apps/web/src/components/cases/CaseWorkspace.tsx:1901` |
+| `connection` | 连接 | 图上的连接，取「连接」 | `apps/web/src/components/cases/CaseWorkspace.tsx:2063` |
+| `connections` | 连接 | 同上；英文单复数两个 key、中文一条 | `apps/web/src/components/cases/CaseWorkspace.tsx:2063` |
+| `window` | 时间窗 | 攻击链眉标；取「时间窗」（与「窗口」区分：这里是时间范围） | `apps/web/src/components/cases/CaseWorkspace.tsx:1902` |
+| `signature:` | 签名： | 链指纹；signature=签名 + 全角冒号 | `apps/web/src/components/cases/CaseWorkspace.tsx:1906` |
+| `Confidence is derived from average link score and chain length` | 置信度由平均链节评分与链长推导 | confidence=置信度（§3.2）；link score=链节评分、chain length=链长 | `apps/web/src/components/cases/CaseWorkspace.tsx:1916` |
+| `confidence {percent}%` | 置信度 {percent}% | 同上 + 百分比插值 | `apps/web/src/components/cases/CaseWorkspace.tsx:1918` |
+| `Ranked by relevance to the seed alert, read oldest-first. Deltas are measured from the seed` | 按与种子告警的相关性排序，从最早开始阅读。时间差以种子告警为基准计算 | seed alert=种子告警；Deltas=时间差（相对种子告警） | `apps/web/src/components/cases/CaseWorkspace.tsx:1931` |
+| `at` | 于 | 时间行前缀；取「于」（“… 于 种子告警”），介词而非「在」以保持短 | `apps/web/src/components/cases/CaseWorkspace.tsx:1935` |
+| `, which is not itself a step below.` | ，种子本身不是下方的步骤。 | 分句片段；英文前导逗号在中文取「，」，并补出「种子」以免指代丢失 | `apps/web/src/components/cases/CaseWorkspace.tsx:1941` |
+| `offset from the seed alert, not from the row above` | 相对种子告警的偏移量，而不是相对上一行 | title；offset=偏移量；row above=上一行 | `apps/web/src/components/cases/CaseWorkspace.tsx:1975` |
+| `score {value}` | 评分 {value} | 评分（§3.4 `Risk score`=风险评分 的短形式）+ 数值插值 | `apps/web/src/components/cases/CaseWorkspace.tsx:1998` |
+| `distance {value}` | 距离 {value} | 距离 + 数值插值 | `apps/web/src/components/cases/CaseWorkspace.tsx:2000` |
+| `Shared with previous link: {kind}` | 与上一链节共享：{kind} | 共现要素；`{kind}` 是要素类型（数据） | `apps/web/src/components/cases/CaseWorkspace.tsx:2013` |
+| `Entities in chain ({count})` | 链中的实体（{count}） | 链中的实体 + 全角括号与计数 | `apps/web/src/components/cases/CaseWorkspace.tsx:2059` |
+| `Chain computed at` | 攻击链计算于 | computed at=计算于（时间点） | `apps/web/src/components/cases/CaseWorkspace.tsx:2087` |
+| `seed alert` | 种子告警 | seed alert=种子告警 | `apps/web/src/components/cases/CaseWorkspace.tsx:2095` |
+| `Attack chain time window` | 攻击链时间窗 | aria 文案；攻击链 + 时间窗 | `apps/web/src/components/cases/CaseWorkspace.tsx:2113` |
+| `recon` | 侦察 | `AGENT_LABELS` 眉标；侦察 | `apps/web/src/components/cases/CaseWorkspace.tsx:2156` |
+| `forensic` | 取证 | 同上；取证 | `apps/web/src/components/cases/CaseWorkspace.tsx:2157` |
+| `responder` | 响应 | 同上；响应 | `apps/web/src/components/cases/CaseWorkspace.tsx:2158` |
+| `done` | 完成 | 任务态／步骤态共用；取「完成」（`AGENT_LABELS` 的 `completed` 也映射到它），不用「已完成」以同时适配两种语境 | `apps/web/src/components/cases/CaseWorkspace.tsx:232` |
+| `error` | 出错 | 步骤态；取「出错」，与连接器状态 `Error`=错误 分层（§3.1 已注明两词分开） | `apps/web/src/components/cases/CaseWorkspace.tsx:2161` |
+| `Live agent steps` | 实时智能体步骤 | real-time=实时；agent steps=智能体步骤 | `apps/web/src/components/cases/CaseWorkspace.tsx:2175` |
+| `No report yet` | 尚无报告 | 空态模板「尚无X」 | `apps/web/src/components/cases/CaseWorkspace.tsx:2244` |
+| `Run an investigation to generate a report.` | 运行调查以生成报告。 | 沿用 §3.3 首轮表 `Run an investigation to generate a report.`=运行调查以生成报告。 | `apps/web/src/components/cases/CaseWorkspace.tsx:2245` |
+| `Incident Report` | 安全事件报告 | incident 按 §5 P-01 取「安全事件」→ 安全事件报告（与 case=案件 同屏分层） | `apps/web/src/components/cases/CaseWorkspace.tsx:2254` |
+| `Download .md` | 下载 .md | `.md` 是文件扩展名，原样保留（§6.9 数据类） | `apps/web/src/components/cases/CaseWorkspace.tsx:2270` |
+| `Download PDF` | 下载 PDF | PDF 保留原文（§1.2.1 同类：标准／格式名不译） | `apps/web/src/components/cases/CaseWorkspace.tsx:2290` |
+| `PDF error: {reason}` | PDF 错误：{reason} | PDF 保留原文 + 全角冒号；`{reason}` 数据 | `apps/web/src/components/cases/CaseWorkspace.tsx:2298` |
+| `PDF download failed` | PDF 下载失败 | 现象直陈（§1.4） | `apps/web/src/components/cases/CaseWorkspace.tsx:2235` |
+| `Failed to load the incident timeline` | 无法加载事件时间线 | §1.4 错误句（无法加载X）；incident timeline=事件时间线（§3.3） | `apps/web/src/components/cases/CaseWorkspace.tsx:2384` |
+| `No timeline yet` | 尚无时间线 | 空态模板「尚无X」 | `apps/web/src/components/cases/CaseWorkspace.tsx:2393` |
+| `This case has no chronology to show.` | 该案件没有可展示的时序。 | chronology=时序（与 `Timeline`=时间线 分开，§3.3 `Incident chronology` 同口径） | `apps/web/src/components/cases/CaseWorkspace.tsx:2394` |
+| `by` | 由 | 时间线的操作人行前缀；取「由」 | `apps/web/src/components/cases/CaseWorkspace.tsx:306` |
+| `todo` | 待处理 | 任务三态首态；中文项目管理惯用词取「待处理」（同屏 `in progress`=进行中、`done`=完成） | `apps/web/src/components/cases/CaseWorkspace.tsx:230` |
+| `in progress` | 进行中 | 任务态；取「进行中」（同屏 `todo`=待处理、`done`=完成） | `apps/web/src/components/cases/CaseWorkspace.tsx:231` |
+
+补登：`SEVERITY_LABEL` 枚举值（5 条，收尾体检发现）
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `critical` | 严重 | §3.4 `Critical`=严重 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:236` |
+| `high` | 高危 | §3.4 `High`=高危 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:237` |
+| `medium` | 中危 | §3.4 `Medium`=中危 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:238` |
+| `low` | 低危 | §3.4 `Low`=低危 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:239` |
+| `info` | 信息 | §3.4 `Info`=信息 的小写枚举形态；`t2` 精确匹配，大小写是两个 key，不登记则中文页渲染大写英文 | `apps/web/src/components/cases/CaseWorkspace.tsx:240` |
 
 ### 3.4 alerts（27 条）
 

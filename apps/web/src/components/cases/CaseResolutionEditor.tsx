@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useSWRConfig } from "swr";
 import { ApiError, casesApi, type Case } from "@/lib/api";
 import { canUseDemoData } from "@/lib/demoFallback";
+import { useT2 } from "@/components/i18n/useT2";
 
 type EditorState = { draft?: { text: string }; saving?: boolean };
 
@@ -28,6 +29,7 @@ export function useCaseResolutionEditor(
   resolution: string | undefined,
 ) {
   const { mutate } = useSWRConfig();
+  const t2 = useT2();
   const [states, setStates] = useState(new Map<string, EditorState>());
   const pending = useRef(new Set<string>());
   const visible = useRef<{ routeCaseId: string; caseId: string | undefined } | null>(null);
@@ -54,7 +56,7 @@ export function useCaseResolutionEditor(
     try {
       const saved = await casesApi.update(caseId, { resolution: submitted.text });
       if (saved.id !== caseId || typeof saved.resolution !== "string") {
-        throw new Error("the response did not confirm the resolution for this case");
+        throw new Error(t2('the response did not confirm the resolution for this case'));
       }
       const confirmed = saved.resolution;
       const visibleValue: { kind: "newer" | "different" | null } = { kind: null };
@@ -83,18 +85,24 @@ export function useCaseResolutionEditor(
       );
       update(caseId, (current) => current.draft === submitted ? { ...current, draft: undefined } : current);
       if (isCurrent()) {
-        toast.success(visibleValue.kind ? `Resolution saved; a ${visibleValue.kind} value is shown` : "Resolution saved");
+        toast.success(
+          visibleValue.kind
+            ? t2('Resolution saved; a {kind} value is shown', {
+                kind: visibleValue.kind === "newer" ? t2('newer') : t2('different'),
+              })
+            : t2('Resolution saved'),
+        );
       }
     } catch (err: unknown) {
       if (!isCurrent()) return;
       if (canUseDemoData()) {
-        toast("Resolution kept as a draft (writes disabled in demo)");
+        toast(t2('Resolution kept as a draft (writes disabled in demo)'));
       } else {
-        const message = err instanceof Error ? err.message : "no confirmation was received";
+        const message = err instanceof Error ? err.message : t2('no confirmation was received');
         if (err instanceof ApiError && err.status >= 400 && err.status < 500 && err.status !== 408) {
-          toast.error(`Resolution not saved — ${message}`);
+          toast.error(t2('Resolution not saved — {reason}', { reason: message }));
         } else {
-          toast.error(`Resolution save could not be confirmed — ${message}`);
+          toast.error(t2('Resolution save could not be confirmed — {reason}', { reason: message }));
         }
       }
     } finally {
@@ -121,13 +129,14 @@ export function CaseResolutionEditor({
   edit,
   save,
 }: ReturnType<typeof useCaseResolutionEditor>) {
+  const t2 = useT2();
   return (
     <div className="space-y-2">
       <textarea
         value={text}
         onChange={(event) => edit(event.target.value)}
         rows={5}
-        placeholder="Final summary, root cause, remediation…"
+        placeholder={t2('Final summary, root cause, remediation…')}
         className="w-full resize-none rounded-md border border-slate-700/70 bg-slate-900/40 px-2 py-1.5 text-xs text-slate-100 placeholder-slate-600 focus:border-emerald-500/40 focus:outline-none"
       />
       <div className="flex items-center justify-end">
@@ -137,7 +146,7 @@ export function CaseResolutionEditor({
           disabled={!dirty || saving}
           className="rounded-md bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-emerald-950 transition-colors hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
         >
-          {saving ? "Saving…" : "Save resolution"}
+          {saving ? t2('Saving…') : t2('Save resolution')}
         </button>
       </div>
     </div>

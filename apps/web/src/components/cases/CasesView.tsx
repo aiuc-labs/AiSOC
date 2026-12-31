@@ -13,6 +13,7 @@ import { format } from "date-fns";
 import { EmptyState, EmptyStateIcons } from "@/components/ui/EmptyState";
 import { SavedViewsBar } from "@/components/saved-views/SavedViewsBar";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useT2 } from "@/components/i18n/useT2";
 import { demoFallback } from "@/lib/demoFallback";
 
 // WS-F3 — the saved-views API stores an opaque filter blob per view, so we
@@ -108,6 +109,7 @@ const STATUS_CONFIG: Record<Case["status"], { label: string; className: string; 
 
 function CaseCard({ c }: { c: Case }) {
   const { t } = useLocale();
+  const t2 = useT2();
   const [openingSummary, setOpeningSummary] = useState(false);
   const sev = SEVERITY_CONFIG[c.severity] ?? SEVERITY_CONFIG.medium;
   // Defensive: if normalization missed an unexpected status string, fall back
@@ -126,7 +128,7 @@ function CaseCard({ c }: { c: Case }) {
               <span
                 className={clsx("text-xs font-medium px-2 py-0.5 rounded border", sev.className)}
               >
-                {sev.label}
+                {t2(sev.label)}
               </span>
               <span
                 className={clsx(
@@ -135,7 +137,7 @@ function CaseCard({ c }: { c: Case }) {
                 )}
               >
                 <span className={clsx("w-1.5 h-1.5 rounded-full", sts.dot)} />
-                {sts.label}
+                {t2(sts.label)}
               </span>
             </div>
             <h3 className="text-sm font-medium text-gray-200 group-hover:text-white truncate">
@@ -144,7 +146,7 @@ function CaseCard({ c }: { c: Case }) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 break-all">
               <span className="text-xs text-gray-500">#{displayId}</span>
               <span className="text-xs text-gray-500">·</span>
-              <span className="text-xs text-gray-500">{c.alertCount ?? 0} alerts</span>
+              <span className="text-xs text-gray-500">{t2('{count} alerts', { count: c.alertCount ?? 0 })}</span>
               {c.assignee && (
                 <>
                   <span className="text-xs text-gray-500">·</span>
@@ -176,22 +178,22 @@ function CaseCard({ c }: { c: Case }) {
       </Link>
       <button
         type="button"
-        aria-label={`Open summary for ${displayId}`}
-        title="Open a print-ready case summary (HTML → Save as PDF)"
+        aria-label={t2('Open summary for {id}', { id: displayId })}
+        title={t2('Open a print-ready case summary (HTML → Save as PDF)')}
         disabled={openingSummary}
         onClick={async () => {
           setOpeningSummary(true);
           try {
             await casesApi.openAutoSummaryHtml(c.id);
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Summary unavailable");
+            toast.error(error instanceof Error ? error.message : t2('Summary unavailable'));
           } finally {
             setOpeningSummary(false);
           }
         }}
         className="relative self-end text-xs text-blue-400 hover:underline disabled:opacity-50"
       >
-        {openingSummary ? "Opening…" : "Open summary"}
+        {openingSummary ? t2('Opening…') : t2('Open summary')}
       </button>
     </div>
   );
@@ -205,6 +207,7 @@ const PROBE_LIMIT = PAGE_SIZE + 1;
 
 export function CasesView() {
   const { t } = useLocale();
+  const t2 = useT2();
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [severityFilter, setSeverityFilter] = useState<Case["severity"] | "all">("all");
   const [search, setSearch] = useState("");
@@ -289,7 +292,7 @@ export function CasesView() {
         <div>
           <h1 className="text-xl font-semibold text-gray-100">{t("cases.title")}</h1>
           <p className="text-sm text-gray-500 mt-0.5">
-            Manage security investigations and incidents
+            {t2('Manage security investigations and incidents')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -306,14 +309,14 @@ export function CasesView() {
                 d="M12 4v16m8-8H4"
               />
             </svg>
-            New Case
+            {t2('New Case')}
           </button>
           <QuickCreateModal
             open={creating}
-            heading="New case"
-            submitLabel="Create case"
+            heading={t2('New case')}
+            submitLabel={t2('Create case')}
             allowInfo={false}
-            descriptionPlaceholder="What happened, and how it was reported"
+            descriptionPlaceholder={t2('What happened, and how it was reported')}
             onClose={() => setCreating(false)}
             onSubmit={async ({ title, description, severity }) => {
               const created = await casesApi.create({
@@ -321,7 +324,7 @@ export function CasesView() {
                 description: description || undefined,
                 severity: severity === "info" ? "low" : severity,
               });
-              toast.success(`Created ${created.caseNumber ?? "case"}`);
+              toast.success(t2('Created {id}', { id: created.caseNumber ?? t2('case') }));
               setCreating(false);
               void overview.mutate();
               if (!useOverview) void refreshCases();
@@ -338,9 +341,9 @@ export function CasesView() {
 
       {/* Stats */}
       {countsSampled && (
-        <p id="case-count-scope" className="text-xs text-gray-400">Status counts show only the {PAGE_SIZE} newest cases.</p>
+        <p id="case-count-scope" className="text-xs text-gray-400">{t2('Status counts show only the {count} newest cases.', { count: PAGE_SIZE })}</p>
       )}
-      <div className="grid grid-cols-5 gap-3" role="group" aria-label="Case status counts" aria-describedby={countsSampled ? "case-count-scope" : undefined}>
+      <div className="grid grid-cols-5 gap-3" role="group" aria-label={t2('Case status counts')} aria-describedby={countsSampled ? "case-count-scope" : undefined}>
         {/*
           Five tabs for a five-column grid, naming states that exist. These
           were `open` and `in_progress`, which `aisoc_cases` forbids, so both
@@ -370,7 +373,7 @@ export function CasesView() {
                 {statCounts[s] === null ? "—" : statCounts[s]}
               </p>
               <p className="text-xs text-gray-500 mt-0.5 capitalize">
-                {s === "all" ? "All Cases" : s.replace("_", " ")}
+                {s === "all" ? t2('All Cases') : t2(STATUS_CONFIG[s].label)}
               </p>
             </button>
           );
@@ -418,7 +421,7 @@ export function CasesView() {
             type="text"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
-            placeholder="Search cases…"
+            placeholder={t2('Search cases…')}
             // The placeholder disappears the moment anything is typed, so
             // it is not a label. This one is, and it translates.
             aria-label={t("common.search")}
@@ -432,35 +435,35 @@ export function CasesView() {
             in a filter row whose meaning is carried by the options
             themselves for a sighted reader. */}
         <select
-          aria-label="Filter cases by severity"
+          aria-label={t2('Filter cases by severity')}
           value={severityFilter}
           onChange={(e) => { setSeverityFilter(e.target.value as Case["severity"] | "all"); setOffset(0); }}
           className="bg-gray-900/60 border border-gray-800 rounded-lg text-sm text-gray-400 px-3 py-2 focus:outline-none focus:border-blue-500/50"
         >
-          <option value="all">All Severities</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
+          <option value="all">{t2('All Severities')}</option>
+          <option value="critical">{t2(SEVERITY_CONFIG.critical.label)}</option>
+          <option value="high">{t2(SEVERITY_CONFIG.high.label)}</option>
+          <option value="medium">{t2(SEVERITY_CONFIG.medium.label)}</option>
+          <option value="low">{t2(SEVERITY_CONFIG.low.label)}</option>
         </select>
 
         <span className="text-xs text-gray-500" aria-live="polite">
-          {resultsUnknown ? "— cases" : cases.length > 0 && (offset > 0 || hasNext)
-            ? `Showing ${offset + 1}–${offset + cases.length} cases`
-            : `${cases.length} cases`}
+          {resultsUnknown ? t2('— cases') : cases.length > 0 && (offset > 0 || hasNext)
+            ? t2('Showing {from}–{to} cases', { from: offset + 1, to: offset + cases.length })
+            : t2('{count} cases', { count: cases.length })}
         </span>
       </div>
 
       {(offset > 0 || (!resultsUnknown && hasNext)) && (
-        <nav className="flex items-center gap-3 text-sm" aria-label="Case pages">
+        <nav className="flex items-center gap-3 text-sm" aria-label={t2('Case pages')}>
           <button type="button" className="rounded border border-gray-700 px-3 py-1 disabled:opacity-50"
             disabled={offset === 0} onClick={() => setOffset((current) => Math.max(0, current - PAGE_SIZE))}>
-            Previous page
+            {t2('Previous page')}
           </button>
-          <span aria-live="polite" className="text-gray-400">Page {offset / PAGE_SIZE + 1}</span>
+          <span aria-live="polite" className="text-gray-400">{t2('Page {number}', { number: offset / PAGE_SIZE + 1 })}</span>
           <button type="button" className="rounded border border-gray-700 px-3 py-1 disabled:opacity-50"
             disabled={resultsUnknown || isLoading || !hasNext} onClick={() => setOffset((current) => current + PAGE_SIZE)}>
-            Next page
+            {t2('Next page')}
           </button>
         </nav>
       )}
@@ -474,19 +477,19 @@ export function CasesView() {
         <EmptyState
           icon={EmptyStateIcons.case}
           title={t("cases.loadFailed")}
-          description="The case service did not answer. This is not a report that no cases exist — retry, or check the API is reachable."
+          description={t2('The case service did not answer. This is not a report that no cases exist — retry, or check the API is reachable.')}
           action={
             <button type="button" onClick={() => void refreshCases().catch(() => {})}
               className="rounded border border-blue-500/40 bg-blue-500/10 px-3 py-1.5 text-xs text-blue-300 hover:bg-blue-500/20">
-              Retry
+              {t2('Retry')}
             </button>
           }
         />
       ) : cases.length === 0 && offset > 0 ? (
         <EmptyState
           icon={EmptyStateIcons.search}
-          title="No cases on this page"
-          description="The case list may have changed. Return to a previous page to see the remaining cases."
+          title={t2('No cases on this page')}
+          description={t2('The case list may have changed. Return to a previous page to see the remaining cases.')}
         />
       ) : cases.length === 0 ? (
         // WS-F5 — distinguish "filter miss" from "no cases ever". The former
@@ -495,8 +498,8 @@ export function CasesView() {
         statusFilter !== "all" || severityFilter !== "all" || search ? (
           <EmptyState
             icon={EmptyStateIcons.search}
-            title="No cases match these filters"
-            description="Try clearing the status, severity, or search filter to widen the view."
+            title={t2('No cases match these filters')}
+            description={t2('Try clearing the status, severity, or search filter to widen the view.')}
             action={
               <button
                 onClick={() => {
@@ -507,7 +510,7 @@ export function CasesView() {
                 }}
                 className="text-xs px-3 py-1.5 rounded-md border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 transition-colors"
               >
-                Clear filters
+                {t2('Clear filters')}
               </button>
             }
           />
@@ -515,7 +518,7 @@ export function CasesView() {
           <EmptyState
             icon={EmptyStateIcons.case}
             title={t("cases.empty")}
-            description="Cases bundle related alerts, evidence, and analyst notes into a single investigation. Promote alerts to a case from the Alerts tab, or click ‘New Case’ to start a manual investigation."
+            description={t2('Cases bundle related alerts, evidence, and analyst notes into a single investigation. Promote alerts to a case from the Alerts tab, or click ‘New Case’ to start a manual investigation.')}
           />
         )
       ) : (
