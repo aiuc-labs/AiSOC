@@ -6875,6 +6875,174 @@ export const enFull = {
   'Draft playbook': 'Draft playbook',
   // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249
   'Drafting…': 'Drafting…',
+
+  // ── batch B7c-1: connectors add-more modal (2027-01-01)
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:201
+  '— none —': '— none —',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:360
+  'No connector types are registered in this build.': 'No connector types are registered in this build.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:368
+  'No connectors match': 'No connectors match',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:387
+  'Most teams pick': 'Most teams pick',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:403
+  'OAuth one-click': 'OAuth one-click',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:421
+  'Endpoint': 'Endpoint',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:421
+  'Source Control': 'Source Control',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:499
+  'Failed to ask the troubleshooter': 'Failed to ask the troubleshooter',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:510
+  'Connection failed': 'Connection failed',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:522
+  'Ask AI to fix': 'Ask AI to fix',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:530
+  'Diagnosing failure…': 'Diagnosing failure…',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:536
+  'Troubleshooter unavailable: {error}': 'Troubleshooter unavailable: {error}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:544
+  'Likely cause': 'Likely cause',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:550
+  'Try this': 'Try this',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:565
+  'Open setup guide →': 'Open setup guide →',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:656
+  'Failed to load OAuth app': 'Failed to load OAuth app',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:686
+  'Failed to start OAuth flow': 'Failed to start OAuth flow',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:708
+  'One-click OAuth': 'One-click OAuth',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:711
+  'Connect with {name} via OAuth': 'Connect with {name} via OAuth',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:715
+  "Recommended. We'll redirect you to {name} to grant access, then store the rotated tokens in the AiSOC vault. No long-lived secrets to paste.": "Recommended. We'll redirect you to {name} to grant access, then store the rotated tokens in the AiSOC vault. No long-lived secrets to paste.",
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:723
+  'OAuth app last updated {when}': 'OAuth app last updated {when}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:727
+  'App registered': 'App registered',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:735
+  'Checking OAuth registration…': 'Checking OAuth registration…',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:739
+  "Couldn't check OAuth registration: {error}": "Couldn't check OAuth registration: {error}",
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:754
+  'Connect with {name}': 'Connect with {name}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:761
+  'Rotate client credentials': 'Rotate client credentials',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:828
+  'Client ID and Client Secret are required': 'Client ID and Client Secret are required',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:848
+  'OAuth app registered': 'OAuth app registered',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:851
+  'Failed to register OAuth app': 'Failed to register OAuth app',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:865
+  'First time connecting? Register your OAuth app in {name} (using the redirect URI shown in the docs), then paste the client credentials below.': 'First time connecting? Register your OAuth app in {name} (using the redirect URI shown in the docs), then paste the client credentials below.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:872
+  'Client ID': 'Client ID',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:886
+  'Client Secret': 'Client Secret',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:892
+  'Re-enter to rotate': 'Re-enter to rotate',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:902
+  'Override authorize URL, token URL, or scopes': 'Override authorize URL, token URL, or scopes',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:907
+  'Authorize URL': 'Authorize URL',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:920
+  'Token URL': 'Token URL',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:933
+  'Scopes (space- or comma-separated)': 'Scopes (space- or comma-separated)',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:945
+  'Schema default: {scopes}': 'Schema default: {scopes}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:961
+  'Update OAuth app': 'Update OAuth app',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:961
+  'Register OAuth app': 'Register OAuth app',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1022
+  'Instance name': 'Instance name',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1029
+  '{name} — production': '{name} — production',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1034
+  'Shown in the connectors list and on alerts ingested through this connector.': 'Shown in the connectors list and on alerts ingested through this connector.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1052
+  'Or use static credentials instead': 'Or use static credentials instead',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1090
+  'Need help?': 'Need help?',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1097
+  'View setup guide': 'View setup guide',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1166
+  'Polling failed': 'Polling failed',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1217
+  'Data is flowing': 'Data is flowing',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1219
+  'No data yet': 'No data yet',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1220
+  'Waiting for first event…': 'Waiting for first event…',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1225
+  'AiSOC received the first event from': 'AiSOC received the first event from',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1227
+  '. The connector is healthy and on its normal poll cadence.': '. The connector is healthy and on its normal poll cadence.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1231
+  "We didn't see any events from": "We didn't see any events from",
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1234
+  "in five minutes. This is normal for low-volume sources, but if you expect activity, check the connector's Health tab for poll errors.": "in five minutes. This is normal for low-volume sources, but if you expect activity, check the connector's Health tab for poll errors.",
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1239
+  'AiSOC is polling': 'AiSOC is polling',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1242
+  'on its configured cadence. The first batch usually lands within a minute or two.': 'on its configured cadence. The first batch usually lands within a minute or two.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1250
+  'First event': 'First event',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1265
+  '{time} elapsed': '{time} elapsed',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1273
+  'Polling error: {error}': 'Polling error: {error}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1282
+  'You can close this dialog at any time — verification keeps running in the background. Health and freshness for this connector live on its detail page.': 'You can close this dialog at any time — verification keeps running in the background. Health and freshness for this connector live on its detail page.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1297
+  'Close — keep waiting in background': 'Close — keep waiting in background',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1410
+  'Failed to load connector catalog': 'Failed to load connector catalog',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1468
+  'Connection test passed': 'Connection test passed',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1470
+  'Connection test failed': 'Connection test failed',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1490
+  'Please give this connector an instance name': 'Please give this connector an instance name',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1504
+  'Connected {name}': 'Connected {name}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1521
+  'Failed to save connector': 'Failed to save connector',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1575
+  'Configure {name}': 'Configure {name}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1576
+  'Verifying {name}': 'Verifying {name}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1581
+  'Pick a security tool to connect. Credentials are encrypted with the AiSOC vault.': 'Pick a security tool to connect. Credentials are encrypted with the AiSOC vault.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1585
+  'Credentials are tested against the upstream API and only saved on success.': 'Credentials are tested against the upstream API and only saved on success.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1588
+  'Watching for the first event to land. This is normally seconds for high-volume sources.': 'Watching for the first event to land. This is normally seconds for high-volume sources.',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1630
+  'Search by name, vendor, or capability': 'Search by name, vendor, or capability',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1641
+  'Filtered to': 'Filtered to',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1646
+  'Clear category filter': 'Clear category filter',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1674
+  'Failed to load connector catalog: {error}': 'Failed to load connector catalog: {error}',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1715
+  '{count} connector type available': '{count} connector type available',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1716
+  '{count} connector types available': '{count} connector types available',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1737
+  '← Back': '← Back',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1750
+  'Connection successful': 'Connection successful',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1765
+  'Test connection': 'Test connection',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1776
+  'Save connector': 'Save connector',
+  // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1786
+  'Verification continues in the background even after you close.': 'Verification continues in the background even after you close.',
 } as const;
 
 export type EnFull = typeof enFull;

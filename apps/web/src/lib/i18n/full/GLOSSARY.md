@@ -4234,6 +4234,151 @@ B7b 接线 `components/playbooks` 剩下的 5 个组件（新增：`PlaybookEdit
 | `Draft playbook` | 起草剧本 | 提交按钮 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249` |
 | `Drafting…` | 正在起草… | 提交进行中的按钮态 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249` |
 
+#### 3.9 批次 connectors（B7c-1 已落库 95 条；B7c-2 待办，2027-01-01）
+
+`components/connectors` 共 **5** 个非测试组件（`*.test.tsx` 不在任何批次范围），因 `AddConnectorModal.tsx` 单文件即占 ≈95 键而在前置盘点后拆两个子批：
+
+| 子批 | 组件 | 状态 |
+|---|---|---|
+| **B7c-1**（§3.9a，本节逐键表） | `AddConnectorModal.tsx` | 已落库 **95** 条（NEW 83 + REUSE 12） |
+| **B7c-2**（待办） | `ConnectorsView.tsx`、`ConnectorInstanceList.tsx`、`EditConnectorModal.tsx`、`InboxTokensPanel.tsx` | **未开始**（键量以 B7c-2 盘点为准，本表不含其任何一行） |
+
+事实链（`b7c1_scan.py` 字符级盘点 → `b7c1_build_entries.py` 严格定位 → `b7c1_apply.py` 落库 → `b7c1_verify.py` 验证 → `b7c1_provenance_audit.py` 溯源审计 → `b7c1_gen_3_9a.py` 生表 → `b7c1_refcheck.py` 逐键回查；产物见批次过程目录 `00_precheck.txt`…`11_gitstatus.txt`）：
+
+- **调用点。** 实测 **103 处** = `const t2 = useT2()` 钩子 **8 处**（8 个函数组件各一：FieldInput／CatalogGrid／TroubleshootPanel／OAuthPanel／OAuthAppRegistrationForm／ConfigStep／VerifyStep／AddConnectorModal）+ `t2(...)` 调用 **95 处**——FieldInput 2、CatalogGrid 7、TroubleshootPanel 10、OAuthPanel 11、OAuthAppRegistrationForm 15、ConfigStep 6、VerifyStep 17、AddConnectorModal 27。95 处 `t2(...)` 中 **92** 处首参是单字面量、**1** 处首参是三元（`:1713`，两个分支即复数对两键）、**2** 处是 `CATEGORY_LABEL` 解引用（`:421` 分组标题、`:1649` 筛选片）。
+- **去重键 95** = **90**（字面量键：88 条直接字面量 + 复数对 2 键）+ **5**（`CATEGORY_LABEL` 枚举值 `Endpoint`／`Source Control`／`Cloud`／`Identity`／`Network`）。92 处单字面量调用里 4 个键各出现两次（`OAuth one-click` `:403`／`:437`、`Unknown error` `:494`／`:513`、`Connection failed` `:510`／`:1751`、`Cancel` `:970`／`:1725`），故 92 → 88。
+- **落库与校验。** `b7c1_verify.py`：`UNCOVERED = 0`、`STALE-TSV = 0`、[3] 层（enFull 身份行／zhFull 值／NEW 行 `// source:`）0 异常、[4] 占位符 0 异常、[5] 层 **95 行 0 问题**、[6] 层 enFull／zhFull **各 0 个键重复登记**（B6d `Status` 类缺陷的专用检测器）。门禁 `check_i18n_full.py` **3229/3229 exit 0**，`npx tsc --noEmit` **0 error**，`npx vitest run --reporter=verbose AddConnectorModal` **2 文件 11 用例** 全绿，另跑 `ConnectorsView.requests`＋`BannerHonesty`（后者间接渲染 ConnectorsView）**2 文件 26 用例** 全绿证明零回归；测试文件一字未改。
+- **溯源审计（本表行号的唯一判据）。** `b7c1_provenance_audit.py` 按 B7a 的强制口径，逐行只认四种情形——该行有**完整字面量**等于键、该行**模板字面量归一成 `{}` 后**与键同形、该行起**相邻字面量拼接**等于键、该行是 **`t2(CATEGORY_LABEL[…])` 枚举渲染点**；结果 **literal 90 + enum 5 = 95、MISMATCH 0**（`03b_provenance_audit.txt`），且 mode=enum 的 5 行只接受枚举判据、mode=lit 的 90 行不接受枚举兜底。`b7c1_refcheck.py` 保留 `unmd()` 后逐键回查 0 问题，阴性对照三项全部报错（`10b_refcheck_neg.txt`）。
+- **词典口径对齐（预扫「97 键」与终表 95 行的差额）。** 预扫终判 **97** = 90（去重字面量键）+ 7（`CATEGORY_LABEL` 七值 `edr`／`siem`／`cloud`／`iam`／`saas`／`vcs`／`network`）。`SIEM`／`SaaS` 两值**刻意不立键**（缩写类目，zh 值无汉字必触门禁 [7]，`t2` 回退英文原值），故终表 **95 = 97 − 2**。中间产物 `b7c1_keys.txt` 的 96 条与终表差 3 条（`+SIEM` `+SaaS` `−OAuth app last updated {when}`——后者扫描期是 `${new Date(appUpdatedAt).toLocaleString()}` 模板，接线时按参数名定为 `{when}`），两侧对照见 `02_tsv_check.txt`。
+
+计数算式：
+
+```
+3229 = 3146 + 83（NEW 83；REUSE 12 条复用已登记键，不计入增量）
+95 = 83（NEW）+ 12（REUSE）
+95（去重键）= 90（字面量键）+ 5（CATEGORY_LABEL 枚举值）
+95 处 t2(...) = 92（单字面量首参）+ 1（三元首参，复数对 2 键）+ 2（CATEGORY_LABEL 解引用）
+92 处单字面量调用 → 88 个字面量键（4 个键各被调用两次）
+103 处 = 95（t2(...)）+ 8（useT2 钩子，8 个函数组件各一）
+95 行 = 95（单文件批 AddConnectorModal.tsx）
+落库：enFull 3146 → 3229（+83），6880 → 7048 行；zhFull 3146 → 3229（+83），3415 → 3499 行
+```
+
+口径要点（与下文各行一一对应）：
+
+- **新词根先补 §5 再翻译。** `OAuth`（保留原形）、`one-click`=一键、`setup guide`=设置指南、`troubleshooter`=排障助手、`Ask AI to fix`=让 AI 修复、`Likely cause`=可能原因、`Try this`=试试这样、`Most teams pick`=多数团队的选择、`vault`=保险库、`static credentials`=静态凭据、`connector catalog`=连接器目录 均属本批首次出现，已按附录「先补本表、再翻译」登记进 **§5 P-30**；`connector`=连接器（**§2**）、`vendor`=厂商（§3.2 既有）、`Scopes`=作用域（§3.1 既有）、`token`=令牌（§3.1c）沿用既有定版，不另立。
+- **`secret` 双口径分工判据（本批首遇，已点名）。** `Client Secret`=客户端密钥、`Client ID and Client Secret are required`=客户端 ID 与客户端密钥均为必填（与 `client_id` 成对、在身份提供方登记的**具名凭据字段** → 「密钥」，同 `GLOSSARY:499` 口径）；`No long-lived secrets to paste.`=无需粘贴长期有效的凭据（复数泛指**一批秘密材料**，与 vault 同处一句 → 「凭据」，同 `GLOSSARY:3607` 口径）。两条既有口径都不回改，判据写在 §5 P-30。
+- **`SIEM`／`SaaS` 刻意不立键。** `CATEGORY_LABEL` 声明位共有 7 值（`:268-276`），两处解引用（`:421`、`:1649`）都经 `t2(...)` 渲染；其中 `SIEM`／`SaaS` 是纯缩写、zh 值只能是原值，落库必触门禁 [7]（zh 值必须含中文），故按 `b7c1_zh.py` 的 `SKIP_LEDGER` 跳过，运行时 `t2` 回退英文原值。这与 §1.2.1「缩写保留原文」同向，不是漏接。
+- **`CATEGORY_LABEL` 声明位不改值。** `:268-276` 的映射同时被 `OnboardingView.tsx` 渲染，改值会波及非本批组件；本批只在**解引用处**接线，语义由 §2 的 `connector` 与本节词条承载。
+- **片段键 4 组 8 段**（长句被运行数据节点打断，只把可译片段立键，§1.3）：`No connectors match`（`:368`）＋`.`（`:370`，**REUSE**）夹住查询词；`AiSOC received the first event from`（`:1225`）＋`. The connector is healthy and on its normal poll cadence.`（`:1227`）；`We didn't see any events from`（`:1231`）＋`in five minutes. …`（`:1234`）；`AiSOC is polling`（`:1239`）＋`on its configured cadence. …`（`:1242`）——三组后段都以句点起首，中文侧同样保留「。」在前。首任交接记「4 组 6 段」，实为 3 组建中片段对（6 段）＋ 1 组空态句点对（2 段），以本行为准。
+- **复数对 1 组按 PAIRS 口径同值**：`{count} connector type available`（`:1715`）／`{count} connector types available`（`:1716`）中文同为「{count} 个连接器类型可用」，两个键都登记，避免英文单数臂被吞。
+- **`client_secret:` 脱敏痕迹未动。** HEAD `:827` 的 `client_secret:` 行是既有脱敏痕迹、不是文案，接线后行号平移至 `:839`，内容与 HEAD 逐字节相同（`git status` 的 diff 不含该行）。
+- **§6 不翻项在盘点期即排除**：`client_xxxxxxxx`、`https://provider.example.com/oauth/authorize`、`https://provider.example.com/oauth/token`、`openid profile email`、`••••••••`、`*`（必填星号）、`Escape`、`easeOut`、`currentColor`、`client_id: {appView.client_id}` 共 10 条在 `b7c1_zh.py` 的 `SKIP_LEDGER` 里逐条记了理由，`b7c1_entries.tsv` 检索为 0（`03_verify_prelanding.txt` 的 [5] 层断言）。
+
+#### 3.9a 批次 B7c-1：AddConnectorModal（95 条，2027-01-01）
+
+B7c-1 接线 `components/connectors/AddConnectorModal.tsx` 全部 8 个函数组件（FieldInput 2、CatalogGrid 7、TroubleshootPanel 10、OAuthPanel 11、OAuthAppRegistrationForm 15、ConfigStep 6、VerifyStep 17、AddConnectorModal 27 处 `t2(...)`），连复用行共 **95** 行（NEW 83 + REUSE 12）。
+
+下表 **95** 行按源码行号升序（单文件批，顺序即 `enFull.ts` 追加块顺序）逐键生成。来源列是**接线后最终源码**里该键真实所在的行（`b7c1_provenance_audit.py` 逐行判定：literal 90 + enum 5、MISMATCH 0；NEW 行与 `enFull.ts` 的 `// source:` 注释逐条相等），依据列由源码结构（所属组件、所在控件、被赋值的属性、键形态）加术语指引生成；12 行 REUSE 按 §3.7c 复用口径标注「复用已登记」。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `— none —` | —— 无 —— | FieldInput 可选下拉的空选项（表单初值测试断言它就是浏览器显示的那个选中项） | `apps/web/src/components/connectors/AddConnectorModal.tsx:201` |
+| `Enabled` | 已启用 | **复用已登记**（zhFull 同值，未重译）｜FieldInput 值预览的兜底文案（字段无 placeholder 时显示该字段的值） | `apps/web/src/components/connectors/AddConnectorModal.tsx:219` |
+| `No connector types are registered in this build.` | 本次构建未注册任何连接器类型。 | CatalogGrid 目录为空时的整句空态 | `apps/web/src/components/connectors/AddConnectorModal.tsx:360` |
+| `No connectors match` | 没有匹配的连接器 | 搜索无结果的句首片段（后接查询词节点与句点） | `apps/web/src/components/connectors/AddConnectorModal.tsx:368` |
+| `.` | 。 | **复用已登记**（zhFull 同值，未重译）｜搜索无结果的句点片段（前接查询词节点） `.`→。 | `apps/web/src/components/connectors/AddConnectorModal.tsx:370` |
+| `Most teams pick` | 多数团队的选择 | 精选区小标题（MOST_TEAMS_PICK 名单） | `apps/web/src/components/connectors/AddConnectorModal.tsx:387` |
+| `OAuth one-click` | OAuth 一键连接 | 精选卡片上的 OAuth 支持徽标 | `apps/web/src/components/connectors/AddConnectorModal.tsx:403` |
+| `Endpoint` | 终端 | CATEGORY_LABEL.edr 的取值，经 `t2(CATEGORY_LABEL[category])` 渲染；只在解引用处接线 | `apps/web/src/components/connectors/AddConnectorModal.tsx:421` |
+| `Source Control` | 源代码管理 | CATEGORY_LABEL.vcs 的取值；同上（大小写与 §6 的 `Source control` 两键同译） | `apps/web/src/components/connectors/AddConnectorModal.tsx:421` |
+| `Cloud` | 云端 | **复用已登记**（zhFull 同值，未重译）｜CATEGORY_LABEL.cloud 的取值 | `apps/web/src/components/connectors/AddConnectorModal.tsx:421` |
+| `Identity` | 身份 | **复用已登记**（zhFull 同值，未重译）｜CATEGORY_LABEL.iam 的取值 | `apps/web/src/components/connectors/AddConnectorModal.tsx:421` |
+| `Network` | 网络 | **复用已登记**（zhFull 同值，未重译）｜CATEGORY_LABEL.network 的取值 | `apps/web/src/components/connectors/AddConnectorModal.tsx:421` |
+| `Unknown error` | 未知错误 | **复用已登记**（zhFull 同值，未重译）｜排障请求体的错误兜底（测试结果没有 error/message 时） | `apps/web/src/components/connectors/AddConnectorModal.tsx:494` |
+| `Failed to ask the troubleshooter` | 无法请求排障助手 | 排障请求异常时的兜底错误 | `apps/web/src/components/connectors/AddConnectorModal.tsx:499` |
+| `Connection failed` | 连接失败 | TroubleshootPanel 的小标题 | `apps/web/src/components/connectors/AddConnectorModal.tsx:510` |
+| `Ask AI to fix` | 让 AI 修复 | 触发排障的按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:522` |
+| `Diagnosing failure…` | 正在诊断失败原因… | 排障进行中的提示 | `apps/web/src/components/connectors/AddConnectorModal.tsx:530` |
+| `Troubleshooter unavailable: {error}` | 排障助手不可用：{error} | 排障请求失败的行内错误、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:536` |
+| `Likely cause` | 可能原因 | 建议区小标题（AI 判定出的原因） | `apps/web/src/components/connectors/AddConnectorModal.tsx:544` |
+| `Try this` | 试试这样 | 建议区小标题（修复步骤有序列表） | `apps/web/src/components/connectors/AddConnectorModal.tsx:550` |
+| `Open setup guide →` | 打开设置指南 → | 建议区的文档外链 | `apps/web/src/components/connectors/AddConnectorModal.tsx:565` |
+| `Failed to load OAuth app` | 无法加载 OAuth 应用 | 查询已注册 OAuth 应用的兜底错误 | `apps/web/src/components/connectors/AddConnectorModal.tsx:656` |
+| `Failed to start OAuth flow` | 无法启动 OAuth 流程 | 发起 OAuth 跳转前的兜底错误 | `apps/web/src/components/connectors/AddConnectorModal.tsx:686` |
+| `One-click OAuth` | 一键 OAuth | OAuthPanel 小标题 | `apps/web/src/components/connectors/AddConnectorModal.tsx:708` |
+| `Connect with {name} via OAuth` | 通过 OAuth 连接 {name} | OAuthPanel 主句、模板键（{name} 为连接器名） | `apps/web/src/components/connectors/AddConnectorModal.tsx:711` |
+| `Recommended. We'll redirect you to {name} to grant access, then store the rotated tokens in the AiSOC vault. No long-lived secrets to paste.` | 推荐。我们会把您重定向到 {name} 以授予访问权限，然后把轮换后的令牌存入 AiSOC 保险库。无需粘贴长期有效的凭据。 | OAuthPanel 推荐说明、整句（vault＋secrets 口径见 §5 P-30） | `apps/web/src/components/connectors/AddConnectorModal.tsx:715` |
+| `OAuth app last updated {when}` | OAuth 应用最近更新于 {when} | 已注册徽标的 title、模板键（{when} 为本地化时间串） | `apps/web/src/components/connectors/AddConnectorModal.tsx:723` |
+| `App registered` | 应用已注册 | 已注册徽标文本 | `apps/web/src/components/connectors/AddConnectorModal.tsx:727` |
+| `Checking OAuth registration…` | 正在检查 OAuth 注册情况… | 查询注册态的加载文案 | `apps/web/src/components/connectors/AddConnectorModal.tsx:735` |
+| `Couldn't check OAuth registration: {error}` | 无法检查 OAuth 注册情况：{error} | 查询注册态失败的模板句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:739` |
+| `Connect with {name}` | 连接 {name} | OAuth 连接按钮、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:754` |
+| `Rotate client credentials` | 轮换客户端凭据 | 改写客户端凭据的入口按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:761` |
+| `Client ID and Client Secret are required` | 客户端 ID 与客户端密钥均为必填 | 注册表单必填校验的 toast（secret 口径见 §5 P-30） | `apps/web/src/components/connectors/AddConnectorModal.tsx:828` |
+| `OAuth app registered` | OAuth 应用已注册 | 注册成功的 toast | `apps/web/src/components/connectors/AddConnectorModal.tsx:848` |
+| `Failed to register OAuth app` | 无法注册 OAuth 应用 | 注册失败的兜底错误 | `apps/web/src/components/connectors/AddConnectorModal.tsx:851` |
+| `First time connecting? Register your OAuth app in {name} (using the redirect URI shown in the docs), then paste the client credentials below.` | 首次连接？请先在 {name} 注册您的 OAuth 应用（使用文档中给出的重定向 URI），然后在下方粘贴客户端凭据。 | 未注册时的引导整句、模板键（含 redirect URI 与 client credentials 说明） | `apps/web/src/components/connectors/AddConnectorModal.tsx:865` |
+| `Client ID` | 客户端 ID | 注册表单字段标签 | `apps/web/src/components/connectors/AddConnectorModal.tsx:872` |
+| `Client Secret` | 客户端密钥 | 注册表单字段标签（与 client_id 成对的具名凭据字段，取「密钥」；见 §5 P-30） | `apps/web/src/components/connectors/AddConnectorModal.tsx:886` |
+| `Re-enter to rotate` | 重新输入以轮换 | 已存在凭据时的输入框 placeholder | `apps/web/src/components/connectors/AddConnectorModal.tsx:892` |
+| `Override authorize URL, token URL, or scopes` | 覆盖授权地址、令牌地址或作用域 | 高级项折叠区 summary | `apps/web/src/components/connectors/AddConnectorModal.tsx:902` |
+| `Authorize URL` | 授权地址 | 高级项字段标签 | `apps/web/src/components/connectors/AddConnectorModal.tsx:907` |
+| `Token URL` | 令牌地址 | 高级项字段标签 | `apps/web/src/components/connectors/AddConnectorModal.tsx:920` |
+| `Scopes (space- or comma-separated)` | 作用域（以空格或逗号分隔） | 作用域输入标签（括号内说明分隔符；`Scopes`=作用域沿用 §3.1） | `apps/web/src/components/connectors/AddConnectorModal.tsx:933` |
+| `Schema default: {scopes}` | schema 默认值：{scopes} | 作用域默认值提示、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:945` |
+| `Update OAuth app` | 更新 OAuth 应用 | 已存在应用时的提交按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:961` |
+| `Register OAuth app` | 注册 OAuth 应用 | 不存在应用时的提交按钮（同一表达式的三元另一臂） | `apps/web/src/components/connectors/AddConnectorModal.tsx:961` |
+| `Cancel` | 取消 | **复用已登记**（zhFull 同值，未重译）｜取消按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:970` |
+| `Instance name` | 实例名称 | ConfigStep 实例名字段标签 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1022` |
+| `{name} — production` | {name} —— 生产 | 实例名 placeholder、模板键（破折号随句保留） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1029` |
+| `Shown in the connectors list and on alerts ingested through this connector.` | 显示在连接器列表中，以及通过此连接器接入的告警上。 | 实例名字段的说明句、整句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1034` |
+| `Or use static credentials instead` | 或改用静态凭据 | 静态凭据折叠区 summary（与一键 OAuth 成对的两条路径） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1052` |
+| `Need help?` | 需要帮助？ | 文档链接前的引导片段（后接空格与链接节点） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1090` |
+| `View setup guide` | 查看设置指南 | 文档链接文本 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1097` |
+| `Polling failed` | 轮询失败 | 首事件轮询的兜底错误 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1166` |
+| `Data is flowing` | 数据正在流入 | 首事件已到达的标题 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1217` |
+| `No data yet` | 暂无数据 | 超时未见事件的标题 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1219` |
+| `Waiting for first event…` | 等待首个事件… | 等待中的标题 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1220` |
+| `AiSOC received the first event from` | AiSOC 已收到来自 | 已到达说明的前段（后接连接器名节点） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1225` |
+| `. The connector is healthy and on its normal poll cadence.` | 的首个事件。该连接器状态正常，正按常规轮询节奏运行。 | 已到达说明的后段（句点起首，前接连接器名节点） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1227` |
+| `We didn't see any events from` | 我们在五分钟内没有从 | 超时说明的前段（后接连接器名节点） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1231` |
+| `in five minutes. This is normal for low-volume sources, but if you expect activity, check the connector's Health tab for poll errors.` | 看到任何事件。对低流量来源而言这属正常；但如果您预期有活动，请检查该连接器「健康」标签页是否有轮询错误。 | 超时说明的后段、整句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1234` |
+| `AiSOC is polling` | AiSOC 正在轮询 | 等待说明的前段（后接连接器名节点） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1239` |
+| `on its configured cadence. The first batch usually lands within a minute or two.` | ，轮询按已配置的节奏进行。首批数据通常会在一两分钟内到达。 | 等待说明的后段、整句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1242` |
+| `First event` | 首个事件 | 首事件时间行的 dt 标签 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1250` |
+| `Kind` | 类型 | **复用已登记**（zhFull 同值，未重译）｜事件类型行的 dt 标签 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1256` |
+| `{time} elapsed` | 已用时 {time} | 已等待时长、模板键（{time} 为 m:ss） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1265` |
+| `Polling error: {error}` | 轮询错误：{error} | 轮询错误行、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1273` |
+| `You can close this dialog at any time — verification keeps running in the background. Health and freshness for this connector live on its detail page.` | 您可以随时关闭此对话框——校验会在后台继续运行。该连接器的健康状态与新鲜度详情在其详情页上。 | 面板底部说明、整句（健康与新鲜度指向详情页） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1282` |
+| `Close — keep waiting in background` | 关闭——继续在后台等待 | 未到达时的主按钮（破折号连接两个动作） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1297` |
+| `Done` | 已完成 | **复用已登记**（zhFull 同值，未重译）｜已到达时的主按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1297` |
+| `Failed to load connector catalog` | 无法加载连接器目录 | 加载目录的兜底错误 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1410` |
+| `Connection test passed` | 连接测试通过 | 连接测试成功的 toast | `apps/web/src/components/connectors/AddConnectorModal.tsx:1468` |
+| `Connection test failed` | 连接测试失败 | 连接测试失败的 toast 兜底 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1470` |
+| `Test request failed` | 测试请求失败 | **复用已登记**（zhFull 同值，未重译）｜测试请求异常的兜底文案（喂给 describeApiError） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1479` |
+| `Please give this connector an instance name` | 请为此连接器填写实例名称 | 实例名缺失校验的 toast | `apps/web/src/components/connectors/AddConnectorModal.tsx:1490` |
+| `Connected {name}` | 已连接 {name} | 创建成功的 toast、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1504` |
+| `Failed to save connector` | 无法保存连接器 | 保存失败的兜底文案（喂给 describeApiError） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1521` |
+| `Add connector` | 添加连接器 | **复用已登记**（zhFull 同值，未重译）｜弹窗标题（选择步骤） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1573` |
+| `Configure {name}` | 配置 {name} | 弹窗标题（配置步骤）、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1575` |
+| `Verifying {name}` | 正在校验 {name} | 弹窗标题（校验步骤）、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1576` |
+| `Pick a security tool to connect. Credentials are encrypted with the AiSOC vault.` | 选择一个要连接的安全工具。凭据会经 AiSOC 保险库加密。 | 选择步骤导语、整句（vault=保险库，见 §5 P-30） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1581` |
+| `Credentials are tested against the upstream API and only saved on success.` | 凭据会先对上游 API 做测试，仅在测试通过后保存。 | 配置步骤导语、整句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1585` |
+| `Watching for the first event to land. This is normally seconds for high-volume sources.` | 正在等待首个事件到达。对高流量来源而言通常只需数秒。 | 校验步骤导语、整句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1588` |
+| `Close` | 关闭 | **复用已登记**（zhFull 同值，未重译）｜弹窗关闭按钮 aria-label | `apps/web/src/components/connectors/AddConnectorModal.tsx:1595` |
+| `Search by name, vendor, or capability` | 按名称、厂商或能力搜索 | 拣选页搜索框 placeholder（vendor=厂商，沿用既有定版） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1630` |
+| `Filtered to` | 已筛选至 | 类目筛选片的引导词（后接类目名节点） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1641` |
+| `Clear category filter` | 清除类目筛选 | 清除类目筛选按钮 title | `apps/web/src/components/connectors/AddConnectorModal.tsx:1646` |
+| `Failed to load connector catalog: {error}` | 无法加载连接器目录：{error} | 目录加载失败行、模板键 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1674` |
+| `{count} connector type available` | {count} 个连接器类型可用 | 页脚计数单数臂（PAIRS 口径中文同值） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1715` |
+| `{count} connector types available` | {count} 个连接器类型可用 | 页脚计数复数臂（与单数臂同值） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1716` |
+| `← Back` | ← 返回 | 返回上一步按钮（箭头随键保留） | `apps/web/src/components/connectors/AddConnectorModal.tsx:1737` |
+| `Connection successful` | 连接成功 | 测试成功横幅的兜底 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1750` |
+| `Test connection` | 测试连接 | 测试连接按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1765` |
+| `Save connector` | 保存连接器 | 保存连接器按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1776` |
+| `Verification continues in the background even after you close.` | 即使关闭，校验仍会在后台继续。 | 校验步骤页脚说明、整句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1786` |
+
 ---
 
 ## 4. ctx 登记区
@@ -4880,6 +5025,25 @@ B7b 批次接线 `components/playbooks` 后半 5 个组件与 `connectionValidat
 - **`drafter`=起草服务**（`DraftFromPromptDialog.tsx:111` 的 `Drafter returned HTTP {status}`=起草服务返回 HTTP {status}、`:118` 的 `Drafter returned an unexpected payload — try again.`=起草服务返回了非预期的数据——请重试。）。指后端那个把自然语言变成剧本 DAG 的服务（`/api/v1/playbooks/draft-from-nl`）；取「起草服务」而不取「起草器」：这是**一个远端服务**，失败信息里的主语应当是个服务而不是个物件；动词面 `draft`=起草 已由 B7a 的 `Draft from prompt`=用提示词起草 定下（§3.8a），本条只补名词面。
 
 **本批未立条目的词形（随句处理）**：`rehearse`（`PreviewAgainstAlertDialog.tsx:185` 的 `Choose the alert to rehearse on`=选择用于预演的告警）——它指的就是本对话框自己的试运行（导语写的是 `Dry-runs the playbook…`），取「预演」随句走，**不取「演练」**（§5 P-28 已把「演练」留给红队／紫队语境）；`preview`=预览、`draft`=起草、`prompt`=提示词、`dry run`=试运行、`fork`=派生、`pack`=剧本包 全部沿用既有定版，不另立。
+
+### P-30 connectors 的新词根与 `secret` 双口径（2027-01-01）
+
+**定版（2027-01-01）：`OAuth` 保留原形不译；`one-click`=一键；`setup guide`=设置指南；`troubleshooter`=排障助手；`Most teams pick`=多数团队的选择；`vault`=保险库；`static credentials`=静态凭据；`connector catalog`=连接器目录；`secret` 按本条的分工判据。**
+
+B7c-1 批次接线 `components/connectors/AddConnectorModal.tsx`（95 条，见 §3.9a）。这些词根在 §2 的定版表与 §5 P-01..P-29 中都没有定版；按附录「后续批次发现表里缺的说法：先补本表，再翻译」的规则在此定版，行号是接线后的实际行号。
+
+- **`OAuth` 保留原形**（`:708` 的 `One-click OAuth`=一键 OAuth、`:711` 的 `Connect with {name} via OAuth`=通过 OAuth 连接 {name}、`:723` 的 `OAuth app last updated {when}`=OAuth 应用最近更新于 {when}、`:735` 的 `Checking OAuth registration…`=正在检查 OAuth 注册情况…）。理由：协议名与 `SAML`／`SCIM` 同级，走 §6.4「协议值不译」；`app`=应用、`registration`=注册 随句走，不另立条目。
+- **`one-click`=一键**（`:403` 的徽标 `OAuth one-click`=OAuth 一键连接、`:708` 的小标题 `One-click OAuth`=一键 OAuth）。两条中文语序按各自句法调整（徽标是「OAuth 一键连接」、标题是「一键 OAuth」），键面不合并——同一词根两个落点，§1.3 只要求键逐字等于英文。
+- **`setup guide`=设置指南**（`:565` 的 `Open setup guide →`=打开设置指南 →、`:1097` 的 `View setup guide`=查看设置指南）。指**排障建议与配置页里指向说明文档的链接**，不是分步向导控件（后者是 wizard）；不取「安装向导」「设置向导」。
+- **`troubleshooter`=排障助手**（`:499` 的 `Failed to ask the troubleshooter`=无法请求排障助手、`:536` 的 `Troubleshooter unavailable: {error}`=排障助手不可用：{error}）。指后端那个「把失败原因喂给模型、拿回原因与修复步骤」的接口；同面板的 `Ask AI to fix`=让 AI 修复（`:522`）、`Diagnosing failure…`=正在诊断失败原因…（`:530`）、`Likely cause`=可能原因（`:544`）、`Try this`=试试这样（`:550`）是固定说法，**「排障助手」是调用方名、「让 AI 修复」是用户动作**，两者不互换。
+- **`Most teams pick`=多数团队的选择**（`:387` 的精选区小标题，对应 `MOST_TEAMS_PICK` 名单）。不取「热门」（丢掉「据多数团队实际选择」这层依据）、不取「推荐」（与同文件 `Recommended.`=推荐 撞车）。
+- **`vault`=保险库**（`:715` 的 `… then store the rotated tokens in the AiSOC vault.`=…然后把轮换后的令牌存入 AiSOC 保险库。、`:1581` 的 `Credentials are encrypted with the AiSOC vault.`=凭据会经 AiSOC 保险库加密。）。是产品内的凭据保管组件；不取「金库」「保管库」，与 §3.1 的 `credential`=凭据 同屏时「保险库里的凭据」读得通。
+- **`static credentials`=静态凭据**（`:1052` 的 `Or use static credentials instead`=或改用静态凭据）。指**不走 OAuth、直接粘贴长期凭据**的那条路，与一键 OAuth 成对，是本面板的两条连接路径；不取「固定凭据」（`static` 在此是「非常驻令牌」的对立面，不是「不变」）。
+- **`connector catalog`=连接器目录**（`:1410` 的 `Failed to load connector catalog`、`:1674` 的 `Failed to load connector catalog: {error}`）。`catalog`=目录，不取「目录册」「清单」；`connector`=连接器沿用 §2。`Search by name, vendor, or capability`（`:1630`）的 `vendor`=厂商 沿用 §3.2 既有定版（`Vendor state`=厂商状态），本条不另立。
+- **`secret` 双口径分工判据（点名辨析 `GLOSSARY:499` 与 `:3607`）**：本批两种口径同屏，按**指称对象**分工——
+  1. **具名凭据字段 → 「密钥」**：`Client Secret`=客户端密钥（`:886`）、`Client ID and Client Secret are required`=客户端 ID 与客户端密钥均为必填（`:828`）。它是与 `client_id` 成对、在身份提供方登记的那个字段，与 `GLOSSARY:499`（`credential`=凭据、`secret`=密钥，SCIM 面板同屏）和 `key`=密钥 同口径。
+  2. **复数泛指的一批秘密材料 → 「凭据」**：`No long-lived secrets to paste.`=无需粘贴长期有效的凭据（`:715`）。它和 vault 同处一句，指的是「需要人工粘贴、长期有效的那些凭据」，与 `GLOSSARY:3607`（`secret`=凭据，B6d 行动方视图）同口径。
+  - 两条既有口径**都不回改**，按 §4.1「同一英文两个中文、语义面不同」各自独立、禁止互相借用；本批只把判据钉在这里，后续批次遇到 `secret` 先按「是否是与某个 id 成对的具名字段」二分。
 
 ## 6. 反例与禁区
 
