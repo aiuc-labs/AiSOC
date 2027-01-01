@@ -34,6 +34,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Playbook } from './types';
 import { apiFetch } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 const SUGGESTIONS: { label: string; prompt: string }[] = [
   {
@@ -66,6 +67,7 @@ export interface DraftFromPromptDialogProps {
 
 export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogProps) {
   const router = useRouter();
+  const t2 = useT2();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [prompt, setPrompt] = useState('');
@@ -86,11 +88,13 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
   const handleSubmit = useCallback(async () => {
     const trimmed = prompt.trim();
     if (!trimmed) {
-      setError('Add a description of the playbook you want.');
+      setError(t2('Add a description of the playbook you want.'));
       return;
     }
     if (trimmed.length > MAX_PROMPT_LEN) {
-      setError(`Prompt is too long (max ${MAX_PROMPT_LEN} chars).`);
+      setError(
+        t2('Prompt is too long (max {max} chars).', { max: MAX_PROMPT_LEN }),
+      );
       return;
     }
     setBusy(true);
@@ -103,13 +107,15 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
       });
       if (!resp.ok) {
         const txt = await resp.text();
-        setError(txt || `Drafter returned HTTP ${resp.status}`);
+        setError(
+          txt || t2('Drafter returned HTTP {status}', { status: resp.status }),
+        );
         setBusy(false);
         return;
       }
       const data = (await resp.json()) as DraftResponse;
       if (!data?.playbook || !Array.isArray(data.playbook.steps)) {
-        setError('Drafter returned an unexpected payload — try again.');
+        setError(t2('Drafter returned an unexpected payload — try again.'));
         setBusy(false);
         return;
       }
@@ -119,10 +125,12 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
       onClose();
       router.push('/playbooks/new?nl=true');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Network error');
+      setError(
+        err instanceof Error ? err.message : t2('Network error'),
+      );
       setBusy(false);
     }
-  }, [prompt, router, onClose]);
+  }, [prompt, router, onClose, t2]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -153,10 +161,12 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
         <div className="flex items-start justify-between">
           <div>
             <h2 id="nl-draft-title" className="text-base font-semibold text-white">
-              Draft a playbook from a prompt
+              {t2('Draft a playbook from a prompt')}
             </h2>
             <p className="mt-0.5 text-xs text-gray-500">
-              Describe what should happen — AiSOC drafts the DAG, you review and save.
+              {t2(
+                'Describe what should happen — AiSOC drafts the DAG, you review and save.',
+              )}
             </p>
           </div>
           <button
@@ -164,7 +174,7 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
             onClick={onClose}
             disabled={busy}
             className="rounded-md p-1 text-gray-500 hover:bg-gray-800 hover:text-gray-300 disabled:opacity-40"
-            aria-label="Close"
+            aria-label={t2('Close')}
           >
             ✕
           </button>
@@ -177,17 +187,19 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
           onKeyDown={handleKeyDown}
           rows={6}
           maxLength={MAX_PROMPT_LEN}
-          placeholder={
-            'e.g. "When a high-severity exfil alert fires on a prod S3 bucket, ' +
-            'isolate the IAM role, snapshot the bucket policy, and page on-call."'
-          }
+          placeholder={t2(
+            'e.g. "When a high-severity exfil alert fires on a prod S3 bucket, isolate the IAM role, snapshot the bucket policy, and page on-call."',
+          )}
           className="mt-4 w-full resize-y rounded-lg border border-gray-800 bg-gray-900 px-3 py-2 text-sm text-gray-200 placeholder:text-gray-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
           disabled={busy}
         />
 
         <div className="mt-1 flex items-center justify-between text-[11px] text-gray-500">
           <span>
-            {prompt.trim().length}/{MAX_PROMPT_LEN} chars · Press Cmd/Ctrl-Enter to draft
+            {t2('{count}/{max} chars · Press Cmd/Ctrl-Enter to draft', {
+              count: prompt.trim().length,
+              max: MAX_PROMPT_LEN,
+            })}
           </span>
         </div>
 
@@ -201,17 +213,19 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
         )}
 
         <div className="mt-4 border-t border-gray-800 pt-3">
-          <p className="text-[11px] uppercase tracking-wide text-gray-500">Try one of:</p>
+          <p className="text-[11px] uppercase tracking-wide text-gray-500">
+            {t2('Try one of:')}
+          </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {SUGGESTIONS.map((s) => (
               <button
                 key={s.label}
                 type="button"
                 disabled={busy}
-                onClick={() => setPrompt(s.prompt)}
+                onClick={() => setPrompt(t2(s.prompt))}
                 className="rounded-md border border-gray-800 bg-gray-900 px-2 py-1 text-[11px] text-gray-400 hover:border-gray-700 hover:bg-gray-800 hover:text-gray-200 disabled:opacity-50"
               >
-                {s.label}
+                {t2(s.label)}
               </button>
             ))}
           </div>
@@ -224,7 +238,7 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
             disabled={busy}
             className="rounded-lg border border-gray-800 px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 hover:text-gray-200 disabled:opacity-50"
           >
-            Cancel
+            {t2('Cancel')}
           </button>
           <button
             type="button"
@@ -232,7 +246,7 @@ export function DraftFromPromptDialog({ open, onClose }: DraftFromPromptDialogPr
             disabled={busy || !prompt.trim()}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {busy ? 'Drafting…' : 'Draft playbook'}
+            {busy ? t2('Drafting…') : t2('Draft playbook')}
           </button>
         </div>
       </div>

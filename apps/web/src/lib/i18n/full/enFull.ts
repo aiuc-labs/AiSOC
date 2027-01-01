@@ -6693,6 +6693,188 @@ export const enFull = {
   'Firewall / Network': 'Firewall / Network',
   // source: apps/web/src/components/playbooks/packHelpers.ts:219
   'HTTP / Custom': 'HTTP / Custom',
+
+  // ── batch B7b: playbooks editor, canvas and dialogs (2027-01-01)
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:50
+  'New {label} step': 'New {label} step',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:120
+  'Untitled Playbook': 'Untitled Playbook',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:266
+  'Saved': 'Saved',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:269
+  'Save failed: {error}': 'Save failed: {error}',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:280
+  'Save the playbook first': 'Save the playbook first',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:294
+  'Dry run started — run_id: {runId}': 'Dry run started — run_id: {runId}',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:298
+  'Run failed: {error}': 'Run failed: {error}',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:310
+  'Loading playbook…': 'Loading playbook…',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:323
+  'Back': 'Back',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:341
+  'Click to rename': 'Click to rename',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:363
+  'Undo (⌘Z)': 'Undo (⌘Z)',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:364
+  'Undo': 'Undo',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:372
+  'Redo (⌘⇧Z)': 'Redo (⌘⇧Z)',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:373
+  'Redo': 'Redo',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:383
+  '+ Add Step': '+ Add Step',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:389
+  "Dry-run this draft — unsaved edits included — on a chosen past alert's context": "Dry-run this draft — unsaved edits included — on a chosen past alert's context",
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:392
+  'Preview vs alert': 'Preview vs alert',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:398
+  'Save first': 'Save first',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:453
+  'Ask AiSOC about this playbook': 'Ask AiSOC about this playbook',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:464
+  'Metadata': 'Metadata',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:482
+  'Trigger': 'Trigger',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:501
+  'Manual': 'Manual',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:503
+  'Case': 'Case',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:504
+  'Schedule': 'Schedule',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:509
+  'Tags (comma sep)': 'Tags (comma sep)',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:542
+  'Steps ({count})': 'Steps ({count})',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:571
+  'No steps yet': 'No steps yet',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:583
+  'Empty playbook': 'Empty playbook',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:586
+  'Add your first step to get started': 'Add your first step to get started',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:610
+  'Step Inspector': 'Step Inspector',
+  // source: apps/web/src/components/playbooks/PlaybookEditor.tsx:647
+  'Choose Step Type': 'Choose Step Type',
+  // source: apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:145
+  'retry ×{count}': 'retry ×{count}',
+  // source: apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:462
+  '{count} step': '{count} step',
+  // source: apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:475
+  '{count} edge': '{count} edge',
+  // source: apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:476
+  '{count} edges': '{count} edges',
+  // source: apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:482
+  'press Delete to remove': 'press Delete to remove',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:88
+  'A step cannot connect to itself.': 'A step cannot connect to itself.',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:94
+  'Source step {sourceId} no longer exists.': 'Source step {sourceId} no longer exists.',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:97
+  'Target step {targetId} no longer exists.': 'Target step {targetId} no longer exists.',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:102
+  '{type} is terminal — it cannot have outgoing edges.': '{type} is terminal — it cannot have outgoing edges.',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:110
+  'That connection would create a cycle. Playbooks must be acyclic.': 'That connection would create a cycle. Playbooks must be acyclic.',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:121
+  'Condition already has a {branch} branch to that step.': 'Condition already has a {branch} branch to that step.',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:132
+  'This step already has an outgoing connection. Remove it before adding a new one, or convert to a condition.': 'This step already has an outgoing connection. Remove it before adding a new one, or convert to a condition.',
+  // source: apps/web/src/components/playbooks/connectionValidation.ts:138
+  'That connection already exists.': 'That connection already exists.',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:60
+  'Playbook preview': 'Playbook preview',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:65
+  'Close preview': 'Close preview',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:79
+  'Shipped reference pack — read-only. Fork to customize.': 'Shipped reference pack — read-only. Fork to customize.',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:99
+  'Trigger: {label}': 'Trigger: {label}',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:121
+  'This playbook has no steps yet.': 'This playbook has no steps yet.',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:127
+  'Loading DAG preview…': 'Loading DAG preview…',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:145
+  'Fork to make a local copy you can edit and enable.': 'Fork to make a local copy you can edit and enable.',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:146
+  'Open in editor to modify steps.': 'Open in editor to modify steps.',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:155
+  'Fork to my playbooks': 'Fork to my playbooks',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:162
+  'Open editor': 'Open editor',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:162
+  'View source': 'View source',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:177
+  'schedule ({cron})': 'schedule ({cron})',
+  // source: apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:180
+  'alert ({severity})': 'alert ({severity})',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:105
+  'Could not load recent alerts ({error}).': 'Could not load recent alerts ({error}).',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:159
+  'Preview playbook against a past alert': 'Preview playbook against a past alert',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:165
+  'Preview against a past alert': 'Preview against a past alert',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:169
+  'Dry-runs the playbook as it stands here — unsaved edits included — on the context a real alert would supply. No step dispatches, nothing is stored.': 'Dry-runs the playbook as it stands here — unsaved edits included — on the context a real alert would supply. No step dispatches, nothing is stored.',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:175
+  'Close preview dialog': 'Close preview dialog',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:185
+  'Choose the alert to rehearse on': 'Choose the alert to rehearse on',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:191
+  'Filter by title…': 'Filter by title…',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:197
+  'Loading recent alerts…': 'Loading recent alerts…',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:206
+  'No alerts to pick from — connect a data source or adjust the filter.': 'No alerts to pick from — connect a data source or adjust the filter.',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:243
+  'Previewing…': 'Previewing…',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:243
+  'Run preview': 'Run preview',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:256
+  'Previewed on': 'Previewed on',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:258
+  '— run status': '— run status',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:280
+  'unknown': 'unknown',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:280
+  'success': 'success',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:284
+  'step {index}': 'step {index}',
+  // source: apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:301
+  'Context the playbook read': 'Context the playbook read',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:41
+  'High-sev exfil → isolate + notify': 'High-sev exfil → isolate + notify',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:43
+  'When a high-severity exfil alert fires on a prod S3 bucket, isolate the IAM role, snapshot the bucket policy and page on-call.': 'When a high-severity exfil alert fires on a prod S3 bucket, isolate the IAM role, snapshot the bucket policy and page on-call.',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:47
+  'Account takeover → disable + reset': 'Account takeover → disable + reset',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:49
+  'On a critical account-takeover case, disable the user, reset the password, revoke sessions and notify the SOC.': 'On a critical account-takeover case, disable the user, reset the password, revoke sessions and notify the SOC.',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:91
+  'Add a description of the playbook you want.': 'Add a description of the playbook you want.',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:96
+  'Prompt is too long (max {max} chars).': 'Prompt is too long (max {max} chars).',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:111
+  'Drafter returned HTTP {status}': 'Drafter returned HTTP {status}',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:118
+  'Drafter returned an unexpected payload — try again.': 'Drafter returned an unexpected payload — try again.',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:129
+  'Network error': 'Network error',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:164
+  'Draft a playbook from a prompt': 'Draft a playbook from a prompt',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:168
+  'Describe what should happen — AiSOC drafts the DAG, you review and save.': 'Describe what should happen — AiSOC drafts the DAG, you review and save.',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:191
+  'e.g. "When a high-severity exfil alert fires on a prod S3 bucket, isolate the IAM role, snapshot the bucket policy, and page on-call."': 'e.g. "When a high-severity exfil alert fires on a prod S3 bucket, isolate the IAM role, snapshot the bucket policy, and page on-call."',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:199
+  '{count}/{max} chars · Press Cmd/Ctrl-Enter to draft': '{count}/{max} chars · Press Cmd/Ctrl-Enter to draft',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:217
+  'Try one of:': 'Try one of:',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249
+  'Draft playbook': 'Draft playbook',
+  // source: apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249
+  'Drafting…': 'Drafting…',
 } as const;
 
 export type EnFull = typeof enFull;

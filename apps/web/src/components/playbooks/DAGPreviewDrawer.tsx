@@ -21,6 +21,7 @@
 
 import React, { Suspense, lazy, useEffect } from 'react';
 import Link from 'next/link';
+import { useT2 } from '@/components/i18n/useT2';
 import type { Playbook } from './types';
 import { isShippedPack, categoryOf, categoryLabel, categoryBadgeClass } from './packHelpers';
 
@@ -38,6 +39,7 @@ interface DAGPreviewDrawerProps {
 }
 
 export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPreviewDrawerProps) {
+  const t2 = useT2();
   // Close on Escape
   useEffect(() => {
     if (!playbook) return;
@@ -52,15 +54,15 @@ export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPrev
 
   const cat = categoryOf(playbook);
   const isPack = isShippedPack(playbook);
-  const triggerLabel = describeTrigger(playbook.trigger);
+  const triggerLabel = describeTrigger(playbook.trigger, t2);
 
   return (
-    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Playbook preview">
+    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label={t2('Playbook preview')}>
       {/* Backdrop */}
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close preview"
+        aria-label={t2('Close preview')}
         className="flex-1 bg-black/60 backdrop-blur-sm"
       />
 
@@ -73,14 +75,16 @@ export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPrev
               {isPack && (
                 <span
                   className="text-xs font-semibold px-2 py-0.5 rounded border border-purple-700/60 bg-purple-900/40 text-purple-200"
-                  title="Shipped reference pack — read-only. Fork to customize."
+                  title={t2(
+                    'Shipped reference pack — read-only. Fork to customize.',
+                  )}
                 >
-                  PACK
+                  {t2('PACK')}
                 </span>
               )}
               {cat && (
                 <span className={`text-xs px-2 py-0.5 rounded border ${categoryBadgeClass(cat)}`}>
-                  {categoryLabel(cat)}
+                  {t2(categoryLabel(cat))}
                 </span>
               )}
               <h2 className="text-base font-semibold text-white truncate">{playbook.name}</h2>
@@ -90,20 +94,20 @@ export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPrev
               <p className="text-sm text-gray-400 mt-1.5">{playbook.description}</p>
             )}
             <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
-              <span>{playbook.steps.length} steps</span>
+              <span>{t2('{count} steps', { count: playbook.steps.length })}</span>
               <span aria-hidden="true">·</span>
-              <span>Trigger: {triggerLabel}</span>
+              <span>{t2('Trigger: {label}', { label: triggerLabel })}</span>
               {playbook.author && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span>by {playbook.author}</span>
+                  <span>{t2('by {author}', { author: playbook.author })}</span>
                 </>
               )}
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t2('Close')}
             className="text-gray-500 hover:text-gray-200 transition-colors text-xl leading-none px-2 py-1"
           >
             ×
@@ -114,13 +118,13 @@ export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPrev
         <div className="flex-1 min-h-0 bg-gray-950">
           {playbook.steps.length === 0 ? (
             <div className="h-full flex items-center justify-center text-sm text-gray-600">
-              This playbook has no steps yet.
+              {t2('This playbook has no steps yet.')}
             </div>
           ) : (
             <Suspense
               fallback={
                 <div className="h-full flex items-center justify-center text-sm text-gray-600">
-                  Loading DAG preview…
+                  {t2('Loading DAG preview…')}
                 </div>
               }
             >
@@ -138,8 +142,8 @@ export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPrev
         <footer className="border-t border-gray-800 px-6 py-3 flex items-center justify-between">
           <p className="text-xs text-gray-500">
             {isPack
-              ? 'Fork to make a local copy you can edit and enable.'
-              : 'Open in editor to modify steps.'}
+              ? t2('Fork to make a local copy you can edit and enable.')
+              : t2('Open in editor to modify steps.')}
           </p>
           <div className="flex items-center gap-2">
             {onFork && isPack && (
@@ -148,14 +152,14 @@ export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPrev
                 disabled={forking}
                 className="px-3 py-1.5 rounded-md bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {forking ? 'Forking…' : 'Fork to my playbooks'}
+                {forking ? t2('Forking…') : t2('Fork to my playbooks')}
               </button>
             )}
             <Link
               href={`/playbooks/${playbook.id}`}
               className="px-3 py-1.5 rounded-md border border-gray-700 text-gray-200 hover:bg-gray-800 text-sm font-medium transition-colors"
             >
-              {isPack ? 'View source' : 'Open editor'}
+              {isPack ? t2('View source') : t2('Open editor')}
             </Link>
           </div>
         </footer>
@@ -164,11 +168,16 @@ export function DAGPreviewDrawer({ playbook, onClose, onFork, forking }: DAGPrev
   );
 }
 
-function describeTrigger(trigger: Playbook['trigger']): string {
-  if (!trigger || !trigger.on) return 'manual';
-  if (trigger.on === 'schedule' && trigger.cron) return `schedule (${trigger.cron})`;
-  if (trigger.on === 'alert' && trigger.severity?.length) {
-    return `alert (${trigger.severity.join(', ')})`;
+function describeTrigger(
+  trigger: Playbook['trigger'],
+  t: (s: string, values?: Record<string, string | number>) => string,
+): string {
+  if (!trigger || !trigger.on) return t('manual');
+  if (trigger.on === 'schedule' && trigger.cron) {
+    return t('schedule ({cron})', { cron: trigger.cron });
   }
-  return trigger.on;
+  if (trigger.on === 'alert' && trigger.severity?.length) {
+    return t('alert ({severity})', { severity: trigger.severity.join(', ') });
+  }
+  return t(trigger.on);
 }

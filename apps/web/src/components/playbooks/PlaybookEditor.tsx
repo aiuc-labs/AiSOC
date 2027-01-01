@@ -29,6 +29,7 @@ import { AUTHORABLE_STEP_TYPES, defaultParamsFor } from './stepSchemas';
 import { ContextualActions } from '@/components/copilot/ContextualActions';
 import { useHistoryState } from '@/hooks/useHistoryState';
 import { apiFetch, authedFetcher } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 /**
  * What the palette offers. Derived from the registry, and filtered on
@@ -41,10 +42,12 @@ function generateId(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
-function makeNewStep(type: StepType): PlaybookStep {
+type Translate = (s: string, values?: Record<string, string | number>) => string;
+
+function makeNewStep(type: StepType, t: Translate): PlaybookStep {
   return {
     id: generateId(),
-    name: `New ${STEP_TYPE_META[type].label} step`,
+    name: t('New {label} step', { label: t(STEP_TYPE_META[type].label) }),
     type,
     // Honour each step kind's default param shape so the new step is
     // immediately valid for the schema-driven inspector form.
@@ -105,6 +108,7 @@ const EMPTY_PLAYBOOK: Playbook = {
 
 export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
   const router = useRouter();
+  const t2 = useT2();
   const isNew = playbookId === 'new';
 
   const { data: remote, isLoading } = useSWR<Playbook>(
@@ -112,7 +116,11 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
     authedFetcher,
   );
 
-  const [playbook, history] = useHistoryState<Playbook>(EMPTY_PLAYBOOK);
+  const initialPlaybook = useMemo<Playbook>(
+    () => ({ ...EMPTY_PLAYBOOK, name: t2('Untitled Playbook') }),
+    [t2],
+  );
+  const [playbook, history] = useHistoryState<Playbook>(initialPlaybook);
   const setPlaybook = history.set;
 
   // Sync remote data once loaded — use replace() so the load doesn't push
@@ -186,12 +194,12 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
 
   const addStep = useCallback(
     (type: StepType) => {
-      const step = makeNewStep(type);
+      const step = makeNewStep(type, t2);
       setPlaybook((pb) => ({ ...pb, steps: [...pb.steps, step] }));
       setSelectedStepId(step.id);
       setShowAddStep(false);
     },
-    [setPlaybook],
+    [setPlaybook, t2],
   );
 
   const handleStepsChange = useCallback(
@@ -255,10 +263,12 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
       setSynced(true);
       await mutate('/api/v1/playbooks');
       if (isNew) router.replace(`/playbooks/${saved.id}`);
-      setRunResult('Saved');
+      setRunResult(t2('Saved'));
     } catch (err) {
       setRunResult(
-        `Save failed: ${err instanceof Error ? err.message : String(err)}`,
+        t2('Save failed: {error}', {
+          error: err instanceof Error ? err.message : String(err),
+        }),
       );
     } finally {
       setSaving(false);
@@ -267,7 +277,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
 
   const handleRun = async () => {
     if (!playbook.id) {
-      setRunResult('Save the playbook first');
+      setRunResult(t2('Save the playbook first'));
       return;
     }
     setRunning(true);
@@ -280,10 +290,14 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
       });
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
-      setRunResult(`Dry run started — run_id: ${data.run_id}`);
+      setRunResult(
+        t2('Dry run started — run_id: {runId}', { runId: data.run_id }),
+      );
     } catch (err) {
       setRunResult(
-        `Run failed: ${err instanceof Error ? err.message : String(err)}`,
+        t2('Run failed: {error}', {
+          error: err instanceof Error ? err.message : String(err),
+        }),
       );
     } finally {
       setRunning(false);
@@ -293,7 +307,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
   if (!isNew && isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="text-gray-500">Loading playbook…</div>
+        <div className="text-gray-500">{t2('Loading playbook…')}</div>
       </div>
     );
   }
@@ -306,7 +320,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
           onClick={() => router.back()}
           className="text-gray-500 hover:text-gray-300 transition-colors"
         >
-          Back
+          {t2('Back')}
         </button>
 
         <div className="flex-1 flex items-center gap-3 overflow-hidden">
@@ -324,7 +338,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
             <button
               onClick={() => setEditMeta(true)}
               className="text-white text-lg font-semibold truncate hover:text-blue-300 transition-colors"
-              title="Click to rename"
+              title={t2('Click to rename')}
             >
               {playbook.name}
             </button>
@@ -337,7 +351,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
           <span
             className={`text-xs px-2 py-0.5 rounded-full border ${playbook.enabled ? 'border-green-800 text-green-400 bg-green-950/50' : 'border-gray-700 text-gray-500'}`}
           >
-            {playbook.enabled ? 'enabled' : 'disabled'}
+            {playbook.enabled ? t2('enabled') : t2('disabled')}
           </span>
         </div>
 
@@ -346,8 +360,8 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
           <button
             onClick={() => history.undo()}
             disabled={!history.canUndo}
-            title="Undo (⌘Z)"
-            aria-label="Undo"
+            title={t2('Undo (⌘Z)')}
+            aria-label={t2('Undo')}
             className="text-xs px-2.5 py-1.5 rounded border border-gray-700 text-gray-400 hover:bg-gray-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             ↶
@@ -355,8 +369,8 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
           <button
             onClick={() => history.redo()}
             disabled={!history.canRedo}
-            title="Redo (⌘⇧Z)"
-            aria-label="Redo"
+            title={t2('Redo (⌘⇧Z)')}
+            aria-label={t2('Redo')}
             className="text-xs px-2.5 py-1.5 rounded border border-gray-700 text-gray-400 hover:bg-gray-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             ↷
@@ -366,29 +380,31 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
             onClick={() => setShowAddStep(true)}
             className="text-xs px-3 py-1.5 rounded border border-blue-700 text-blue-400 hover:bg-blue-900/30 transition-colors"
           >
-            + Add Step
+            {t2('+ Add Step')}
           </button>
           <button
             onClick={() => setShowPreview(true)}
             className="text-xs px-3 py-1.5 rounded border border-purple-800 text-purple-300 hover:bg-purple-900/30 transition-colors"
-            title="Dry-run this draft — unsaved edits included — on a chosen past alert's context"
+            title={t2(
+              "Dry-run this draft — unsaved edits included — on a chosen past alert's context",
+            )}
           >
-            Preview vs alert
+            {t2('Preview vs alert')}
           </button>
           <button
             onClick={handleRun}
             disabled={running || isNew}
             className="text-xs px-3 py-1.5 rounded border border-green-800 text-green-400 hover:bg-green-900/30 transition-colors disabled:opacity-40"
-            title={isNew ? 'Save first' : 'Dry run'}
+            title={isNew ? t2('Save first') : t2('Dry run')}
           >
-            {running ? 'Running…' : 'Dry run'}
+            {running ? t2('Running…') : t2('Dry run')}
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
             className="text-xs px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? t2('Saving…') : t2('Save')}
           </button>
         </div>
       </div>
@@ -401,7 +417,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
             onClick={() => setRunResult(null)}
             className="text-gray-600 hover:text-gray-400 text-xs"
           >
-            Dismiss
+            {t2('Dismiss')}
           </button>
         </div>
       )}
@@ -434,7 +450,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
                 name: s.name,
               })),
             }}
-            eyebrow="Ask AiSOC about this playbook"
+            eyebrow={t2('Ask AiSOC about this playbook')}
           />
         </div>
       ) : null}
@@ -445,12 +461,12 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
         <div className="w-56 flex-shrink-0 border-r border-gray-800/60 bg-gray-900/40 p-4 overflow-y-auto space-y-4 text-sm">
           <div>
             <div className="text-gray-500 text-xs font-medium uppercase tracking-wider mb-2">
-              Metadata
+              {t2('Metadata')}
             </div>
             <div className="space-y-2">
               <div>
                 <label className="text-gray-600 text-xs block mb-1">
-                  Description
+                  {t2('Description')}
                 </label>
                 <textarea
                   rows={3}
@@ -463,7 +479,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
               </div>
               <div>
                 <label className="text-gray-600 text-xs block mb-1">
-                  Trigger
+                  {t2('Trigger')}
                 </label>
                 <select
                   value={playbook.trigger.on}
@@ -482,15 +498,15 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
                   }
                   className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300 focus:outline-none focus:border-blue-500"
                 >
-                  <option value="manual">Manual</option>
-                  <option value="alert">Alert</option>
-                  <option value="case">Case</option>
-                  <option value="schedule">Schedule</option>
+                  <option value="manual">{t2('Manual')}</option>
+                  <option value="alert">{t2('Alert')}</option>
+                  <option value="case">{t2('Case')}</option>
+                  <option value="schedule">{t2('Schedule')}</option>
                 </select>
               </div>
               <div>
                 <label className="text-gray-600 text-xs block mb-1">
-                  Tags (comma sep)
+                  {t2('Tags (comma sep)')}
                 </label>
                 <input
                   value={playbook.tags.join(', ')}
@@ -507,7 +523,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-gray-600 text-xs">Enabled</label>
+                <label className="text-gray-600 text-xs">{t2('Enabled')}</label>
                 <input
                   type="checkbox"
                   checked={playbook.enabled}
@@ -523,7 +539,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
           {/* Steps list */}
           <div>
             <div className="text-gray-500 text-xs font-medium uppercase tracking-wider mb-2">
-              Steps ({playbook.steps.length})
+              {t2('Steps ({count})', { count: playbook.steps.length })}
             </div>
             <div className="space-y-1">
               {playbook.steps.map((step, idx) => {
@@ -551,7 +567,9 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
                 );
               })}
               {playbook.steps.length === 0 && (
-                <div className="text-gray-700 text-xs italic">No steps yet</div>
+                <div className="text-gray-700 text-xs italic">
+                  {t2('No steps yet')}
+                </div>
               )}
             </div>
           </div>
@@ -562,16 +580,16 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
           {playbook.steps.length === 0 ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-700">
               <div className="text-lg font-medium text-gray-500">
-                Empty playbook
+                {t2('Empty playbook')}
               </div>
               <div className="text-sm mt-1 mb-6">
-                Add your first step to get started
+                {t2('Add your first step to get started')}
               </div>
               <button
                 onClick={() => setShowAddStep(true)}
                 className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white text-sm transition-colors"
               >
-                + Add Step
+                {t2('+ Add Step')}
               </button>
             </div>
           ) : (
@@ -589,7 +607,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
           <div className="w-72 flex-shrink-0 border-l border-gray-800/60 bg-gray-900/40">
             <div className="px-4 py-3 border-b border-gray-800/60 flex items-center justify-between">
               <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                Step Inspector
+                {t2('Step Inspector')}
               </span>
               <button
                 onClick={() => setSelectedStepId(null)}
@@ -626,7 +644,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-sm font-semibold text-white mb-4">
-              Choose Step Type
+              {t2('Choose Step Type')}
             </div>
             <div className="grid grid-cols-3 gap-2">
               {STEP_TYPES.map((type) => {
@@ -641,7 +659,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
                       {m.icon}
                     </span>
                     <span className="text-xs text-gray-400 text-center leading-tight">
-                      {m.label}
+                      {t2(m.label)}
                     </span>
                   </button>
                 );
@@ -651,7 +669,7 @@ export function PlaybookEditor({ playbookId }: PlaybookEditorProps) {
               onClick={() => setShowAddStep(false)}
               className="mt-4 w-full text-xs text-gray-500 hover:text-gray-300 transition-colors"
             >
-              Cancel
+              {t2('Cancel')}
             </button>
           </div>
         </div>

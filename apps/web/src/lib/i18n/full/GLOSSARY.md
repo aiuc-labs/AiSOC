@@ -3738,16 +3738,16 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Machine-speed stories` | 机器速度攻击经过 | 合计标签；story=攻击经过 | `apps/web/src/components/agentic/AgenticActorsView.tsx:771` |
 | `Rotating addresses` | 轮换地址 | 合计标签 | `apps/web/src/components/agentic/AgenticActorsView.tsx:772` |
 
-#### 3.8 批次 B7a：playbooks 前半（297 条，2027-01-01）
+#### 3.8 批次 playbooks（404 条 = 297 + 107；B7a 前半 / B7b 后半，2027-01-01）
 
-`components/playbooks` 共 **11** 个非测试组件，拆两个子批（区头按批次登记进度更新）：
+`components/playbooks` 共 **11** 个非测试组件（另有 `types.ts`／`stepSchemas.ts`／`stepColors.ts`／`packHelpers.ts`／`connectionValidation.ts` 五个辅助文件，`*.test.ts(x)` 不在任何批次范围），拆两个子批、**已全部覆盖**：B7a 6 个 + B7b 5 个。区头条数只计逐键表行数（含复用行，与 §3.7 的「只计新增」口径不同，两套数都列在下表）：
 
 | 子批 | 组件 | 状态 |
 |---|---|---|
 | **B7a**（§3.8a，本节逐键表） | `PlaybooksView.tsx`、`PlaybooksGallery.tsx`、`rowActions.tsx`、`StepExecutionNotice.tsx`、`StepInspector.tsx`、`SchemaForm.tsx` | 已落库 **297** 条（NEW 293 + REUSE 4） |
-| **B7b**（待办） | `PlaybookEditor.tsx`、`PlaybookFlowCanvas.tsx`、`DAGPreviewDrawer.tsx`、`PreviewAgainstAlertDialog.tsx`、`DraftFromPromptDialog.tsx` | 未接线；登记后追加逐键表，并把本节总数改为 297 + 该批条数 |
+| **B7b**（§3.8b，本节逐键表） | `PlaybookEditor.tsx`、`PlaybookFlowCanvas.tsx`、`DAGPreviewDrawer.tsx`、`PreviewAgainstAlertDialog.tsx`、`DraftFromPromptDialog.tsx` | 已落库 **107** 条（NEW 90 + REUSE 17） |
 
-辅助文件按「声明位」随本批盘点：`stepSchemas.ts`（168 条）与 `packHelpers.ts`（12 条）确有面向用户的文案、随本批登记；`types.ts` 只有类型声明；`stepColors.ts` 的 `STEP_TYPE_META.label` 派生自 `STEP_SCHEMAS[type].label`（`stepColors.ts:23`，无自有文案）；`connectionValidation.ts` 的 8 条校验句唯一消费方是 `PlaybookFlowCanvas.tsx:61`（B7b 范围）——三者本批不登记。
+辅助文件按「声明位」随所在批盘点：`stepSchemas.ts`（168 条）与 `packHelpers.ts`（12 条）确有面向用户的文案、随 B7a 登记；`types.ts` 只有类型声明；`stepColors.ts` 的 `STEP_TYPE_META.label` 派生自 `STEP_SCHEMAS[type].label`（`stepColors.ts:26`，无自有文案；`:23` 是 `return [`，B7b 校正此引用）；`connectionValidation.ts` 的 8 条校验句唯一消费方是 `PlaybookFlowCanvas.tsx` 的 `validateConnection(...)` 解引用处（`:61` 是它的 import），**随 B7b 在该解引用处接线并登记**（见 §3.8b）。
 
 事实链（`b7a_scan.py` 盘点 → `b7a_apply.py` 落库 → `b7a_verify.py --post-landing` 验证 → `b7a_provenance_audit.py` 溯源审计 → `b7a_gen_3_8.py` 生表；产物见批次过程目录 `00_precheck.txt`…`11_gitstatus.txt`）：
 
@@ -3769,6 +3769,8 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 297 行按文件 = stepSchemas 168 + PlaybooksView 49 + PlaybooksGallery 29 + StepInspector 17 + packHelpers 12 + SchemaForm 9 + StepExecutionNotice 7 + rowActions 6
 落库：enFull 2763 → 3056（+293），6110 → 6698 行；zhFull 2763 → 3056（+293），3030 → 3324 行
 ```
+
+（以上是 B7a 交付时的快照。B7b 落库后本区累计：enFull／zhFull 3056 → **3146**（+90），见 §3.8b 的计数算式。）
 
 缺陷与处置记录（本批特有，三项）：
 
@@ -4087,6 +4089,150 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Title` | 标题 | **复用已登记**（zhFull 同值，未重译）｜STEP_SCHEMAS.create_notable_event.fields[title].label | `apps/web/src/components/playbooks/stepSchemas.ts:990` |
 | `disabled` | 已停用 | **复用已登记**（zhFull 同值，未重译）｜PlaybookRow、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:559` |
 | `value` | 值 | **复用已登记**（zhFull 同值，未重译）｜StepInspector 的 placeholder、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/StepInspector.tsx:289` |
+
+#### 3.8b 批次 B7b：playbooks 后半（107 条，2027-01-01）
+
+B7b 接线 `components/playbooks` 剩下的 5 个组件（新增：`PlaybookEditor.tsx` 31 条、`PreviewAgainstAlertDialog.tsx` 17 条、`DraftFromPromptDialog.tsx` 16 条、`DAGPreviewDrawer.tsx` 13 条、`PlaybookFlowCanvas.tsx` 5 条；连复用行共 107 行），另加辅助文件 `connectionValidation.ts` 的 8 条校验句——这 8 条在本批被登记，理由是它们唯一的消费方 `PlaybookFlowCanvas.tsx` 在本批接线：校验失败原因经 `flashError(t2(result.reason))` 落到画布上方的横幅里，`connectionValidation.ts` 本身不改（§6 口径：不改非目标文件）。
+
+事实链（`b7b_scan.py` 字符级盘点 → `b7b_build_entries.py` 严格定位 → `b7b_apply.py` 落库 → `b7b_verify.py --post-landing` 验证 → `b7b_provenance_audit.py` 溯源审计 → 本表生成；产物见批次过程目录 `00_precheck.txt`…`11_gitstatus.txt`）：
+
+- **调用点。** 实测 `t2` 调用点 **102 处**——PlaybookEditor 44、PreviewAgainstAlertDialog 19、DAGPreviewDrawer 17、DraftFromPromptDialog 16、PlaybookFlowCanvas 6；其中字面量调用 **96**（去重 **90** 键）、映射解引用 **8**（`m.label`／`meta.label`／`result.reason`／`categoryLabel(cat)`／`a.severity`／`result.run.status`／`s.prompt`／`s.label`）。8 处解引用引用的值域（30 个步骤类型 label、8 个 pack 分类、severity 五档、运行/步骤状态、触发器四值、两条建议提示词）**逐个比对 HEAD 词表全部已登记**，本批只补接线、不重译；新出现的两个值 `success`／`unknown` 已随本批登记。
+- **落库与校验。** `b7b_verify.py --post-landing`：`UNCOVERED = 0`、`STALE-TSV = 0`、`wired literals outside the TSV = 0`、[5] 层 **107 行 0 问题**（enFull 身份行、zhFull 等于本表、`// source:` 指向的真实行）、[6] 层 enFull/zhFull **各 0 个键重复登记**。门禁 `check_i18n_full.py` **3146/3146 exit 0**，`npx tsc --noEmit` **0 error**，`npx vitest run --reporter=verbose playbooks` **7 文件 119 用例全绿**；测试文件一字未改。
+- **溯源审计（本表行号的唯一判据）。** `b7b_provenance_audit.py` 按 B7a 的强制口径逐行只认四种情形——该行有**完整字面量**等于键、该行**模板字面量归一成 `{}` 后**与键同形、该行起**相邻字面量拼接**等于键、该行是 **`t2(变量)` 枚举渲染点**；结果 **literal 100 + tpl 4 + concat 2 + enum 1 = 107、MISMATCH 0**（`03b_provenance_audit.txt`）。四处 tpl 都在 `connectionValidation.ts`（`${sourceId}`／`${targetId}`／`${source.type}`／`${branch}`），两处 concat 是 DraftFromPromptDialog 的建议提示词正文，唯一 enum 是 `success`。
+- **短键不再用子串定位。** 本批从第一步就按 B7a 的教训执行：`Close`／`Trigger`／`Case`／`Undo`／`Redo`／`Save`／`Alert`／`enabled` 这类短键在文件里都有同名的更长命中（注释里的 `Close`、`describeTrigger` 里的 `Trigger`、`case '…'` 的 `Case`），出表前用「同引号完整字面量」判据定位，因此没有出现 B7a 那样的 26 条来源行重指。
+
+计数算式：
+
+```
+107 = 90（NEW）+ 17（REUSE，zhFull 同值、未重译）
+90 = 31（PlaybookEditor）+ 17（PreviewAgainstAlertDialog）+ 13（DAGPreviewDrawer）+ 16（DraftFromPromptDialog）+ 5（PlaybookFlowCanvas）+ 8（connectionValidation.ts 声明位）
+17 = 11（PlaybookEditor）+ 5（DAGPreviewDrawer）+ 1（PlaybookFlowCanvas 的 {count} steps；Close 跨三个组件只记一次）
+107 = 100（literal）+ 4（tpl）+ 2（concat）+ 1（enum）
+102 处 t2 调用点 = 96（字面量调用，去重 90 键）+ 8（映射解引用调用，值域全部已登记）
+落库：enFull 3056 → 3146（+90），6698 → 6880 行；zhFull 3056 → 3146（+90），3324 → 3415 行
+本区合计：404 = 297（B7a，含复用 4）+ 107（B7b，含复用 17）；按「只计新增」口径为 383 = 293 + 90
+```
+
+口径要点（与下文各行一一对应）：
+
+- **三个新词根先补 §5 再翻译。** `edge`=连线、`inspector`=检查器、`drafter`=起草服务 属首次出现，已按附录「先补本表、再翻译」登记进 **§5 P-29**；`draft`=起草、`prompt`=提示词、`preview`=预览、`dry run`=试运行、`fork`=派生、`pack`=剧本包 沿用 §3.8a 与 §5 P-28 的既有定版，不另立。
+- **`rehearse` 不立新词根**：`Choose the alert to rehearse on` 的 `rehearse` 就是本对话框自己的「试运行」（导语写的是 `Dry-runs the playbook…`），取「预演」；**不取「演练」**——§5 P-28 已把「演练」留给红队／紫队语境（`TrainingLab.tsx` 的 drill）。
+- **数字量词**：步骤用「个」（`{count} 个步骤`）、连线用「条」（`{count} 条连线`），与 §1.2 的量词表一致；`step`／`steps`、`edge`／`edges` 是源码里的单复数双臂（`{count} step{s}`），按 PAIRS 口径中文同值、两个键都登记，避免英文侧单数被吞。
+- **`— run status` 与 `Previewed on` 是行内片段**：结果行由「片段 + 告警标题节点 + 片段 + 状态节点」拼成，标题与状态是运行数据不进词表，所以只把两个可译片段立键（§1.3 对运行时拼装句的边界：可译文字不为 0 才立键）。
+- **`success`／`unknown` 走枚举原值**：组件从不写这两个字面量里的 `success`（它是 API 返回值），故溯源按 `t2(s.status ?? 'unknown')` 的枚举渲染点判；`unknown` 同时以字面量出现在同一行，按字面量落行号。
+- **§6 不翻项在盘点期即排除**：`use client`、`Content-Type`、`aisoc:nl-draft`、`/playbooks/${id}` 路由、`Backspace`／`Shift`／`Escape`／`Enter` 键名、`on_failure`／`retry_max` 一类字段名、`#9ca3af` 一类色值与 `translateX(-50%)` 一类 CSS 全部在 `b7b_entries.tsv` 中检索为 0（`03_verify_prelanding.txt` 的 [5] 层逐条断言）。
+
+下表 **107** 行按落库顺序（`b7b_apply.py` 的 FILE_ORDER：文件、再行号，与 `enFull.ts` 追加块同序）逐键生成。来源列是**接线后最终源码**里该键真实所在的行（NEW 行与 `enFull.ts` 的 `// source:` 注释逐条相等），依据列由源码结构（所属组件、所在控件、被赋值的属性、键形态）加术语指引生成；17 行 REUSE 按 §3.7c 复用口径标注「复用已登记」。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `New {label} step` | 新建 {label} 步骤 | makeNewStep 的默认步骤名；{label} 是已翻译的步骤类型名（嵌套 t2） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:50` |
+| `Untitled Playbook` | 未命名剧本 | 新建剧本的默认名（EMPTY_PLAYBOOK 注入 useHistoryState 初值） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:120` |
+| `Saved` | 已保存 | 保存成功的结果横幅 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:266` |
+| `Save failed: {error}` | 保存失败：{error} | 保存失败横幅、模板键（{error} 为运行时错误文本） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:269` |
+| `Save the playbook first` | 请先保存剧本 | 未保存即试运行时横幅 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:280` |
+| `Dry run started — run_id: {runId}` | 试运行已启动——run_id：{runId} | 试运行已启动横幅、模板键 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:294` |
+| `Run failed: {error}` | 运行失败：{error} | 试运行失败横幅、模板键 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:298` |
+| `Loading playbook…` | 正在加载剧本… | 远程剧本加载态 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:310` |
+| `Back` | 返回 | 顶部栏返回按钮 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:323` |
+| `Click to rename` | 点击重命名 | 剧本名按钮 title | `apps/web/src/components/playbooks/PlaybookEditor.tsx:341` |
+| `enabled` | 已启用 | **复用已登记**（zhFull 同值，未重译）｜状态徽标启用臂（复用，枚举原值键） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:354` |
+| `disabled` | 已停用 | **复用已登记**（zhFull 同值，未重译）｜状态徽标停用臂（复用，枚举原值键） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:354` |
+| `Undo (⌘Z)` | 撤销 (⌘Z) | 撤销按钮 title | `apps/web/src/components/playbooks/PlaybookEditor.tsx:363` |
+| `Undo` | 撤销 | 撤销按钮 aria-label（无 ⌘Z 后缀的短标签） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:364` |
+| `Redo (⌘⇧Z)` | 重做 (⌘⇧Z) | 重做按钮 title | `apps/web/src/components/playbooks/PlaybookEditor.tsx:372` |
+| `Redo` | 重做 | 重做按钮 aria-label（无后缀的短标签） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:373` |
+| `+ Add Step` | + 添加步骤 | 顶部栏与画布空态两处同一按钮 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:383` |
+| `Dry-run this draft — unsaved edits included — on a chosen past alert's context` | 就所选历史告警的上下文试运行本草稿——包含未保存的改动 | 「对告警预览」按钮 title、整句 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:389` |
+| `Preview vs alert` | 对告警预览 | 顶部栏按钮 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:392` |
+| `Save first` | 请先保存 | 未保存时试运行按钮的 title | `apps/web/src/components/playbooks/PlaybookEditor.tsx:398` |
+| `Dry run` | 试运行 | **复用已登记**（zhFull 同值，未重译）｜顶部栏试运行按钮（B7a 已登记，本批复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:398` |
+| `Running…` | 正在运行… | **复用已登记**（zhFull 同值，未重译）｜试运行进行中按钮态（复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:400` |
+| `Save` | 保存 | **复用已登记**（zhFull 同值，未重译）｜保存按钮（复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:407` |
+| `Saving…` | 保存中… | **复用已登记**（zhFull 同值，未重译）｜保存进行中按钮态（复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:407` |
+| `Dismiss` | 忽略 | **复用已登记**（zhFull 同值，未重译）｜结果横幅关闭（复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:420` |
+| `Ask AiSOC about this playbook` | 向 AiSOC 询问此剧本 | ContextualActions 的 eyebrow | `apps/web/src/components/playbooks/PlaybookEditor.tsx:453` |
+| `Metadata` | 元数据 | 左侧元数据分区标题 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:464` |
+| `Description` | 描述 | **复用已登记**（zhFull 同值，未重译）｜元数据面板的描述标签（复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:469` |
+| `Trigger` | 触发器 | 触发器下拉的标签 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:482` |
+| `Manual` | 手动 | 触发器选项（手动） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:501` |
+| `Alert` | 告警 | **复用已登记**（zhFull 同值，未重译）｜触发器选项（告警，复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:502` |
+| `Case` | 案件 | 触发器选项（案件） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:503` |
+| `Schedule` | 定时 | 触发器选项（定时） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:504` |
+| `Tags (comma sep)` | 标签（逗号分隔） | 标签输入的标签；括号内说明逗号分隔 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:509` |
+| `Enabled` | 已启用 | **复用已登记**（zhFull 同值，未重译）｜启用复选标签（复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:526` |
+| `Steps ({count})` | 步骤（{count}） | 步骤列表分区标题、模板键（步骤数） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:542` |
+| `No steps yet` | 尚无步骤 | 左侧步骤列表空态 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:571` |
+| `Empty playbook` | 空剧本 | 画布空态标题 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:583` |
+| `Add your first step to get started` | 添加第一个步骤开始 | 画布空态副标题 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:586` |
+| `Step Inspector` | 步骤检查器 | 右侧步骤检查器标题 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:610` |
+| `Choose Step Type` | 选择步骤类型 | 添加步骤弹窗标题 | `apps/web/src/components/playbooks/PlaybookEditor.tsx:647` |
+| `Cancel` | 取消 | **复用已登记**（zhFull 同值，未重译）｜添加步骤弹窗取消（复用） | `apps/web/src/components/playbooks/PlaybookEditor.tsx:672` |
+| `retry ×{count}` | 重试 ×{count} | 节点上的重试次数徽标、模板键 | `apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:145` |
+| `{count} step` | {count} 个步骤 | 多选徽标的单数臂（step，PAIRS 口径中文同值） | `apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:462` |
+| `{count} steps` | {count} 个步骤 | **复用已登记**（zhFull 同值，未重译）｜头部步数一行、模板键（B7a 已登记，本批复用） | `apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:463` |
+| `{count} edge` | {count} 条连线 | 多选徽标的单数臂（edge） | `apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:475` |
+| `{count} edges` | {count} 条连线 | 多选徽标的复数臂（edge） | `apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:476` |
+| `press Delete to remove` | 按 Delete 键删除 | 多选徽标的操作提示（Delete 为键名，不译） | `apps/web/src/components/playbooks/PlaybookFlowCanvas.tsx:482` |
+| `A step cannot connect to itself.` | 步骤不能连接到自身。 | validateConnection 自连校验；唯一消费方是画布的 flashError | `apps/web/src/components/playbooks/connectionValidation.ts:88` |
+| `Source step {sourceId} no longer exists.` | 源步骤 {sourceId} 已不存在。 | 源步骤已不存在；运行时整串含真实 id，见 §3.8b 遗留项 | `apps/web/src/components/playbooks/connectionValidation.ts:94` |
+| `Target step {targetId} no longer exists.` | 目标步骤 {targetId} 已不存在。 | 目标步骤已不存在；同上 | `apps/web/src/components/playbooks/connectionValidation.ts:97` |
+| `{type} is terminal — it cannot have outgoing edges.` | {type} 是终结步骤——不能有出边。 | 终结步骤不能有出边；{type} 为步骤类型原值 | `apps/web/src/components/playbooks/connectionValidation.ts:102` |
+| `That connection would create a cycle. Playbooks must be acyclic.` | 该连线会形成环路。剧本必须无环。 | 环路校验；终结步骤对齐 §3.8a 的「终结步骤」「出边」 | `apps/web/src/components/playbooks/connectionValidation.ts:110` |
+| `Condition already has a {branch} branch to that step.` | 条件步骤已有指向该步骤的 {branch} 分支。 | 同一分支重复连线；{branch} 为 true/false 原值 | `apps/web/src/components/playbooks/connectionValidation.ts:121` |
+| `This step already has an outgoing connection. Remove it before adding a new one, or convert to a condition.` | 该步骤已有出边。请先删除再加新连线，或改为条件步骤。 | 单出边步骤已有出边 | `apps/web/src/components/playbooks/connectionValidation.ts:132` |
+| `That connection already exists.` | 该连线已存在。 | 连线重复 | `apps/web/src/components/playbooks/connectionValidation.ts:138` |
+| `Playbook preview` | 剧本预览 | 抽屉 role=dialog 的 aria-label | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:60` |
+| `Close preview` | 关闭预览 | 背景遮罩按钮的 aria-label | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:65` |
+| `Shipped reference pack — read-only. Fork to customize.` | 内置参考剧本包——只读。派生一份即可自定义。 | PACK 徽标的 title、整句 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:79` |
+| `PACK` | 剧本包 | **复用已登记**（zhFull 同值，未重译）｜内置包徽标（§5 P-28 pack=剧本包） | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:82` |
+| `Trigger: {label}` | 触发器：{label} | 头部信息行「触发器：…」、模板键（{label} 是 describeTrigger 结果） | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:99` |
+| `by {author}` | 由 {author} 编写 | **复用已登记**（zhFull 同值，未重译）｜头部作者一行、模板键（B7a 已登记，本批复用） | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:103` |
+| `Close` | 关闭 | **复用已登记**（zhFull 同值，未重译）｜抽屉标题栏关闭按钮 aria-label | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:110` |
+| `This playbook has no steps yet.` | 该剧本尚无步骤。 | 无步骤时的空态 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:121` |
+| `Loading DAG preview…` | 正在加载 DAG 预览… | 懒加载画布的 Suspense fallback | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:127` |
+| `Fork to make a local copy you can edit and enable.` | 派生一份本地副本即可编辑并启用。 | 底部说明的内置包一臂 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:145` |
+| `Open in editor to modify steps.` | 在编辑器中打开以修改步骤。 | 底部说明的自定义一臂 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:146` |
+| `Fork to my playbooks` | 派生到我的剧本 | 派生按钮（沿用 §5 P-28 fork=派生） | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:155` |
+| `Forking…` | 正在派生… | **复用已登记**（zhFull 同值，未重译）｜派生进行中的按钮态 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:155` |
+| `Open editor` | 打开编辑器 | 底部链接的自定义一臂 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:162` |
+| `View source` | 查看源 | 底部链接的内置包一臂 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:162` |
+| `manual` | 手动 | **复用已登记**（zhFull 同值，未重译）｜describeTrigger 的兜底返回值（枚举原值键） | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:175` |
+| `schedule ({cron})` | 定时（{cron}） | describeTrigger 的定时一臂、模板键 | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:177` |
+| `alert ({severity})` | 告警（{severity}） | describeTrigger 的告警一臂、模板键（severity 值走 §2 五档） | `apps/web/src/components/playbooks/DAGPreviewDrawer.tsx:180` |
+| `Could not load recent alerts ({error}).` | 无法加载近期告警（{error}）。 | 告警候选加载失败、模板键 | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:105` |
+| `Preview playbook against a past alert` | 就历史告警预览剧本 | 对话框 role=dialog 的 aria-label | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:159` |
+| `Preview against a past alert` | 就历史告警预览 | 对话框标题（aria-label 的短形式） | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:165` |
+| `Dry-runs the playbook as it stands here — unsaved edits included — on the context a real alert would supply. No step dispatches, nothing is stored.` | 按剧本当前状态试运行——包含未保存的改动——在真实告警会提供的上下文上进行。不会派发任何步骤，也不会存储任何内容。 | 对话框导语、整句（三段在源码里折行，键取拼接后整句） | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:169` |
+| `Close preview dialog` | 关闭预览对话框 | 关闭按钮 aria-label | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:175` |
+| `Choose the alert to rehearse on` | 选择用于预演的告警 | 告警选择器标签 | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:185` |
+| `Filter by title…` | 按标题筛选… | 筛选输入 placeholder | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:191` |
+| `Loading recent alerts…` | 正在加载近期告警… | 候选列表加载态 | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:197` |
+| `No alerts to pick from — connect a data source or adjust the filter.` | 没有可选的告警——请接入数据源或调整筛选条件。 | 候选列表空态、整句 | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:206` |
+| `Previewing…` | 正在预览… | 预览进行中的按钮态 | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:243` |
+| `Run preview` | 执行预览 | 预览按钮 | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:243` |
+| `Previewed on` | 预览依据 | 结果行片段（前置，后接告警标题节点） | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:256` |
+| `— run status` | ——运行状态 | 结果行片段（破折号起首，后接运行状态节点） | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:258` |
+| `unknown` | 未知 | 步骤状态缺失时的兜底值（字面量落库） | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:280` |
+| `success` | 成功 | 步骤状态枚举原值（`t2(变量)` 渲染点，见 §1.3） | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:280` |
+| `step {index}` | 步骤 {index} | 步骤结果无名字时的兜底标签、模板键 | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:284` |
+| `Context the playbook read` | 剧本读到的上下文 | 上下文折叠区 summary | `apps/web/src/components/playbooks/PreviewAgainstAlertDialog.tsx:301` |
+| `High-sev exfil → isolate + notify` | 高危外泄 → 隔离并通知 | 第一条建议提示词的按钮标签（经 `t2(s.label)` 渲染） | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:41` |
+| `When a high-severity exfil alert fires on a prod S3 bucket, isolate the IAM role, snapshot the bucket policy and page on-call.` | 当生产 S3 存储桶触发高危外泄告警时，隔离对应 IAM 角色、快照桶策略并呼叫值班。 | 第一条建议提示词正文（相邻字面量拼接，取拼接起点） | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:43` |
+| `Account takeover → disable + reset` | 账号接管 → 禁用并重置 | 第二条建议提示词的按钮标签 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:47` |
+| `On a critical account-takeover case, disable the user, reset the password, revoke sessions and notify the SOC.` | 遇到严重账号接管案件时，禁用该用户、重置密码、吊销会话并通知 SOC。 | 第二条建议提示词正文（相邻字面量拼接，取拼接起点） | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:49` |
+| `Add a description of the playbook you want.` | 请描述你想要的剧本。 | 空提示词的前端校验 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:91` |
+| `Prompt is too long (max {max} chars).` | 提示词过长（最多 {max} 个字符）。 | 超长校验、模板键 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:96` |
+| `Drafter returned HTTP {status}` | 起草服务返回 HTTP {status} | 非 2xx 且无响应正文时的兜底、模板键 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:111` |
+| `Drafter returned an unexpected payload — try again.` | 起草服务返回了非预期的数据——请重试。 | 载荷不合形时的提示、整句 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:118` |
+| `Network error` | 网络错误 | 网络异常兜底 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:129` |
+| `Draft a playbook from a prompt` | 用提示词起草剧本 | 弹窗标题（沿用 B7a `Draft from prompt`=用提示词起草） | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:164` |
+| `Describe what should happen — AiSOC drafts the DAG, you review and save.` | 描述应该发生什么——AiSOC 起草 DAG，由你复核并保存。 | 弹窗导语、整句 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:168` |
+| `e.g. "When a high-severity exfil alert fires on a prod S3 bucket, isolate the IAM role, snapshot the bucket policy, and page on-call."` | 例如：「当生产 S3 存储桶触发高危外泄告警时，隔离对应 IAM 角色、快照桶策略并呼叫值班。」 | 文本域 placeholder、整句示例（引号随句子保留） | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:191` |
+| `{count}/{max} chars · Press Cmd/Ctrl-Enter to draft` | {count}/{max} 字符 · 按 Cmd/Ctrl-Enter 起草 | 计数器与快捷键提示、模板键（两个占位符） | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:199` |
+| `Try one of:` | 试试这些： | 建议区小标题 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:217` |
+| `Draft playbook` | 起草剧本 | 提交按钮 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249` |
+| `Drafting…` | 正在起草… | 提交进行中的按钮态 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249` |
 
 ---
 
@@ -4722,6 +4868,18 @@ B7a 批次接线 `components/playbooks` 前半 6 个组件（297 条，见 §3.8
 - **`dry run`=试运行**（`rowActions.tsx:84` 的菜单项 `Dry run`、`:85` 的 `Dry-run {name}`=试运行 {name}、`PlaybooksView.tsx:99` 的运行历史状态片段、`:83` 导语句 `… the editor's dry-run button …`=「… 编辑器手动点击试运行 …」）。语义是**不真正派发动作、只走一遍契约校验的预演**；与既有 `GL:497`（retention 面板 `purge worker` 的 `dry-run`=试运行）同义同译，属确认而非另立。不取「演练」——那是 §5 P-26 红队／紫队演练的语境；不取「模拟运行」，会与预演数据混淆。
 - **`fork`=派生**（`PlaybooksGallery.tsx:17` 的来源标签 `Fork`、`:625` 的动作 `Fork {name}`=派生 {name}、`:628` 的进行时 `Forking…`=正在派生…、`:194` 的 `Fork failed.`=派生失败。、`:531` 的 `Shipped reference pack — fork to customize.`=内置参考剧本包——派生一份副本即可自定义。）。语义是**从不可编辑的内置剧本包复制出本租户可改的一份**：原件保留、副本归你；不取「复制」（丢掉「原件仍在、来源可追」这一层，且 `Copy` 在别处另有所指）、不取「分支」（那是版本控制语境）。**同词不同义须点名**：§1.3 里「fork 私有 key」指的是上游仓库分叉（`GL:889` 的 `Save`=保存 注明「属 fork 私有 key」），与本条的剧本包派生不是一回事，按 §4.1 各自独立、禁止互相借用。
 - **`pack`=剧本包**（`PlaybooksGallery.tsx:533` 的 `PACK` 徽标、`:9` 的 `Shipped Packs`=内置剧本包 筛选臂、`:531` 的整句、`stepSchemas.ts:275` 的 `… a shared pack carries no webhook of its own`=「… 共享剧本包本身不携带任何 webhook」）。语义是**一组随产品分发的现成剧本集合**（社区目录的索引条目就是一个 pack）；不取单字「包」（太泛，与软件包／数据包混淆）、不取「套件」（与将来的 bundle 入口撞车）。`Shipped`=内置 与 `Custom`=自定义 成对，是来源筛选的两臂。**同字不同义须点名**：§2 `untriaged` 条备注里的「派生：已研判、批量研判」是**词形派生**（derivation）的语法义，与本条 `fork`=派生的复制义无关，按 §2 冲突条款在 §5 点名，不回改 §2。
+
+### P-29 playbooks 后半的三个词根（3 条，2027-01-01）
+
+**定版（2027-01-01）：`edge`=连线；`inspector`=检查器；`drafter`=起草服务。**
+
+B7b 批次接线 `components/playbooks` 后半 5 个组件与 `connectionValidation.ts` 的声明位（107 条，见 §3.8b）。这三个词根在 §2 的定版表与 §5 P-01..P-28 中都没有定版；按附录「后续批次发现表里缺的说法：先补本表，再翻译」的规则在此定版，行号是接线后的实际行号。
+
+- **`edge`=连线**（`PlaybookFlowCanvas.tsx:475`／`:476` 的多选计数 `{count} edge`／`{count} edges`={count} 条连线；`connectionValidation.ts:102` 的 `outgoing edges`=出边、`:110` 的 `That connection would create a cycle.`=该连线会形成环路）。语义是**画布上两个步骤节点之间用户画出的那条有向边**；不取单字「边」（与「边界」「边缘」撞车，也与 §1.2.5 的两字标签惯例不符）、不取「连线边」「图边」（翻译腔）。量词用「条」（§1.2），与 `outgoing edges` 的「出边」同根不同面：**「出边」是拓扑描述，「连线」是用户在画布上操作的对象**，两者不互换（§4.1）。
+- **`inspector`=检查器**（`PlaybookEditor.tsx:610` 的 `Step Inspector`=步骤检查器）。指**右侧那块按当前选中步骤展示其参数表单的面板**，与 `StepInspector.tsx` 组件名一致；不取「面板」——§3.7 各 `*Panel` 已占「面板」且那些是可折叠的信息面板，此处是**随选中项切换的表单主体**；不取「属性表」（丢掉「查看＋编辑」两层，也不与 Electra 一类工具的 Property Grid 对齐）。
+- **`drafter`=起草服务**（`DraftFromPromptDialog.tsx:111` 的 `Drafter returned HTTP {status}`=起草服务返回 HTTP {status}、`:118` 的 `Drafter returned an unexpected payload — try again.`=起草服务返回了非预期的数据——请重试。）。指后端那个把自然语言变成剧本 DAG 的服务（`/api/v1/playbooks/draft-from-nl`）；取「起草服务」而不取「起草器」：这是**一个远端服务**，失败信息里的主语应当是个服务而不是个物件；动词面 `draft`=起草 已由 B7a 的 `Draft from prompt`=用提示词起草 定下（§3.8a），本条只补名词面。
+
+**本批未立条目的词形（随句处理）**：`rehearse`（`PreviewAgainstAlertDialog.tsx:185` 的 `Choose the alert to rehearse on`=选择用于预演的告警）——它指的就是本对话框自己的试运行（导语写的是 `Dry-runs the playbook…`），取「预演」随句走，**不取「演练」**（§5 P-28 已把「演练」留给红队／紫队语境）；`preview`=预览、`draft`=起草、`prompt`=提示词、`dry run`=试运行、`fork`=派生、`pack`=剧本包 全部沿用既有定版，不另立。
 
 ## 6. 反例与禁区
 

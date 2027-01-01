@@ -51,6 +51,7 @@ import {
   MarkerType,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { useT2 } from '@/components/i18n/useT2';
 import type { PlaybookStep } from './types';
 import { STEP_TYPE_META } from './stepColors';
 import {
@@ -70,6 +71,7 @@ interface StepNodeData {
 }
 
 function StepNode({ data }: { data: StepNodeData }) {
+  const t2 = useT2();
   const { step, selected, onClick } = data;
   const meta = STEP_TYPE_META[step.type];
   return (
@@ -97,7 +99,7 @@ function StepNode({ data }: { data: StepNodeData }) {
             color: meta.color,
           }}
         >
-          {meta.label}
+          {t2(meta.label)}
         </span>
       </div>
       <div style={{ color: '#f3f4f6', fontSize: 13, fontWeight: 500 }}>
@@ -140,7 +142,7 @@ function StepNode({ data }: { data: StepNodeData }) {
               padding: '1px 5px',
             }}
           >
-            retry ×{step.retry_max}
+            {t2('retry ×{count}', { count: step.retry_max })}
           </span>
         )}
       </div>
@@ -257,6 +259,7 @@ export function PlaybookFlowCanvas({
   readOnly = false,
   onStepsChange,
 }: PlaybookFlowCanvasProps) {
+  const t2 = useT2();
   const handleNodeClick = useCallback(
     (id: string) => {
       onSelectStep(id === selectedId ? null : id);
@@ -320,14 +323,14 @@ export function PlaybookFlowCanvas({
         params.sourceHandle,
       );
       if (!result.ok) {
-        flashError(result.reason);
+        flashError(t2(result.reason));
         return;
       }
       onStepsChange(
         applyConnection(steps, params.source, params.target, result.branch),
       );
     },
-    [readOnly, onStepsChange, steps, flashError],
+    [readOnly, onStepsChange, steps, flashError, t2],
   );
 
   /* ── Multi-select tracking ── */
@@ -454,8 +457,12 @@ export function PlaybookFlowCanvas({
           >
             {selectedNodeIds.length > 0 && (
               <span>
-                {selectedNodeIds.length} step
-                {selectedNodeIds.length === 1 ? '' : 's'}
+                {t2(
+                  selectedNodeIds.length === 1
+                    ? '{count} step'
+                    : '{count} steps',
+                  { count: selectedNodeIds.length },
+                )}
               </span>
             )}
             {selectedNodeIds.length > 0 && selectedEdgeIds.length > 0 && (
@@ -463,12 +470,16 @@ export function PlaybookFlowCanvas({
             )}
             {selectedEdgeIds.length > 0 && (
               <span>
-                {selectedEdgeIds.length} edge
-                {selectedEdgeIds.length === 1 ? '' : 's'}
+                {t2(
+                  selectedEdgeIds.length === 1
+                    ? '{count} edge'
+                    : '{count} edges',
+                  { count: selectedEdgeIds.length },
+                )}
               </span>
             )}
             <span style={{ color: '#6b7280', marginLeft: 8 }}>
-              press Delete to remove
+              {t2('press Delete to remove')}
             </span>
           </div>
         )}
