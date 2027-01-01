@@ -53,6 +53,7 @@ import {
 } from './packHelpers';
 import { DAGPreviewDrawer } from './DAGPreviewDrawer';
 import { EnabledToggle, RunButton, deletePlaybook } from './rowActions';
+import { useT2 } from '@/components/i18n/useT2';
 
 const TRIGGER_COLORS: Record<string, string> = {
   alert:    'bg-red-900/40 text-red-300 border-red-800',
@@ -78,6 +79,7 @@ interface PlaybooksGalleryProps {
 }
 
 export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGalleryProps) {
+  const t2 = useT2();
   const router = useRouter();
   const [source, setSource] = useState<PlaybookSource>(initialFilters?.source ?? 'all');
   const [category, setCategory] = useState<PackCategory | 'all'>(initialFilters?.category ?? 'all');
@@ -189,7 +191,7 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
       setPreviewing(null);
       router.push(`/playbooks/${created.id}`);
     } catch (e) {
-      setForkError(e instanceof Error ? e.message : 'Fork failed.');
+      setForkError(e instanceof Error ? e.message : t2('Fork failed.'));
     } finally {
       setForkingId(null);
     }
@@ -204,8 +206,8 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search playbooks by name, tag, description…"
-            aria-label="Search playbooks"
+            placeholder={t2('Search playbooks by name, tag, description…')}
+            aria-label={t2('Search playbooks')}
             className="flex-1 rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-100 placeholder-gray-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
@@ -213,23 +215,23 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
         <div
           className="flex gap-1 rounded-lg border border-gray-700 bg-gray-900 p-1"
           role="tablist"
-          aria-label="Playbook source"
+          aria-label={t2('Playbook source')}
         >
           <SourcePill
-            label="All"
+            label={t2('All')}
             count={sourceCounts.all}
             active={source === 'all'}
             onClick={() => handleSetSource('all')}
           />
           <SourcePill
-            label="Shipped Packs"
+            label={t2('Shipped Packs')}
             count={sourceCounts.pack}
             active={source === 'pack'}
             onClick={() => handleSetSource('pack')}
             tone="pack"
           />
           <SourcePill
-            label="Custom"
+            label={t2('Custom')}
             count={sourceCounts.custom}
             active={source === 'custom'}
             onClick={() => handleSetSource('custom')}
@@ -241,17 +243,17 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
             onClick={clearAllFilters}
             className="text-xs text-gray-500 hover:text-red-400 transition-colors px-2 py-1 rounded border border-gray-800 hover:border-red-900"
           >
-            Clear filters
+            {t2('Clear filters')}
           </button>
         )}
       </div>
 
       {/* Category facet (only when a category is meaningful) */}
       {showCategoryRow && (
-        <div className="flex flex-wrap items-center gap-2" aria-label="Filter by category">
-          <span className="text-xs text-gray-600 w-16 shrink-0">Category</span>
+        <div className="flex flex-wrap items-center gap-2" aria-label={t2('Filter by category')}>
+          <span className="text-xs text-gray-600 w-16 shrink-0">{t2('Category')}</span>
           <CategoryPill
-            label="All"
+            label={t2('All')}
             active={category === 'all'}
             onClick={() => setCategory('all')}
           />
@@ -261,7 +263,7 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
             return (
               <CategoryPill
                 key={cat}
-                label={`${categoryLabel(cat)} (${n})`}
+                label={`${t2(categoryLabel(cat))} (${n})`}
                 active={category === cat}
                 onClick={() => setCategory(cat)}
                 tone={cat}
@@ -272,10 +274,10 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
       )}
 
       {/* MITRE Tactic filter */}
-      <div className="flex flex-wrap items-center gap-2" aria-label="Filter by MITRE tactic">
+      <div className="flex flex-wrap items-center gap-2" aria-label={t2('Filter by MITRE tactic')}>
         <span className="text-xs text-gray-600 w-16 shrink-0">MITRE</span>
         <FacetPill
-          label="All"
+          label={t2('All')}
           active={mitreTactic === 'all'}
           onClick={() => setMitreTactic('all')}
         />
@@ -285,7 +287,7 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
           return (
             <FacetPill
               key={tactic}
-              label={`${tactic} (${n})`}
+              label={`${t2(tactic)} (${n})`}
               active={mitreTactic === tactic}
               onClick={() => setMitreTactic(tactic)}
               activeClass="bg-red-900/40 text-red-300 border-red-800"
@@ -295,10 +297,10 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
       </div>
 
       {/* Severity filter */}
-      <div className="flex flex-wrap items-center gap-2" aria-label="Filter by severity">
-        <span className="text-xs text-gray-600 w-16 shrink-0">Severity</span>
+      <div className="flex flex-wrap items-center gap-2" aria-label={t2('Filter by severity')}>
+        <span className="text-xs text-gray-600 w-16 shrink-0">{t2('Severity')}</span>
         <FacetPill
-          label="All"
+          label={t2('All')}
           active={severity === 'all'}
           onClick={() => setSeverity('all')}
         />
@@ -315,7 +317,7 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
           return (
             <FacetPill
               key={sev}
-              label={`${sev} (${n})`}
+              label={`${t2(sev)} (${n})`}
               active={severity === sev}
               onClick={() => setSeverity(sev)}
               activeClass={COLOR_MAP[sev]}
@@ -325,10 +327,10 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
       </div>
 
       {/* Integration filter */}
-      <div className="flex flex-wrap items-center gap-2" aria-label="Filter by integration">
-        <span className="text-xs text-gray-600 w-16 shrink-0">Uses</span>
+      <div className="flex flex-wrap items-center gap-2" aria-label={t2('Filter by integration')}>
+        <span className="text-xs text-gray-600 w-16 shrink-0">{t2('Uses')}</span>
         <FacetPill
-          label="All"
+          label={t2('All')}
           active={integration === 'all'}
           onClick={() => setIntegration('all')}
         />
@@ -338,7 +340,7 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
           return (
             <FacetPill
               key={intType}
-              label={`${intType} (${n})`}
+              label={`${t2(intType)} (${n})`}
               active={integration === intType}
               onClick={() => setIntegration(intType)}
               activeClass="bg-teal-900/40 text-teal-300 border-teal-800"
@@ -359,15 +361,15 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
       {/* Empty state */}
       {filtered.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="text-lg font-medium text-gray-400 mb-2">No matching playbooks</div>
+          <div className="text-lg font-medium text-gray-400 mb-2">{t2('No matching playbooks')}</div>
           <div className="text-sm text-gray-600 mb-6">
-            Try clearing your filters, or create a new playbook from scratch.
+            {t2('Try clearing your filters, or create a new playbook from scratch.')}
           </div>
           <Link
             href="/playbooks/new"
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm transition-colors"
           >
-            Create a playbook
+            {t2('Create a playbook')}
           </Link>
         </div>
       )}
@@ -497,6 +499,7 @@ function PlaybookRow({
   onPreview: () => void;
   onFork: () => void;
 }) {
+  const t2 = useT2();
   const isPack = isShippedPack(playbook);
   const cat = categoryOf(playbook);
   const triggerOn = playbook.trigger?.on ?? 'manual';
@@ -525,17 +528,17 @@ function PlaybookRow({
           {isPack && (
             <span
               className="text-[10px] font-semibold tracking-wide px-1.5 py-0.5 rounded border border-purple-700/60 bg-purple-900/40 text-purple-200"
-              title="Shipped reference pack — fork to customize."
+              title={t2('Shipped reference pack — fork to customize.')}
             >
-              PACK
+              {t2('PACK')}
             </span>
           )}
           {cat && (
             <span
               className={`text-[10px] px-1.5 py-0.5 rounded border ${categoryBadgeClass(cat)}`}
-              title={`Category: ${categoryLabel(cat)}`}
+              title={t2('Category: {label}', { label: t2(categoryLabel(cat)) })}
             >
-              {categoryLabel(cat)}
+              {t2(categoryLabel(cat))}
             </span>
           )}
           <Link
@@ -549,11 +552,11 @@ function PlaybookRow({
               TRIGGER_COLORS[triggerOn] ?? TRIGGER_COLORS.manual
             }`}
           >
-            {triggerOn}
+            {t2(triggerOn)}
           </span>
           {!playbook.enabled && (
             <span className="text-xs px-1.5 py-0.5 rounded border border-gray-700 text-gray-500">
-              disabled
+              {t2('disabled')}
             </span>
           )}
         </div>
@@ -561,9 +564,9 @@ function PlaybookRow({
           <p className="text-sm text-gray-500 mt-0.5 line-clamp-2">{playbook.description}</p>
         )}
         <div className="flex items-center gap-3 mt-1 text-xs text-gray-700">
-          <span>{playbook.steps.length} steps</span>
+          <span>{t2('{count} steps', { count: playbook.steps.length })}</span>
           <span>v{playbook.version}</span>
-          {playbook.author && <span>by {playbook.author}</span>}
+          {playbook.author && <span>{t2('by {author}', { author: playbook.author })}</span>}
         </div>
         {/* MITRE tactics + severity chips */}
         {(tactics.length > 0 || sevs.length > 0 || integrations.length > 0) && (
@@ -572,19 +575,19 @@ function PlaybookRow({
               <span
                 key={t}
                 className="text-[9px] px-1.5 py-0.5 rounded border border-red-900/60 bg-red-950/40 text-red-400"
-                title={`MITRE tactic: ${t}`}
+                title={t2('MITRE tactic: {tactic}', { tactic: t2(t) })}
               >
                 {t}
               </span>
             ))}
             {tactics.length > 3 && (
-              <span className="text-[9px] text-gray-600">+{tactics.length - 3} more</span>
+              <span className="text-[9px] text-gray-600">{t2('+{count} more', { count: tactics.length - 3 })}</span>
             )}
             {sevs.map((s) => (
               <span
                 key={s}
                 className={`text-[9px] px-1.5 py-0.5 rounded border ${SEVERITY_MINI[s]}`}
-                title={`Trigger severity: ${s}`}
+                title={t2('Trigger severity: {severity}', { severity: t2(s) })}
               >
                 {s}
               </span>
@@ -593,13 +596,15 @@ function PlaybookRow({
               <span
                 key={i}
                 className="text-[9px] px-1.5 py-0.5 rounded border border-teal-900/60 bg-teal-950/40 text-teal-400"
-                title={`Integration: ${i}`}
+                title={t2('Integration: {integration}', { integration: t2(i) })}
               >
                 {i}
               </span>
             ))}
             {integrations.length > 2 && (
-              <span className="text-[9px] text-gray-600">+{integrations.length - 2} integrations</span>
+              <span className="text-[9px] text-gray-600">
+                {t2('+{count} integrations', { count: integrations.length - 2 })}
+              </span>
             )}
           </div>
         )}
@@ -608,19 +613,19 @@ function PlaybookRow({
         <RunButton playbook={playbook} />
         <button
           onClick={onPreview}
-          aria-label={`Preview DAG for ${playbook.name}`}
+          aria-label={t2('Preview DAG for {name}', { name: playbook.name })}
           className="text-xs px-2.5 py-1 rounded border border-gray-700 text-gray-300 hover:text-blue-300 hover:border-blue-800 transition-colors"
         >
-          Preview
+          {t2('Preview')}
         </button>
         {isPack ? (
           <button
             onClick={onFork}
             disabled={forking}
-            aria-label={`Fork ${playbook.name}`}
+            aria-label={t2('Fork {name}', { name: playbook.name })}
             className="text-xs px-2.5 py-1 rounded bg-purple-700 hover:bg-purple-600 text-white transition-colors disabled:opacity-50"
           >
-            {forking ? 'Forking…' : 'Fork'}
+            {forking ? t2('Forking…') : t2('Fork')}
           </button>
         ) : (
           <>
@@ -628,14 +633,14 @@ function PlaybookRow({
               href={`/playbooks/${playbook.id}`}
               className="text-xs px-2.5 py-1 rounded border border-gray-700 text-gray-400 hover:text-gray-200 hover:border-gray-600 transition-colors"
             >
-              Edit
+              {t2('Edit')}
             </Link>
             <button
-              onClick={() => deletePlaybook(playbook.id)}
+              onClick={() => deletePlaybook(playbook.id, t2)}
               className="text-xs px-2.5 py-1 rounded border border-gray-800 text-gray-600 hover:text-red-400 hover:border-red-900 transition-colors"
-              aria-label={`Delete ${playbook.name}`}
+              aria-label={t2('Delete {name}', { name: playbook.name })}
             >
-              Delete
+              {t2('Delete')}
             </button>
           </>
         )}

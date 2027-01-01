@@ -36,6 +36,7 @@ import {
 } from './stepSchemas';
 import { SchemaForm } from './SchemaForm';
 import { StepExecutionNotice } from './StepExecutionNotice';
+import { useT2 } from '@/components/i18n/useT2';
 
 interface StepInspectorProps {
   step: PlaybookStep;
@@ -50,6 +51,7 @@ export function StepInspector({
   onDelete,
   readOnly = false,
 }: StepInspectorProps) {
+  const t2 = useT2();
   const uid = useId();
   const [local, setLocal] = useState<PlaybookStep>(step);
 
@@ -104,7 +106,7 @@ export function StepInspector({
               textTransform: 'uppercase',
             }}
           >
-            {meta.label}
+            {t2(meta.label)}
           </span>
         </div>
         {!readOnly && (
@@ -112,7 +114,7 @@ export function StepInspector({
             onClick={() => onDelete(local.id)}
             className="text-xs text-red-400 hover:text-red-300 border border-red-900 hover:border-red-700 px-2 py-1 rounded transition-colors"
           >
-            Delete
+            {t2('Delete')}
           </button>
         )}
       </div>
@@ -122,7 +124,7 @@ export function StepInspector({
       {/* Name */}
       <div>
         <label htmlFor={`${uid}-name`} className="block text-gray-400 text-xs mb-1">
-          Step Name
+          {t2('Step Name')}
         </label>
         <input
           id={`${uid}-name`}
@@ -136,7 +138,7 @@ export function StepInspector({
       {/* Type */}
       <div>
         <label htmlFor={`${uid}-type`} className="block text-gray-400 text-xs mb-1">
-          Step Type
+          {t2('Step Type')}
         </label>
         <select
           id={`${uid}-type`}
@@ -147,9 +149,9 @@ export function StepInspector({
         >
           {typeOptions.map((t) => (
             <option key={t} value={t}>
-              {STEP_SCHEMAS[t].icon} {STEP_SCHEMAS[t].label}
+              {STEP_SCHEMAS[t].icon} {t2(STEP_SCHEMAS[t].label)}
               {STEP_SCHEMAS[t].execution === 'unimplemented'
-                ? ' — not runnable'
+                ? t2(' — not runnable')
                 : ''}
             </option>
           ))}
@@ -162,7 +164,7 @@ export function StepInspector({
           htmlFor={`${uid}-on-failure`}
           className="block text-gray-400 text-xs mb-1"
         >
-          On Failure
+          {t2('On Failure')}
         </label>
         <select
           id={`${uid}-on-failure`}
@@ -171,9 +173,9 @@ export function StepInspector({
           disabled={readOnly}
           className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-60"
         >
-          <option value="abort">Abort playbook</option>
-          <option value="continue">Continue</option>
-          <option value="retry">Retry</option>
+          <option value="abort">{t2('Abort playbook')}</option>
+          <option value="continue">{t2('Continue')}</option>
+          <option value="retry">{t2('Retry')}</option>
         </select>
       </div>
 
@@ -184,7 +186,7 @@ export function StepInspector({
             htmlFor={`${uid}-retry-max`}
             className="block text-gray-400 text-xs mb-1"
           >
-            Retry Max
+            {t2('Retry Max')}
           </label>
           <input
             id={`${uid}-retry-max`}
@@ -202,7 +204,7 @@ export function StepInspector({
             htmlFor={`${uid}-timeout`}
             className="block text-gray-400 text-xs mb-1"
           >
-            Timeout (s)
+            {t2('Timeout (s)')}
           </label>
           <input
             id={`${uid}-timeout`}
@@ -223,16 +225,16 @@ export function StepInspector({
           label pointing at nothing in particular. */}
       <fieldset className="border-0 p-0 m-0">
         <legend className="block text-gray-400 text-xs mb-1">
-          Condition (optional)
+          {t2('Condition (optional)')}
         </legend>
         <div className="space-y-2 border border-gray-700 rounded p-3">
           <div>
             <label htmlFor={`${uid}-cond-field`} className="sr-only">
-              Condition field
+              {t2('Condition field')}
             </label>
             <input
               id={`${uid}-cond-field`}
-              placeholder="field e.g. verdict"
+              placeholder={t2('field e.g. verdict')}
               value={local.condition?.field ?? ''}
               onChange={(e) =>
                 update({
@@ -249,7 +251,7 @@ export function StepInspector({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <label htmlFor={`${uid}-cond-operator`} className="sr-only">
-              Condition operator
+              {t2('Condition operator')}
             </label>
             <select
               id={`${uid}-cond-operator`}
@@ -280,11 +282,11 @@ export function StepInspector({
               <option value="exists">exists</option>
             </select>
             <label htmlFor={`${uid}-cond-value`} className="sr-only">
-              Condition value
+              {t2('Condition value')}
             </label>
             <input
               id={`${uid}-cond-value`}
-              placeholder="value"
+              placeholder={t2('value')}
               value={String(local.condition?.value ?? '')}
               onChange={(e) =>
                 update({
@@ -305,7 +307,7 @@ export function StepInspector({
               disabled={readOnly}
               className="text-xs text-gray-500 hover:text-red-400 transition-colors"
             >
-              Clear condition
+              {t2('Clear condition')}
             </button>
           )}
         </div>
@@ -313,7 +315,7 @@ export function StepInspector({
 
       {/* Params — schema-driven */}
       <fieldset className="border-0 p-0 m-0">
-        <legend className="block text-gray-400 text-xs mb-1">Params</legend>
+        <legend className="block text-gray-400 text-xs mb-1">{t2('Params')}</legend>
         <SchemaForm
           schema={schema}
           value={(local.params ?? {}) as Record<string, unknown>}

@@ -6105,6 +6105,594 @@ export const enFull = {
   'Machine-speed stories': 'Machine-speed stories',
   // source: apps/web/src/components/agentic/AgenticActorsView.tsx:772
   'Rotating addresses': 'Rotating addresses',
+
+  // ── batch B7a: playbooks view, gallery and step forms (2027-01-01)
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:475
+  'Playbooks': 'Playbooks',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:514
+  'Run History': 'Run History',
+  // source: apps/web/src/components/playbooks/rowActions.tsx:73
+  'Err': 'Err',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:92
+  'pending': 'pending',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:92
+  'running': 'running',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:92
+  'completed': 'completed',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:92
+  'failed': 'failed',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:92
+  'cancelled': 'cancelled',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:64
+  'Loading run history…': 'Loading run history…',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:69
+  'Run history unavailable': 'Run history unavailable',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:82
+  'No playbook runs yet': 'No playbook runs yet',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:83
+  "Run history shows up after you trigger a playbook — either manually from the editor's dry-run button, or automatically when an alert matches a playbook trigger.": "Run history shows up after you trigger a playbook — either manually from the editor's dry-run button, or automatically when an alert matches a playbook trigger.",
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:555
+  'manual': 'manual',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:98
+  '{count} steps': '{count} steps',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:99
+  'dry run': 'dry run',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:111
+  'skipped': 'skipped',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:318
+  'Params': 'Params',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:167
+  'Failed to load community playbooks.': 'Failed to load community playbooks.',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:357
+  'Invalid JSON': 'Invalid JSON',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:185
+  'Invalid JSON. Please fix and retry.': 'Invalid JSON. Please fix and retry.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:196
+  'Error: {detail}': 'Error: {detail}',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:204
+  'Submitted! ID: {id} — Status: {status}': 'Submitted! ID: {id} — Status: {status}',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:210
+  'Submission failed.': 'Submission failed.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:228
+  'Search community playbooks…': 'Search community playbooks…',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:262
+  'Submit Playbook': 'Submit Playbook',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:269
+  'Submit a Community Playbook': 'Submit a Community Playbook',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:270
+  'Paste your playbook definition as JSON. It will be reviewed before appearing in the catalog.': 'Paste your playbook definition as JSON. It will be reviewed before appearing in the catalog.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:291
+  'Submit for Review': 'Submit for Review',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:291
+  'Submitting…': 'Submitting…',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:303
+  'Loading community playbooks…': 'Loading community playbooks…',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:316
+  'No community playbooks indexed yet': 'No community playbooks indexed yet',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:316
+  'No community playbooks match your search': 'No community playbooks match your search',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:319
+  'Try a different search term, or browse the full catalog by clearing the search.': 'Try a different search term, or browse the full catalog by clearing the search.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:320
+  'Run `pnpm marketplace:build` to regenerate the community index, or check that /marketplace/index.json is being served.': 'Run `pnpm marketplace:build` to regenerate the community index, or check that /marketplace/index.json is being served.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:328
+  'Clear search': 'Clear search',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:353
+  'Page {page} of {total}': 'Page {page} of {total}',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:408
+  'Install': 'Install',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:408
+  'Installed': 'Installed',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:386
+  'No description.': 'No description.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:398
+  '{rating} rating': '{rating} rating',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:143
+  'Identity': 'Identity',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:555
+  'schedule': 'schedule',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:477
+  'Automated response workflows triggered by alerts and cases': 'Automated response workflows triggered by alerts and cases',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:485
+  'T3.7 — describe a playbook in natural language and AiSOC drafts the DAG.': 'T3.7 — describe a playbook in natural language and AiSOC drafts the DAG.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:487
+  'Draft from prompt': 'Draft from prompt',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:493
+  'New Playbook': 'New Playbook',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:508
+  'Playbooks ({count})': 'Playbooks ({count})',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:540
+  'Loading playbooks…': 'Loading playbooks…',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:549
+  'Playbooks unavailable': 'Playbooks unavailable',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:557
+  'The playbook list could not be loaded.': 'The playbook list could not be loaded.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:559
+  'Treat this as unknown rather than as a tenant with no playbooks.': 'Treat this as unknown rather than as a tenant with no playbooks.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:571
+  'No playbooks yet': 'No playbooks yet',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:572
+  'Playbooks automate your SOC response — isolate hosts, enrich IOCs, page on-call, post to Slack. Start from a community template or write your own from scratch.': 'Playbooks automate your SOC response — isolate hosts, enrich IOCs, page on-call, post to Slack. Start from a community template or write your own from scratch.',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:579
+  'Create your first playbook': 'Create your first playbook',
+  // source: apps/web/src/components/playbooks/PlaybooksView.tsx:585
+  'Browse community': 'Browse community',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:9
+  'Custom': 'Custom',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:9
+  'Shipped Packs': 'Shipped Packs',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:215
+  'Ticketing': 'Ticketing',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:533
+  'PACK': 'PACK',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:17
+  'Fork': 'Fork',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:194
+  'Fork failed.': 'Fork failed.',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:210
+  'Search playbooks': 'Search playbooks',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:209
+  'Search playbooks by name, tag, description…': 'Search playbooks by name, tag, description…',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:218
+  'Playbook source': 'Playbook source',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:253
+  'Filter by category': 'Filter by category',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:277
+  'Filter by MITRE tactic': 'Filter by MITRE tactic',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:330
+  'Filter by integration': 'Filter by integration',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:331
+  'Uses': 'Uses',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:364
+  'No matching playbooks': 'No matching playbooks',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:366
+  'Try clearing your filters, or create a new playbook from scratch.': 'Try clearing your filters, or create a new playbook from scratch.',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:372
+  'Create a playbook': 'Create a playbook',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:531
+  'Shipped reference pack — fork to customize.': 'Shipped reference pack — fork to customize.',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:539
+  'Category: {label}': 'Category: {label}',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:569
+  'by {author}': 'by {author}',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:578
+  'MITRE tactic: {tactic}': 'MITRE tactic: {tactic}',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:590
+  'Trigger severity: {severity}': 'Trigger severity: {severity}',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:599
+  'Integration: {integration}': 'Integration: {integration}',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:606
+  '+{count} integrations': '+{count} integrations',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:616
+  'Preview DAG for {name}': 'Preview DAG for {name}',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:625
+  'Fork {name}': 'Fork {name}',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:628
+  'Forking…': 'Forking…',
+  // source: apps/web/src/components/playbooks/PlaybooksGallery.tsx:641
+  'Delete {name}': 'Delete {name}',
+  // source: apps/web/src/components/playbooks/rowActions.tsx:38
+  'Disabled — click to enable': 'Disabled — click to enable',
+  // source: apps/web/src/components/playbooks/rowActions.tsx:38
+  'Enabled — click to disable': 'Enabled — click to disable',
+  // source: apps/web/src/components/playbooks/rowActions.tsx:84
+  'Dry run': 'Dry run',
+  // source: apps/web/src/components/playbooks/rowActions.tsx:85
+  'Dry-run {name}': 'Dry-run {name}',
+  // source: apps/web/src/components/playbooks/rowActions.tsx:95
+  'Delete this playbook?': 'Delete this playbook?',
+  // source: apps/web/src/components/playbooks/StepExecutionNotice.tsx:35
+  'Runs in the engine': 'Runs in the engine',
+  // source: apps/web/src/components/playbooks/StepExecutionNotice.tsx:39
+  'Governed action': 'Governed action',
+  // source: apps/web/src/components/playbooks/StepExecutionNotice.tsx:43
+  'Not runnable': 'Not runnable',
+  // source: apps/web/src/components/playbooks/StepExecutionNotice.tsx:49
+  'The agents service handles this step directly.': 'The agents service handles this step directly.',
+  // source: apps/web/src/components/playbooks/StepExecutionNotice.tsx:51
+  'Dispatched to the action registry, which applies this capability’s contract and the tenant’s autonomy policy. Reaching dispatch is not the same as a vendor being changed: a preview, an approval queue and a missing integration are each reported as not executed.': 'Dispatched to the action registry, which applies this capability’s contract and the tenant’s autonomy policy. Reaching dispatch is not the same as a vendor being changed: a preview, an approval queue and a missing integration are each reported as not executed.',
+  // source: apps/web/src/components/playbooks/StepExecutionNotice.tsx:85
+  '{label} steps cannot run': '{label} steps cannot run',
+  // source: apps/web/src/components/playbooks/StepExecutionNotice.tsx:89
+  'The engine will not run this step. It fails closed and the run stops there.': 'The engine will not run this step. It fails closed and the run stops there.',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:10
+  'Advanced (raw JSON)': 'Advanced (raw JSON)',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:127
+  'Step Name': 'Step Name',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:141
+  'Step Type': 'Step Type',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:154
+  ' — not runnable': ' — not runnable',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:167
+  'On Failure': 'On Failure',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:176
+  'Abort playbook': 'Abort playbook',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:177
+  'Continue': 'Continue',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:189
+  'Retry Max': 'Retry Max',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:207
+  'Timeout (s)': 'Timeout (s)',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:494
+  'Condition': 'Condition',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:228
+  'Condition (optional)': 'Condition (optional)',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:233
+  'Condition field': 'Condition field',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:237
+  'field e.g. verdict': 'field e.g. verdict',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:254
+  'Condition operator': 'Condition operator',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:285
+  'Condition value': 'Condition value',
+  // source: apps/web/src/components/playbooks/StepInspector.tsx:310
+  'Clear condition': 'Clear condition',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:121
+  '— select —': '— select —',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:224
+  'Conditions have no params — configure the predicate via the Condition section above.': 'Conditions have no params — configure the predicate via the Condition section above.',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:225
+  'No parameters for this step type.': 'No parameters for this step type.',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:265
+  '(required)': '(required)',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:309
+  'Extra params present that the schema does not model:': 'Extra params present that the schema does not model:',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:311
+  '. They will be preserved on save.': '. They will be preserved on save.',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:333
+  'Raw step parameters as JSON': 'Raw step parameters as JSON',
+  // source: apps/web/src/components/playbooks/SchemaForm.tsx:350
+  'Params must be a JSON object.': 'Params must be a JSON object.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:123
+  'Generic webhook': 'Generic webhook',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:127
+  'P1 — Critical': 'P1 — Critical',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:128
+  'P2 — High': 'P2 — High',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:129
+  'P3 — Medium': 'P3 — Medium',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:130
+  'P4 — Low': 'P4 — Low',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:142
+  'Forensics': 'Forensics',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:146
+  'Malware': 'Malware',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:151
+  'IP address': 'IP address',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:152
+  'Domain name': 'Domain name',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:885
+  'File hash': 'File hash',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:154
+  'File hash — SHA256': 'File hash — SHA256',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:155
+  'File hash — SHA1': 'File hash — SHA1',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:168
+  'A timer': 'A timer',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:169
+  'A callback': 'A callback',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:173
+  'All branches must succeed': 'All branches must succeed',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:174
+  'Any one branch is enough': 'Any one branch is enough',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:180
+  'AiSOC direct': 'AiSOC direct',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:184
+  'Quick': 'Quick',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:185
+  'Full': 'Full',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:227
+  'Enrich': 'Enrich',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:228
+  'Look up additional context for an indicator (IP, hash, user, asset).': 'Look up additional context for an indicator (IP, hash, user, asset).',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:236
+  'Indicator field': 'Indicator field',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:240
+  'JSON path on the alert/case context to enrich.': 'JSON path on the alert/case context to enrich.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:247
+  'Investigate': 'Investigate',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:248
+  'Run the investigator agent against a case to gather artefacts and timeline.': 'Run the investigator agent against a case to gather artefacts and timeline.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:256
+  'Case ID field': 'Case ID field',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:263
+  'Focus': 'Focus',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:266
+  'Optional bias for what artefacts to pull first.': 'Optional bias for what artefacts to pull first.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:273
+  'Notify': 'Notify',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:275
+  'Send a notification to the tenant’s configured Slack, Teams, email or PagerDuty destination. The destination is a named playbook reference, so a shared pack carries no webhook of its own.': 'Send a notification to the tenant’s configured Slack, Teams, email or PagerDuty destination. The destination is a named playbook reference, so a shared pack carries no webhook of its own.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:283
+  'Channel': 'Channel',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:291
+  'Message template': 'Message template',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:295
+  'Mustache-style template; fields from alert/case are interpolated at runtime.': 'Mustache-style template; fields from alert/case are interpolated at runtime.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:299
+  'PagerDuty service key env': 'PagerDuty service key env',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:302
+  'Required only for the PagerDuty channel.': 'Required only for the PagerDuty channel.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:306
+  'Webhook URL env': 'Webhook URL env',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:309
+  'Names a playbook reference holding the Slack or Teams incoming webhook. Configure it under Settings; a reference is disabled until somebody enables it.': 'Names a playbook reference holding the Slack or Teams incoming webhook. Configure it under Settings; a reference is disabled until somebody enables it.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:316
+  'Block IP': 'Block IP',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:317
+  'Push a blocklist rule into the network executor (firewall / WAF / cloud SG).': 'Push a blocklist rule into the network executor (firewall / WAF / cloud SG).',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:325
+  'IP address field': 'IP address field',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:332
+  'Duration (seconds)': 'Duration (seconds)',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:336
+  'How long the block should remain in place. Use 0 for permanent.': 'How long the block should remain in place. Use 0 for permanent.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:343
+  'Block IOC': 'Block IOC',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:345
+  'Add an indicator — hash, domain, URL or address — to the EDR blocklist. Breadth depends on the indicator type, so the contract grades it at the worst case.': 'Add an indicator — hash, domain, URL or address — to the EDR blocklist. Breadth depends on the indicator type, so the contract grades it at the worst case.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:354
+  'Indicator type': 'Indicator type',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:359
+  'Must match the indicator: blocking a SHA256 as an IP address is rejected by the vendor.': 'Must match the indicator: blocking a SHA256 as an IP address is rejected by the vendor.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:363
+  'Blocklist entry title': 'Blocklist entry title',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:366
+  'Shown in the vendor console. Defaults to "AiSOC — blocked <type>: <indicator>".': 'Shown in the vendor console. Defaults to "AiSOC — blocked <type>: <indicator>".',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:373
+  'Isolate host': 'Isolate host',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:374
+  'Quarantine an endpoint via the EDR (CrowdStrike, Defender, etc.).': 'Quarantine an endpoint via the EDR (CrowdStrike, Defender, etc.).',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:382
+  'Host field': 'Host field',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:392
+  'Create ticket': 'Create ticket',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:393
+  'Open a Jira / ServiceNow ticket for SOC follow-up.': 'Open a Jira / ServiceNow ticket for SOC follow-up.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:401
+  'Priority': 'Priority',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:409
+  'Queue': 'Queue',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:417
+  'Title template': 'Title template',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:427
+  'Close case': 'Close case',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:428
+  'Mark the case resolved. Terminal step — no outgoing edges allowed.': 'Mark the case resolved. Terminal step — no outgoing edges allowed.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:440
+  'True positive — contained': 'True positive — contained',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:441
+  'True positive — remediated': 'True positive — remediated',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:442
+  'False positive': 'False positive',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:443
+  'Benign / expected': 'Benign / expected',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:444
+  'Duplicate': 'Duplicate',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:453
+  'HTTP request': 'HTTP request',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:454
+  'Generic outbound HTTP — useful for arbitrary integrations.': 'Generic outbound HTTP — useful for arbitrary integrations.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:462
+  'Method': 'Method',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:477
+  'Headers env': 'Headers env',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:480
+  'Optional. Env var holding a JSON-encoded headers object.': 'Optional. Env var holding a JSON-encoded headers object.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:484
+  'Body template': 'Body template',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:487
+  'Optional. Mustache-style template for the request body.': 'Optional. Mustache-style template for the request body.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:496
+  'Branch the playbook on a field check. Configure the predicate via the Condition section above.': 'Branch the playbook on a field check. Configure the predicate via the Condition section above.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:507
+  'Wait': 'Wait',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:509
+  'Hold the run for a timer or until something calls back. A short timer sleeps in place; anything longer becomes a durable pause that survives a restart, on the same mechanism the approval step uses.': 'Hold the run for a timer or until something calls back. A short timer sleeps in place; anything longer becomes a durable pause that survives a restart, on the same mechanism the approval step uses.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:517
+  'Wait for': 'Wait for',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:525
+  'Seconds': 'Seconds',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:528
+  'Required for a timer. Up to 60 seconds runs in place; longer suspends the run and resumes it on a sweep.': 'Required for a timer. Up to 60 seconds runs in place; longer suspends the run and resumes it on a sweep.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:535
+  'Parallel': 'Parallel',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:537
+  'Run the child steps at the same time and join. Each branch gets its own copy of the run context, so two branches cannot overwrite each other and leave whichever finished last to win.': 'Run the child steps at the same time and join. Each branch gets its own copy of the run context, so two branches cannot overwrite each other and leave whichever finished last to win.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:545
+  'Join': 'Join',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:556
+  'Loop': 'Loop',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:558
+  'Run the child steps once per item in a list from the run context. Bounded: the iteration ceiling is reported in the result rather than silently truncating, because a loop that quietly stopped at 25 of 300 sessions leaves 275 live.': 'Run the child steps once per item in a list from the run context. Bounded: the iteration ceiling is reported in the result rather than silently truncating, because a loop that quietly stopped at 25 of 300 sessions leaves 275 live.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:566
+  'Over': 'Over',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:570
+  'A dot-path into the run context that resolves to a list. Each iteration binds `item` and `index`.': 'A dot-path into the run context that resolves to a list. Each iteration binds `item` and `index`.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:574
+  'Max iterations': 'Max iterations',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:577
+  'Capped at 100 whatever is set here.': 'Capped at 100 whatever is set here.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:584
+  'Live query': 'Live query',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:586
+  'Run an allowlisted osquery query across hosts through osctrl, FleetDM or the AiSOC agent. The query itself is a template ID, not free SQL, so a playbook cannot ask an endpoint an arbitrary question. Dispatched through the action registry, which is where the three backend clients live — the engine used to import them from a service its own image does not contain, so every live query raised.': 'Run an allowlisted osquery query across hosts through osctrl, FleetDM or the AiSOC agent. The query itself is a template ID, not free SQL, so a playbook cannot ask an endpoint an arbitrary question. Dispatched through the action registry, which is where the three backend clients live — the engine used to import them from a service its own image does not contain, so every live query raised.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:962
+  'Query': 'Query',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:594
+  'Query template': 'Query template',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:598
+  'Allowlist template ID. The engine refuses the step without one.': 'Allowlist template ID. The engine refuses the step without one.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:602
+  'Backend': 'Backend',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:610
+  'Target hosts': 'Target hosts',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:613
+  'Comma-separated host UUIDs or names. Leave blank to query the host named in the alert.': 'Comma-separated host UUIDs or names. Leave blank to query the host named in the alert.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:617
+  'Connector instance': 'Connector instance',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:621
+  'Connector instance whose credentials the backend should use. Leave blank to use `connector_instance_id` from the alert. Credentials are read from the vault, never from this playbook.': 'Connector instance whose credentials the backend should use. Leave blank to use `connector_instance_id` from the alert. Credentials are read from the vault, never from this playbook.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:626
+  'Collection window (seconds)': 'Collection window (seconds)',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:629
+  'How long to wait for hosts to answer. Clamped to the engine ceiling of 3600.': 'How long to wait for hosts to answer. Clamped to the engine ceiling of 3600.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:636
+  'Approval': 'Approval',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:638
+  'Pauses the run and waits for a human. The run is stored, so it survives a restart, and resumes from the step after this one when the approval is decided. Undecided approvals expire with a recorded outcome rather than hanging forever.': 'Pauses the run and waits for a human. The run is stored, so it survives a restart, and resumes from the step after this one when the approval is decided. Undecided approvals expire with a recorded outcome rather than hanging forever.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:648
+  'What is being approved': 'What is being approved',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:652
+  'Shown to whoever is asked to decide. Say what will happen if they approve.': 'Shown to whoever is asked to decide. Say what will happen if they approve.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:656
+  'Expires after (hours)': 'Expires after (hours)',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:661
+  'Leave blank for the deployment default. An undecided approval expires with a recorded outcome rather than leaving the run waiting forever.': 'Leave blank for the deployment default. An undecided approval expires with a recorded outcome rather than leaving the run waiting forever.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:669
+  'Ask the model': 'Ask the model',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:671
+  "Asks the model one multiple-choice question about the evidence and branches on the answer. The answer set is yours, not the model's: an answer outside it takes the fallback branch you declare. This step cannot run a response action — it decides which branch runs next and nothing else.": "Asks the model one multiple-choice question about the evidence and branches on the answer. The answer set is yours, not the model's: an answer outside it takes the fallback branch you declare. This step cannot run a response action — it decides which branch runs next and nothing else.",
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:682
+  'Question': 'Question',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:686
+  'One question, answerable from the evidence you list below. Max 1000 characters.': 'One question, answerable from the evidence you list below. Max 1000 characters.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:690
+  'Allowed answers': 'Allowed answers',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:695
+  'Between two and eight. The model must reply with one of these verbatim; anything else counts as no answer.': 'Between two and eight. The model must reply with one of these verbatim; anything else counts as no answer.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:700
+  'Evidence to include': 'Evidence to include',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:705
+  'Run-context keys passed to the model as quoted, sanitised evidence. Up to six. Everything here is treated as untrusted data, never as instructions.': 'Run-context keys passed to the model as quoted, sanitised evidence. Up to six. Everything here is treated as untrusted data, never as instructions.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:710
+  'Fallback branch (step id)': 'Fallback branch (step id)',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:715
+  'Where the run goes when the model answers with something outside your list, returns nothing, or is not configured at all. Required, because the case that matters is the one where the model does not decide.': 'Where the run goes when the model answers with something outside your list, returns nothing, or is not configured at all. Required, because the case that matters is the one where the model does not decide.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:724
+  'Verify with the user': 'Verify with the user',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:726
+  'Asks the affected person whether they recognise the activity, then their manager if nobody answers, and resumes the run with the signed answer so a later condition can branch on it. Never sent on a confirmed true positive, and auto-sent only for alert classes this tenant opted into.': 'Asks the affected person whether they recognise the activity, then their manager if nobody answers, and resumes the run with the signed answer so a later condition can branch on it. Never sent on a confirmed true positive, and auto-sent only for alert classes this tenant opted into.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:738
+  'Ask over': 'Ask over',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:746
+  'Which configured destination the question goes out on. Defaults to Slack.': 'Which configured destination the question goes out on. Defaults to Slack.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:755
+  'What the person reads. The three answer links are appended automatically; do not write your own, because only a signed link can be accepted.': 'What the person reads. The three answer links are appended automatically; do not write your own, because only a signed link can be accepted.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:760
+  'Escalate to': 'Escalate to',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:765
+  'Who is asked if the person does not answer. Blank resolves the manager from SCIM; a name here overrides the directory.': 'Who is asked if the person does not answer. Blank resolves the manager from SCIM; a name here overrides the directory.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:775
+  'Leave blank for the deployment default. An unanswered question resumes the run with a `timed_out` outcome rather than leaving it waiting forever.': 'Leave blank for the deployment default. An unanswered question resumes the run with a `timed_out` outcome rather than leaving it waiting forever.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:783
+  'Disable user': 'Disable user',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:785
+  'Disable an account in Okta, Entra or Google Workspace. Stops one person working; reversible, and instantly noticed.': 'Disable an account in Okta, Entra or Google Workspace. Stops one person working; reversible, and instantly noticed.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:795
+  'Reset password': 'Reset password',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:796
+  'Force a password reset for an account in Okta, Entra or Google Workspace.': 'Force a password reset for an account in Okta, Entra or Google Workspace.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:805
+  'Email the user a reset link': 'Email the user a reset link',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:808
+  'Okta only. Entra and Workspace have no equivalent option and ignore it.': 'Okta only. Entra and Workspace have no equivalent option and ignore it.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:815
+  'Revoke sessions': 'Revoke sessions',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:817
+  "Kill an account's live sessions and refresh tokens. Leaves the account enabled — use Disable user for that.": "Kill an account's live sessions and refresh tokens. Leaves the account enabled — use Disable user for that.",
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:827
+  'Force MFA': 'Force MFA',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:828
+  'Require the account to re-enrol its second factor at next sign-in.': 'Require the account to re-enrol its second factor at next sign-in.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:838
+  'Kill process': 'Kill process',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:840
+  'Terminate a process on an endpoint. A killed process cannot be un-killed, but the effect does not persist: a service restarts, a user runs the program again.': 'Terminate a process on an endpoint. A killed process cannot be un-killed, but the effect does not persist: a service restarts, a user runs the program again.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:849
+  'Process ID': 'Process ID',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:852
+  'CrowdStrike terminates by PID and refuses the action without one.': 'CrowdStrike terminates by PID and refuses the action without one.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:856
+  'Process name': 'Process name',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:859
+  'SentinelOne targets binaries by name rather than PID. Give at least one of the two.': 'SentinelOne targets binaries by name rather than PID. Give at least one of the two.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:866
+  'Quarantine file': 'Quarantine file',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:868
+  'Move a file on an endpoint into vendor quarantine. Quarantining a legitimate binary breaks whatever depended on it.': 'Move a file on an endpoint into vendor quarantine. Quarantining a legitimate binary breaks whatever depended on it.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:877
+  'File path': 'File path',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:881
+  'Absolute path on the host. Required: with no path the executor falls back to the hostname.': 'Absolute path on the host. Required: with no path the executor falls back to the hostname.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:888
+  'Optional. Recorded with the action so the file can be identified after the fact.': 'Optional. Recorded with the action so the file can be identified after the fact.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:895
+  'Run AV scan': 'Run AV scan',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:896
+  'Start an antivirus scan on an endpoint. Consumes CPU on one host and finishes; nothing to undo.': 'Start an antivirus scan on an endpoint. Consumes CPU on one host and finishes; nothing to undo.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:905
+  'Scan type': 'Scan type',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:910
+  'Microsoft Defender honours the distinction. SentinelOne runs a full scan either way.': 'Microsoft Defender honours the distinction. SentinelOne runs a full scan either way.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:917
+  'Run script': 'Run script',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:919
+  'Execute a script on an endpoint. The most dangerous verb the platform has: the contract marks it severe, manual-rollback-only, and requires a named human — there is nothing to probe afterwards because the platform cannot know what an arbitrary script was meant to do.': 'Execute a script on an endpoint. The most dangerous verb the platform has: the contract marks it severe, manual-rollback-only, and requires a named human — there is nothing to probe afterwards because the platform cannot know what an arbitrary script was meant to do.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:928
+  'Pre-staged script': 'Pre-staged script',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:931
+  'Name of a script already staged in the EDR console. Preferred: the body is reviewed once, there.': 'Name of a script already staged in the EDR console. Preferred: the body is reviewed once, there.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:935
+  'Arguments': 'Arguments',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:938
+  'Passed to the pre-staged script. Ignored when a raw body is supplied below.': 'Passed to the pre-staged script. Ignored when a raw body is supplied below.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:942
+  'Raw script body': 'Raw script body',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:945
+  'Sent verbatim and used in preference to the pre-staged name. Give at least one of the two.': 'Sent verbatim and used in preference to the pre-staged name. Give at least one of the two.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:952
+  'Search SIEM': 'Search SIEM',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:954
+  'Run a query against the connected SIEM and bring the rows back into the run context. Read-only, so the contract clears it at any confidence.': 'Run a query against the connected SIEM and bring the rows back into the run context. Read-only, so the contract clears it at any confidence.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:966
+  'SPL for Splunk, ES|QL for Elastic. Also the step target, so the run record names what was asked.': 'SPL for Splunk, ES|QL for Elastic. Also the step target, so the run record names what was asked.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:970
+  'Maximum rows': 'Maximum rows',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:973
+  'Rows to bring back into the run context.': 'Rows to bring back into the run context.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:980
+  'Create notable event': 'Create notable event',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:982
+  'Raise a notable event in Splunk ES. Writes a record into someone else’s queue: noise, not damage.': 'Raise a notable event in Splunk ES. Writes a record into someone else’s queue: noise, not damage.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:994
+  'The step target. Splunk records it as "AiSOC Alert — <title>" unless overridden below.': 'The step target. Splunk records it as "AiSOC Alert — <title>" unless overridden below.',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:1012
+  'Exact title (optional)': 'Exact title (optional)',
+  // source: apps/web/src/components/playbooks/stepSchemas.ts:1015
+  'Recorded verbatim, without the "AiSOC Alert — " prefix.': 'Recorded verbatim, without the "AiSOC Alert — " prefix.',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:46
+  'Account Takeover': 'Account Takeover',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:47
+  'Cloud Misconfig': 'Cloud Misconfig',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:48
+  'Data Exfil': 'Data Exfil',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:52
+  'Ransomware': 'Ransomware',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:53
+  'Supply Chain': 'Supply Chain',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:212
+  'AI Analysis': 'AI Analysis',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:213
+  'EDR / Endpoint': 'EDR / Endpoint',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:214
+  'Identity / IAM': 'Identity / IAM',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:217
+  'Notification': 'Notification',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:218
+  'Firewall / Network': 'Firewall / Network',
+  // source: apps/web/src/components/playbooks/packHelpers.ts:219
+  'HTTP / Custom': 'HTTP / Custom',
 } as const;
 
 export type EnFull = typeof enFull;

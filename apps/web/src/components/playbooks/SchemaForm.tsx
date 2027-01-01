@@ -28,6 +28,7 @@
 
 import React, { useId, useMemo, useState } from 'react';
 import type { FieldDescriptor, StepParamError, StepSchema } from './stepSchemas';
+import { useT2 } from '@/components/i18n/useT2';
 
 interface SchemaFormProps {
   schema: StepSchema;
@@ -47,15 +48,18 @@ interface ControlProps {
   invalid: boolean;
 }
 
-function renderControl({
-  field,
-  id,
-  value,
-  onChange,
-  readOnly,
-  describedBy,
-  invalid,
-}: ControlProps): React.ReactNode {
+function renderControl(
+  {
+    field,
+    id,
+    value,
+    onChange,
+    readOnly,
+    describedBy,
+    invalid,
+  }: ControlProps,
+  t2: ReturnType<typeof useT2>,
+): React.ReactNode {
   const baseClass =
     'w-full bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-60';
   const shared = {
@@ -114,10 +118,10 @@ function renderControl({
           onChange={(e) => onChange(e.target.value || undefined)}
           className={baseClass}
         >
-          <option value="">— select —</option>
+          <option value="">{t2('— select —')}</option>
           {field.options?.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              {t2(opt.label)}
             </option>
           ))}
         </select>
@@ -176,6 +180,7 @@ export function SchemaForm({
   readOnly = false,
   validationErrors,
 }: SchemaFormProps) {
+  const t2 = useT2();
   const formId = useId();
   const knownKeys = useMemo(
     () => new Set(schema.fields.map((f) => f.key)),
@@ -216,8 +221,8 @@ export function SchemaForm({
       <div className="space-y-2">
         <p className="text-xs text-gray-500 italic">
           {schema.type === 'condition'
-            ? 'Conditions have no params — configure the predicate via the Condition section above.'
-            : 'No parameters for this step type.'}
+            ? t2('Conditions have no params — configure the predicate via the Condition section above.')
+            : t2('No parameters for this step type.')}
         </p>
         {stepLevelErrors.length > 0 && (
           // `role="alert"` on the wrapper, not on the list: the role replaces
@@ -251,24 +256,27 @@ export function SchemaForm({
               htmlFor={controlId}
               className="block text-gray-400 text-xs mb-1"
             >
-              {field.label}
+              {t2(field.label)}
               {field.required && (
                 // Spelled out rather than a bare asterisk: the marker is the
                 // only cue a non-sighted user gets from the label text, and
                 // `aria-required` on the control alone is not announced by
                 // every combination of browser and screen reader.
-                <span className="text-red-400 ml-1">(required)</span>
+                <span className="text-red-400 ml-1">{t2('(required)')}</span>
               )}
             </label>
-            {renderControl({
-              field,
-              id: controlId,
-              value: value[field.key],
-              onChange: (v) => setField(field.key, v),
-              readOnly,
-              describedBy,
-              invalid: fieldErrors.length > 0,
-            })}
+            {renderControl(
+              {
+                field,
+                id: controlId,
+                value: value[field.key],
+                onChange: (v) => setField(field.key, v),
+                readOnly,
+                describedBy,
+                invalid: fieldErrors.length > 0,
+              },
+              t2,
+            )}
             {fieldErrors.length > 0 && (
               <p id={errorId} className="text-[11px] text-red-400 mt-1">
                 {fieldErrors.join(' ')}
@@ -276,7 +284,7 @@ export function SchemaForm({
             )}
             {field.help && (
               <p id={helpId} className="text-[11px] text-gray-500 mt-1">
-                {field.help}
+                {t2(field.help)}
               </p>
             )}
           </div>
@@ -298,9 +306,9 @@ export function SchemaForm({
 
       {extraKeys.length > 0 && (
         <div className="text-xs text-amber-400 bg-amber-950/20 border border-amber-900/60 rounded p-2">
-          Extra params present that the schema does not model:{' '}
-          <code className="font-mono">{extraKeys.join(', ')}</code>. They will
-          be preserved on save.
+          {t2('Extra params present that the schema does not model:')}{' '}
+          <code className="font-mono">{extraKeys.join(', ')}</code>
+          {t2('. They will be preserved on save.')}
         </div>
       )}
 
@@ -317,12 +325,12 @@ export function SchemaForm({
           }}
           className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
         >
-          {showRaw ? '▾' : '▸'} Advanced (raw JSON)
+          {showRaw ? '▾' : '▸'} {t2('Advanced (raw JSON)')}
         </button>
         {showRaw && (
           <div className="mt-2" id={`${formId}-raw`}>
             <label htmlFor={`${formId}-raw-input`} className="sr-only">
-              Raw step parameters as JSON
+              {t2('Raw step parameters as JSON')}
             </label>
             <textarea
               id={`${formId}-raw-input`}
@@ -339,14 +347,14 @@ export function SchemaForm({
                     parsed === null ||
                     Array.isArray(parsed)
                   ) {
-                    setRawError('Params must be a JSON object.');
+                    setRawError(t2('Params must be a JSON object.'));
                     return;
                   }
                   setRawError(null);
                   onChange(parsed as Record<string, unknown>);
                 } catch (err) {
                   setRawError(
-                    err instanceof Error ? err.message : 'Invalid JSON',
+                    err instanceof Error ? err.message : t2('Invalid JSON'),
                   );
                 }
               }}

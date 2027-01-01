@@ -12,9 +12,11 @@ import React, { useState } from 'react';
 import { mutate } from 'swr';
 import type { Playbook } from './types';
 import { apiFetch } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 /** Small toggle that flips Playbook.enabled via PUT /api/v1/playbooks/<id>. */
 export function EnabledToggle({ playbook }: { playbook: Playbook }) {
+  const t2 = useT2();
   const [loading, setLoading] = useState(false);
   async function toggle() {
     setLoading(true);
@@ -33,8 +35,8 @@ export function EnabledToggle({ playbook }: { playbook: Playbook }) {
     <button
       onClick={toggle}
       disabled={loading}
-      title={playbook.enabled ? 'Enabled — click to disable' : 'Disabled — click to enable'}
-      aria-label={`${playbook.enabled ? 'Disable' : 'Enable'} ${playbook.name}`}
+      title={playbook.enabled ? t2('Enabled — click to disable') : t2('Disabled — click to enable')}
+      aria-label={`${playbook.enabled ? t2('Disable') : t2('Enable')} ${playbook.name}`}
       aria-pressed={playbook.enabled}
       className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 focus:ring-offset-gray-900 disabled:opacity-50 ${
         playbook.enabled ? 'bg-green-600' : 'bg-gray-700'
@@ -51,6 +53,7 @@ export function EnabledToggle({ playbook }: { playbook: Playbook }) {
 
 /** "Run" / dry-run button that POSTs to /api/v1/playbooks/<id>/run. */
 export function RunButton({ playbook }: { playbook: Playbook }) {
+  const t2 = useT2();
   const [status, setStatus] = useState<'idle' | 'running' | 'done' | 'err'>('idle');
   async function run() {
     setStatus('running');
@@ -67,7 +70,7 @@ export function RunButton({ playbook }: { playbook: Playbook }) {
     }
     setTimeout(() => setStatus('idle'), 3000);
   }
-  const label = { idle: 'Run', running: '…', done: 'OK', err: 'Err' }[status];
+  const label = { idle: t2('Run'), running: '…', done: 'OK', err: t2('Err') }[status];
   const color = {
     idle:    'text-green-500 hover:text-green-400',
     running: 'text-yellow-500',
@@ -78,8 +81,8 @@ export function RunButton({ playbook }: { playbook: Playbook }) {
     <button
       onClick={run}
       disabled={status === 'running'}
-      title="Dry run"
-      aria-label={`Dry-run ${playbook.name}`}
+      title={t2('Dry run')}
+      aria-label={t2('Dry-run {name}', { name: playbook.name })}
       className={`text-xs px-2.5 py-1 rounded border border-gray-700 transition-colors ${color}`}
     >
       {label}
@@ -88,8 +91,8 @@ export function RunButton({ playbook }: { playbook: Playbook }) {
 }
 
 /** Delete a playbook (used only for user-created playbooks, not shipped packs). */
-export async function deletePlaybook(id: string) {
-  if (!confirm('Delete this playbook?')) return;
+export async function deletePlaybook(id: string, t2: ReturnType<typeof useT2>) {
+  if (!confirm(t2('Delete this playbook?'))) return;
   await apiFetch(`/api/v1/playbooks/${id}`, { method: 'DELETE' });
   await mutate('/api/v1/playbooks');
 }

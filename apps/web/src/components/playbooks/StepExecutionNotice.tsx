@@ -28,6 +28,7 @@
 
 import React from 'react';
 import type { StepSchema } from './stepSchemas';
+import { useT2 } from '@/components/i18n/useT2';
 
 const BADGE: Record<StepSchema['execution'], { text: string; className: string }> = {
   executed: {
@@ -54,6 +55,7 @@ const EXPLANATION: Record<StepSchema['execution'], string> = {
 };
 
 export function StepExecutionNotice({ schema }: { schema: StepSchema }) {
+  const t2 = useT2();
   const badge = BADGE[schema.execution];
   const unavailable = schema.unavailable;
 
@@ -63,14 +65,14 @@ export function StepExecutionNotice({ schema }: { schema: StepSchema }) {
         <span
           className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${badge.className}`}
         >
-          {badge.text}
+          {t2(badge.text)}
         </span>
-        <span>{schema.description}</span>
+        <span>{t2(schema.description)}</span>
       </p>
 
       {EXPLANATION[schema.execution] && (
         <p className="text-[11px] text-gray-500 leading-relaxed">
-          {EXPLANATION[schema.execution]}
+          {t2(EXPLANATION[schema.execution])}
         </p>
       )}
 
@@ -80,14 +82,13 @@ export function StepExecutionNotice({ schema }: { schema: StepSchema }) {
         // live region firing on every selection would be noise.
         <div
           role="note"
-          aria-label={`${schema.label} steps cannot run`}
+          aria-label={t2('{label} steps cannot run', { label: t2(schema.label) })}
           className="rounded border border-red-900 bg-red-950/30 p-2 text-[11px] leading-relaxed text-red-200"
         >
           <p className="font-semibold">
-            The engine will not run this step. It fails closed and the run stops
-            there.
+            {t2('The engine will not run this step. It fails closed and the run stops there.')}
           </p>
-          <p className="mt-1 text-red-300/90">{unavailable}</p>
+          <p className="mt-1 text-red-300/90">{t2(unavailable)}</p>
         </div>
       )}
     </div>

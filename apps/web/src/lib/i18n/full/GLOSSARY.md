@@ -3738,6 +3738,356 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Machine-speed stories` | 机器速度攻击经过 | 合计标签；story=攻击经过 | `apps/web/src/components/agentic/AgenticActorsView.tsx:771` |
 | `Rotating addresses` | 轮换地址 | 合计标签 | `apps/web/src/components/agentic/AgenticActorsView.tsx:772` |
 
+#### 3.8 批次 B7a：playbooks 前半（297 条，2027-01-01）
+
+`components/playbooks` 共 **11** 个非测试组件，拆两个子批（区头按批次登记进度更新）：
+
+| 子批 | 组件 | 状态 |
+|---|---|---|
+| **B7a**（§3.8a，本节逐键表） | `PlaybooksView.tsx`、`PlaybooksGallery.tsx`、`rowActions.tsx`、`StepExecutionNotice.tsx`、`StepInspector.tsx`、`SchemaForm.tsx` | 已落库 **297** 条（NEW 293 + REUSE 4） |
+| **B7b**（待办） | `PlaybookEditor.tsx`、`PlaybookFlowCanvas.tsx`、`DAGPreviewDrawer.tsx`、`PreviewAgainstAlertDialog.tsx`、`DraftFromPromptDialog.tsx` | 未接线；登记后追加逐键表，并把本节总数改为 297 + 该批条数 |
+
+辅助文件按「声明位」随本批盘点：`stepSchemas.ts`（168 条）与 `packHelpers.ts`（12 条）确有面向用户的文案、随本批登记；`types.ts` 只有类型声明；`stepColors.ts` 的 `STEP_TYPE_META.label` 派生自 `STEP_SCHEMAS[type].label`（`stepColors.ts:23`，无自有文案）；`connectionValidation.ts` 的 8 条校验句唯一消费方是 `PlaybookFlowCanvas.tsx:61`（B7b 范围）——三者本批不登记。
+
+事实链（`b7a_scan.py` 盘点 → `b7a_apply.py` 落库 → `b7a_verify.py --post-landing` 验证 → `b7a_provenance_audit.py` 溯源审计 → `b7a_gen_3_8.py` 生表；产物见批次过程目录 `00_precheck.txt`…`11_gitstatus.txt`）：
+
+- **调用点。** 实测 `t2` 调用点 **155 处**——PlaybooksView 55、PlaybooksGallery 51、StepInspector 20、SchemaForm 13、rowActions 9、StepExecutionNotice 7；其中字面量调用 **133**、映射解引用调用 **22**（`run.status`／`s.status`／`categoryLabel(cat)`×3／`tactic`／`sev`／`intType`／`triggerOn`／`t`／`s`／`i`／`badge.text`／`schema.description`／`EXPLANATION[schema.execution]`／`schema.label`／`unavailable`／`meta.label`／`STEP_SCHEMAS[t].label`／`opt.label`／`field.label`／`field.help`）。去重字面量键 **126**，其中 **104** 条落在本批 TSV、**22** 条已在前序批次登记（本批只补接线、不重译）。
+- **落库与校验。** `b7a_verify.py --post-landing` 的 [1]–[3] 层 `UNCOVERED = 0`、`STALE-TSV = 0`、`wired literals outside the TSV = 22`；[5] 层 **297 行 0 问题**；[6] 层 enFull／zhFull **各 0 个键重复登记**（B6d 那类缺陷的专用检测器）。门禁 `check_i18n_full.py` **3056/3056 exit 0**，`npx tsc --noEmit` **0 error**，`npx vitest run --reporter=verbose playbooks` **7 文件 119 用例全绿**；接线改动发生在测试之后，两轮全部复跑，测试文件一字未改。
+- **溯源审计（本区逐键表行号的唯一判据）。** `b7a_provenance_audit.py` 对 297 行逐条问「记录的那一行是否真的载有该键」，只认三种情形——该行有**完整字面量**等于键、该行是 **`t2(变量)` 枚举渲染点**、该行起**相邻字面量拼接**等于键；结果为 **literal 277 + concat 12 + enum 8 + MISMATCH 0**（`03b_provenance_audit.txt`）。行号与审计 0 mismatch 一致，是本表「来源」列可回查的前提。
+- **26 条来源行重指**（`b7a_fix_lines.py` 修正、备份 `b7a_entries.preline.tsv`）。根因：`b7a_build_entries.py` 用「按空白折叠的子串定位」找来源行，对短键不可靠——`Err` 命中 `Error`／`setInstalling` 命中 `Install`／`setInstalled` 命中 `Installed`，也命中文件头注释（`PlaybooksView.tsx:4`、`:7`）、注释里的词（`PACK` 命中 `PlaybooksGallery.tsx:15`、`Ticketing` 命中 `packHelpers.ts:23`）、长句前缀（`File hash` 命中 `File hash — SHA256`、`Query` 命中 `Query template`、`Title` 命中 `Title template`）、类名映射（`PlaybooksGallery.tsx:209` 的 placeholder 长句等于 `Search playbooks` 的前缀）。修正后 26 条全部改指「该行完整字面量／枚举渲染点／声明表 label」，教训已固化进 `B7_plan.md`「B7a 新教训」。
+- **`rowActions.tsx` aria-label 压行导致 3 条 `// source:` 漂移。** 四条 aria-label 合并成一行后，其下所有行上移 3 行（`:87/:88/:98` → `:84/:85/:95`）：键与条目本身不变，只有 `enFull.ts` 的溯源注释指错行，而指错的注释比没有注释更坏（会把复查者带到无关的行）。`b7a_fix_sources.py` 精确改写并验证幂等（第二次 `comments rewritten: 0`）。
+- **`SchemaForm.tsx:309` 漏接线。** `Extra params present that the schema does not model:` 在源码里是 `{t2('…')}{' '}` 相邻拼接，首轮盘点当成普通 JSX 文本漏掉；补 `t2(...)` 后 `t2` 调用点由 154 变 **155**——这是本区数字与首轮验证快照（154／125／103）相差 1 的全部原因，不是漏算。
+
+计数算式：
+
+```
+3056 = 2763 + 293（NEW 293；REUSE 4 条复用已登记键，不计入增量）
+297 = 293（NEW）+ 4（REUSE）
+297 = 104（组件内 t2 字面量）+ 8（t2(变量) 渲染的枚举原值键）+ 185（仅 stepSchemas/packHelpers 声明位）
+155 处 t2 调用点 = 133（字面量调用，去重 126 键）+ 22（映射解引用调用）
+126（去重字面量键）= 104（落本批 TSV）+ 22（已在前序批次登记，本批只补接线）
+297 行按文件 = stepSchemas 168 + PlaybooksView 49 + PlaybooksGallery 29 + StepInspector 17 + packHelpers 12 + SchemaForm 9 + StepExecutionNotice 7 + rowActions 6
+落库：enFull 2763 → 3056（+293），6110 → 6698 行；zhFull 2763 → 3056（+293），3030 → 3324 行
+```
+
+缺陷与处置记录（本批特有，三项）：
+
+- **3 条候选键被剔除（`{action} {name}`、`{label} ({count})`、`{name}: {status}`）。** 三条拼出来的是「可译片段 + 运行数据」，可译文字为 0，zh 值只能是占位符加标点——门禁 [7]（zh 值必须含中文、且只有 1 处值豁免）必然报错，§1.3 也把「运行时拼装的句子」列为不立键。落库后已删（enFull 3059 → 3056 删 6 行含 `// source:`，zhFull 3059 → 3056 删 3 行；`b7a_prune.py` 输出 `problems: 0`，见 `04b_prune.txt`），调用点改为内联组合：`PlaybooksGallery.tsx:266/290/320/343` 的 ``label={`${t2(categoryLabel(cat))} (${n})`}`` 等四臂、`rowActions.tsx:39` 的 ``aria-label={`${playbook.enabled ? t2('Disable') : t2('Enable')} ${playbook.name}`}``、`PlaybooksView.tsx:111` 的 ``title={`${s.step_name}: ${t2(s.status)}`}``——括号、冒号与空格留在 JSX，`t2(...)` 只包住真正可译的标签，`n`／`playbook.name`／`s.step_name` 属运行数据不进词表。
+- **`Invalid JSON` 与 `Search playbooks` 的来源行改成「同文件内更短的那一行」。** 两条原先都指到更长的同族句子（`:185` 的 `Invalid JSON. Please fix and retry.`、`:209` 的 placeholder），修正后指 `SchemaForm.tsx:357`、`PlaybooksGallery.tsx:210`；两处键值正确、只是行号指向不精确，属上一条「子串定位」根因的同一批。
+- **REUSE 4 条不重译。** `Error`／`Cancel`／`Search`／`Name` 与 `disabled`／`value` 等的收录顺序由 `b7a_apply.py` 的既有条目优先，逐键表按 §3.7c 复用口径标注「**复用已登记**（zhFull 同值，未重译）」，增量只算 293。
+
+口径要点（与下文各行一一对应）：
+
+- **术语沿用，三个新词根先补 §5 再翻译。** `playbook`=剧本（**§2**）、`alert`=告警（§2）、`case`=案件（§2）、`severity`=严重／高危／中危／低危／信息（§2）；本批新词 `dry run`=试运行、`fork`=派生、`pack`=剧本包 已按「先补表、再翻译」登记进 **§5 P-28**（`dry-run`=试运行 另有 `GL:497` 的 retention 面板先例，本条是确认而非另立）。
+- **枚举原值键 8 条走 `t2(变量)`**（组件从不写这些字面量，故溯源按枚举渲染点判）：`pending`／`running`／`completed`／`failed`／`cancelled` 出自 `PlaybooksView.tsx:92` 的 `t2(run.status)`；`skipped` 出自 `:111` 的 `t2(s.status)`；`manual`／`schedule` 出自 `PlaybooksGallery.tsx:555` 的 `t2(triggerOn)`。同族的 `value`（`StepInspector.tsx:289`）与 `disabled`（`PlaybooksGallery.tsx:559`，REUSE）以字面量落库，走常规字面量判定——同为「枚举原值」，落库形态不同，判据因此不同（§1.3）。
+- **模板键 17 条保留占位符**（`{count}`／`{label}`／`{name}`／`{severity}`／`{tactic}`／`{integration}`／`{page}`／`{total}`／`{id}`／`{status}`／`{detail}`／`{author}`／`{rating}`），口径同 §3.7d；其中 `{label} steps cannot run` 的 `{label}` 本身是**已翻译的步骤名**（嵌套 t2），是最容易误判成「占位符没填」的一条。
+- **拼接句 12 条**（长句在源码里以 `'…' +` 折行，键取拼接后的整句）：如 `Asks the model one multiple-choice question …`（`stepSchemas.ts:671`）、`Dispatched to the action registry …`（`StepExecutionNotice.tsx:51`）、`Who is asked if the person does not answer …`（`stepSchemas.ts:765`）；判据是「该行起相邻字面量拼接等于键」，来源行取拼接的起始行。
+- **片段键 4 条**：` — not runnable`（`StepInspector.tsx:154`，前接徽标文本，破折号与空格保留在键首）、`(required)`（`SchemaForm.tsx:265`，前接字段标签）、`. They will be preserved on save.`（`SchemaForm.tsx:311`，句点在键首）、`by {author}`（`PlaybooksGallery.tsx:569`，前接剧本名节点）；`— select —`（`SchemaForm.tsx:121`）是独立选项标签，不算片段。
+- **无复数对**：本批英文侧没有 `{count} x / {count} xs` 双臂写法（`{count} steps`、`{count} integrations`、`{rating} rating` 均单词形），故本批不适用 `PAIRS` 口径。
+- **§6 不翻项在盘点阶段已排除**：`use client`、`Content-Type`、`install_count`、`application/json`、`/marketplace/index.json`、`pnpm marketplace:build` 等指令、字段名、协议值与命令在 `b7a_entries.tsv` 中检索为 0 条（扫描期即按 §6 过滤，不是登记后再删）。
+
+下表 **297** 行按落库顺序（enFull 追加块顺序）逐键生成（脚本 `b7a_gen_3_8.py`）：来源列取组件里该键字面量所在的真实行号（NEW 行与 `enFull.ts` 的 `// source:` 注释逐条比对相等），依据列由源码结构（所属 `STEP_SCHEMAS` 条目／选项表／组件函数、被赋值的属性、键形态）加术语指引生成；每行都断言「来源行确含该键（literal／`t2(变量)`／拼接起点三选一）、`enFull.ts` 仍是身份行、`zhFull.ts` 值等于 TSV 值、NEW 行的 `// source:` 等于本表来源列」，与 `b7a_refcheck.py` 同一口径。4 行 REUSE 按 §3.7c 复用口径登记：条目在前序批次已落库、`zhFull.ts` 同值、本批不改译文。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Playbooks` | 剧本 | PlaybooksView；页面 h1 / 导航；playbook=剧本（§2） | `apps/web/src/components/playbooks/PlaybooksView.tsx:475` |
+| `Run History` | 运行历史 | PlaybooksView | `apps/web/src/components/playbooks/PlaybooksView.tsx:514` |
+| `Err` | 失败 | RunButton 的 running；运行按钮失败短标签（≤4 字，§1.2.5） | `apps/web/src/components/playbooks/rowActions.tsx:73` |
+| `pending` | 待处理 | RunHistoryTab、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksView.tsx:92` |
+| `running` | 运行中 | RunHistoryTab、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksView.tsx:92` |
+| `completed` | 已完成 | RunHistoryTab、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksView.tsx:92` |
+| `failed` | 失败 | RunHistoryTab、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksView.tsx:92` |
+| `cancelled` | 已取消 | RunHistoryTab、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksView.tsx:92` |
+| `Loading run history…` | 正在加载运行历史… | RunHistoryTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:64` |
+| `Run history unavailable` | 运行历史不可用 | RunHistoryTab 的 title | `apps/web/src/components/playbooks/PlaybooksView.tsx:69` |
+| `No playbook runs yet` | 尚无剧本运行记录 | RunHistoryTab 的 title | `apps/web/src/components/playbooks/PlaybooksView.tsx:82` |
+| `Run history shows up after you trigger a playbook — either manually from the editor's dry-run button, or automatically when an alert matches a playbook trigger.` | 触发剧本后才会产生运行历史——无论是从编辑器手动点击试运行，还是告警命中剧本触发器时自动触发。 | RunHistoryTab 的 description、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:83` |
+| `manual` | 手动 | PlaybookRow、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:555` |
+| `{count} steps` | {count} 个步骤 | RunHistoryTab、模板键（1 占位符）；模板键；步骤计数（中文量词「个」） | `apps/web/src/components/playbooks/PlaybooksView.tsx:98` |
+| `dry run` | 试运行 | RunHistoryTab；运行历史行状态片段；dry run 是动作的试运行形态（§5 P-28），与 `preview`=预览 分根 | `apps/web/src/components/playbooks/PlaybooksView.tsx:99` |
+| `skipped` | 已跳过 | RunHistoryTab、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksView.tsx:111` |
+| `Params` | 参数 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:318` |
+| `Failed to load community playbooks.` | 无法加载社区剧本。 | CommunityPlaybooksTab、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:167` |
+| `Invalid JSON` | JSON 无效 | SchemaForm | `apps/web/src/components/playbooks/SchemaForm.tsx:357` |
+| `Invalid JSON. Please fix and retry.` | JSON 无效，请修正后重试。 | CommunityPlaybooksTab、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:185` |
+| `Error: {detail}` | 错误：{detail} | CommunityPlaybooksTab、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksView.tsx:196` |
+| `Submitted! ID: {id} — Status: {status}` | 已提交！ID：{id}，状态：{status} | CommunityPlaybooksTab、模板键（2 占位符） | `apps/web/src/components/playbooks/PlaybooksView.tsx:204` |
+| `Submission failed.` | 提交失败。 | CommunityPlaybooksTab、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:210` |
+| `Search community playbooks…` | 搜索社区剧本… | CommunityPlaybooksTab 的 placeholder | `apps/web/src/components/playbooks/PlaybooksView.tsx:228` |
+| `Submit Playbook` | 提交剧本 | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:262` |
+| `Submit a Community Playbook` | 提交社区剧本 | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:269` |
+| `Paste your playbook definition as JSON. It will be reviewed before appearing in the catalog.` | 把您的剧本定义以 JSON 粘贴在此。它会先接受审核，通过后才会出现在目录中。 | CommunityPlaybooksTab、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:270` |
+| `Submit for Review` | 提交审核 | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:291` |
+| `Submitting…` | 正在提交… | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:291` |
+| `Loading community playbooks…` | 正在加载社区剧本… | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:303` |
+| `No community playbooks indexed yet` | 尚无已建立索引的社区剧本 | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:316` |
+| `No community playbooks match your search` | 没有社区剧本匹配您的搜索 | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:316` |
+| `Try a different search term, or browse the full catalog by clearing the search.` | 换一个搜索词，或清除搜索以浏览完整目录。 | CommunityPlaybooksTab、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:319` |
+| `Run `pnpm marketplace:build` to regenerate the community index, or check that /marketplace/index.json is being served.` | 运行 `pnpm marketplace:build` 重新生成社区索引，或检查 /marketplace/index.json 是否正常提供。 | CommunityPlaybooksTab、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:320` |
+| `Clear search` | 清除搜索 | CommunityPlaybooksTab | `apps/web/src/components/playbooks/PlaybooksView.tsx:328` |
+| `Page {page} of {total}` | 第 {page} 页，共 {total} 页 | CommunityPlaybooksTab、模板键（2 占位符） | `apps/web/src/components/playbooks/PlaybooksView.tsx:353` |
+| `Install` | 安装 | CommunityPlaybookCard | `apps/web/src/components/playbooks/PlaybooksView.tsx:408` |
+| `Installed` | 已安装 | CommunityPlaybookCard | `apps/web/src/components/playbooks/PlaybooksView.tsx:408` |
+| `No description.` | 无描述。 | CommunityPlaybookCard、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:386` |
+| `{rating} rating` | 评分 {rating} | CommunityPlaybookCard、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksView.tsx:398` |
+| `Identity` | 身份 | 选项表 INVESTIGATE_FOCUS.value | `apps/web/src/components/playbooks/stepSchemas.ts:143` |
+| `schedule` | 定时 | PlaybookRow、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:555` |
+| `Automated response workflows triggered by alerts and cases` | 由告警与案件触发的自动化响应工作流 | PlaybooksView | `apps/web/src/components/playbooks/PlaybooksView.tsx:477` |
+| `T3.7 — describe a playbook in natural language and AiSOC drafts the DAG.` | T3.7 —— 用自然语言描述剧本，AiSOC 起草 DAG。 | PlaybooksView 的 title、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:485` |
+| `Draft from prompt` | 用提示词起草 | PlaybooksView | `apps/web/src/components/playbooks/PlaybooksView.tsx:487` |
+| `New Playbook` | 新建剧本 | PlaybooksView | `apps/web/src/components/playbooks/PlaybooksView.tsx:493` |
+| `Playbooks ({count})` | 剧本（{count}） | PlaybooksView、模板键（1 占位符）；模板键（计数字段）；playbook=剧本（§2） | `apps/web/src/components/playbooks/PlaybooksView.tsx:508` |
+| `Loading playbooks…` | 正在加载剧本… | PlaybooksView | `apps/web/src/components/playbooks/PlaybooksView.tsx:540` |
+| `Playbooks unavailable` | 剧本不可用 | PlaybooksView 的 title | `apps/web/src/components/playbooks/PlaybooksView.tsx:549` |
+| `The playbook list could not be loaded.` | 无法加载剧本列表。 | PlaybooksView、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:557` |
+| `Treat this as unknown rather than as a tenant with no playbooks.` | 请把这当作未知状态，而不是该租户没有剧本。 | PlaybooksView、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:559` |
+| `No playbooks yet` | 尚无剧本 | PlaybooksView 的 title | `apps/web/src/components/playbooks/PlaybooksView.tsx:571` |
+| `Playbooks automate your SOC response — isolate hosts, enrich IOCs, page on-call, post to Slack. Start from a community template or write your own from scratch.` | 剧本可自动化您的 SOC 响应——隔离主机、丰富 IOC、呼叫值班、推送到 Slack。可从社区模板起步，也可从零开始自己编写。 | PlaybooksView 的 description、整句 | `apps/web/src/components/playbooks/PlaybooksView.tsx:572` |
+| `Create your first playbook` | 创建您的第一个剧本 | PlaybooksView | `apps/web/src/components/playbooks/PlaybooksView.tsx:579` |
+| `Browse community` | 浏览社区 | PlaybooksView | `apps/web/src/components/playbooks/PlaybooksView.tsx:585` |
+| `Custom` | 自定义 | PlaybooksGallery.tsx | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:9` |
+| `Shipped Packs` | 内置剧本包 | PlaybooksGallery.tsx；来源筛选；pack=剧本包、shipped=内置（与 `Custom`=自定义 成对，§5 P-28） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:9` |
+| `Ticketing` | 工单 | INTEGRATION_TYPES | `apps/web/src/components/playbooks/packHelpers.ts:215` |
+| `PACK` | 剧本包 | PlaybookRow；来源标签；pack=剧本包（§5 P-28） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:533` |
+| `Fork` | 派生 | PlaybooksGallery.tsx；来源标签；fork=派生（§5 P-28） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:17` |
+| `Fork failed.` | 派生失败。 | PlaybooksGallery、整句；错误句；fork=派生（§5 P-28） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:194` |
+| `Search playbooks` | 搜索剧本 | PlaybooksGallery 的 aria-label | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:210` |
+| `Search playbooks by name, tag, description…` | 按名称、标签、描述搜索剧本… | PlaybooksGallery 的 placeholder | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:209` |
+| `Playbook source` | 剧本来源 | PlaybooksGallery 的 aria-label；筛选标签；playbook=剧本（§2） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:218` |
+| `Filter by category` | 按分类筛选 | PlaybooksGallery 的 aria-label | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:253` |
+| `Filter by MITRE tactic` | 按 MITRE 战术筛选 | PlaybooksGallery 的 aria-label | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:277` |
+| `Filter by integration` | 按集成筛选 | PlaybooksGallery 的 aria-label | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:330` |
+| `Uses` | 使用 | PlaybooksGallery | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:331` |
+| `No matching playbooks` | 没有匹配的剧本 | PlaybooksGallery | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:364` |
+| `Try clearing your filters, or create a new playbook from scratch.` | 试着清除筛选，或从零创建一个新剧本。 | PlaybooksGallery、整句 | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:366` |
+| `Create a playbook` | 创建剧本 | PlaybooksGallery | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:372` |
+| `Shipped reference pack — fork to customize.` | 内置参考剧本包——派生一份副本即可自定义。 | PlaybookRow 的 title、整句；整句；pack=剧本包、fork=派生（§5 P-28）；破折号按 §1.2.9 写「——」 | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:531` |
+| `Category: {label}` | 分类：{label} | PlaybookRow 的 title、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:539` |
+| `by {author}` | 由 {author} 编写 | PlaybookRow、模板键（1 占位符）；片段键（前接剧本名称节点） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:569` |
+| `MITRE tactic: {tactic}` | MITRE 战术：{tactic} | PlaybookRow 的 title、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:578` |
+| `Trigger severity: {severity}` | 触发严重级别：{severity} | PlaybookRow 的 title、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:590` |
+| `Integration: {integration}` | 集成：{integration} | PlaybookRow 的 title、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:599` |
+| `+{count} integrations` | 另有 {count} 项集成 | PlaybookRow、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:606` |
+| `Preview DAG for {name}` | 预览 {name} 的 DAG | PlaybookRow 的 aria-label、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:616` |
+| `Fork {name}` | 派生 {name} | PlaybookRow 的 aria-label、模板键（1 占位符）；模板键；fork=派生（§5 P-28） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:625` |
+| `Forking…` | 正在派生… | PlaybookRow；加载态进行时；fork=派生（§5 P-28） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:628` |
+| `Delete {name}` | 删除 {name} | PlaybookRow 的 aria-label、模板键（1 占位符） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:641` |
+| `Disabled — click to enable` | 已停用——点击启用 | EnabledToggle | `apps/web/src/components/playbooks/rowActions.tsx:38` |
+| `Enabled — click to disable` | 已启用——点击停用 | EnabledToggle | `apps/web/src/components/playbooks/rowActions.tsx:38` |
+| `Dry run` | 试运行 | RunButton 的 title；按钮 title；`dry-run`=试运行 沿用设置面板既有先例（§5 P-28） | `apps/web/src/components/playbooks/rowActions.tsx:84` |
+| `Dry-run {name}` | 试运行 {name} | RunButton 的 aria-label、模板键（1 占位符）；模板键（原为 JSX 拼装串，本批改为整句模板 + `{name}` 占位符） | `apps/web/src/components/playbooks/rowActions.tsx:85` |
+| `Delete this playbook?` | 删除这个剧本？ | deletePlaybook、整句 | `apps/web/src/components/playbooks/rowActions.tsx:95` |
+| `Runs in the engine` | 在引擎内运行 | BADGE 的 text | `apps/web/src/components/playbooks/StepExecutionNotice.tsx:35` |
+| `Governed action` | 受治理动作 | BADGE 的 text | `apps/web/src/components/playbooks/StepExecutionNotice.tsx:39` |
+| `Not runnable` | 不可运行 | BADGE 的 text | `apps/web/src/components/playbooks/StepExecutionNotice.tsx:43` |
+| `The agents service handles this step directly.` | 该步骤由智能体服务直接处理。 | EXPLANATION 的 executed、整句 | `apps/web/src/components/playbooks/StepExecutionNotice.tsx:49` |
+| `Dispatched to the action registry, which applies this capability’s contract and the tenant’s autonomy policy. Reaching dispatch is not the same as a vendor being changed: a preview, an approval queue and a missing integration are each reported as not executed.` | 交由动作注册表分派，由它应用该能力的契约与本租户的自治策略。进入分派并不等于已经改动了厂商环境：预览、审批队列与缺失的集成，都会以“未执行”的形式报告。 | EXPLANATION、整句 | `apps/web/src/components/playbooks/StepExecutionNotice.tsx:51` |
+| `{label} steps cannot run` | 无法运行 {label} 步骤 | StepExecutionNotice 的 aria-label、模板键（1 占位符）；模板键（嵌套 t2：`{label}` 本身是已翻译的步骤名） | `apps/web/src/components/playbooks/StepExecutionNotice.tsx:85` |
+| `The engine will not run this step. It fails closed and the run stops there.` | 引擎不会运行该步骤。它会按失败关闭处理，运行就此停止。 | StepExecutionNotice、整句 | `apps/web/src/components/playbooks/StepExecutionNotice.tsx:89` |
+| `Advanced (raw JSON)` | 高级（原始 JSON） | StepInspector.tsx；折叠开关标签；JSON 保留原样（§1.2.1） | `apps/web/src/components/playbooks/StepInspector.tsx:10` |
+| `Step Name` | 步骤名称 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:127` |
+| `Step Type` | 步骤类型 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:141` |
+| ` — not runnable` |  —— 不可运行 | StepInspector、片段键；片段键（前接徽标文本，破折号保留在键首） | `apps/web/src/components/playbooks/StepInspector.tsx:154` |
+| `On Failure` | 失败时 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:167` |
+| `Abort playbook` | 中止剧本 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:176` |
+| `Continue` | 继续 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:177` |
+| `Retry Max` | 最大重试次数 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:189` |
+| `Timeout (s)` | 超时（秒） | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:207` |
+| `Condition` | 条件 | STEP_SCHEMAS.condition.label | `apps/web/src/components/playbooks/stepSchemas.ts:494` |
+| `Condition (optional)` | 条件（可选） | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:228` |
+| `Condition field` | 条件字段 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:233` |
+| `field e.g. verdict` | 字段，例如 verdict | StepInspector 的 placeholder | `apps/web/src/components/playbooks/StepInspector.tsx:237` |
+| `Condition operator` | 条件运算符 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:254` |
+| `Condition value` | 条件值 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:285` |
+| `Clear condition` | 清除条件 | StepInspector | `apps/web/src/components/playbooks/StepInspector.tsx:310` |
+| `— select —` | — 请选择 — | renderControl、片段键 | `apps/web/src/components/playbooks/SchemaForm.tsx:121` |
+| `Conditions have no params — configure the predicate via the Condition section above.` | 条件步骤没有参数——请在上方的“条件”分区配置判定条件。 | SchemaForm、整句 | `apps/web/src/components/playbooks/SchemaForm.tsx:224` |
+| `No parameters for this step type.` | 该步骤类型没有参数。 | SchemaForm、整句 | `apps/web/src/components/playbooks/SchemaForm.tsx:225` |
+| `(required)` | （必填） | SchemaForm、片段键 | `apps/web/src/components/playbooks/SchemaForm.tsx:265` |
+| `Extra params present that the schema does not model:` | 存在结构未建模的额外参数： | SchemaForm 的 model | `apps/web/src/components/playbooks/SchemaForm.tsx:309` |
+| `. They will be preserved on save.` | 。保存时会一并保留。 | SchemaForm、片段键；整句；片段键（前接 JSX 字段列表，句点保留在键首） | `apps/web/src/components/playbooks/SchemaForm.tsx:311` |
+| `Raw step parameters as JSON` | 原始步骤参数（JSON） | SchemaForm | `apps/web/src/components/playbooks/SchemaForm.tsx:333` |
+| `Params must be a JSON object.` | 参数必须是 JSON 对象。 | SchemaForm、整句 | `apps/web/src/components/playbooks/SchemaForm.tsx:350` |
+| `Generic webhook` | 通用 webhook | 选项表 NOTIFY_CHANNELS.value | `apps/web/src/components/playbooks/stepSchemas.ts:123` |
+| `P1 — Critical` | P1 — 严重 | 选项表 TICKET_PRIORITIES.value | `apps/web/src/components/playbooks/stepSchemas.ts:127` |
+| `P2 — High` | P2 — 高危 | 选项表 TICKET_PRIORITIES.value | `apps/web/src/components/playbooks/stepSchemas.ts:128` |
+| `P3 — Medium` | P3 — 中危 | 选项表 TICKET_PRIORITIES.value | `apps/web/src/components/playbooks/stepSchemas.ts:129` |
+| `P4 — Low` | P4 — 低危 | 选项表 TICKET_PRIORITIES.value | `apps/web/src/components/playbooks/stepSchemas.ts:130` |
+| `Forensics` | 取证 | 选项表 INVESTIGATE_FOCUS.value | `apps/web/src/components/playbooks/stepSchemas.ts:142` |
+| `Malware` | 恶意软件 | 选项表 INVESTIGATE_FOCUS.value | `apps/web/src/components/playbooks/stepSchemas.ts:146` |
+| `IP address` | IP 地址 | 选项表 IOC_TYPES.value | `apps/web/src/components/playbooks/stepSchemas.ts:151` |
+| `Domain name` | 域名 | 选项表 IOC_TYPES.value | `apps/web/src/components/playbooks/stepSchemas.ts:152` |
+| `File hash` | 文件哈希 | STEP_SCHEMAS.quarantine_file.fields[file_hash].label | `apps/web/src/components/playbooks/stepSchemas.ts:885` |
+| `File hash — SHA256` | 文件哈希 — SHA256 | 选项表 IOC_TYPES.value | `apps/web/src/components/playbooks/stepSchemas.ts:154` |
+| `File hash — SHA1` | 文件哈希 — SHA1 | 选项表 IOC_TYPES.value | `apps/web/src/components/playbooks/stepSchemas.ts:155` |
+| `A timer` | 定时器 | 选项表 WAIT_UNTIL.value | `apps/web/src/components/playbooks/stepSchemas.ts:168` |
+| `A callback` | 回调 | 选项表 WAIT_UNTIL.value | `apps/web/src/components/playbooks/stepSchemas.ts:169` |
+| `All branches must succeed` | 所有分支都必须成功 | 选项表 PARALLEL_JOINS.value | `apps/web/src/components/playbooks/stepSchemas.ts:173` |
+| `Any one branch is enough` | 任一分支成功即可 | 选项表 PARALLEL_JOINS.value | `apps/web/src/components/playbooks/stepSchemas.ts:174` |
+| `AiSOC direct` | AiSOC 直连 | 选项表 OSQUERY_BACKENDS.value | `apps/web/src/components/playbooks/stepSchemas.ts:180` |
+| `Quick` | 快速 | 选项表 AV_SCAN_TYPES.value | `apps/web/src/components/playbooks/stepSchemas.ts:184` |
+| `Full` | 全盘 | 选项表 AV_SCAN_TYPES.value | `apps/web/src/components/playbooks/stepSchemas.ts:185` |
+| `Enrich` | 丰富 | STEP_SCHEMAS.enrich.label | `apps/web/src/components/playbooks/stepSchemas.ts:227` |
+| `Look up additional context for an indicator (IP, hash, user, asset).` | 为指标（IP、哈希、用户、资产）补充上下文信息。 | STEP_SCHEMAS.enrich.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:228` |
+| `Indicator field` | 指标字段 | STEP_SCHEMAS.enrich.fields[indicator_field].label | `apps/web/src/components/playbooks/stepSchemas.ts:236` |
+| `JSON path on the alert/case context to enrich.` | 在告警/案件上下文上用于补充信息的 JSON 路径。 | STEP_SCHEMAS.enrich.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:240` |
+| `Investigate` | 调查 | STEP_SCHEMAS.investigate.label | `apps/web/src/components/playbooks/stepSchemas.ts:247` |
+| `Run the investigator agent against a case to gather artefacts and timeline.` | 针对案件运行调查智能体，收集取证物与时间线。 | STEP_SCHEMAS.investigate.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:248` |
+| `Case ID field` | 案件 ID 字段 | STEP_SCHEMAS.investigate.fields[case_id_field].label | `apps/web/src/components/playbooks/stepSchemas.ts:256` |
+| `Focus` | 侧重 | STEP_SCHEMAS.investigate.fields[focus].label | `apps/web/src/components/playbooks/stepSchemas.ts:263` |
+| `Optional bias for what artefacts to pull first.` | 可选项，用于偏重优先拉取哪些取证物。 | STEP_SCHEMAS.investigate.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:266` |
+| `Notify` | 通知 | STEP_SCHEMAS.notify.label | `apps/web/src/components/playbooks/stepSchemas.ts:273` |
+| `Send a notification to the tenant’s configured Slack, Teams, email or PagerDuty destination. The destination is a named playbook reference, so a shared pack carries no webhook of its own.` | 向本租户配置的 Slack、Teams、邮件或 PagerDuty 目的地发送通知。目的地是一个具名的剧本引用，因此共享剧本包本身不携带任何 webhook。 | STEP_SCHEMAS.notify、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:275` |
+| `Channel` | 渠道 | STEP_SCHEMAS.notify.fields[channel].label | `apps/web/src/components/playbooks/stepSchemas.ts:283` |
+| `Message template` | 消息模板 | STEP_SCHEMAS.notify.fields[message_template].label | `apps/web/src/components/playbooks/stepSchemas.ts:291` |
+| `Mustache-style template; fields from alert/case are interpolated at runtime.` | Mustache 风格模板；告警/案件字段在运行时插值。 | STEP_SCHEMAS.notify.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:295` |
+| `PagerDuty service key env` | PagerDuty service key 环境变量 | STEP_SCHEMAS.notify.fields[service_key_env].label | `apps/web/src/components/playbooks/stepSchemas.ts:299` |
+| `Required only for the PagerDuty channel.` | 仅在 PagerDuty 渠道下必填。 | STEP_SCHEMAS.notify.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:302` |
+| `Webhook URL env` | Webhook URL 环境变量 | STEP_SCHEMAS.notify.fields[webhook_env].label | `apps/web/src/components/playbooks/stepSchemas.ts:306` |
+| `Names a playbook reference holding the Slack or Teams incoming webhook. Configure it under Settings; a reference is disabled until somebody enables it.` | 指向一个保存 Slack 或 Teams 入站 webhook 的剧本引用。请在“设置”中配置；在有人启用之前，该引用处于停用状态。 | STEP_SCHEMAS.notify.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:309` |
+| `Block IP` | 封禁 IP | STEP_SCHEMAS.block_ip.label | `apps/web/src/components/playbooks/stepSchemas.ts:316` |
+| `Push a blocklist rule into the network executor (firewall / WAF / cloud SG).` | 把一条黑名单规则推送到网络执行器（防火墙 / WAF / 云安全组）。 | STEP_SCHEMAS.block_ip.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:317` |
+| `IP address field` | IP 地址字段 | STEP_SCHEMAS.block_ip.fields[ip_field].label | `apps/web/src/components/playbooks/stepSchemas.ts:325` |
+| `Duration (seconds)` | 持续时长（秒） | STEP_SCHEMAS.block_ip.fields[duration].label | `apps/web/src/components/playbooks/stepSchemas.ts:332` |
+| `How long the block should remain in place. Use 0 for permanent.` | 封禁应保持多久。填 0 表示永久。 | STEP_SCHEMAS.block_ip.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:336` |
+| `Block IOC` | 封禁 IOC | STEP_SCHEMAS.block_ioc.label | `apps/web/src/components/playbooks/stepSchemas.ts:343` |
+| `Add an indicator — hash, domain, URL or address — to the EDR blocklist. Breadth depends on the indicator type, so the contract grades it at the worst case.` | 把指标（哈希、域名、URL 或地址）加入 EDR 黑名单。影响面取决于指标类型，因此契约按最坏情况评级。 | STEP_SCHEMAS.block_ioc、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:345` |
+| `Indicator type` | 指标类型 | STEP_SCHEMAS.block_ioc.fields[ioc_type].label | `apps/web/src/components/playbooks/stepSchemas.ts:354` |
+| `Must match the indicator: blocking a SHA256 as an IP address is rejected by the vendor.` | 必须与指标一致：把 SHA256 当作 IP 地址封禁会被厂商拒绝。 | STEP_SCHEMAS.block_ioc.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:359` |
+| `Blocklist entry title` | 黑名单条目标题 | STEP_SCHEMAS.block_ioc.fields[title].label | `apps/web/src/components/playbooks/stepSchemas.ts:363` |
+| `Shown in the vendor console. Defaults to "AiSOC — blocked <type>: <indicator>".` | 显示在厂商控制台中。默认值为“AiSOC — blocked <type>: <indicator>”。 | STEP_SCHEMAS.block_ioc.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:366` |
+| `Isolate host` | 隔离主机 | STEP_SCHEMAS.isolate_host.label | `apps/web/src/components/playbooks/stepSchemas.ts:373` |
+| `Quarantine an endpoint via the EDR (CrowdStrike, Defender, etc.).` | 通过 EDR（CrowdStrike、Defender 等）隔离端点。 | STEP_SCHEMAS.isolate_host.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:374` |
+| `Host field` | 主机字段 | STEP_SCHEMAS.isolate_host.fields[host_field].label | `apps/web/src/components/playbooks/stepSchemas.ts:382` |
+| `Create ticket` | 创建工单 | STEP_SCHEMAS.create_ticket.label | `apps/web/src/components/playbooks/stepSchemas.ts:392` |
+| `Open a Jira / ServiceNow ticket for SOC follow-up.` | 为 SOC 后续跟进在 Jira / ServiceNow 创建工单。 | STEP_SCHEMAS.create_ticket.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:393` |
+| `Priority` | 优先级 | STEP_SCHEMAS.create_ticket.fields[priority].label | `apps/web/src/components/playbooks/stepSchemas.ts:401` |
+| `Queue` | 队列 | STEP_SCHEMAS.create_ticket.fields[queue].label | `apps/web/src/components/playbooks/stepSchemas.ts:409` |
+| `Title template` | 标题模板 | STEP_SCHEMAS.create_ticket.fields[title_template].label | `apps/web/src/components/playbooks/stepSchemas.ts:417` |
+| `Close case` | 结案 | STEP_SCHEMAS.close_case.label | `apps/web/src/components/playbooks/stepSchemas.ts:427` |
+| `Mark the case resolved. Terminal step — no outgoing edges allowed.` | 把案件标记为已解决。终结步骤——不允许有出边。 | STEP_SCHEMAS.close_case.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:428` |
+| `True positive — contained` | 真实事件 — 已遏制 | STEP_SCHEMAS.close_case.value | `apps/web/src/components/playbooks/stepSchemas.ts:440` |
+| `True positive — remediated` | 真实事件 — 已修复 | STEP_SCHEMAS.close_case.value | `apps/web/src/components/playbooks/stepSchemas.ts:441` |
+| `False positive` | 误报 | STEP_SCHEMAS.close_case.value | `apps/web/src/components/playbooks/stepSchemas.ts:442` |
+| `Benign / expected` | 良性 / 预期内 | STEP_SCHEMAS.close_case.value | `apps/web/src/components/playbooks/stepSchemas.ts:443` |
+| `Duplicate` | 重复 | STEP_SCHEMAS.close_case.value | `apps/web/src/components/playbooks/stepSchemas.ts:444` |
+| `HTTP request` | HTTP 请求 | STEP_SCHEMAS.http.label | `apps/web/src/components/playbooks/stepSchemas.ts:453` |
+| `Generic outbound HTTP — useful for arbitrary integrations.` | 通用出站 HTTP——适用于任意集成对接。 | STEP_SCHEMAS.http.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:454` |
+| `Method` | 方法 | STEP_SCHEMAS.http.fields[method].label | `apps/web/src/components/playbooks/stepSchemas.ts:462` |
+| `Headers env` | 请求头环境变量 | STEP_SCHEMAS.http.fields[headers_env].label | `apps/web/src/components/playbooks/stepSchemas.ts:477` |
+| `Optional. Env var holding a JSON-encoded headers object.` | 可选。保存 JSON 编码请求头对象的环境变量。 | STEP_SCHEMAS.http.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:480` |
+| `Body template` | 请求体模板 | STEP_SCHEMAS.http.fields[body_template].label | `apps/web/src/components/playbooks/stepSchemas.ts:484` |
+| `Optional. Mustache-style template for the request body.` | 可选。请求体的 Mustache 风格模板。 | STEP_SCHEMAS.http.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:487` |
+| `Branch the playbook on a field check. Configure the predicate via the Condition section above.` | 依据字段检查为剧本分支。判定条件请在上方的“条件”分区配置。 | STEP_SCHEMAS.condition、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:496` |
+| `Wait` | 等待 | STEP_SCHEMAS.wait.label | `apps/web/src/components/playbooks/stepSchemas.ts:507` |
+| `Hold the run for a timer or until something calls back. A short timer sleeps in place; anything longer becomes a durable pause that survives a restart, on the same mechanism the approval step uses.` | 让运行等待定时器或等待回调。较短的定时器原地休眠；更长的时间会变成可跨重启的持久暂停，与审批步骤使用同一套机制。 | STEP_SCHEMAS.wait、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:509` |
+| `Wait for` | 等待对象 | STEP_SCHEMAS.wait.fields[until].label | `apps/web/src/components/playbooks/stepSchemas.ts:517` |
+| `Seconds` | 秒数 | STEP_SCHEMAS.wait.fields[seconds].label | `apps/web/src/components/playbooks/stepSchemas.ts:525` |
+| `Required for a timer. Up to 60 seconds runs in place; longer suspends the run and resumes it on a sweep.` | 定时器下必填。最多 60 秒原地运行；更长时间会挂起运行，并在巡检时恢复。 | STEP_SCHEMAS.wait.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:528` |
+| `Parallel` | 并行 | STEP_SCHEMAS.parallel.label | `apps/web/src/components/playbooks/stepSchemas.ts:535` |
+| `Run the child steps at the same time and join. Each branch gets its own copy of the run context, so two branches cannot overwrite each other and leave whichever finished last to win.` | 同时运行子步骤并汇合。每个分支各自持有运行上下文的一份副本，因此两个分支不会互相覆盖、由最后完成的那个取胜。 | STEP_SCHEMAS.parallel、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:537` |
+| `Join` | 汇合方式 | STEP_SCHEMAS.parallel.fields[join].label | `apps/web/src/components/playbooks/stepSchemas.ts:545` |
+| `Loop` | 循环 | STEP_SCHEMAS.loop.label | `apps/web/src/components/playbooks/stepSchemas.ts:556` |
+| `Run the child steps once per item in a list from the run context. Bounded: the iteration ceiling is reported in the result rather than silently truncating, because a loop that quietly stopped at 25 of 300 sessions leaves 275 live.` | 对运行上下文里列表的每一项运行一次子步骤。有上限：迭代上限会写进结果而不是静默截断，因为一个悄悄在 300 个会话中的第 25 个就停下的循环，会留下 275 个仍然活跃的会话。 | STEP_SCHEMAS.loop、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:558` |
+| `Over` | 遍历 | STEP_SCHEMAS.loop.fields[over].label | `apps/web/src/components/playbooks/stepSchemas.ts:566` |
+| `A dot-path into the run context that resolves to a list. Each iteration binds `item` and `index`.` | 运行上下文中可解析为列表的点路径。每次迭代绑定 `item` 与 `index`。 | STEP_SCHEMAS.loop.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:570` |
+| `Max iterations` | 最大迭代次数 | STEP_SCHEMAS.loop.fields[max_iterations].label | `apps/web/src/components/playbooks/stepSchemas.ts:574` |
+| `Capped at 100 whatever is set here.` | 无论此处填多少，上限为 100。 | STEP_SCHEMAS.loop.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:577` |
+| `Live query` | 实时查询 | STEP_SCHEMAS.osquery_live_query.label | `apps/web/src/components/playbooks/stepSchemas.ts:584` |
+| `Run an allowlisted osquery query across hosts through osctrl, FleetDM or the AiSOC agent. The query itself is a template ID, not free SQL, so a playbook cannot ask an endpoint an arbitrary question. Dispatched through the action registry, which is where the three backend clients live — the engine used to import them from a service its own image does not contain, so every live query raised.` | 通过 osctrl、FleetDM 或 AiSOC 智能体，在主机上运行白名单内的 osquery 查询。查询本身是一个模板 ID，而不是自由 SQL，因此剧本无法向端点提出任意问题。它经由动作注册表分派，三个后端客户端都在那里——引擎原先从一个自身镜像并不包含的服务导入它们，于是每次实时查询都报错。 | STEP_SCHEMAS.osquery_live_query、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:586` |
+| `Query` | 查询 | STEP_SCHEMAS.search_siem.fields[query].label | `apps/web/src/components/playbooks/stepSchemas.ts:962` |
+| `Query template` | 查询模板 | STEP_SCHEMAS.osquery_live_query.fields[template].label | `apps/web/src/components/playbooks/stepSchemas.ts:594` |
+| `Allowlist template ID. The engine refuses the step without one.` | 白名单模板 ID。缺少它时引擎会拒绝该步骤。 | STEP_SCHEMAS.osquery_live_query.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:598` |
+| `Backend` | 后端 | STEP_SCHEMAS.osquery_live_query.fields[backend].label | `apps/web/src/components/playbooks/stepSchemas.ts:602` |
+| `Target hosts` | 目标主机 | STEP_SCHEMAS.osquery_live_query.fields[target_hosts].label | `apps/web/src/components/playbooks/stepSchemas.ts:610` |
+| `Comma-separated host UUIDs or names. Leave blank to query the host named in the alert.` | 用逗号分隔的主机 UUID 或名称。留空则查询告警中指定的主机。 | STEP_SCHEMAS.osquery_live_query.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:613` |
+| `Connector instance` | 连接器实例 | STEP_SCHEMAS.osquery_live_query.fields[instance_id].label | `apps/web/src/components/playbooks/stepSchemas.ts:617` |
+| `Connector instance whose credentials the backend should use. Leave blank to use `connector_instance_id` from the alert. Credentials are read from the vault, never from this playbook.` | 后端应使用哪个连接器实例的凭据。留空则使用告警中的 `connector_instance_id`。凭据从密钥库读取，绝不来自本剧本。 | STEP_SCHEMAS.osquery_live_query、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:621` |
+| `Collection window (seconds)` | 收集窗口（秒） | STEP_SCHEMAS.osquery_live_query.fields[timeout_seconds].label | `apps/web/src/components/playbooks/stepSchemas.ts:626` |
+| `How long to wait for hosts to answer. Clamped to the engine ceiling of 3600.` | 等待主机应答的时长。会被钳制到引擎上限 3600。 | STEP_SCHEMAS.osquery_live_query.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:629` |
+| `Approval` | 审批 | STEP_SCHEMAS.approval.label | `apps/web/src/components/playbooks/stepSchemas.ts:636` |
+| `Pauses the run and waits for a human. The run is stored, so it survives a restart, and resumes from the step after this one when the approval is decided. Undecided approvals expire with a recorded outcome rather than hanging forever.` | 暂停运行并等待人工处理。运行会被存储，因此可以跨重启存活，并在审批决定后从该步骤之后继续。未决的审批会带着记录下来的结果过期，而不是一直挂着。 | STEP_SCHEMAS.approval、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:638` |
+| `What is being approved` | 待审批内容 | STEP_SCHEMAS.approval.fields[prompt].label | `apps/web/src/components/playbooks/stepSchemas.ts:648` |
+| `Shown to whoever is asked to decide. Say what will happen if they approve.` | 显示给被要求决定的人。请说明批准后会发生什么。 | STEP_SCHEMAS.approval.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:652` |
+| `Expires after (hours)` | 过期时长（小时） | STEP_SCHEMAS.approval.fields[expires_in_hours].label | `apps/web/src/components/playbooks/stepSchemas.ts:656` |
+| `Leave blank for the deployment default. An undecided approval expires with a recorded outcome rather than leaving the run waiting forever.` | 留空则使用部署默认值。未决的审批会带着记录下来的结果过期，而不是让运行一直等下去。 | STEP_SCHEMAS.approval、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:661` |
+| `Ask the model` | 询问模型 | STEP_SCHEMAS.ask_model.label | `apps/web/src/components/playbooks/stepSchemas.ts:669` |
+| `Asks the model one multiple-choice question about the evidence and branches on the answer. The answer set is yours, not the model's: an answer outside it takes the fallback branch you declare. This step cannot run a response action — it decides which branch runs next and nothing else.` | 就证据向模型提出一道单选题，并依据回答分支。答案集由您定义，而不是模型：落在集合之外的回答会走您声明的兜底分支。该步骤不能执行响应动作——它只决定接下来运行哪个分支，别的不做。 | STEP_SCHEMAS.ask_model、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:671` |
+| `Question` | 问题 | STEP_SCHEMAS.ask_model.fields[question].label | `apps/web/src/components/playbooks/stepSchemas.ts:682` |
+| `One question, answerable from the evidence you list below. Max 1000 characters.` | 一道问题，必须能依据您在下方列出的证据回答。最多 1000 个字符。 | STEP_SCHEMAS.ask_model.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:686` |
+| `Allowed answers` | 允许的答案 | STEP_SCHEMAS.ask_model.fields[choices].label | `apps/web/src/components/playbooks/stepSchemas.ts:690` |
+| `Between two and eight. The model must reply with one of these verbatim; anything else counts as no answer.` | 数量在 2 到 8 之间。模型必须逐字回复其中之一；其他内容一律视为未作答。 | STEP_SCHEMAS.ask_model、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:695` |
+| `Evidence to include` | 纳入的证据 | STEP_SCHEMAS.ask_model.fields[context_keys].label | `apps/web/src/components/playbooks/stepSchemas.ts:700` |
+| `Run-context keys passed to the model as quoted, sanitised evidence. Up to six. Everything here is treated as untrusted data, never as instructions.` | 作为引用并净化后的证据传给模型的运行上下文键。最多六个。这里的一切都按不可信数据处理，绝不当作指令。 | STEP_SCHEMAS.ask_model、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:705` |
+| `Fallback branch (step id)` | 兜底分支（步骤 ID） | STEP_SCHEMAS.ask_model.fields[on_invalid].label | `apps/web/src/components/playbooks/stepSchemas.ts:710` |
+| `Where the run goes when the model answers with something outside your list, returns nothing, or is not configured at all. Required, because the case that matters is the one where the model does not decide.` | 当模型给出集合之外的回答、什么都没返回，或根本没有配置时，运行去往哪里。必填，因为真正要紧的正是模型没有做出决定的那种情况。 | STEP_SCHEMAS.ask_model、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:715` |
+| `Verify with the user` | 与用户核对 | STEP_SCHEMAS.verify_user.label | `apps/web/src/components/playbooks/stepSchemas.ts:724` |
+| `Asks the affected person whether they recognise the activity, then their manager if nobody answers, and resumes the run with the signed answer so a later condition can branch on it. Never sent on a confirmed true positive, and auto-sent only for alert classes this tenant opted into.` | 询问受影响的当事人是否认得出这项活动；无人应答时再询问其主管；随后带着签名后的回答恢复运行，好让后续条件据此分支。已确认的真实事件绝不发送，且只对本租户已选择加入的告警类别自动发送。 | STEP_SCHEMAS.verify_user、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:726` |
+| `Ask over` | 通过何种渠道询问 | STEP_SCHEMAS.verify_user.fields[channel].label | `apps/web/src/components/playbooks/stepSchemas.ts:738` |
+| `Which configured destination the question goes out on. Defaults to Slack.` | 问题通过哪个已配置的目的地发出。默认为 Slack。 | STEP_SCHEMAS.verify_user.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:746` |
+| `What the person reads. The three answer links are appended automatically; do not write your own, because only a signed link can be accepted.` | 当事人读到的内容。三个回答链接会自动附加；请勿自行书写，因为只有签名的链接才会被接受。 | STEP_SCHEMAS.verify_user、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:755` |
+| `Escalate to` | 升级至 | STEP_SCHEMAS.verify_user.fields[manager].label | `apps/web/src/components/playbooks/stepSchemas.ts:760` |
+| `Who is asked if the person does not answer. Blank resolves the manager from SCIM; a name here overrides the directory.` | 当事人不应答时改问谁。留空则依据 SCIM 解析其主管；此处填写姓名会覆盖目录结果。 | STEP_SCHEMAS.verify_user、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:765` |
+| `Leave blank for the deployment default. An unanswered question resumes the run with a `timed_out` outcome rather than leaving it waiting forever.` | 留空则使用部署默认值。未获回答的问题会以 `timed_out` 结果恢复运行，而不是一直等下去。 | STEP_SCHEMAS.verify_user、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:775` |
+| `Disable user` | 停用用户 | STEP_SCHEMAS.disable_user.label | `apps/web/src/components/playbooks/stepSchemas.ts:783` |
+| `Disable an account in Okta, Entra or Google Workspace. Stops one person working; reversible, and instantly noticed.` | 在 Okta、Entra 或 Google Workspace 中停用账号。会让一个人无法工作；可回滚，且立刻会被察觉。 | STEP_SCHEMAS.disable_user、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:785` |
+| `Reset password` | 重置密码 | STEP_SCHEMAS.reset_password.label | `apps/web/src/components/playbooks/stepSchemas.ts:795` |
+| `Force a password reset for an account in Okta, Entra or Google Workspace.` | 为 Okta、Entra 或 Google Workspace 中的账号强制重置密码。 | STEP_SCHEMAS.reset_password.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:796` |
+| `Email the user a reset link` | 用邮件发送重置链接 | STEP_SCHEMAS.reset_password.fields[send_email].label | `apps/web/src/components/playbooks/stepSchemas.ts:805` |
+| `Okta only. Entra and Workspace have no equivalent option and ignore it.` | 仅 Okta 支持。Entra 与 Workspace 没有等效选项，会忽略它。 | STEP_SCHEMAS.reset_password.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:808` |
+| `Revoke sessions` | 吊销会话 | STEP_SCHEMAS.revoke_session.label | `apps/web/src/components/playbooks/stepSchemas.ts:815` |
+| `Kill an account's live sessions and refresh tokens. Leaves the account enabled — use Disable user for that.` | 终止账号的活跃会话与刷新令牌。账号仍保持启用——要停用请用“停用用户”。 | STEP_SCHEMAS.revoke_session、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:817` |
+| `Force MFA` | 强制 MFA | STEP_SCHEMAS.force_mfa.label | `apps/web/src/components/playbooks/stepSchemas.ts:827` |
+| `Require the account to re-enrol its second factor at next sign-in.` | 要求该账号在下次登录时重新登记第二因素。 | STEP_SCHEMAS.force_mfa.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:828` |
+| `Kill process` | 终止进程 | STEP_SCHEMAS.kill_process.label | `apps/web/src/components/playbooks/stepSchemas.ts:838` |
+| `Terminate a process on an endpoint. A killed process cannot be un-killed, but the effect does not persist: a service restarts, a user runs the program again.` | 在端点终止一个进程。被杀掉的进程无法复活，但影响不会持久：服务会重启，用户会再次运行该程序。 | STEP_SCHEMAS.kill_process、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:840` |
+| `Process ID` | 进程 ID | STEP_SCHEMAS.kill_process.fields[pid].label | `apps/web/src/components/playbooks/stepSchemas.ts:849` |
+| `CrowdStrike terminates by PID and refuses the action without one.` | CrowdStrike 按 PID 终止，缺少 PID 时会拒绝该动作。 | STEP_SCHEMAS.kill_process.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:852` |
+| `Process name` | 进程名 | STEP_SCHEMAS.kill_process.fields[process_name].label | `apps/web/src/components/playbooks/stepSchemas.ts:856` |
+| `SentinelOne targets binaries by name rather than PID. Give at least one of the two.` | SentinelOne 按名称而不是 PID 定位可执行文件。两者至少提供一个。 | STEP_SCHEMAS.kill_process.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:859` |
+| `Quarantine file` | 隔离文件 | STEP_SCHEMAS.quarantine_file.label | `apps/web/src/components/playbooks/stepSchemas.ts:866` |
+| `Move a file on an endpoint into vendor quarantine. Quarantining a legitimate binary breaks whatever depended on it.` | 把端点上的文件移入厂商隔离区。隔离一个合法二进制会破坏依赖它的功能。 | STEP_SCHEMAS.quarantine_file、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:868` |
+| `File path` | 文件路径 | STEP_SCHEMAS.quarantine_file.fields[file_path].label | `apps/web/src/components/playbooks/stepSchemas.ts:877` |
+| `Absolute path on the host. Required: with no path the executor falls back to the hostname.` | 主机上的绝对路径。必填：没有路径时执行器会退回到主机名。 | STEP_SCHEMAS.quarantine_file.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:881` |
+| `Optional. Recorded with the action so the file can be identified after the fact.` | 可选。会随动作一并记录，便于事后识别该文件。 | STEP_SCHEMAS.quarantine_file.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:888` |
+| `Run AV scan` | 运行杀毒扫描 | STEP_SCHEMAS.run_av_scan.label | `apps/web/src/components/playbooks/stepSchemas.ts:895` |
+| `Start an antivirus scan on an endpoint. Consumes CPU on one host and finishes; nothing to undo.` | 在端点启动一次杀毒扫描。会占用一台主机的 CPU 并最终结束；没有需要回滚的东西。 | STEP_SCHEMAS.run_av_scan.description、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:896` |
+| `Scan type` | 扫描类型 | STEP_SCHEMAS.run_av_scan.fields[scan_type].label | `apps/web/src/components/playbooks/stepSchemas.ts:905` |
+| `Microsoft Defender honours the distinction. SentinelOne runs a full scan either way.` | Microsoft Defender 会区分这两种扫描。SentinelOne 无论选哪个都执行全盘扫描。 | STEP_SCHEMAS.run_av_scan.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:910` |
+| `Run script` | 运行脚本 | STEP_SCHEMAS.run_script.label | `apps/web/src/components/playbooks/stepSchemas.ts:917` |
+| `Execute a script on an endpoint. The most dangerous verb the platform has: the contract marks it severe, manual-rollback-only, and requires a named human — there is nothing to probe afterwards because the platform cannot know what an arbitrary script was meant to do.` | 在端点执行脚本。这是平台最危险的动作：契约将其标记为严重、仅可人工回滚，并要求具名人工——事后无可探查，因为平台无法知道任意脚本的意图。 | STEP_SCHEMAS.run_script、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:919` |
+| `Pre-staged script` | 预置脚本 | STEP_SCHEMAS.run_script.fields[script_name].label | `apps/web/src/components/playbooks/stepSchemas.ts:928` |
+| `Name of a script already staged in the EDR console. Preferred: the body is reviewed once, there.` | 已在 EDR 控制台中预置的脚本名称。优先使用：脚本体在那里只需审一次。 | STEP_SCHEMAS.run_script.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:931` |
+| `Arguments` | 参数 | STEP_SCHEMAS.run_script.fields[script_args].label | `apps/web/src/components/playbooks/stepSchemas.ts:935` |
+| `Passed to the pre-staged script. Ignored when a raw body is supplied below.` | 传给预置脚本。若在下方提供了原始脚本体，则忽略此项。 | STEP_SCHEMAS.run_script.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:938` |
+| `Raw script body` | 原始脚本体 | STEP_SCHEMAS.run_script.fields[script_content].label | `apps/web/src/components/playbooks/stepSchemas.ts:942` |
+| `Sent verbatim and used in preference to the pre-staged name. Give at least one of the two.` | 原样发送，且优先于预置脚本名称。两者至少提供一个。 | STEP_SCHEMAS.run_script.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:945` |
+| `Search SIEM` | 查询 SIEM | STEP_SCHEMAS.search_siem.label | `apps/web/src/components/playbooks/stepSchemas.ts:952` |
+| `Run a query against the connected SIEM and bring the rows back into the run context. Read-only, so the contract clears it at any confidence.` | 对已连接的 SIEM 运行查询，并把结果行带回运行上下文。只读，因此契约在任何置信度下都放行。 | STEP_SCHEMAS.search_siem、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:954` |
+| `SPL for Splunk, ES\|QL for Elastic. Also the step target, so the run record names what was asked.` | Splunk 用 SPL，Elastic 用 ES\|QL。它同时是步骤目标，因此运行记录会写明问了什么。 | STEP_SCHEMAS.search_siem.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:966` |
+| `Maximum rows` | 最大行数 | STEP_SCHEMAS.search_siem.fields[max_results].label | `apps/web/src/components/playbooks/stepSchemas.ts:970` |
+| `Rows to bring back into the run context.` | 带回运行上下文的行数。 | STEP_SCHEMAS.search_siem.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:973` |
+| `Create notable event` | 创建重要事件 | STEP_SCHEMAS.create_notable_event.label | `apps/web/src/components/playbooks/stepSchemas.ts:980` |
+| `Raise a notable event in Splunk ES. Writes a record into someone else’s queue: noise, not damage.` | 在 Splunk ES 中创建重要事件。这会向别人的队列写入一条记录：是噪音，不是破坏。 | STEP_SCHEMAS.create_notable_event、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:982` |
+| `The step target. Splunk records it as "AiSOC Alert — <title>" unless overridden below.` | 步骤目标。除非在下方覆盖，Splunk 会把它记为“AiSOC Alert — <title>”。 | STEP_SCHEMAS.create_notable_event.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:994` |
+| `Exact title (optional)` | 精确标题（可选） | STEP_SCHEMAS.create_notable_event.fields[event_title].label | `apps/web/src/components/playbooks/stepSchemas.ts:1012` |
+| `Recorded verbatim, without the "AiSOC Alert — " prefix.` | 原样记录，不带“AiSOC Alert — ”前缀。 | STEP_SCHEMAS.create_notable_event.help、整句 | `apps/web/src/components/playbooks/stepSchemas.ts:1015` |
+| `Account Takeover` | 账号接管 | CATEGORY_LABELS | `apps/web/src/components/playbooks/packHelpers.ts:46` |
+| `Cloud Misconfig` | 云配置错误 | CATEGORY_LABELS | `apps/web/src/components/playbooks/packHelpers.ts:47` |
+| `Data Exfil` | 数据外泄 | CATEGORY_LABELS | `apps/web/src/components/playbooks/packHelpers.ts:48` |
+| `Ransomware` | 勒索软件 | CATEGORY_LABELS.ransomware | `apps/web/src/components/playbooks/packHelpers.ts:52` |
+| `Supply Chain` | 供应链 | CATEGORY_LABELS | `apps/web/src/components/playbooks/packHelpers.ts:53` |
+| `AI Analysis` | AI 分析 | INTEGRATION_TYPES | `apps/web/src/components/playbooks/packHelpers.ts:212` |
+| `EDR / Endpoint` | EDR / 端点 | INTEGRATION_TYPES | `apps/web/src/components/playbooks/packHelpers.ts:213` |
+| `Identity / IAM` | 身份 / IAM | INTEGRATION_TYPES | `apps/web/src/components/playbooks/packHelpers.ts:214` |
+| `Notification` | 通知 | INTEGRATION_TYPES | `apps/web/src/components/playbooks/packHelpers.ts:217` |
+| `Firewall / Network` | 防火墙 / 网络 | INTEGRATION_TYPES | `apps/web/src/components/playbooks/packHelpers.ts:218` |
+| `HTTP / Custom` | HTTP / 自定义 | INTEGRATION_TYPES | `apps/web/src/components/playbooks/packHelpers.ts:219` |
+| `Description` | 描述 | **复用已登记**（zhFull 同值，未重译）｜STEP_SCHEMAS.create_notable_event.fields[description].label | `apps/web/src/components/playbooks/stepSchemas.ts:1006` |
+| `Title` | 标题 | **复用已登记**（zhFull 同值，未重译）｜STEP_SCHEMAS.create_notable_event.fields[title].label | `apps/web/src/components/playbooks/stepSchemas.ts:990` |
+| `disabled` | 已停用 | **复用已登记**（zhFull 同值，未重译）｜PlaybookRow、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/PlaybooksGallery.tsx:559` |
+| `value` | 值 | **复用已登记**（zhFull 同值，未重译）｜StepInspector 的 placeholder、枚举原值键（API 状态原样，§1.3） | `apps/web/src/components/playbooks/StepInspector.tsx:289` |
+
 ---
 
 ## 4. ctx 登记区
@@ -4362,6 +4712,16 @@ B6d 批次整文件接线 `AgenticActorsView.tsx`（121 条，见 §3.7d）。�
 - **`honeytoken`=蜜罐令牌**（`:526` 的 `{t2('Plant one from')} <Link href="/honeytokens">{t2('Honeytokens')}</Link>`，渲染成「请从蜜罐令牌部署一个。」）。蜜罐令牌是**放在蜜罐位置、一旦被触碰即可判定入侵的假凭据**，与 `decoy`=诱饵 分层：诱饵是**部署位置与对象的统称**（可以是诱饵资产、诱饵账号），蜜罐令牌特指**令牌类诱饵**。不取「蜜罐」——那会与部署位置混为一谈，且丢掉「令牌」这个对象类型；不取「蜜罐账号」（本处对象是令牌，不是账号）。
 - **`tempo`=节奏**（`:663` 的 `No source has shown an AI attack agent's tempo in this window`=此时间窗内没有任何来源显现 AI 攻击智能体的节奏，`:715` 的页面导语同词）。沿用 §3.7b `Pace not measured`=节奏未实测（`ContainmentPanel.tsx:418`）与 `zhFull.ts` 既有 `cadence`=节奏（`Fixed 1s cadence per step`=每步固定 1 秒节奏）；不取「节拍」「速率」——本处说的是**突发请求之间隔着模型思考时长的活动形态**，不是纯速率。
 - **`story`=攻击经过**（`:338` 的 `Stories running at once`=同时进行的攻击经过、`:388` 的 `{count} story`／`{count} stories`={count} 段攻击经过、`:771` 的 `Machine-speed stories`=机器速度攻击经过）。沿用 §3.4 `Attack story`=攻击经过；与 §5 P-20 的 `Story`=经过（调查侧栏切换按钮，`InvestigationRail.tsx:208`）取值不同：那是**两字按钮**（§1.2.5），本批是正文与表头，可写全四字「攻击经过」。同一英文两个中文、语义面不同，按 §4.1 各自独立，禁止互相借用。
+
+### P-28 playbooks 三个词根（3 条，2027-01-01）
+
+**定版（2027-01-01）：`dry run`=试运行（`dry-run` 同）；`fork`=派生；`pack`=剧本包。**
+
+B7a 批次接线 `components/playbooks` 前半 6 个组件（297 条，见 §3.8）。这三个词根在 §2 的定版表与既有 §5 P-01..P-27 中都没有定版（`playbook`=剧本 已在 §2，本表不重复）；按附录「后续批次发现表里缺的说法：先补本表，再翻译」的规则在此定版，行号是接线后的实际行号。
+
+- **`dry run`=试运行**（`rowActions.tsx:84` 的菜单项 `Dry run`、`:85` 的 `Dry-run {name}`=试运行 {name}、`PlaybooksView.tsx:99` 的运行历史状态片段、`:83` 导语句 `… the editor's dry-run button …`=「… 编辑器手动点击试运行 …」）。语义是**不真正派发动作、只走一遍契约校验的预演**；与既有 `GL:497`（retention 面板 `purge worker` 的 `dry-run`=试运行）同义同译，属确认而非另立。不取「演练」——那是 §5 P-26 红队／紫队演练的语境；不取「模拟运行」，会与预演数据混淆。
+- **`fork`=派生**（`PlaybooksGallery.tsx:17` 的来源标签 `Fork`、`:625` 的动作 `Fork {name}`=派生 {name}、`:628` 的进行时 `Forking…`=正在派生…、`:194` 的 `Fork failed.`=派生失败。、`:531` 的 `Shipped reference pack — fork to customize.`=内置参考剧本包——派生一份副本即可自定义。）。语义是**从不可编辑的内置剧本包复制出本租户可改的一份**：原件保留、副本归你；不取「复制」（丢掉「原件仍在、来源可追」这一层，且 `Copy` 在别处另有所指）、不取「分支」（那是版本控制语境）。**同词不同义须点名**：§1.3 里「fork 私有 key」指的是上游仓库分叉（`GL:889` 的 `Save`=保存 注明「属 fork 私有 key」），与本条的剧本包派生不是一回事，按 §4.1 各自独立、禁止互相借用。
+- **`pack`=剧本包**（`PlaybooksGallery.tsx:533` 的 `PACK` 徽标、`:9` 的 `Shipped Packs`=内置剧本包 筛选臂、`:531` 的整句、`stepSchemas.ts:275` 的 `… a shared pack carries no webhook of its own`=「… 共享剧本包本身不携带任何 webhook」）。语义是**一组随产品分发的现成剧本集合**（社区目录的索引条目就是一个 pack）；不取单字「包」（太泛，与软件包／数据包混淆）、不取「套件」（与将来的 bundle 入口撞车）。`Shipped`=内置 与 `Custom`=自定义 成对，是来源筛选的两臂。**同字不同义须点名**：§2 `untriaged` 条备注里的「派生：已研判、批量研判」是**词形派生**（derivation）的语法义，与本条 `fork`=派生的复制义无关，按 §2 冲突条款在 §5 点名，不回改 §2。
 
 ## 6. 反例与禁区
 
