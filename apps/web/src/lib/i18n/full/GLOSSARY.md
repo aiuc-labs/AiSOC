@@ -3164,9 +3164,9 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `You do not have permission to send a Teams test notification.` | 您没有发送 Teams 测试通知的权限。 | 403 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:113` |
 | `Could not send the test notification.` | 无法发送测试通知。 | §1.4 错误句模板 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:114` |
 
-### 3.7 agentic（250 条）
+### 3.7 agentic（309 条）
 
-本区自 B6a 起建，只覆盖 `apps/web/src/components/agentic/` 的**非测试组件**：该目录共 12 个非测试组件（另有 11 个测试文件不在任何批次范围），B6a 接线并登记其中 6 个（本节），`ContainmentPanel.tsx`、`AttackerViewPanel.tsx`、`AuthSweepPanel.tsx` 已由 B6b 覆盖（见 §3.7b），`AgenticActorsView.tsx`、`ExecutiveBriefing.tsx`、`ExposedSecretsPanel.tsx` 顺延 B6c——不在本节登记，也不计入未覆盖。
+本区自 B6a 起建，只覆盖 `apps/web/src/components/agentic/` 的**非测试组件**：该目录共 12 个非测试组件（另有 11 个测试文件不在任何批次范围），B6a 接线并登记其中 6 个（本节），`ContainmentPanel.tsx`、`AttackerViewPanel.tsx`、`AuthSweepPanel.tsx` 已由 B6b 覆盖（见 §3.7b），`ExposedSecretsPanel.tsx`、`ExecutiveBriefing.tsx` 已由 B6c 覆盖（见 §3.7c），`AgenticActorsView.tsx` 顺延 B6d——不在本节登记，也不计入未覆盖。
 
 #### 3.7a 批次 B6a：agentic 智能体区六组件（119 条，2026-12-31）
 
@@ -3486,6 +3486,98 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `The sweep did not run: {detail}` | 扫描未运行：{detail} | 整句；词根 扫描（§5 P-15 狩猎侧 sweep=扫描） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:100` |
 | `No sweep has run for this tenant yet.` | 此租户尚未运行过扫描。 | 整句；词根 租户（§2 tenant=租户） | `apps/web/src/components/agentic/AuthSweepPanel.tsx:120` |
 | `never\|\|expiry` | 永不过期 | ctx 键：base=`never`；§4.1 补登，值与 `Never\|\|expiry` 同 | `apps/web/src/components/agentic/ContainmentPanel.tsx:153` |
+
+#### 3.7c 批次 B6c：agentic 暴露与简报两面板（59 条，2027-01-01）
+
+本批整文件接线两个组件：`ExposedSecretsPanel.tsx`（24 条）、`ExecutiveBriefing.tsx`（35 条），登记 **59** 条。
+
+事实链（`b6c_verify.py` 逐 `t2` 调用点口径，落库后以 `b6c_post_landing.py` 复跑，原始输出 `s4_post_landing.txt`）：实测 `t2` 调用点 **70 处**（`ExposedSecretsPanel.tsx` 23 + `ExecutiveBriefing.tsx` 47），去重后 **65 个键**（`ExposedSecretsPanel.tsx` 26 + `ExecutiveBriefing.tsx` 39，两文件无交集）= 本批新增 **59** + 复用已登记 **6**（`Back to AI attack agents`、`Contained`、`Not contained`、`Not measured`、`Reading…`、`alert`）。`UNCOVERED = 0`、`STALE-TSV = 0`、`PLACEHOLDER-BAD = 0`；`EXEMPT` 与 `PASS_THROUGH` 均为空（`b6c_mapscan.py`：两文件的映射表逐值核到三态，`MISSING = 0`、`UNCLASSIFIED = 0`）。
+
+计数算式：
+
+```
+59 = 24（ExposedSecretsPanel）+ 35（ExecutiveBriefing）
+65 = 59（新）+ 6（复用已登记）；70 处调用点 = 23 + 47
+16 = 59 条里含占位符的模板键；43 = 纯静态键
+0 = ctx 键（本批无新增 ctx，也无需 base 句处理）
+落库：enFull 2601 → 2660（+59）；zhFull 2601 → 2660（+59）
+```
+
+落库与测试：`b6c_add_entries.py` 读 TSV 写两侧词表（无内嵌值），落库前 4 条「未落库态」的 vitest 红在落库后逐条转绿（`--reporter=verbose`，2 文件 6 用例全绿，`s5_g4b_vitest_verbose.txt`），测试文件一字未改。
+
+口径要点（与下文各行一一对应）：
+
+- **`{detail}` 错误句族统一（B6b 口径延续）。** `Not sent: {detail}`／`Could not read: {detail}` 走 B6b 的「动词 + 全角冒号 + {detail}」句式。例外是 `The briefing could not be built{detail}. Nothing is shown in its place.`：它的 `{detail}` 值自带半角冒号前缀（`error instanceof Error ? ': msg' : ''`），模板里**不再写冒号**；该值可为**空串**，命中后渲染成「无法生成简报。此处不显示任何替代内容。」，不吞词。
+- **`Last {days} days` 模板句取代逐周期键。** 原实现按周期各写一键（`Last 7 days`／`Last 30 days`／`Last 90 days`），本批改为一个模板键 `Last {days} days`（`days` 取 7／30／90），一个键覆盖三个周期；已注册的 `Last 7 days`=最近 7 天 本件**不再使用**（键仍在词表里，`Last 24 hours`=最近 24 小时 属 B6d 范围）。
+- **时长用整句模板 `{count} seconds`／`{count} minutes`／`{count} hours`。** 三个键须**逐字等于**组件文本（组件按量级选句），不复用 §3.7a 的 `s`／`min`／`h` 量词键——那是纯单位后缀，这里是整句；中文分别为「{count} 秒／分钟／小时」。
+- **复数在中文侧消失，成对／多臂键保留英文三目选择。** `{reachable} of {open} open secrets reachable by an agent · …` 这类键内英文用 `secret(s)` 三目选择或多臂拼接，中文无单复数故同译；保留原形是为了英文侧的选择逻辑不被破坏，与 §3.7a／§3.7b 的 `PAIRS` 口径一致。
+- **`OUTCOME` 的五个状态值是映射表解引用（非调用点字面量）。** 键字面量写在 `ExposedSecretsPanel.tsx:11-17` 的 `OUTCOME` 映射声明里，`:100` 的 `t2(OUTCOME[result.status])` 是唯一调用点；本表与 `enFull.ts` 的 `// source:` 均指向映射声明行，`b6c_inventory.md` 附录 A 记的是 `:100` 调用点——两者指同一处接线。该映射经 `b6c_mapscan.py` 逐值核到 `WHOLE_MAP` 三态（`04_mapscan.txt`：text 值 5 个全部命中，`MISSING = 0`）。
+- **`ExecutiveBriefing.tsx:160` 的片段键 `The furthest an uncontained agent got:` 是特殊形态。** 结构是「片段键 + `<span>` 阶段节点 + 句点」，占位符插不进 React 节点，故保留片段键；与 §3.7a `TrainingLab.tsx:212` 同类，登记为后续 polish 候选，不在本批拆句。
+- **表外词由既有定版承接。** 本批未新增 §5 决策条目；`attacker`=攻击者 走 **§5 P-26**，`critical`=严重 走 **§5 P-07**，`secret`=凭据、`exposure`=暴露、`readiness`=就绪度、`authorised test`=授权测试 取自 §3.7a／§3.7b 既有条目或 `zhFull.ts` 先例。
+
+下表 59 行按落库顺序逐键生成（脚本 `s1_gen_section.py`）：依据列取 `b6c_inventory.md` 附录 A 的「词根与依据」列，来源列取组件里该键字面量所在的行号（与 `enFull.ts` 的 `// source:` 注释逐条比对相等），并逐行断言「来源行含键字面量、`enFull.ts` 仍是身份行、`zhFull.ts` 值等于 TSV 值」，与 `b6c_refcheck.py` 的 [1d] 层同一口径。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `No verb here takes this kind away; rotate it at its provider.` | 此处没有可收回此类凭据的动作；请到提供方处轮换。 | secret=凭据（§3.7 区口径）；verb=动作 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:29` |
+| `Take away {secret} {number}` | 收回 {secret} {number} | take away=收回；aria-label | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:56` |
+| `Target for alert {number}` | 告警 {number} 的目标 | alert=告警（§2） | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:68` |
+| `{field} for alert {number}` | 告警 {number} 的 {field} | 参数名保持 API 原值 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:77` |
+| `Sending…` | 发送中… | 进行时加载态；`…` 原样 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:88` |
+| `{capability} on {vendor}` | 在 {vendor} 上执行 {capability} | 枚举原值进占位符（B6b `{view}` 口径） | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:89` |
+| `Cannot be undone.` | 此操作无法撤销。 | 不可逆提示 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:94` |
+| `No {vendor} integration yet.` | 尚未接入 {vendor}。 | integration=接入 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:96` |
+| `Taken away.` | 已收回。 | `OUTCOME.executed` | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:12` |
+| `Accepted by the provider; the outcome is not known yet.` | 提供方已接受；结果尚不可知。 | `OUTCOME.awaiting_completion` | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:13` |
+| `Waiting for an analyst to approve it.` | 正在等待分析员审批。 | `OUTCOME.pending_approval`；analyst=分析员、approve=审批（§3.7b） | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:14` |
+| `Previewed only: this tenant does not let actions execute.` | 仅预览：此租户不允许执行动作。 | `OUTCOME.dry_run`；previewed only=仅预览（§3.7b） | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:15` |
+| `No integration for this provider is configured.` | 未配置该提供方的集成。 | `OUTCOME.no_integration` | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:16` |
+| `Not sent: {detail}` | 未发送：{detail} | 冒号句式同 B6b `Not saved: {detail}` | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:105` |
+| `Exposed secrets` | 已暴露凭据 | section aria-label；exposure=暴露 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:132` |
+| `Exposed secrets an agent can find` | 智能体能找到的已暴露凭据 | h2；agent=智能体 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:133` |
+| `An agent's first minutes go on reading what is public. This reads your GitHub organisation's open secret-scanning alerts (GitHub is asked not to send the secrets themselves) and puts first the ones an agent can reach: leaked in public, or still accepted by the provider.` | 智能体最初几分钟都在阅读公开信息。这里读取您 GitHub 组织未关闭的凭据扫描告警（已要求 GitHub 不发送凭据本身），并优先列出智能体能触达的告警：在公开渠道泄露，或仍被提供方接受。 | 第二人称统一「您」（§1.1）；secret-scanning=凭据扫描 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:136` |
+| `Read secret-scanning alerts` | 读取凭据扫描告警 | form aria-label | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:141` |
+| `GitHub organisation` | GitHub 组织 | placeholder + aria-label 同句，一 key 两处 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:149` |
+| `Read alerts` | 读取告警 | 按钮（read=读取，与 `Reading…`=正在读取… 同根） | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:159` |
+| `Could not read: {detail}` | 读取失败：{detail} | §1.4 错误句模板 + 全角冒号（§1.2.8） | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:164` |
+| `The alerts were not read ({status}): {reason}. This is not a statement that nothing is exposed.` | 未读取到告警（{status}）：{reason}。这不代表没有任何暴露。 | status/reason 为 API 原值；“不是什么都没暴露”保留否定语义 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:169` |
+| `{reachable} of {open} open secrets reachable by an agent · {leaked} leaked in public · {active} still accepted · {containable} can be taken away from here` | {open} 条未关闭凭据告警中 {reachable} 条可被智能体触达 · {leaked} 条在公开渠道泄露 · {active} 条仍被接受 · {containable} 条可在此收回 | 英文 `secret(s)` 三目单复数在中文侧消失（同 B6a 复数键口径）；`·` 原样 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:179` |
+| `No open secret-scanning alerts in {org}.` | {org} 中没有未关闭的凭据扫描告警。 | 空态 | `apps/web/src/components/agentic/ExposedSecretsPanel.tsx:190` |
+| `{count} seconds` | {count} 秒 | 时长量词（§3.7a 附录注口径的整句版） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:13` |
+| `{count} minutes` | {count} 分钟 | 同上 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:14` |
+| `{count} hours` | {count} 小时 | 同上 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:15` |
+| `AI attack agents: executive briefing` | AI 攻击智能体：管理层简报 | AI attack agents=AI 攻击智能体（`Back to AI attack agents` 先例）；executive briefing=管理层简报、briefing=简报 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:52` |
+| `Every figure is counted from this tenant's rows. Anything that could not be measured says so.` | 每个数字都按本租户的数据行统计。任何无法实测的项目都会如实说明。 | measured=实测（`Not measured`=未实测） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:55` |
+| `Period` | 统计周期 | sr-only 标签 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:63` |
+| `Last {days} days` | 最近 {days} 天 | 与 `Last 7 days`=最近 7 天 同根；改模板后 7/30/90 一个键且 `Last 90 days` 不再漏 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:71` |
+| `Copy as text` | 复制为文本 | 按钮 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:82` |
+| `Download` | 下载 | 按钮（词表侧只有 `Download .md`/`Download PDF`，键不同，本条为新增） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:90` |
+| `Print` | 打印 | 按钮 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:97` |
+| `Building the briefing…` | 正在生成简报… | 加载态 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:103` |
+| `The briefing could not be built{detail}. Nothing is shown in its place.` | 无法生成简报{detail}。此处不显示任何替代内容。 | `{detail}` 带半角冒号前缀，故模板里不再写冒号 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:106` |
+| `Were we attacked by AI agents?` | 我们是否遭到 AI 智能体攻击？ | aria-label + h2 同句 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:114` |
+| `AI attack agents` | AI 攻击智能体 | Figure 标签 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:120` |
+| `Confirmed by behaviour` | 经行为确认 | behaviour=行为（§2） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:124` |
+| `Automated, not reasoning` | 自动化，未显现推理 | 与 B6a `A machine, not shown to reason`=一台机器，未显现推理行为 同根 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:125` |
+| `Our own authorised tests` | 我方自己的授权测试 | authorised test=授权测试（§3.7b） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:126` |
+| `Did we stop them?` | 我们是否阻止了它们？ | section aria-label（h2 是长句，故意分键） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:130` |
+| `Did we stop them, and how fast?` | 我们是否阻止了它们，速度如何？ | h2 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:132` |
+| `Median time to contain` | 遏制耗时中位数 | median=中位数（既有先例）；contain=遏制 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:146` |
+| `Faster than the attacker` | 快于攻击者 | attacker=攻击者（**§5 P-26**）；与 `Ahead of the attacker`=快于攻击者 同根 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:150` |
+| `The furthest an uncontained agent got:` | 未被遏制的智能体最远到达： | **片段键** + `<span>` 阶段 + 句点（保留红色强调） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:160` |
+| `What would an AI agent reach first?` | AI 智能体会最先触达什么？ | aria-label + h2 同句 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:166` |
+| `Critical exposure` | 严重暴露 | critical=严重（**§5 P-07**） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:174` |
+| `High exposure` | 高暴露 | 与 B6b `high exposure`=高暴露 同根；大小写不同故新键 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:177` |
+| `Assets scored` | 已评分资产 | asset=资产、scored=已评分 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:178` |
+| `Not measured: no exposed asset has been discovered and scored. Run attack surface discovery to fill this in.` | 未实测：尚未发现并评分任何暴露资产。请运行攻击面发现来填充此项。 | attack surface discovery=攻击面发现 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:190` |
+| `Are our own AI tools a way in?` | 我方自己的 AI 工具是入口吗？ | aria-label + h2 同句 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:195` |
+| `AI tools nobody reviewed` | 无人审查的 AI 工具 | review=审查 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:200` |
+| `Refused but still running` | 已拒绝但仍在运行 | 状态描述 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:201` |
+| `Attempts to instruct our triage agent` | 试图指示我方研判智能体的尝试 | triage=研判（§2 untriaged=未研判 同根）；instruct=指示 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:203` |
+| `How ready are we?` | 我方就绪度如何？ | aria-label + h2 同句；readiness=就绪度（§3.7a） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:209` |
+| `Readiness {score}/100 ({stage}), over {measured} of {total} dimensions measured.` | 就绪度 {score}/100（{stage}），{total} 个维度中已测量 {measured} 个。 | 与 §3.7a `{stage}, over {measured} of {total} dimensions measured`=… {total} 个维度中已测量 {measured} 个 同句式 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:212` |
+| `Decisions` | 决策 | aria-label + h2 同句 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:230` |
+| `None this period.` | 本周期内没有。 | 空态；period=周期（同 #30 词根） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:241` |
 
 ---
 

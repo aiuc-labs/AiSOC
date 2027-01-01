@@ -5776,6 +5776,126 @@ export const enFull = {
   'No sweep has run for this tenant yet.': 'No sweep has run for this tenant yet.',
   // source: apps/web/src/components/agentic/ContainmentPanel.tsx:153 (ctx=expiry)
   'never||expiry': 'never',
+
+  // ── batch B6c: exposed secrets and the executive briefing (2027-01-01)
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:29
+  'No verb here takes this kind away; rotate it at its provider.': 'No verb here takes this kind away; rotate it at its provider.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:56
+  'Take away {secret} {number}': 'Take away {secret} {number}',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:68
+  'Target for alert {number}': 'Target for alert {number}',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:77
+  '{field} for alert {number}': '{field} for alert {number}',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:88
+  'Sending…': 'Sending…',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:89
+  '{capability} on {vendor}': '{capability} on {vendor}',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:94
+  'Cannot be undone.': 'Cannot be undone.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:96
+  'No {vendor} integration yet.': 'No {vendor} integration yet.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:12
+  'Taken away.': 'Taken away.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:13
+  'Accepted by the provider; the outcome is not known yet.': 'Accepted by the provider; the outcome is not known yet.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:14
+  'Waiting for an analyst to approve it.': 'Waiting for an analyst to approve it.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:15
+  'Previewed only: this tenant does not let actions execute.': 'Previewed only: this tenant does not let actions execute.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:16
+  'No integration for this provider is configured.': 'No integration for this provider is configured.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:105
+  'Not sent: {detail}': 'Not sent: {detail}',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:132
+  'Exposed secrets': 'Exposed secrets',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:133
+  'Exposed secrets an agent can find': 'Exposed secrets an agent can find',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:136
+  "An agent's first minutes go on reading what is public. This reads your GitHub organisation's open secret-scanning alerts (GitHub is asked not to send the secrets themselves) and puts first the ones an agent can reach: leaked in public, or still accepted by the provider.": "An agent's first minutes go on reading what is public. This reads your GitHub organisation's open secret-scanning alerts (GitHub is asked not to send the secrets themselves) and puts first the ones an agent can reach: leaked in public, or still accepted by the provider.",
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:141
+  'Read secret-scanning alerts': 'Read secret-scanning alerts',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:149
+  'GitHub organisation': 'GitHub organisation',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:159
+  'Read alerts': 'Read alerts',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:164
+  'Could not read: {detail}': 'Could not read: {detail}',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:169
+  'The alerts were not read ({status}): {reason}. This is not a statement that nothing is exposed.': 'The alerts were not read ({status}): {reason}. This is not a statement that nothing is exposed.',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:179
+  '{reachable} of {open} open secrets reachable by an agent · {leaked} leaked in public · {active} still accepted · {containable} can be taken away from here': '{reachable} of {open} open secrets reachable by an agent · {leaked} leaked in public · {active} still accepted · {containable} can be taken away from here',
+  // source: apps/web/src/components/agentic/ExposedSecretsPanel.tsx:190
+  'No open secret-scanning alerts in {org}.': 'No open secret-scanning alerts in {org}.',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:13
+  '{count} seconds': '{count} seconds',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:14
+  '{count} minutes': '{count} minutes',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:15
+  '{count} hours': '{count} hours',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:52
+  'AI attack agents: executive briefing': 'AI attack agents: executive briefing',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:55
+  "Every figure is counted from this tenant's rows. Anything that could not be measured says so.": "Every figure is counted from this tenant's rows. Anything that could not be measured says so.",
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:63
+  'Period': 'Period',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:71
+  'Last {days} days': 'Last {days} days',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:82
+  'Copy as text': 'Copy as text',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:90
+  'Download': 'Download',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:97
+  'Print': 'Print',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:103
+  'Building the briefing…': 'Building the briefing…',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:106
+  'The briefing could not be built{detail}. Nothing is shown in its place.': 'The briefing could not be built{detail}. Nothing is shown in its place.',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:114
+  'Were we attacked by AI agents?': 'Were we attacked by AI agents?',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:120
+  'AI attack agents': 'AI attack agents',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:124
+  'Confirmed by behaviour': 'Confirmed by behaviour',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:125
+  'Automated, not reasoning': 'Automated, not reasoning',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:126
+  'Our own authorised tests': 'Our own authorised tests',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:130
+  'Did we stop them?': 'Did we stop them?',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:132
+  'Did we stop them, and how fast?': 'Did we stop them, and how fast?',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:146
+  'Median time to contain': 'Median time to contain',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:150
+  'Faster than the attacker': 'Faster than the attacker',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:160
+  'The furthest an uncontained agent got:': 'The furthest an uncontained agent got:',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:166
+  'What would an AI agent reach first?': 'What would an AI agent reach first?',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:174
+  'Critical exposure': 'Critical exposure',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:177
+  'High exposure': 'High exposure',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:178
+  'Assets scored': 'Assets scored',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:190
+  'Not measured: no exposed asset has been discovered and scored. Run attack surface discovery to fill this in.': 'Not measured: no exposed asset has been discovered and scored. Run attack surface discovery to fill this in.',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:195
+  'Are our own AI tools a way in?': 'Are our own AI tools a way in?',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:200
+  'AI tools nobody reviewed': 'AI tools nobody reviewed',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:201
+  'Refused but still running': 'Refused but still running',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:203
+  'Attempts to instruct our triage agent': 'Attempts to instruct our triage agent',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:209
+  'How ready are we?': 'How ready are we?',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:212
+  'Readiness {score}/100 ({stage}), over {measured} of {total} dimensions measured.': 'Readiness {score}/100 ({stage}), over {measured} of {total} dimensions measured.',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:230
+  'Decisions': 'Decisions',
+  // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:241
+  'None this period.': 'None this period.',
 } as const;
 
 export type EnFull = typeof enFull;

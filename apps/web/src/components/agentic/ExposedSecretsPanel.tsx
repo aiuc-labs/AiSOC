@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { agenticApi, type ContainedSecret, type ExposedSecret, type ExposedSecrets } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -16,6 +17,7 @@ const OUTCOME: Record<string, string> = {
 };
 
 function TakeAway({ secret }: { secret: ExposedSecret }) {
+  const t2 = useT2();
   const rotation = secret.rotation;
   const [target, setTarget] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
@@ -23,7 +25,9 @@ function TakeAway({ secret }: { secret: ExposedSecret }) {
   const [result, setResult] = useState<ContainedSecret | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   if (!rotation) {
-    return <span className="text-xs text-fg-muted">No verb here takes this kind away; rotate it at its provider.</span>;
+    return (
+      <span className="text-xs text-fg-muted">{t2('No verb here takes this kind away; rotate it at its provider.')}</span>
+    );
   }
 
   async function submit() {
@@ -49,7 +53,10 @@ function TakeAway({ secret }: { secret: ExposedSecret }) {
   return (
     <form
       className="flex flex-wrap items-center gap-2"
-      aria-label={`Take away ${secret.secret_type_display_name} ${secret.number ?? ''}`.trim()}
+      aria-label={t2('Take away {secret} {number}', {
+        secret: secret.secret_type_display_name,
+        number: secret.number ?? '',
+      }).trim()}
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -58,7 +65,7 @@ function TakeAway({ secret }: { secret: ExposedSecret }) {
       <input
         className={field}
         placeholder={rotation.target}
-        aria-label={`Target for alert ${secret.number}`}
+        aria-label={t2('Target for alert {number}', { number: secret.number ?? '' })}
         value={target}
         onChange={(e) => setTarget(e.target.value)}
       />
@@ -67,7 +74,7 @@ function TakeAway({ secret }: { secret: ExposedSecret }) {
           key={name}
           className={field}
           placeholder={name}
-          aria-label={`${name} for alert ${secret.number}`}
+          aria-label={t2('{field} for alert {number}', { field: name, number: secret.number ?? '' })}
           value={params[name] ?? ''}
           onChange={(e) => setParams({ ...params, [name]: e.target.value })}
         />
@@ -77,18 +84,25 @@ function TakeAway({ secret }: { secret: ExposedSecret }) {
         disabled={busy || !target || rotation.requires.some((n) => !params[n])}
         className="rounded border border-surface-border px-2 py-0.5 text-xs text-fg-primary disabled:opacity-60"
       >
-        {busy ? 'Sending…' : `${rotation.capability.replace(/_/g, ' ')} on ${rotation.vendor_id}`}
+        {busy
+          ? t2('Sending…')
+          : t2('{capability} on {vendor}', {
+              capability: rotation.capability.replace(/_/g, ' '),
+              vendor: rotation.vendor_id,
+            })}
       </button>
-      {rotation.reversible ? null : <span className="text-xs text-amber-300">Cannot be undone.</span>}
-      {rotation.integration ? null : <span className="text-xs text-fg-muted">No {rotation.vendor_id} integration yet.</span>}
+      {rotation.reversible ? null : <span className="text-xs text-amber-300">{t2('Cannot be undone.')}</span>}
+      {rotation.integration ? null : (
+        <span className="text-xs text-fg-muted">{t2('No {vendor} integration yet.', { vendor: rotation.vendor_id })}</span>
+      )}
       {result ? (
         <span role="status" className="text-xs text-fg-muted">
-          {OUTCOME[result.status] ?? `${result.summary} ${result.detail}`}
+          {OUTCOME[result.status] ? t2(OUTCOME[result.status]) : `${result.summary} ${result.detail}`}
         </span>
       ) : null}
       {failure ? (
         <span role="alert" className="text-xs text-red-300">
-          Not sent: {failure}
+          {t2('Not sent: {detail}', { detail: failure })}
         </span>
       ) : null}
     </form>
@@ -96,6 +110,7 @@ function TakeAway({ secret }: { secret: ExposedSecret }) {
 }
 
 export function ExposedSecretsPanel() {
+  const t2 = useT2();
   const [org, setOrg] = useState('');
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState<ExposedSecrets | null>(null);
@@ -114,16 +129,16 @@ export function ExposedSecretsPanel() {
   }
 
   return (
-    <section aria-label="Exposed secrets" className="space-y-2">
-      <h2 className="text-sm font-medium text-fg-primary">Exposed secrets an agent can find</h2>
+    <section aria-label={t2('Exposed secrets')} className="space-y-2">
+      <h2 className="text-sm font-medium text-fg-primary">{t2('Exposed secrets an agent can find')}</h2>
       <p className="text-xs text-fg-muted">
-        An agent&apos;s first minutes go on reading what is public. This reads your GitHub organisation&apos;s open
-        secret-scanning alerts (GitHub is asked not to send the secrets themselves) and puts first the ones an agent can
-        reach: leaked in public, or still accepted by the provider.
+        {t2(
+          "An agent's first minutes go on reading what is public. This reads your GitHub organisation's open secret-scanning alerts (GitHub is asked not to send the secrets themselves) and puts first the ones an agent can reach: leaked in public, or still accepted by the provider.",
+        )}
       </p>
       <form
         className="flex flex-wrap items-center gap-2"
-        aria-label="Read secret-scanning alerts"
+        aria-label={t2('Read secret-scanning alerts')}
         onSubmit={(e) => {
           e.preventDefault();
           void read();
@@ -131,8 +146,8 @@ export function ExposedSecretsPanel() {
       >
         <input
           className="rounded border border-surface-border bg-surface-card px-1.5 py-0.5 text-sm text-fg-primary"
-          placeholder="GitHub organisation"
-          aria-label="GitHub organisation"
+          placeholder={t2('GitHub organisation')}
+          aria-label={t2('GitHub organisation')}
           value={org}
           onChange={(e) => setOrg(e.target.value)}
         />
@@ -141,28 +156,38 @@ export function ExposedSecretsPanel() {
           disabled={busy || !org.trim()}
           className="rounded border border-surface-border px-2.5 py-1 text-sm text-fg-primary disabled:opacity-60"
         >
-          {busy ? 'Reading…' : 'Read alerts'}
+          {busy ? t2('Reading…') : t2('Read alerts')}
         </button>
       </form>
       {failure ? (
         <p role="alert" className="text-sm text-red-300">
-          Could not read: {failure}
+          {t2('Could not read: {detail}', { detail: failure })}
         </p>
       ) : null}
       {data && !data.read ? (
         <p role="alert" className="text-sm text-red-300">
-          The alerts were not read ({data.status}): {data.reason}. This is not a statement that nothing is exposed.
+          {t2('The alerts were not read ({status}): {reason}. This is not a statement that nothing is exposed.', {
+            status: data.status,
+            reason: data.reason,
+          })}
         </p>
       ) : null}
       {data && data.read && data.totals ? (
         <>
           <p className="text-sm text-fg-primary">
-            {data.totals.agent_reachable} of {data.totals.open} open secret{data.totals.open === 1 ? '' : 's'} reachable by
-            an agent · {data.totals.publicly_leaked} leaked in public · {data.totals.active} still accepted ·{' '}
-            {data.totals.with_a_verb} can be taken away from here
+            {t2(
+              '{reachable} of {open} open secrets reachable by an agent · {leaked} leaked in public · {active} still accepted · {containable} can be taken away from here',
+              {
+                reachable: data.totals.agent_reachable,
+                open: data.totals.open,
+                leaked: data.totals.publicly_leaked,
+                active: data.totals.active,
+                containable: data.totals.with_a_verb,
+              },
+            )}
           </p>
           {data.secrets.length === 0 ? (
-            <p className="text-sm text-fg-muted">No open secret-scanning alerts in {data.org}.</p>
+            <p className="text-sm text-fg-muted">{t2('No open secret-scanning alerts in {org}.', { org: data.org })}</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {data.secrets.map((s) => (
@@ -173,7 +198,7 @@ export function ExposedSecretsPanel() {
                     {s.why.length > 0 ? <span className="text-xs text-red-300">{s.why.join(', ')}</span> : null}
                     {s.html_url ? (
                       <a className="text-xs underline text-fg-muted" href={s.html_url} target="_blank" rel="noreferrer">
-                        alert
+                        {t2('alert')}
                       </a>
                     ) : null}
                   </div>
