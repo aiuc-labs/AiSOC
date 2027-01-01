@@ -34,6 +34,7 @@ import {
   type InboxTokenListItem,
   type InboxTokenSecret,
 } from '@/lib/api';
+import { useT2 } from '@/components/i18n/useT2';
 
 // ─── helpers ──────────────────────────────────────────────────────────────
 
@@ -106,10 +107,11 @@ function SecretDisclosureModal({
   secret: InboxTokenSecret;
   onClose: () => void;
 }) {
+  const t2 = useT2();
   const handleCopy = async (text: string, label: string) => {
     const ok = await copyToClipboard(text);
-    if (ok) toast.success(`Copied ${label}`);
-    else toast.error(`Couldn't copy ${label} — copy by hand`);
+    if (ok) toast.success(t2('Copied {label}', { label }));
+    else toast.error(t2("Couldn't copy {label} — copy by hand", { label }));
   };
 
   return (
@@ -129,26 +131,26 @@ function SecretDisclosureModal({
           <div className="flex items-start justify-between gap-3 mb-3">
             <div>
               <h3 className="text-base font-semibold text-amber-200">
-                Copy this URL — it won&apos;t be shown again
+                {t2("Copy this URL — it won't be shown again")}
               </h3>
               <p className="text-xs text-gray-400 mt-1">
-                Paste the URL into your vendor&apos;s webhook configuration. AiSOC
-                stores only a fingerprint after this dialog closes; if you
-                lose it, rotate the token to mint a new one.
+                {t2(
+                  "Paste the URL into your vendor's webhook configuration. AiSOC stores only a fingerprint after this dialog closes; if you lose it, rotate the token to mint a new one.",
+                )}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
               className="text-gray-500 hover:text-gray-300 text-lg leading-none"
-              aria-label="Close"
+              aria-label={t2('Close')}
             >
               ×
             </button>
           </div>
 
           <label className="block text-xs text-gray-400 mb-1">
-            Inbox URL
+            {t2('Inbox URL')}
           </label>
           <div className="flex gap-2 mb-3">
             <input
@@ -159,15 +161,15 @@ function SecretDisclosureModal({
             />
             <button
               type="button"
-              onClick={() => handleCopy(secret.inbox_url, 'URL')}
+              onClick={() => handleCopy(secret.inbox_url, t2('URL'))}
               className="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1.5 rounded-md"
             >
-              Copy URL
+              {t2('Copy URL')}
             </button>
           </div>
 
           <label className="block text-xs text-gray-400 mb-1">
-            Token (already embedded in URL — exposed for SDK / scripted setups)
+            {t2('Token (already embedded in URL — exposed for SDK / scripted setups)')}
           </label>
           <div className="flex gap-2 mb-3">
             <input
@@ -178,18 +180,21 @@ function SecretDisclosureModal({
             />
             <button
               type="button"
-              onClick={() => handleCopy(secret.token, 'token')}
+              onClick={() => handleCopy(secret.token, t2('token'))}
               className="bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded-md"
             >
-              Copy token
+              {t2('Copy token')}
             </button>
           </div>
 
           {secret.has_hmac_secret && (
             <p className="text-xs text-gray-400 mb-3">
-              HMAC verification is enabled. Configure your vendor to sign
-              requests with header <code className="text-amber-200">X-Signature</code>{' '}
-              or <code className="text-amber-200">X-Hub-Signature-256</code>.
+              {t2(
+                'HMAC verification is enabled. Configure your vendor to sign requests with header',
+              )}{' '}
+              <code className="text-amber-200">X-Signature</code>{' '}
+              {t2('or')} <code className="text-amber-200">X-Hub-Signature-256</code>
+              {t2('.')}
             </p>
           )}
 
@@ -199,7 +204,7 @@ function SecretDisclosureModal({
               onClick={onClose}
               className="bg-gray-700 hover:bg-gray-600 text-white text-sm px-4 py-1.5 rounded-md"
             >
-              Done
+              {t2('Done')}
             </button>
           </div>
         </motion.div>
@@ -217,6 +222,7 @@ function MintForm({
   templates: InboxTemplate[];
   onCreated: (secret: InboxTokenSecret) => void;
 }) {
+  const t2 = useT2();
   const [templateId, setTemplateId] = useState<string>('');
   const [label, setLabel] = useState<string>('');
   const [hmacEnabled, setHmacEnabled] = useState<boolean>(false);
@@ -252,11 +258,11 @@ function MintForm({
     async (e: React.FormEvent) => {
       e.preventDefault();
       if (!templateId) {
-        toast.error('Pick a vendor template first');
+        toast.error(t2('Pick a vendor template first'));
         return;
       }
       if (hmacEnabled && hmacSecret.trim().length < 16) {
-        toast.error('HMAC secret must be at least 16 characters');
+        toast.error(t2('HMAC secret must be at least 16 characters'));
         return;
       }
       setSubmitting(true);
@@ -266,7 +272,7 @@ function MintForm({
           label: label.trim() || null,
           hmac_secret: hmacEnabled ? hmacSecret.trim() : null,
         });
-        toast.success(`Minted ${selected?.label ?? templateId} URL`);
+        toast.success(t2('Minted {name} URL', { name: selected?.label ?? templateId }));
         // Reset only after success — preserve form on error so the
         // operator can fix the input without re-typing.
         setLabel('');
@@ -279,13 +285,13 @@ function MintForm({
             ? err.message
             : err instanceof Error
               ? err.message
-              : 'Failed to mint inbox URL';
+              : t2('Failed to mint inbox URL');
         toast.error(msg);
       } finally {
         setSubmitting(false);
       }
     },
-    [hmacEnabled, hmacSecret, label, onCreated, selected, templateId],
+    [hmacEnabled, hmacSecret, label, onCreated, selected, templateId, t2],
   );
 
   return (
@@ -295,7 +301,7 @@ function MintForm({
     >
       <div>
         <label className="block text-xs text-gray-400 mb-1.5">
-          Vendor template
+          {t2('Vendor template')}
         </label>
         <select
           value={templateId}
@@ -303,7 +309,7 @@ function MintForm({
           className="w-full bg-gray-950 border border-gray-700 rounded-md px-2 py-1.5 text-sm text-gray-100"
         >
           {orderedCategories.map((cat) => (
-            <optgroup key={cat} label={categoryLabel(cat)}>
+            <optgroup key={cat} label={t2(categoryLabel(cat))}>
               {grouped[cat].map((t) => (
                 <option key={t.template_id} value={t.template_id}>
                   {t.label}
@@ -319,7 +325,7 @@ function MintForm({
 
       <div>
         <label className="block text-xs text-gray-400 mb-1.5">
-          Label (optional)
+          {t2('Label (optional)')}
         </label>
         <input
           type="text"
@@ -329,8 +335,9 @@ function MintForm({
           className="w-full bg-gray-950 border border-gray-700 rounded-md px-2 py-1.5 text-sm text-gray-100"
         />
         <p className="text-xs text-gray-500 mt-1">
-          Helps you tell tokens apart when the same template is used by
-          multiple vendors or environments.
+          {t2(
+            'Helps you tell tokens apart when the same template is used by multiple vendors or environments.',
+          )}
         </p>
       </div>
 
@@ -342,18 +349,19 @@ function MintForm({
             onChange={(e) => setHmacEnabled(e.target.checked)}
             className="accent-blue-500"
           />
-          Require HMAC signature on inbound requests
+          {t2('Require HMAC signature on inbound requests')}
         </label>
         <p className="text-xs text-gray-500 mt-1 pl-6">
-          Recommended when the vendor supports it. Without HMAC the URL
-          token is the sole authenticator.
+          {t2(
+            'Recommended when the vendor supports it. Without HMAC the URL token is the sole authenticator.',
+          )}
         </p>
         {hmacEnabled && (
           <input
             type="password"
             value={hmacSecret}
             onChange={(e) => setHmacSecret(e.target.value)}
-            placeholder="Shared secret (≥ 16 chars)"
+            placeholder={t2('Shared secret (≥ 16 chars)')}
             className="mt-2 w-full bg-gray-950 border border-gray-700 rounded-md px-2 py-1.5 text-sm text-gray-100 font-mono"
             minLength={16}
             maxLength={512}
@@ -372,7 +380,7 @@ function MintForm({
               : 'bg-blue-600 hover:bg-blue-500',
           )}
         >
-          {submitting ? 'Minting…' : 'Mint URL'}
+          {submitting ? t2('Minting…') : t2('Mint URL')}
         </button>
       </div>
     </form>
@@ -394,6 +402,7 @@ function TokensTable({
   onRevoke: (fp: string) => void | Promise<void>;
   busyFingerprint: string | null;
 }) {
+  const t2 = useT2();
   const labelFor = (templateId: string): string => {
     return (
       templates.find((t) => t.template_id === templateId)?.label ?? templateId
@@ -403,9 +412,9 @@ function TokensTable({
   if (tokens.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-gray-800 bg-gray-900/30 p-6 text-center">
-        <p className="text-sm text-gray-400">No inbox URLs yet.</p>
+        <p className="text-sm text-gray-400">{t2('No inbox URLs yet.')}</p>
         <p className="text-xs text-gray-500 mt-1">
-          Mint one above to give a vendor a place to push alerts.
+          {t2('Mint one above to give a vendor a place to push alerts.')}
         </p>
       </div>
     );
@@ -416,13 +425,13 @@ function TokensTable({
       <table className="w-full text-xs">
         <thead className="bg-gray-900/80 text-gray-500 uppercase tracking-wide">
           <tr>
-            <th className="text-left px-3 py-2 font-medium">Template</th>
-            <th className="text-left px-3 py-2 font-medium">Label</th>
-            <th className="text-left px-3 py-2 font-medium">Fingerprint</th>
+            <th className="text-left px-3 py-2 font-medium">{t2('Template')}</th>
+            <th className="text-left px-3 py-2 font-medium">{t2('Label')}</th>
+            <th className="text-left px-3 py-2 font-medium">{t2('Fingerprint')}</th>
             <th className="text-left px-3 py-2 font-medium">HMAC</th>
-            <th className="text-left px-3 py-2 font-medium">Created</th>
-            <th className="text-left px-3 py-2 font-medium">Last used</th>
-            <th className="text-right px-3 py-2 font-medium">Actions</th>
+            <th className="text-left px-3 py-2 font-medium">{t2('Created')}</th>
+            <th className="text-left px-3 py-2 font-medium">{t2('Last used')}</th>
+            <th className="text-right px-3 py-2 font-medium">{t2('Actions')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-800/80">
@@ -439,10 +448,10 @@ function TokensTable({
                   {t.has_hmac_secret ? (
                     <span className="inline-flex items-center gap-1 text-emerald-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      on
+                      {t2('on')}
                     </span>
                   ) : (
-                    <span className="text-gray-500">off</span>
+                    <span className="text-gray-500">{t2('off')}</span>
                   )}
                 </td>
                 <td className="px-3 py-2 text-gray-400">
@@ -463,9 +472,9 @@ function TokensTable({
                           ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
                           : 'bg-gray-800 hover:bg-gray-700 text-gray-200',
                       )}
-                      title="Mint a new token with the same template/label/HMAC and revoke this one"
+                      title={t2('Mint a new token with the same template/label/HMAC and revoke this one')}
                     >
-                      Rotate
+                      {t2('Rotate')}
                     </button>
                     <button
                       type="button"
@@ -477,9 +486,9 @@ function TokensTable({
                           ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
                           : 'bg-red-600/20 hover:bg-red-600/30 text-red-300',
                       )}
-                      title="Permanently revoke this token. Vendor traffic will be rejected."
+                      title={t2('Permanently revoke this token. Vendor traffic will be rejected.')}
                     >
-                      Revoke
+                      {t2('Revoke')}
                     </button>
                   </div>
                 </td>
@@ -504,6 +513,7 @@ function TokensTable({
  * busy when the catalog already covers their tools.
  */
 export function InboxTokensPanel() {
+  const t2 = useT2();
   const [open, setOpen] = useState<boolean>(false);
   const [templates, setTemplates] = useState<InboxTemplate[]>([]);
   const [tokens, setTokens] = useState<InboxTokenListItem[]>([]);
@@ -528,12 +538,12 @@ export function InboxTokensPanel() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : 'Failed to load inbox tokens';
+            : t2('Failed to load inbox tokens');
       setLoadError(msg);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t2]);
 
   // Lazy-load only after the operator opens the panel — keeps the
   // Connectors page render cheap when nothing is using universal
@@ -559,7 +569,7 @@ export function InboxTokensPanel() {
       setBusyFingerprint(fingerprint);
       try {
         const secret = await inboxApi.rotate(fingerprint);
-        toast.success('Rotated — copy the new URL before closing');
+        toast.success(t2('Rotated — copy the new URL before closing'));
         setDisclosed(secret);
         await refresh();
       } catch (err) {
@@ -568,26 +578,28 @@ export function InboxTokensPanel() {
             ? err.message
             : err instanceof Error
               ? err.message
-              : 'Failed to rotate token';
+              : t2('Failed to rotate token');
         toast.error(msg);
       } finally {
         setBusyFingerprint(null);
       }
     },
-    [refresh],
+    [refresh, t2],
   );
 
   const handleRevoke = useCallback(
     async (fingerprint: string) => {
       const ok = window.confirm(
-        'Revoke this inbox URL? Vendor traffic to it will be rejected immediately. This cannot be undone — you would need to mint a new URL and reconfigure the vendor.',
+        t2(
+          'Revoke this inbox URL? Vendor traffic to it will be rejected immediately. This cannot be undone — you would need to mint a new URL and reconfigure the vendor.',
+        ),
       );
       if (!ok) return;
 
       setBusyFingerprint(fingerprint);
       try {
         await inboxApi.revoke(fingerprint);
-        toast.success('Token revoked');
+        toast.success(t2('Token revoked'));
         await refresh();
       } catch (err) {
         const msg =
@@ -595,13 +607,13 @@ export function InboxTokensPanel() {
             ? err.message
             : err instanceof Error
               ? err.message
-              : 'Failed to revoke token';
+              : t2('Failed to revoke token');
         toast.error(msg);
       } finally {
         setBusyFingerprint(null);
       }
     },
-    [refresh],
+    [refresh, t2],
   );
 
   const activeCount = useMemo(
@@ -640,11 +652,13 @@ export function InboxTokensPanel() {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-gray-100">
-              Universal capture (push)
+              {t2('Universal capture (push)')}
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Mint webhook URLs for any vendor that can POST JSON, send
-              email, or speak CEF/HEC. {open ? '' : `${activeCount} active`}
+              {t2(
+                'Mint webhook URLs for any vendor that can POST JSON, send email, or speak CEF/HEC.',
+              )}{' '}
+              {open ? '' : t2('{count} active', { count: activeCount })}
             </p>
           </div>
         </div>
@@ -685,13 +699,13 @@ export function InboxTokensPanel() {
                     onClick={() => void refresh()}
                     className="underline ml-1 hover:text-amber-100"
                   >
-                    Retry
+                    {t2('Retry')}
                   </button>
                 </div>
               )}
               {loading && templates.length === 0 ? (
                 <div className="text-xs text-gray-500 py-4 text-center">
-                  Loading…
+                  {t2('Loading…')}
                 </div>
               ) : (
                 <>

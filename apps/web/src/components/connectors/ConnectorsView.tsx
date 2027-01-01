@@ -35,6 +35,7 @@ import { ConnectorInstanceList, type ConnectorTestState } from './ConnectorInsta
 import { InboxTokensPanel } from './InboxTokensPanel';
 import { demoFallback } from '@/lib/demoFallback';
 import { FailureBanner } from '@/components/ui/FailureBanner';
+import { useT2 } from '@/components/i18n/useT2';
 import { describeApiFailure } from '@/lib/failure';
 
 const DEMO_CONNECTORS: Connector[] = [
@@ -75,6 +76,7 @@ const DEMO_CONNECTORS: Connector[] = [
 ];
 
 export function ConnectorsView() {
+  const t2 = useT2();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Connector | null>(null);
   const pendingTests = useRef(new Map<string, { stale: boolean }>());
@@ -179,19 +181,19 @@ export function ConnectorsView() {
       if (request.stale) return;
       setTestResults((prev) => ({ ...prev, [id]: result.success }));
       if (result.success) {
-        toast.success(result.message ?? 'Connection test passed');
+        toast.success(result.message ?? t2('Connection test passed'));
       } else {
-        toast.error(result.error ?? result.message ?? 'Connection test failed');
+        toast.error(result.error ?? result.message ?? t2('Connection test failed'));
       }
     } catch (err) {
       if (request.stale) return;
       if (err instanceof ApiError && err.status === 409) {
         clearTestResult(id);
-        toast('Connector changed or was removed. Run Test again after the list refreshes.');
+        toast(t2('Connector changed or was removed. Run Test again after the list refreshes.'));
         void mutate();
         return;
       }
-      const msg = err instanceof Error ? err.message : 'Test request failed';
+      const msg = err instanceof Error ? err.message : t2('Test request failed');
       setTestResults((prev) => ({ ...prev, [id]: false }));
       toast.error(msg);
     } finally {
@@ -205,14 +207,17 @@ export function ConnectorsView() {
     // yet have a shared confirmation dialog component. Worth revisiting once
     // we add one to `components/ui/`.
     const ok = window.confirm(
-      `Delete connector "${connector.name}"? This stops polling and removes its credentials. Already-ingested alerts are preserved.`,
+      t2(
+        'Delete connector "{name}"? This stops polling and removes its credentials. Already-ingested alerts are preserved.',
+        { name: connector.name },
+      ),
     );
     if (!ok) return;
 
     try {
       await connectorsApi.delete(connector.id);
       invalidateTest(connector.id);
-      toast.success(`Removed ${connector.name}`);
+      toast.success(t2('Removed {name}', { name: connector.name }));
       void mutate((current) => {
         if (!current?.connectors.some((item) => item.id === connector.id)) return current;
         return {
@@ -221,7 +226,7 @@ export function ConnectorsView() {
         };
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to delete connector';
+      const msg = err instanceof Error ? err.message : t2('Failed to delete connector');
       toast.error(msg);
     }
   };
@@ -241,9 +246,9 @@ export function ConnectorsView() {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-100">Connectors</h1>
+          <h1 className="text-xl font-semibold text-gray-100">{t2('Connectors')}</h1>
           <p className="text-sm text-gray-500 mt-0.5">
-            Security tool integrations and data source management
+            {t2('Security tool integrations and data source management')}
           </p>
         </div>
         <button
@@ -254,7 +259,7 @@ export function ConnectorsView() {
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
-          Add Connector
+          {t2('Add Connector')}
         </button>
       </div>
 
@@ -292,7 +297,9 @@ export function ConnectorsView() {
             show: stats.driftedRecently > 0,
             tooltip:
               healthSummary?.lastDriftAt
-                ? `Most recent drift: ${new Date(healthSummary.lastDriftAt).toLocaleString()}`
+                ? t2('Most recent drift: {when}', {
+                    when: new Date(healthSummary.lastDriftAt).toLocaleString(),
+                  })
                 : undefined,
           },
           {
@@ -300,7 +307,7 @@ export function ConnectorsView() {
             value: stats.totalDropped.toLocaleString(),
             color: 'text-cyan-400',
             show: stats.totalDropped > 0,
-            tooltip: 'Filtered out by pre-ingest pipeline rules',
+            tooltip: t2('Filtered out by pre-ingest pipeline rules'),
           },
         ]
           .filter((stat) => stat.show)
@@ -318,8 +325,10 @@ export function ConnectorsView() {
               >
                 {countsUnknown ? '—' : stat.value}
               </p>
-              <p className="text-xs text-gray-500">{stat.label}</p>
-              {countsUnknown && <p className="text-[10px] text-gray-600 mt-0.5">not measured</p>}
+              <p className="text-xs text-gray-500">{t2(stat.label)}</p>
+              {countsUnknown && (
+                <p className="text-[10px] text-gray-600 mt-0.5">{t2('not measured')}</p>
+              )}
             </div>
           ))}
       </div>
@@ -327,7 +336,7 @@ export function ConnectorsView() {
       {/* Body */}
       {error && (
         <FailureBanner
-          title="Connectors unavailable"
+          title={t2('Connectors unavailable')}
           message={describeApiFailure(error, {
             subject: 'connector list',
             service: 'connectors service',

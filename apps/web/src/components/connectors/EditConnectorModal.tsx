@@ -33,6 +33,7 @@ import {
   type UpdateConnectorPayload,
 } from '@/lib/api';
 import { FieldInput, buildInitialValues, describeApiError } from './AddConnectorModal';
+import { useT2 } from '@/components/i18n/useT2';
 
 type FormValue = string | number | boolean;
 type FormValues = Record<string, FormValue>;
@@ -132,6 +133,7 @@ function EditConnectorDialog({
   onClose,
   onSaved,
 }: EditConnectorModalProps & { connector: Connector }) {
+  const t2 = useT2();
   const [entry, setEntry] = useState<ConnectorCatalogEntry | null>(null);
   const [catalogState, setCatalogState] = useState<CatalogState>('loading');
   const [catalogError, setCatalogError] = useState<string | null>(null);
@@ -161,7 +163,7 @@ function EditConnectorDialog({
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setCatalogError(describeApiError(err, 'Failed to load connector catalog'));
+        setCatalogError(describeApiError(err, t2('Failed to load connector catalog')));
         setCatalogState('error');
       });
     return () => {
@@ -190,12 +192,12 @@ function EditConnectorDialog({
 
   const handleSave = async () => {
     if (!trimmedName) {
-      toast.error('Please give this connector an instance name');
+      toast.error(t2('Please give this connector an instance name'));
       return;
     }
     const missing = missingRequiredFields(fields, values);
     if (missing.length > 0) {
-      toast.error(`Required: ${missing.join(', ')}`);
+      toast.error(t2('Required: {fields}', { fields: missing.join(', ') }));
       return;
     }
     const body: UpdateConnectorPayload = { ...patch };
@@ -206,13 +208,15 @@ function EditConnectorDialog({
       const updated = await connectorsApi.update(connector.id, body);
       toast.success(
         body.auth_config
-          ? `Saved ${updated.name}. Run Test to check the new credentials.`
-          : `Saved ${updated.name}`,
+          ? t2('Saved {name}. Run Test to check the new credentials.', {
+              name: updated.name,
+            })
+          : t2('Saved {name}', { name: updated.name }),
       );
       onSaved?.(updated);
       onClose();
     } catch (err) {
-      toast.error(describeApiError(err, 'Failed to save connector'));
+      toast.error(describeApiError(err, t2('Failed to save connector')));
     } finally {
       setSaving(false);
     }
@@ -244,18 +248,19 @@ function EditConnectorDialog({
           <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-gray-800">
             <div className="min-w-0">
               <h2 id="edit-connector-title" className="text-base font-semibold text-gray-100">
-                Edit {connector.name}
+                {t2('Edit {name}', { name: connector.name })}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                Only the fields you change are saved. Stored credentials are never shown; leave a
-                credential blank to keep it.
+                {t2(
+                  'Only the fields you change are saved. Stored credentials are never shown; leave a credential blank to keep it.',
+                )}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              aria-label="Close"
+              aria-label={t2('Close')}
               className="text-gray-500 hover:text-gray-300 transition-colors p-1 disabled:opacity-50"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -270,7 +275,7 @@ function EditConnectorDialog({
                 htmlFor="edit-connector-name"
                 className="block text-xs font-semibold text-gray-300 mb-1"
               >
-                Instance name
+                {t2('Instance name')}
                 <span className="text-red-400 ml-0.5">*</span>
               </label>
               <input
@@ -291,15 +296,20 @@ function EditConnectorDialog({
 
             {catalogState === 'error' && (
               <div className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-4">
-                The settings form could not be loaded: {catalogError}. The name can still be
-                changed.
+                {t2(
+                  'The settings form could not be loaded: {error}. The name can still be changed.',
+                  { error: catalogError ?? '' },
+                )}
               </div>
             )}
 
             {catalogState === 'missing' && (
               <div className="text-sm text-amber-200 bg-amber-500/10 border border-amber-500/20 rounded-lg p-4">
-                This build does not register a <code className="font-mono">{connector.type}</code>{' '}
-                connector, so there is no settings form for it. The name can still be changed.
+                {t2('This build does not register a')}{' '}
+                <code className="font-mono">{connector.type}</code>{' '}
+                {t2(
+                  'connector, so there is no settings form for it. The name can still be changed.',
+                )}
               </div>
             )}
 
@@ -310,7 +320,7 @@ function EditConnectorDialog({
                 // A stored secret is kept when its field is left blank, so
                 // the input itself is never required here.
                 const shown: ConnectorSchemaField = isSecret
-                  ? { ...f, required: false, placeholder: 'Stored — leave blank to keep' }
+                  ? { ...f, required: false, placeholder: t2('Stored — leave blank to keep') }
                   : f;
                 return (
                   <div key={f.name}>
@@ -326,7 +336,7 @@ function EditConnectorDialog({
                     />
                     {isSecret && (
                       <p className="mt-1 text-xs text-gray-500">
-                        Type a new value to replace the stored one.
+                        {t2('Type a new value to replace the stored one.')}
                       </p>
                     )}
                     {f.help_text && (
@@ -344,7 +354,7 @@ function EditConnectorDialog({
               disabled={saving}
               className="text-sm text-gray-400 hover:text-gray-200 px-3 py-2 rounded-lg transition-colors disabled:opacity-50"
             >
-              Cancel
+              {t2('Cancel')}
             </button>
             <button
               type="button"
@@ -355,7 +365,7 @@ function EditConnectorDialog({
               {saving && (
                 <span className="animate-spin w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full" />
               )}
-              Save changes
+              {t2('Save changes')}
             </button>
           </div>
         </div>

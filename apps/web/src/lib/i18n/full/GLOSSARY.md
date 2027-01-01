@@ -4234,16 +4234,20 @@ B7b 接线 `components/playbooks` 剩下的 5 个组件（新增：`PlaybookEdit
 | `Draft playbook` | 起草剧本 | 提交按钮 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249` |
 | `Drafting…` | 正在起草… | 提交进行中的按钮态 | `apps/web/src/components/playbooks/DraftFromPromptDialog.tsx:249` |
 
-#### 3.9 批次 connectors（B7c-1 已落库 95 条；B7c-2 待办，2027-01-01）
+#### 3.9 批次 connectors（已收官：B7c-1 95 条 + B7c-2 129 条 = 224 条，2027-01-01）
 
 `components/connectors` 共 **5** 个非测试组件（`*.test.tsx` 不在任何批次范围），因 `AddConnectorModal.tsx` 单文件即占 ≈95 键而在前置盘点后拆两个子批：
 
 | 子批 | 组件 | 状态 |
 |---|---|---|
 | **B7c-1**（§3.9a，本节逐键表） | `AddConnectorModal.tsx` | 已落库 **95** 条（NEW 83 + REUSE 12） |
-| **B7c-2**（待办） | `ConnectorsView.tsx`、`ConnectorInstanceList.tsx`、`EditConnectorModal.tsx`、`InboxTokensPanel.tsx` | **未开始**（键量以 B7c-2 盘点为准，本表不含其任何一行） |
+| **B7c-2**（§3.9b，本节第二个逐键表） | `ConnectorsView.tsx`、`ConnectorInstanceList.tsx`、`EditConnectorModal.tsx`、`InboxTokensPanel.tsx` | 已落库 **129** 条（NEW 90 + REUSE 39） |
+
+**本区已收官（2027-01-01）**：`components/connectors` 五个非测试组件全部接线并落库，合计 **224** 条（B7c-1 95 + B7c-2 129），无待办子批；下文两个逐键表（§3.9a／§3.9b）即全区全量。
 
 事实链（`b7c1_scan.py` 字符级盘点 → `b7c1_build_entries.py` 严格定位 → `b7c1_apply.py` 落库 → `b7c1_verify.py` 验证 → `b7c1_provenance_audit.py` 溯源审计 → `b7c1_gen_3_9a.py` 生表 → `b7c1_refcheck.py` 逐键回查；产物见批次过程目录 `00_precheck.txt`…`11_gitstatus.txt`）：
+
+B7c-2 事实链（`b7c2_scan.py` 字符级盘点 → `b7c2_build_entries.py` 严格定位 → `b7c2_apply.py` 落库 → `b7c2_verify.py` 验证 → `b7c2_provenance_audit.py` 溯源审计 → `b7c2_gen_3_9b.py` 生表 → `b7c2_refcheck.py` 逐键回查；产物见批次过程目录 `b7c2_00_precheck.txt`…`b7c2_11_gitstatus.txt`）：
 
 - **调用点。** 实测 **103 处** = `const t2 = useT2()` 钩子 **8 处**（8 个函数组件各一：FieldInput／CatalogGrid／TroubleshootPanel／OAuthPanel／OAuthAppRegistrationForm／ConfigStep／VerifyStep／AddConnectorModal）+ `t2(...)` 调用 **95 处**——FieldInput 2、CatalogGrid 7、TroubleshootPanel 10、OAuthPanel 11、OAuthAppRegistrationForm 15、ConfigStep 6、VerifyStep 17、AddConnectorModal 27。95 处 `t2(...)` 中 **92** 处首参是单字面量、**1** 处首参是三元（`:1713`，两个分支即复数对两键）、**2** 处是 `CATEGORY_LABEL` 解引用（`:421` 分组标题、`:1649` 筛选片）。
 - **去重键 95** = **90**（字面量键：88 条直接字面量 + 复数对 2 键）+ **5**（`CATEGORY_LABEL` 枚举值 `Endpoint`／`Source Control`／`Cloud`／`Identity`／`Network`）。92 处单字面量调用里 4 个键各出现两次（`OAuth one-click` `:403`／`:437`、`Unknown error` `:494`／`:513`、`Connection failed` `:510`／`:1751`、`Cancel` `:970`／`:1725`），故 92 → 88。
@@ -4262,6 +4266,11 @@ B7b 接线 `components/playbooks` 剩下的 5 个组件（新增：`PlaybookEdit
 103 处 = 95（t2(...)）+ 8（useT2 钩子，8 个函数组件各一）
 95 行 = 95（单文件批 AddConnectorModal.tsx）
 落库：enFull 3146 → 3229（+83），6880 → 7048 行；zhFull 3146 → 3229（+83），3415 → 3499 行
+3319 = 3229 + 90（B7c-2 NEW 90；REUSE 39 条复用已登记键，不计入增量）
+129 = 90（NEW）+ 39（REUSE）
+224 = 95（B7c-1）+ 129（B7c-2）——connectors 区合计
+165 = 83（B7c-1 NEW）+ 90（B7c-2 NEW）——两批新增键合计
+落库（B7c-2）：enFull 3229 → 3319（+90），7048 → 7230 行；zhFull 3229 → 3319（+90），3499 → 3590 行
 ```
 
 口径要点（与下文各行一一对应）：
@@ -4274,6 +4283,16 @@ B7b 接线 `components/playbooks` 剩下的 5 个组件（新增：`PlaybookEdit
 - **复数对 1 组按 PAIRS 口径同值**：`{count} connector type available`（`:1715`）／`{count} connector types available`（`:1716`）中文同为「{count} 个连接器类型可用」，两个键都登记，避免英文单数臂被吞。
 - **`client_secret:` 脱敏痕迹未动。** HEAD `:827` 的 `client_secret:` 行是既有脱敏痕迹、不是文案，接线后行号平移至 `:839`，内容与 HEAD 逐字节相同（`git status` 的 diff 不含该行）。
 - **§6 不翻项在盘点期即排除**：`client_xxxxxxxx`、`https://provider.example.com/oauth/authorize`、`https://provider.example.com/oauth/token`、`openid profile email`、`••••••••`、`*`（必填星号）、`Escape`、`easeOut`、`currentColor`、`client_id: {appView.client_id}` 共 10 条在 `b7c1_zh.py` 的 `SKIP_LEDGER` 里逐条记了理由，`b7c1_entries.tsv` 检索为 0（`03_verify_prelanding.txt` 的 [5] 层断言）。
+
+B7c-2 口径要点（与 §3.9b 各行一一对应）：
+
+- **`mode=map` 的 18 行是声明位，判据仍是 literal。** 18 行 = `ConnectorsView.tsx` 6（`:280`、`:285`、`:286`、`:288`、`:294`、`:306` 的 `label` 字段）+ `ConnectorInstanceList.tsx` 6（`:51`、`:56`、`:61` 的 `STATUS_CONFIG.*.label`、`:117`、`:118`、`:119` 的 `FRESHNESS_BADGE_LABELS.*`）+ `InboxTokensPanel.tsx` 6（`:44`～`:56` 的 `categoryLabel()` 分支返回值）。这些值都在**映射对象／switch 分支里以完整字面量声明**，运行时经 `t2(变量)` 解引用渲染，所以溯源判据是**完整字面量相等**（literal），与 B7c-1 的 `mode=enum`（`t2(CATEGORY_LABEL[…])` 枚举表达式那 5 行）不同；两套判据互不兜底，也不冲突（`03b_provenance_audit.txt`：literal 129、enum 0、MISMATCH 0）。
+- **`Inactive`=已停用 系 REUSE 沿用既有登记。** `ConnectorInstanceList.tsx:51` 的 `STATUS_CONFIG.inactive.label` 走 REUSE，取值即 HEAD `zhFull` 的现值「已停用」，本批未改。它与 §5 P-05 的 `Disabled`=已停用 **同值**，属**既有词表现状**（两处独立登记、同一中文）；若产品要求把「未启用」与「已停用」区分开，属产品口径调整，不在本批范围。
+- **新鲜度三态与 P-05 五态是两个维度，不得混用。** `Fresh`／`Late`／`Stalled`=新鲜／滞后／停滞 是**新鲜度 SLO**（按类目轮询节奏衡量 `last_event_at`），P-05 的 `Healthy`／`Degraded`／`Failed`／`Never synced`／`Disabled` 是**连接器整体健康**；同一张卡片上两者可同时出现，中文不得互相借用（见 §5 P-31）。
+- **片段键 2 组 5 段。** ① `EditConnectorModal.tsx` 的「未注册该类型」整句被 `connector.type` 代码节点打断：`This build does not register a`（`:308`）＋ `connector, so there is no settings form for it. The name can still be changed.`（`:311`）；② `InboxTokensPanel.tsx` 的 HMAC 说明句被两个请求头代码节点打断：`HMAC verification is enabled. Configure your vendor to sign requests with header`（`:193`）＋ `or`（`:196`）＋ `.`（`:197`，**REUSE**，复用 §3.9a 同一键）。所有片段只译**可译部分**，代码节点原样保留（§1.3）。
+- **复数对 3 组按 PAIRS 口径同值**：`+{count} new field`／`+{count} new fields`（`:166`）、`-{count} removed field`／`-{count} removed fields`（`:171`）、`{count} event dropped by pre-ingest filter rules`／`{count} events dropped by pre-ingest filter rules`（`:293`／`:294`）——中文各对同值，两个键都登记，避免单数臂被吞。
+- **`describeApiFailure` 的两个英文片段本批不接线（遗留）。** `ConnectorsView.tsx:341-342` 的 `subject: 'connector list'`、`service: 'connectors service'` 是传给 `lib/failure.describeApiFailure()` 的**参数值**，由该函数拼进英文整句（5xx 句主语），不是直接面向用户的 JSX 文本；本批按 §6 与跨批口径不接线，已在 `b7c2_zh.py` 的 `SKIP_LEDGER` 逐条记理由。
+- **`SKIP_LEDGER` 共 14 条**（本批盘点期排除，逐条附理由，`b7c2_entries.tsv` 检索为 0）：`SIEM / Syslog`、`HMAC`、`X-Signature`、`X-Hub-Signature-256`、`PagerDuty on-call`、`••••••••`、`—`（未知统计占位破折号）、`connector list`、`connectors service`、`Escape`、`easeOut`、`currentColor`、相对时间格式化串（`{n}m ago` 一类）、`abbreviateType`／`CONNECTOR_LABELS` 的厂商缩写与 `???` 缺值占位。
 
 #### 3.9a 批次 B7c-1：AddConnectorModal（95 条，2027-01-01）
 
@@ -4378,6 +4397,146 @@ B7c-1 接线 `components/connectors/AddConnectorModal.tsx` 全部 8 个函数组
 | `Test connection` | 测试连接 | 测试连接按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1765` |
 | `Save connector` | 保存连接器 | 保存连接器按钮 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1776` |
 | `Verification continues in the background even after you close.` | 即使关闭，校验仍会在后台继续。 | 校验步骤页脚说明、整句 | `apps/web/src/components/connectors/AddConnectorModal.tsx:1786` |
+
+#### 3.9b 批次 B7c-2：connectors 其余四组件（129 条，2027-01-01）
+
+B7c-2 接线 `components/connectors` 余下 4 个组件——`ConnectorsView.tsx`（20 行）、`ConnectorInstanceList.tsx`（35 行）、`EditConnectorModal.tsx`（17 行）、`InboxTokensPanel.tsx`（57 行），连复用行共 **129** 行（NEW 90 + REUSE 39）。
+
+下表 **129** 行按「文件（即 `enFull.ts` 追加块顺序）＋ 源码行号」升序逐键生成。来源列是**接线后最终源码**里该键真实所在的行（`b7c2_provenance_audit.py` 逐行判定：literal 129、tpl 0、concat 0、enum 0、MISMATCH 0，见 `03b_provenance_audit.txt`；NEW 行与 `enFull.ts` 的 `// source:` 注释逐条相等），依据列由源码结构（所属组件、所在控件、被赋值的属性、键形态）加术语指引生成；39 行 REUSE 按 §3.7c 复用口径标注「复用已登记」。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Connection test passed` | 连接测试通过 | **复用已登记**（zhFull 同值，未重译）｜`handleTest` 成功 toast 的兜底（服务端未回 `message` 时） | `apps/web/src/components/connectors/ConnectorsView.tsx:184` |
+| `Connection test failed` | 连接测试失败 | **复用已登记**（zhFull 同值，未重译）｜`handleTest` 失败 toast 的兜底（`error`／`message` 皆缺时） | `apps/web/src/components/connectors/ConnectorsView.tsx:186` |
+| `Connector changed or was removed. Run Test again after the list refreshes.` | 连接器已变更或已被移除。请在列表刷新后重新运行测试。 | 测试请求撞 409（卡片在测试期间被改名／删除）时的整体提示，随后触发重新拉取 | `apps/web/src/components/connectors/ConnectorsView.tsx:192` |
+| `Test request failed` | 测试请求失败 | **复用已登记**（zhFull 同值，未重译）｜测试请求抛出的异常不是 `Error` 时的兜底文案（喂给 `toast.error`） | `apps/web/src/components/connectors/ConnectorsView.tsx:196` |
+| `Delete connector "{name}"? This stops polling and removes its credentials. Already-ingested alerts are preserved.` | 删除连接器“{name}”？此操作会停止轮询并移除其凭据。已接入的告警会保留。 | `window.confirm` 的删除确认整句、模板键（`{name}` 为连接器实例名；明确「已接入告警保留」） | `apps/web/src/components/connectors/ConnectorsView.tsx:211` |
+| `Removed {name}` | 已移除 {name} | 删除成功 toast、模板键 | `apps/web/src/components/connectors/ConnectorsView.tsx:220` |
+| `Failed to delete connector` | 无法删除连接器 | 删除失败的兜底文案 | `apps/web/src/components/connectors/ConnectorsView.tsx:229` |
+| `Connectors` | 连接器 | **复用已登记**（zhFull 同值，未重译）｜页面 `h1` 标题 | `apps/web/src/components/connectors/ConnectorsView.tsx:249` |
+| `Security tool integrations and data source management` | 安全工具集成与数据源管理 | 标题下的页面副标题 | `apps/web/src/components/connectors/ConnectorsView.tsx:251` |
+| `Add Connector` | 添加连接器 | 页头右上角的新增按钮（大写 `C`，与 §3.9a `Add connector` 是两个键） | `apps/web/src/components/connectors/ConnectorsView.tsx:262` |
+| `Total Connectors` | 连接器总数 | **复用已登记**（zhFull 同值，未重译）｜统计卡数组的 `label` 字段，经 `t2(stat.label)` 渲染（声明位） | `apps/web/src/components/connectors/ConnectorsView.tsx:280` |
+| `Active` | 已启用 | **复用已登记**（zhFull 同值，未重译）｜统计卡 `Active` 的 `label`（声明位） | `apps/web/src/components/connectors/ConnectorsView.tsx:285` |
+| `Errors` | 错误 | **复用已登记**（zhFull 同值，未重译）｜统计卡 `Errors` 的 `label`（声明位；复数形式，与 §3.9a 的 `Unknown error` 无关） | `apps/web/src/components/connectors/ConnectorsView.tsx:286` |
+| `Events Ingested` | 已接入事件 | 统计卡 `Events Ingested` 的 `label`（声明位；数值走 `toLocaleString()`） | `apps/web/src/components/connectors/ConnectorsView.tsx:288` |
+| `Schema Drift (24h)` | schema 漂移（24 小时） | 统计卡 `Schema Drift (24h)` 的 `label`（声明位；仅 24h 内有漂移才 `show`） | `apps/web/src/components/connectors/ConnectorsView.tsx:294` |
+| `Most recent drift: {when}` | 最近一次漂移：{when} | 漂移统计卡的 `tooltip`、模板键（`{when}` 为 `toLocaleString()` 本地化时间） | `apps/web/src/components/connectors/ConnectorsView.tsx:300` |
+| `Events Dropped` | 已丢弃事件 | 统计卡 `Events Dropped` 的 `label`（声明位；仅有丢弃才 `show`） | `apps/web/src/components/connectors/ConnectorsView.tsx:306` |
+| `Filtered out by pre-ingest pipeline rules` | 被接入前的管道规则过滤 | 丢弃统计卡的 `tooltip`（说明丢弃来源是接入前管道规则） | `apps/web/src/components/connectors/ConnectorsView.tsx:310` |
+| `not measured` | 未实测 | **复用已登记**（zhFull 同值，未重译）｜`countsUnknown`（列表失败且无健康汇总）时统计卡数值下方的 10px 说明（数值同时渲染为 `—`） | `apps/web/src/components/connectors/ConnectorsView.tsx:330` |
+| `Connectors unavailable` | 连接器不可用 | `FailureBanner` 的标题（列表请求失败） | `apps/web/src/components/connectors/ConnectorsView.tsx:339` |
+| `Inactive` | 已停用 | **复用已登记**（zhFull 同值，未重译）｜`STATUS_CONFIG.inactive.label`，经 `t2(statusCfg.label)` 渲染状态徽标（声明位；zh 沿用既有登记） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:51` |
+| `Error` | 错误 | **复用已登记**（zhFull 同值，未重译）｜`STATUS_CONFIG.error.label`（声明位） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:56` |
+| `Configuring` | 配置中 | **复用已登记**（zhFull 同值，未重译）｜`STATUS_CONFIG.configuring.label`（声明位；未匹配到状态时的兜底配置） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:61` |
+| `never` | 从未 | **复用已登记**（zhFull 同值，未重译）｜`formatLastSync()` 无时间戳／时间戳非法时的返回值（同时被 `formatDurationSeconds()` 复用） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:68` |
+| `just now` | 刚刚 | **复用已登记**（zhFull 同值，未重译）｜`formatLastSync()` 不足 1 分钟时的返回值 | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:72` |
+| `Fresh` | 新鲜 | `FRESHNESS_BADGE_LABELS.green`，经 `t2(FRESHNESS_BADGE_LABELS[...])` 渲染新鲜度徽标（声明位；三态之一） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:117` |
+| `Late` | 滞后 | `FRESHNESS_BADGE_LABELS.yellow`（声明位；三态之二） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:118` |
+| `Stalled` | 停滞 | `FRESHNESS_BADGE_LABELS.red`（声明位；三态之三） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:119` |
+| `+{count} new field` | +{count} 个新增字段 | 漂移 tooltip 的新增字段单数臂（PAIRS 口径：中文与复数臂同值） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:166` |
+| `+{count} new fields` | +{count} 个新增字段 | 漂移 tooltip 的新增字段复数臂（与单数臂同值） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:166` |
+| `-{count} removed field` | -{count} 个移除字段 | 漂移 tooltip 的移除字段单数臂（中文与复数臂同值） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:171` |
+| `-{count} removed fields` | -{count} 个移除字段 | 漂移 tooltip 的移除字段复数臂（与单数臂同值） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:171` |
+| `at {when}` | 于 {when} | 漂移 tooltip 的时间片段、模板键（三段以 ` • ` 连接） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:175` |
+| `Last event {time} ago` | 最近一次事件距今 {time} | 新鲜度徽标 tooltip 首段、模板键（`{time}` 由 `formatDurationSeconds()` 产出，如 `2m`） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:193` |
+| `No events received yet` | 尚未收到任何事件 | 新鲜度 tooltip 的「无事件」臂（`seconds_since_last_event` 为 null 时取此臂） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:196` |
+| `expected every {time}` | 预期每 {time} | 新鲜度 tooltip 的节奏段、模板键（与首段以 `, ` 连接） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:197` |
+| `Schema drift` | schema 漂移 | 24h 内发生漂移时的徽标文本（三元真臂） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:279` |
+| `Schema changed` | schema 已变更 | 超过 24h 的漂移徽标文本（同一三元假臂） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:279` |
+| `{count} event dropped by pre-ingest filter rules` | {count} 个事件被接入前过滤规则丢弃 | 丢弃徽标 tooltip 的单数臂（PAIRS 口径中文同值） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:293` |
+| `{count} events dropped by pre-ingest filter rules` | {count} 个事件被接入前过滤规则丢弃 | 丢弃徽标 tooltip 的复数臂（与单数臂同值） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:294` |
+| `{count} dropped` | 丢弃 {count} 个 | 丢弃徽标的可见文本、模板键（数值走 `toLocaleString()`） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:307` |
+| `Events ingested` | 已接入事件 | 卡片统计格的小标题（「已接入事件」；与 `View:288` 的 `Events Ingested` 是两个键） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:315` |
+| `Last sync` | 最近同步 | **复用已登记**（zhFull 同值，未重译）｜卡片统计格的小标题（值为 `formatLastSync()` 的相对时间串） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:321` |
+| `Test` | 测试 | **复用已登记**（zhFull 同值，未重译）｜卡片上的测试按钮文本 | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:338` |
+| `Configure {name}` | 配置 {name} | **复用已登记**（zhFull 同值，未重译）｜配置按钮的 `aria-label`、模板键（可见文本是 `Configure`，见下一行） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:344` |
+| `Configure` | 配置 | 配置按钮的可见文本（同按钮的 `aria-label` 另用 `Configure {name}`） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:347` |
+| `Delete {name}` | 删除 {name} | **复用已登记**（zhFull 同值，未重译）｜删除按钮的 `aria-label`、模板键 | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:354` |
+| `✓ Connection successful` | ✓ 连接成功 | 测试结论行（`testResult === true`，对勾随键保留） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:376` |
+| `✗ Connection failed` | ✗ 连接失败 | 测试结论行（`testResult === false`，叉号随键保留） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:376` |
+| `The connector list could not be loaded.` | 无法加载连接器列表。 | `failed` 空态的主句（列表请求失败时替代空态，避免把「读不到」渲染成「没有」） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:428` |
+| `Treat this as unknown rather than as an empty estate — see the message above, and retry from there.` | 请把它当作未知状态，而不是当作没有资产——见上方提示，并从那里重试。 | `failed` 空态的副句、整句（破折号随句保留） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:432` |
+| `No connectors yet` | 尚无连接器 | **复用已登记**（zhFull 同值，未重译）｜真空态标题（仅当请求成功且确实 0 个连接器） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:455` |
+| `Connect your first security tool to start ingesting alerts. Credentials are encrypted at rest with the AiSOC vault.` | 连接第一个安全工具即可开始接入告警。凭据会经 AiSOC 保险库加密后静态存储。 | 真空态描述整句（vault=保险库，见 §5 P-30） | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:457` |
+| `Add your first connector` | 添加第一个连接器 | 真空态主按钮 | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:468` |
+| `Connect a new security tool` | 连接一个新的安全工具 | 列表尾部虚线新增卡的说明行 | `apps/web/src/components/connectors/ConnectorInstanceList.tsx:502` |
+| `Failed to load connector catalog` | 无法加载连接器目录 | **复用已登记**（zhFull 同值，未重译）｜连接器目录加载失败的兜底（喂给 `describeApiError`） | `apps/web/src/components/connectors/EditConnectorModal.tsx:166` |
+| `Please give this connector an instance name` | 请为此连接器填写实例名称 | **复用已登记**（zhFull 同值，未重译）｜实例名为空时的校验 toast | `apps/web/src/components/connectors/EditConnectorModal.tsx:195` |
+| `Required: {fields}` | 必填：{fields} | 必填字段缺失 toast、模板键（`{fields}` 为逗号连接的字段名） | `apps/web/src/components/connectors/EditConnectorModal.tsx:200` |
+| `Saved {name}. Run Test to check the new credentials.` | 已保存 {name}。运行测试以检查新凭据。 | 改过凭据后保存成功的 toast、模板键（三元真臂） | `apps/web/src/components/connectors/EditConnectorModal.tsx:211` |
+| `Saved {name}` | 已保存 {name} | 仅改名／改配置的保存成功 toast（同一三元假臂） | `apps/web/src/components/connectors/EditConnectorModal.tsx:214` |
+| `Failed to save connector` | 无法保存连接器 | **复用已登记**（zhFull 同值，未重译）｜保存失败的兜底（喂给 `describeApiError`） | `apps/web/src/components/connectors/EditConnectorModal.tsx:219` |
+| `Edit {name}` | 编辑 {name} | 弹窗标题、模板键 | `apps/web/src/components/connectors/EditConnectorModal.tsx:251` |
+| `Only the fields you change are saved. Stored credentials are never shown; leave a credential blank to keep it.` | 只保存您改动过的字段。已存储的凭据不会显示；凭据留空则保持不变。 | 标题下的说明整句（点明「只存改动字段」「凭据不回显」「留空即保留」三条） | `apps/web/src/components/connectors/EditConnectorModal.tsx:255` |
+| `Close` | 关闭 | **复用已登记**（zhFull 同值，未重译）｜右上角关闭按钮的 `aria-label` | `apps/web/src/components/connectors/EditConnectorModal.tsx:263` |
+| `Instance name` | 实例名称 | **复用已登记**（zhFull 同值，未重译）｜实例名字段标签（必填星号 `*` 在标签外，不入键） | `apps/web/src/components/connectors/EditConnectorModal.tsx:278` |
+| `The settings form could not be loaded: {error}. The name can still be changed.` | 无法加载设置表单：{error}。名称仍可修改。 | 目录加载失败的整句、模板键（`{error}` 为错误串） | `apps/web/src/components/connectors/EditConnectorModal.tsx:300` |
+| `This build does not register a` | 本次构建未注册 | 「本次构建未注册该类型」的片段前段（后接 `connector.type` 代码节点） | `apps/web/src/components/connectors/EditConnectorModal.tsx:308` |
+| `connector, so there is no settings form for it. The name can still be changed.` | 连接器，因此没有它的设置表单。名称仍可修改。 | 同句片段后段（前接 `connector.type` 代码节点；`connector` 起首为小写，中文按整句语序接续） | `apps/web/src/components/connectors/EditConnectorModal.tsx:311` |
+| `Stored — leave blank to keep` | 已存储 —— 留空则保持不变 | 密钥字段的 `placeholder`（已有存储值时显示） | `apps/web/src/components/connectors/EditConnectorModal.tsx:323` |
+| `Type a new value to replace the stored one.` | 输入新值以替换已存储的值。 | 密钥字段下方的说明行 | `apps/web/src/components/connectors/EditConnectorModal.tsx:339` |
+| `Cancel` | 取消 | **复用已登记**（zhFull 同值，未重译）｜底部取消按钮 | `apps/web/src/components/connectors/EditConnectorModal.tsx:357` |
+| `Save changes` | 保存更改 | **复用已登记**（zhFull 同值，未重译）｜底部保存按钮（`saving` 时转圈，不再换文案） | `apps/web/src/components/connectors/EditConnectorModal.tsx:368` |
+| `Alerting` | 告警 | `categoryLabel('alerting')` 的返回值，经 `t2(categoryLabel(cat))` 渲染为 `optgroup` 标签 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:44` |
+| `Cloud` | 云端 | **复用已登记**（zhFull 同值，未重译）｜`categoryLabel('cloud')` 的返回值 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:46` |
+| `Email` | 电子邮箱 | **复用已登记**（zhFull 同值，未重译）｜`categoryLabel('email')` 的返回值 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:48` |
+| `Generic` | 通用 | `categoryLabel('generic')` 的返回值 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:50` |
+| `Network` | 网络 | **复用已登记**（zhFull 同值，未重译）｜`categoryLabel('network')` 的返回值 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:52` |
+| `Source control` | 源代码管理 | `categoryLabel('vcs')` 的返回值（小写 `c`，与 §3.9a 的 `Source Control` 是两个键） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:56` |
+| `Copied {label}` | 已复制{label} | 复制成功 toast、模板键（`{label}` 取下一行的 `URL`／`token`） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:113` |
+| `Couldn't copy {label} — copy by hand` | 无法复制{label}——请手动复制 | 复制失败 toast、模板键（浏览器拒绝写剪贴板时给手动复制指引） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:114` |
+| `Copy this URL — it won't be shown again` | 复制此地址——它不会再次显示 | 一次性披露弹窗标题（明文地址只在开启时出现一次） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:134` |
+| `Paste the URL into your vendor's webhook configuration. AiSOC stores only a fingerprint after this dialog closes; if you lose it, rotate the token to mint a new one.` | 把该地址粘贴到厂商的 webhook 配置中。此对话框关闭后，AiSOC 只保存指纹；若您丢失了它，请轮换令牌以生成新的。 | 披露弹窗说明整句（mint=生成、fingerprint 只存指纹，见 §5 P-31） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:138` |
+| `Inbox URL` | 收件箱地址 | 地址字段标签（`inbox URL`=收件箱地址，见 §5 P-31） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:153` |
+| `URL` | 地址 | 复制按钮调用 `t2` 时传给 `{label}` 的值（拼进 `Copied {label}` / `Couldn't copy {label}`） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:164` |
+| `Copy URL` | 复制地址 | 地址右侧的复制按钮 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:167` |
+| `Token (already embedded in URL — exposed for SDK / scripted setups)` | 令牌（已内嵌在地址中——为 SDK / 脚本化接入而显示） | 令牌字段标签（括号内说明「已内嵌」与「仅供 SDK／脚本化接入」） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:172` |
+| `token` | 令牌 | 复制按钮传给 `{label}` 的值（小写，与 `Token` 标签位是两个键） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:183` |
+| `Copy token` | 复制令牌 | 令牌右侧的复制按钮 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:186` |
+| `HMAC verification is enabled. Configure your vendor to sign requests with header` | 已启用 HMAC 校验。请把厂商配置为使用请求头 | HMAC 说明句的片段前段（后接 `X-Signature` 代码节点） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:193` |
+| `or` | 或 | 连接两个请求头名的片段（单独成键，两侧都是 `<code>` 节点） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:196` |
+| `.` | 。 | **复用已登记**（zhFull 同值，未重译）｜HMAC 说明句的句点片段（前接 `X-Hub-Signature-256` 代码节点） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:197` |
+| `Done` | 已完成 | **复用已登记**（zhFull 同值，未重译）｜披露弹窗的关闭按钮 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:207` |
+| `Pick a vendor template first` | 请先选择厂商模板 | 未选模板就提交时的校验 toast | `apps/web/src/components/connectors/InboxTokensPanel.tsx:261` |
+| `HMAC secret must be at least 16 characters` | HMAC 密钥至少需 16 个字符 | 共享密钥不足 16 字符的校验 toast | `apps/web/src/components/connectors/InboxTokensPanel.tsx:265` |
+| `Minted {name} URL` | 已生成 {name} 地址 | 生成成功 toast、模板键（`{name}` 取模板 label，缺失时退回 `template_id`） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:275` |
+| `Failed to mint inbox URL` | 无法生成收件箱地址 | 生成失败的兜底文案 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:288` |
+| `Vendor template` | 厂商模板 | 模板选择框标签（`vendor`=厂商、`template`=模板，见 §5 P-31） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:304` |
+| `Label (optional)` | 标签（可选） | 标签输入框标签（括号内标明可选） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:328` |
+| `Helps you tell tokens apart when the same template is used by multiple vendors or environments.` | 当同一模板被多个厂商或环境使用时，帮您区分不同令牌。 | 标签字段的说明句、整句 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:339` |
+| `Require HMAC signature on inbound requests` | 对入站请求要求 HMAC 签名 | HMAC 复选框的标签 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:352` |
+| `Recommended when the vendor supports it. Without HMAC the URL token is the sole authenticator.` | 厂商支持时推荐启用。没有 HMAC 时，地址中的令牌是唯一的认证凭据。 | HMAC 复选框的说明句、整句（点明关闭后地址里的令牌是唯一认证凭据） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:356` |
+| `Shared secret (≥ 16 chars)` | 共享密钥（≥ 16 个字符） | 共享密钥输入框的 `placeholder`（`≥` 符号随键保留） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:364` |
+| `Minting…` | 正在生成… | 提交中的按钮文本（三元真臂） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:383` |
+| `Mint URL` | 生成地址 | 提交按钮文本（三元假臂；`mint`=生成，见 §5 P-31） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:383` |
+| `No inbox URLs yet.` | 尚无收件箱地址。 | 令牌表为空时的主句 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:415` |
+| `Mint one above to give a vendor a place to push alerts.` | 在上方生成一个，给厂商一个推送告警的入口。 | 令牌表为空时的说明句 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:417` |
+| `Template` | 模板 | 表头「模板」 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:428` |
+| `Label` | 标签 | 表头「标签」 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:429` |
+| `Fingerprint` | 指纹 | **复用已登记**（zhFull 同值，未重译）｜表头「指纹」（只存指纹、不存明文令牌） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:430` |
+| `Created` | 创建时间 | **复用已登记**（zhFull 同值，未重译）｜表头「创建时间」 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:432` |
+| `Last used` | 最近使用 | **复用已登记**（zhFull 同值，未重译）｜表头「最近使用」 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:433` |
+| `Actions` | 操作 | **复用已登记**（zhFull 同值，未重译）｜表头「操作」（右对齐） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:434` |
+| `on` | 开 | HMAC 列的开态文本（带绿点；`on/off`=开/关，见 §5 P-31） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:451` |
+| `off` | 关 | HMAC 列的关态文本 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:454` |
+| `Mint a new token with the same template/label/HMAC and revoke this one` | 按相同的模板/标签/HMAC 生成新令牌，并撤销此令牌 | 轮换按钮的 `title`（保留斜杠分隔的三项条件） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:475` |
+| `Rotate` | 轮换 | **复用已登记**（zhFull 同值，未重译）｜轮换按钮文本 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:477` |
+| `Permanently revoke this token. Vendor traffic will be rejected.` | 永久撤销此令牌。来自厂商的流量将被拒绝。 | 撤销按钮的 `title` | `apps/web/src/components/connectors/InboxTokensPanel.tsx:489` |
+| `Revoke` | 撤销 | **复用已登记**（zhFull 同值，未重译）｜撤销按钮文本 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:491` |
+| `Failed to load inbox tokens` | 无法加载收件箱令牌 | 模板／令牌加载失败的兜底文案（渲染在面板内黄色条） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:541` |
+| `Rotated — copy the new URL before closing` | 已轮换——请在关闭前复制新地址 | 轮换成功 toast（新地址只能看一次） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:572` |
+| `Failed to rotate token` | 无法轮换令牌 | 轮换失败兜底 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:581` |
+| `Revoke this inbox URL? Vendor traffic to it will be rejected immediately. This cannot be undone — you would need to mint a new URL and reconfigure the vendor.` | 撤销此收件箱地址？发往该地址的厂商流量会被立即拒绝。此操作无法撤销——您需要生成新地址并重新配置厂商。 | `window.confirm` 撤销确认整句、模板键（点明不可撤销与需重新配置厂商） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:594` |
+| `Token revoked` | 令牌已撤销 | 撤销成功 toast | `apps/web/src/components/connectors/InboxTokensPanel.tsx:602` |
+| `Failed to revoke token` | 无法撤销令牌 | 撤销失败兜底 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:610` |
+| `Universal capture (push)` | 通用采集（推送） | 折叠区标题（`Universal capture`=通用采集，见 §5 P-31） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:655` |
+| `Mint webhook URLs for any vendor that can POST JSON, send email, or speak CEF/HEC.` | 为任何能以 POST 发送 JSON、发送邮件或使用 CEF/HEC 的厂商生成 webhook 地址。 | 折叠区说明整句（三种接入形态：POST JSON／邮件／CEF-HEC） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:659` |
+| `{count} active` | {count} 条生效 | **复用已登记**（zhFull 同值，未重译）｜折叠时的生效计数、模板键（`activeCount` 为未撤销条数） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:661` |
+| `Retry` | 重试 | **复用已登记**（zhFull 同值，未重译）｜加载失败条内的重试按钮 | `apps/web/src/components/connectors/InboxTokensPanel.tsx:702` |
+| `Loading…` | 加载中… | **复用已登记**（zhFull 同值，未重译）｜首次加载占位（`templates.length === 0 && loading`） | `apps/web/src/components/connectors/InboxTokensPanel.tsx:708` |
+
+逐文件构成：129 行 = 90（NEW，落库新增键）+ 39（REUSE，复用已登记键，不计入增量）；其中 **18 行是 `mode=map` 的声明位**（View 6 + List 6 + Inbox 6），其余 111 行是 `mode=lit` 的字面量调用点。
 
 ---
 
@@ -5044,6 +5203,24 @@ B7c-1 批次接线 `components/connectors/AddConnectorModal.tsx`（95 条，见 
   1. **具名凭据字段 → 「密钥」**：`Client Secret`=客户端密钥（`:886`）、`Client ID and Client Secret are required`=客户端 ID 与客户端密钥均为必填（`:828`）。它是与 `client_id` 成对、在身份提供方登记的那个字段，与 `GLOSSARY:499`（`credential`=凭据、`secret`=密钥，SCIM 面板同屏）和 `key`=密钥 同口径。
   2. **复数泛指的一批秘密材料 → 「凭据」**：`No long-lived secrets to paste.`=无需粘贴长期有效的凭据（`:715`）。它和 vault 同处一句，指的是「需要人工粘贴、长期有效的那些凭据」，与 `GLOSSARY:3607`（`secret`=凭据，B6d 行动方视图）同口径。
   - 两条既有口径**都不回改**，按 §4.1「同一英文两个中文、语义面不同」各自独立、禁止互相借用；本批只把判据钉在这里，后续批次遇到 `secret` 先按「是否是与某个 id 成对的具名字段」二分。
+
+### P-31 connectors 收件箱（push）批次的新词根与新鲜度三态（2027-01-01）
+
+**定版（2027-01-01）：`mint`=生成；`inbox URL`=收件箱地址；`vendor`=厂商；`template`=模板；`URL`（标签位）=地址；`on`／`off`=开／关；`capture`=采集；`dropped`=丢弃；`schema` 保留原文；`Fresh`／`Late`／`Stalled`=新鲜／滞后／停滞。**
+
+B7c-2 批次接线 `components/connectors` 余下 4 个组件（129 条，见 §3.9b）：`InboxTokensPanel.tsx` 提供本节大部分词根（收件箱令牌的签发、复制、轮换、撤销），`ConnectorInstanceList.tsx` 提供新鲜度三态与漂移／丢弃徽标，`ConnectorsView.tsx` 提供统计卡标签。这些词在 §2 的定版表与 §5 P-01..P-30 中都没有定版；按附录「后续批次发现表里缺的说法：先补本表，再翻译」的规则在此定版，行号是接线后的实际行号（文件均在 `apps/web/src/components/connectors/`）。
+
+- **`mint`=生成**（`InboxTokensPanel.tsx:104` 的按钮 `Mint URL`=生成地址、`:103` 的 `Minting…`=正在生成…、`:95` 的 `Minted {name} URL`=已生成 {name} 地址、`:96` 的 `Failed to mint inbox URL`=无法生成收件箱地址、`:115` 的轮换 title）。语义是**由服务端签发一个新的收件箱令牌、并给出只显示一次的明文地址**；不取「铸造」（翻译腔）、不取「签发」（留给证书／票据语境）、不取「创建」——`mint` 强调的是**种子在服务端生成、明文不可回看**这一层，而 `Create` 在本产品指用户新建对象。
+- **`inbox URL`=收件箱地址**（`:83` 的字段标签 `Inbox URL`、`:96` 的兜底错误、`:122` 的撤销确认句 `Revoke this inbox URL?`）。`inbox`=收件箱 沿用 §3.4 既有定版（`drift inbox`=漂移收件箱，`GLOSSARY:1370`）；`URL` 在此取**地址**（见下条），不取「链接」（同屏还有 `Copy URL`=复制地址，取「链接」会与「复制」错配）。
+- **`URL`（标签位）=地址，`Copy URL`=复制地址**（`:84` 的复制 label 值、`:167` 的按钮文本）。**与 §6.6「URL 不翻」不冲突**：§6.6 说的是 `https://…` 这类**值**；这里是**界面标签**，中文界面里叫「地址」才读得通。同一句里 `URL` 既作标签又出现于键中（`Paste the URL into your vendor's webhook configuration.`=把该地址粘贴到厂商的 webhook 配置中），按「标签取地址、值原样」分工。
+- **`vendor`=厂商**（`:97` 的 `Vendor template`=厂商模板、`:82` 的 `Paste the URL into your vendor's webhook configuration.`=把该地址粘贴到厂商的 webhook 配置中、`:101`、`:117`、`:126`、`:193`）。沿用 §3.2 既有定版（`Vendor state`=厂商状态）与 B7c-1 的 `Search by name, vendor, or capability`=按名称、厂商或能力搜索，本批不另立；与 `connector`=连接器（§2）同屏时，`vendor` 指**上游安全产品的供应商**，`connector` 指**AiSOC 侧的接入实例**，两者不互换。
+- **`template`=模板**（`:97` 的 `Vendor template`、`:107` 的表头 `Template`、`:115` 的轮换 title `… with the same template/label/HMAC …`）。指 `inbox_templates` 里**按厂商预设的接收格式**（webhook／CEF／HEC／邮件）；不取「样板」「范本」（工业与文档语境），也不与 §3.8 的 `playbook`=剧本 混。
+- **`on`／`off`=开／关**（`:113`、`:114` 的 HMAC 列两态）。极短单元（表格列宽只有几字符），取单字「开／关」；不取「启用／禁用」（与 `Enabled`=已启用／`Disabled`=已停用 的按钮与状态语境撞车，且在表里显得冗长）。
+- **`capture`=采集**（`:125` 的 `Universal capture (push)`=通用采集（推送））。与 §3.1 的 `ingestion`=接入 分工：`capture` 指**推送式入口这条通道**（与轮询式连接器成对），`ingestion` 指**数据进入管道这件事**（`Events ingested`=已接入事件）；两者同屏但不同面，按 §4.1 不互换。「通用」对应 `universal`——一条入口收所有能 POST JSON／发邮件／说 CEF-HEC 的厂商。
+- **`dropped`=丢弃**（`ConnectorInstanceList.tsx:307` 的 `{count} dropped`=丢弃 {count} 个、`:293`／`:294` 的 tooltip、`ConnectorsView.tsx:306` 的 `Events Dropped`=已丢弃事件、`:310` 的 `Filtered out by pre-ingest pipeline rules`=被接入前的管道规则过滤）。指**被接入前过滤规则判定、不再进入管道的事件**；与 `filtered out`=被过滤 是同一件事的两个说法，中文统一取「丢弃」（统计卡、徽标、tooltip 同值），不取「删除」（那是用户对连接器／令牌的删除动作）。
+- **`schema` 保留原文**（`ConnectorsView.tsx:294` 的 `Schema Drift (24h)`=schema 漂移（24 小时）、`ConnectorInstanceList.tsx:279` 的 `Schema drift`／`Schema changed`=schema 漂移／schema 已变更、`ConnectorsView.tsx:300` 的 `Most recent drift: {when}`=最近一次漂移：{when}）。**同词不同译面须点名**：§3.8a 的 `SchemaForm` 语境把 `schema` 译作「结构」（`Extra params present that the schema does not model:`=存在结构未建模的额外参数：）；本条保留原文，是因为这些标签同屏出现的还有字段名与 `schema` 徽标，取「结构漂移」会与「结构模型」混淆，而 `schema` 在安全运营语境里已被广泛直接使用。两处按 §4.1 各自独立，不回改 §3.8a。
+- **`Fresh`／`Late`／`Stalled`=新鲜／滞后／停滞（新鲜度三态，与 P-05 五态是两个维度）**（`ConnectorInstanceList.tsx:117`、`:118`、`:119` 的 `FRESHNESS_BADGE_LABELS.green/yellow/red`，经 `t2(FRESHNESS_BADGE_LABELS[freshness.status])` 渲染）。**这不是 P-05 那五态的另一套写法**：P-05 的 `Healthy`／`Degraded`／`Failed`／`Never synced`／`Disabled` 衡量**连接器整体健康**（服务端健康汇总，仪表盘 `ConnectorFleetPanel` 同屏）；本三态衡量**新鲜度 SLO**——服务端按类目轮询节奏（如 EDR 5m、SIEM 15m）判定 `last_event_at` 是否落后。同一张卡片上「健康态徽标」与「新鲜度徽标」并排出现，中文必须各用各的词，禁止互相借用；`unknown` 态刻意不渲染徽标（`FRESHNESS_BADGE_STYLES` 无该行），因此它不是第四态。
+- **相对时间串本批不立键（遗留）**：`InboxTokensPanel.tsx` 的 `formatRelative()`（`:72`-`:85`）与 `ConnectorInstanceList.tsx` 的 `formatLastSync()`（`:67`-`:77`）里 `${h}h ${m}m`、`${n}m ago`、`${n}d ago` 一类**格式化模板**仍为硬编码英文；本批只把其中的两个固定词 `never`=从未（`:68`／`:24`）与 `just now`=刚刚（`:72`／`:25`）立键，相对时间本身按 §1.2.3 的独立工程项（`Intl.RelativeTimeFormat`）处理，本批不动、也不假装已汉化。
 
 ## 6. 反例与禁区
 

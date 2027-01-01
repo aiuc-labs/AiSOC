@@ -7043,6 +7043,188 @@ export const enFull = {
   'Save connector': 'Save connector',
   // source: apps/web/src/components/connectors/AddConnectorModal.tsx:1786
   'Verification continues in the background even after you close.': 'Verification continues in the background even after you close.',
+
+  // ── batch B7c-2: connectors views, list, edit modal, inbox panel (2027-01-01)
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:192
+  'Connector changed or was removed. Run Test again after the list refreshes.': 'Connector changed or was removed. Run Test again after the list refreshes.',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:211
+  'Delete connector "{name}"? This stops polling and removes its credentials. Already-ingested alerts are preserved.': 'Delete connector "{name}"? This stops polling and removes its credentials. Already-ingested alerts are preserved.',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:220
+  'Removed {name}': 'Removed {name}',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:229
+  'Failed to delete connector': 'Failed to delete connector',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:251
+  'Security tool integrations and data source management': 'Security tool integrations and data source management',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:262
+  'Add Connector': 'Add Connector',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:288
+  'Events Ingested': 'Events Ingested',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:294
+  'Schema Drift (24h)': 'Schema Drift (24h)',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:300
+  'Most recent drift: {when}': 'Most recent drift: {when}',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:306
+  'Events Dropped': 'Events Dropped',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:310
+  'Filtered out by pre-ingest pipeline rules': 'Filtered out by pre-ingest pipeline rules',
+  // source: apps/web/src/components/connectors/ConnectorsView.tsx:339
+  'Connectors unavailable': 'Connectors unavailable',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:117
+  'Fresh': 'Fresh',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:118
+  'Late': 'Late',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:119
+  'Stalled': 'Stalled',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:166
+  '+{count} new field': '+{count} new field',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:166
+  '+{count} new fields': '+{count} new fields',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:171
+  '-{count} removed field': '-{count} removed field',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:171
+  '-{count} removed fields': '-{count} removed fields',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:175
+  'at {when}': 'at {when}',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:193
+  'Last event {time} ago': 'Last event {time} ago',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:196
+  'No events received yet': 'No events received yet',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:197
+  'expected every {time}': 'expected every {time}',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:279
+  'Schema drift': 'Schema drift',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:279
+  'Schema changed': 'Schema changed',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:293
+  '{count} event dropped by pre-ingest filter rules': '{count} event dropped by pre-ingest filter rules',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:294
+  '{count} events dropped by pre-ingest filter rules': '{count} events dropped by pre-ingest filter rules',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:307
+  '{count} dropped': '{count} dropped',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:315
+  'Events ingested': 'Events ingested',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:347
+  'Configure': 'Configure',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:376
+  '✓ Connection successful': '✓ Connection successful',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:376
+  '✗ Connection failed': '✗ Connection failed',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:428
+  'The connector list could not be loaded.': 'The connector list could not be loaded.',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:432
+  'Treat this as unknown rather than as an empty estate — see the message above, and retry from there.': 'Treat this as unknown rather than as an empty estate — see the message above, and retry from there.',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:457
+  'Connect your first security tool to start ingesting alerts. Credentials are encrypted at rest with the AiSOC vault.': 'Connect your first security tool to start ingesting alerts. Credentials are encrypted at rest with the AiSOC vault.',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:468
+  'Add your first connector': 'Add your first connector',
+  // source: apps/web/src/components/connectors/ConnectorInstanceList.tsx:502
+  'Connect a new security tool': 'Connect a new security tool',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:200
+  'Required: {fields}': 'Required: {fields}',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:211
+  'Saved {name}. Run Test to check the new credentials.': 'Saved {name}. Run Test to check the new credentials.',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:214
+  'Saved {name}': 'Saved {name}',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:251
+  'Edit {name}': 'Edit {name}',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:255
+  'Only the fields you change are saved. Stored credentials are never shown; leave a credential blank to keep it.': 'Only the fields you change are saved. Stored credentials are never shown; leave a credential blank to keep it.',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:300
+  'The settings form could not be loaded: {error}. The name can still be changed.': 'The settings form could not be loaded: {error}. The name can still be changed.',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:308
+  'This build does not register a': 'This build does not register a',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:311
+  'connector, so there is no settings form for it. The name can still be changed.': 'connector, so there is no settings form for it. The name can still be changed.',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:323
+  'Stored — leave blank to keep': 'Stored — leave blank to keep',
+  // source: apps/web/src/components/connectors/EditConnectorModal.tsx:339
+  'Type a new value to replace the stored one.': 'Type a new value to replace the stored one.',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:44
+  'Alerting': 'Alerting',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:50
+  'Generic': 'Generic',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:56
+  'Source control': 'Source control',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:113
+  'Copied {label}': 'Copied {label}',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:114
+  "Couldn't copy {label} — copy by hand": "Couldn't copy {label} — copy by hand",
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:134
+  "Copy this URL — it won't be shown again": "Copy this URL — it won't be shown again",
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:138
+  "Paste the URL into your vendor's webhook configuration. AiSOC stores only a fingerprint after this dialog closes; if you lose it, rotate the token to mint a new one.": "Paste the URL into your vendor's webhook configuration. AiSOC stores only a fingerprint after this dialog closes; if you lose it, rotate the token to mint a new one.",
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:153
+  'Inbox URL': 'Inbox URL',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:164
+  'URL': 'URL',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:167
+  'Copy URL': 'Copy URL',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:172
+  'Token (already embedded in URL — exposed for SDK / scripted setups)': 'Token (already embedded in URL — exposed for SDK / scripted setups)',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:183
+  'token': 'token',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:186
+  'Copy token': 'Copy token',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:193
+  'HMAC verification is enabled. Configure your vendor to sign requests with header': 'HMAC verification is enabled. Configure your vendor to sign requests with header',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:196
+  'or': 'or',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:261
+  'Pick a vendor template first': 'Pick a vendor template first',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:265
+  'HMAC secret must be at least 16 characters': 'HMAC secret must be at least 16 characters',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:275
+  'Minted {name} URL': 'Minted {name} URL',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:288
+  'Failed to mint inbox URL': 'Failed to mint inbox URL',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:304
+  'Vendor template': 'Vendor template',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:328
+  'Label (optional)': 'Label (optional)',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:339
+  'Helps you tell tokens apart when the same template is used by multiple vendors or environments.': 'Helps you tell tokens apart when the same template is used by multiple vendors or environments.',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:352
+  'Require HMAC signature on inbound requests': 'Require HMAC signature on inbound requests',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:356
+  'Recommended when the vendor supports it. Without HMAC the URL token is the sole authenticator.': 'Recommended when the vendor supports it. Without HMAC the URL token is the sole authenticator.',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:364
+  'Shared secret (≥ 16 chars)': 'Shared secret (≥ 16 chars)',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:383
+  'Minting…': 'Minting…',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:383
+  'Mint URL': 'Mint URL',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:415
+  'No inbox URLs yet.': 'No inbox URLs yet.',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:417
+  'Mint one above to give a vendor a place to push alerts.': 'Mint one above to give a vendor a place to push alerts.',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:428
+  'Template': 'Template',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:429
+  'Label': 'Label',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:451
+  'on': 'on',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:454
+  'off': 'off',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:475
+  'Mint a new token with the same template/label/HMAC and revoke this one': 'Mint a new token with the same template/label/HMAC and revoke this one',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:489
+  'Permanently revoke this token. Vendor traffic will be rejected.': 'Permanently revoke this token. Vendor traffic will be rejected.',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:541
+  'Failed to load inbox tokens': 'Failed to load inbox tokens',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:572
+  'Rotated — copy the new URL before closing': 'Rotated — copy the new URL before closing',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:581
+  'Failed to rotate token': 'Failed to rotate token',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:594
+  'Revoke this inbox URL? Vendor traffic to it will be rejected immediately. This cannot be undone — you would need to mint a new URL and reconfigure the vendor.': 'Revoke this inbox URL? Vendor traffic to it will be rejected immediately. This cannot be undone — you would need to mint a new URL and reconfigure the vendor.',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:602
+  'Token revoked': 'Token revoked',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:610
+  'Failed to revoke token': 'Failed to revoke token',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:655
+  'Universal capture (push)': 'Universal capture (push)',
+  // source: apps/web/src/components/connectors/InboxTokensPanel.tsx:659
+  'Mint webhook URLs for any vendor that can POST JSON, send email, or speak CEF/HEC.': 'Mint webhook URLs for any vendor that can POST JSON, send email, or speak CEF/HEC.',
 } as const;
 
 export type EnFull = typeof enFull;

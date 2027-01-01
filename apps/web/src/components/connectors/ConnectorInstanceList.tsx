@@ -18,6 +18,7 @@
 import { clsx } from 'clsx';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonCard } from '@/components/ui/Skeleton';
+import { useT2 } from '@/components/i18n/useT2';
 import type { Connector } from '@/lib/api';
 
 const CONNECTOR_LABELS: Record<string, string> = {
@@ -63,12 +64,12 @@ const STATUS_CONFIG: Record<
   },
 };
 
-function formatLastSync(ts?: string): string {
-  if (!ts) return 'never';
+function formatLastSync(t: (s: string) => string, ts?: string): string {
+  if (!ts) return t('never');
   const diff = Date.now() - new Date(ts).getTime();
-  if (Number.isNaN(diff)) return 'never';
+  if (Number.isNaN(diff)) return t('never');
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
+  if (mins < 1) return t('just now');
   if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
@@ -83,8 +84,11 @@ function formatLastSync(ts?: string): string {
  * fit alongside the schema-drift pill, so anything longer than `12m`
  * starts wrapping the row.
  */
-function formatDurationSeconds(secs: number | null | undefined): string {
-  if (secs == null) return 'never';
+function formatDurationSeconds(
+  secs: number | null | undefined,
+  t: (s: string) => string,
+): string {
+  if (secs == null) return t('never');
   if (secs < 60) return `${secs}s`;
   if (secs < 3600) return `${Math.floor(secs / 60)}m`;
   if (secs < 86400) {
@@ -141,6 +145,7 @@ function ConnectorCard({
   onConfigure,
   onDelete,
 }: ConnectorCardProps) {
+  const t2 = useT2();
   const testing = testResult === 'pending';
   const statusCfg = STATUS_CONFIG[connector.status] ?? STATUS_CONFIG.configuring;
   const alertCount = connector.alertCount ?? connector.alertsIngested ?? 0;
@@ -157,11 +162,17 @@ function ConnectorCard({
   // diff so we keep the UI quiet when nothing has changed.
   const driftTooltip = drift
     ? [
-        driftAdded > 0 ? `+${driftAdded} new field${driftAdded === 1 ? '' : 's'}` : null,
-        driftRemoved > 0
-          ? `-${driftRemoved} removed field${driftRemoved === 1 ? '' : 's'}`
+        driftAdded > 0
+          ? t2(driftAdded === 1 ? '+{count} new field' : '+{count} new fields', {
+              count: driftAdded,
+            })
           : null,
-        driftAt ? `at ${new Date(driftAt).toLocaleString()}` : null,
+        driftRemoved > 0
+          ? t2(driftRemoved === 1 ? '-{count} removed field' : '-{count} removed fields', {
+              count: driftRemoved,
+            })
+          : null,
+        driftAt ? t2('at {when}', { when: new Date(driftAt).toLocaleString() }) : null,
       ]
         .filter(Boolean)
         .join(' • ')
@@ -179,9 +190,13 @@ function ConnectorCard({
   const freshnessTooltip = freshness
     ? [
         freshness.seconds_since_last_event != null
-          ? `Last event ${formatDurationSeconds(freshness.seconds_since_last_event)} ago`
-          : 'No events received yet',
-        `expected every ${formatDurationSeconds(freshness.expected_cadence_seconds)}`,
+          ? t2('Last event {time} ago', {
+              time: formatDurationSeconds(freshness.seconds_since_last_event, t2),
+            })
+          : t2('No events received yet'),
+        t2('expected every {time}', {
+          time: formatDurationSeconds(freshness.expected_cadence_seconds, t2),
+        }),
       ].join(', ')
     : '';
 
@@ -205,7 +220,7 @@ function ConnectorCard({
           title={connector.errorMessage}
         >
           <span className={clsx('w-1.5 h-1.5 rounded-full', statusCfg.dot)} />
-          {statusCfg.label}
+          {t2(statusCfg.label)}
         </span>
       </div>
 
@@ -236,11 +251,11 @@ function ConnectorCard({
                   d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              {
+              {t2(
                 FRESHNESS_BADGE_LABELS[
                   freshness.status as 'green' | 'yellow' | 'red'
-                ]
-              }
+                ],
+              )}
             </span>
           )}
           {driftAt && (
@@ -261,7 +276,7 @@ function ConnectorCard({
                   d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.74-2.99l-7-12a2 2 0 00-3.48 0l-7 12A2 2 0 005 19z"
                 />
               </svg>
-              {driftRecent ? 'Schema drift' : 'Schema changed'}
+              {driftRecent ? t2('Schema drift') : t2('Schema changed')}
               {(driftAdded > 0 || driftRemoved > 0) && (
                 <span className="opacity-80">
                   {driftAdded > 0 && `+${driftAdded}`}
@@ -273,7 +288,12 @@ function ConnectorCard({
           )}
           {eventsDropped > 0 && (
             <span
-              title={`${eventsDropped.toLocaleString()} event${eventsDropped === 1 ? '' : 's'} dropped by pre-ingest filter rules`}
+              title={t2(
+                eventsDropped === 1
+                  ? '{count} event dropped by pre-ingest filter rules'
+                  : '{count} events dropped by pre-ingest filter rules',
+                { count: eventsDropped.toLocaleString() },
+              )}
               className="text-[10px] px-2 py-0.5 rounded-full border inline-flex items-center gap-1 text-blue-300 bg-blue-500/10 border-blue-500/30"
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -284,7 +304,7 @@ function ConnectorCard({
                   d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
                 />
               </svg>
-              {eventsDropped.toLocaleString()} dropped
+              {t2('{count} dropped', { count: eventsDropped.toLocaleString() })}
             </span>
           )}
         </div>
@@ -292,15 +312,15 @@ function ConnectorCard({
 
       <div className="grid grid-cols-2 gap-2 mb-4">
         <div className="bg-gray-800/60 rounded-lg p-2">
-          <p className="text-xs text-gray-500">Events ingested</p>
+          <p className="text-xs text-gray-500">{t2('Events ingested')}</p>
           <p className="text-sm font-medium text-gray-300">
             {alertCount.toLocaleString()}
           </p>
         </div>
         <div className="bg-gray-800/60 rounded-lg p-2">
-          <p className="text-xs text-gray-500">Last sync</p>
+          <p className="text-xs text-gray-500">{t2('Last sync')}</p>
           <p className="text-sm font-medium text-gray-300">
-            {formatLastSync(connector.lastSync)}
+            {formatLastSync(t2, connector.lastSync)}
           </p>
         </div>
       </div>
@@ -315,23 +335,23 @@ function ConnectorCard({
           {testing && (
             <span className="animate-spin w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full" />
           )}
-          Test
+          {t2('Test')}
         </button>
         {onConfigure && (
           <button
             type="button"
             onClick={() => onConfigure(connector)}
-            aria-label={`Configure ${connector.name}`}
+            aria-label={t2('Configure {name}', { name: connector.name })}
             className="flex-1 text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-lg transition-colors"
           >
-            Configure
+            {t2('Configure')}
           </button>
         )}
         {onDelete && (
           <button
             type="button"
             onClick={() => onDelete(connector)}
-            aria-label={`Delete ${connector.name}`}
+            aria-label={t2('Delete {name}', { name: connector.name })}
             className="text-xs text-gray-500 hover:text-red-400 px-2 py-2 rounded-lg transition-colors"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -353,7 +373,7 @@ function ConnectorCard({
             testResult ? 'text-green-400' : 'text-red-400',
           )}
         >
-          {testResult ? '✓ Connection successful' : '✗ Connection failed'}
+          {testResult ? t2('✓ Connection successful') : t2('✗ Connection failed')}
         </p>
       )}
     </div>
@@ -389,6 +409,8 @@ export function ConnectorInstanceList({
   onConfigure,
   onDelete,
 }: ConnectorInstanceListProps) {
+  const t2 = useT2();
+
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -402,10 +424,13 @@ export function ConnectorInstanceList({
   if (failed) {
     return (
       <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-800/60 bg-gray-900/40 px-4 py-12 text-center">
-        <p className="text-sm text-amber-200/80">The connector list could not be loaded.</p>
+        <p className="text-sm text-amber-200/80">
+          {t2('The connector list could not be loaded.')}
+        </p>
         <p className="text-[11px] text-gray-600">
-          Treat this as unknown rather than as an empty estate — see the message above, and
-          retry from there.
+          {t2(
+            'Treat this as unknown rather than as an empty estate — see the message above, and retry from there.',
+          )}
         </p>
       </div>
     );
@@ -427,8 +452,10 @@ export function ConnectorInstanceList({
         // The nearest heading above this is the page `h1`, so the default
         // `h3` skips a level and fails the axe-core heading-order gate.
         headingLevel="h2"
-        title="No connectors yet"
-        description="Connect your first security tool to start ingesting alerts. Credentials are encrypted at rest with the AiSOC vault."
+        title={t2('No connectors yet')}
+        description={t2(
+          'Connect your first security tool to start ingesting alerts. Credentials are encrypted at rest with the AiSOC vault.',
+        )}
         action={
           <button
             type="button"
@@ -438,7 +465,7 @@ export function ConnectorInstanceList({
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            Add your first connector
+            {t2('Add your first connector')}
           </button>
         }
       />
@@ -471,8 +498,8 @@ export function ConnectorInstanceList({
           </svg>
         </div>
         <div className="text-center">
-          <p className="text-sm text-gray-300">Add Connector</p>
-          <p className="text-xs text-gray-600 mt-0.5">Connect a new security tool</p>
+          <p className="text-sm text-gray-300">{t2('Add Connector')}</p>
+          <p className="text-xs text-gray-600 mt-0.5">{t2('Connect a new security tool')}</p>
         </div>
       </button>
     </div>
