@@ -3164,9 +3164,9 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `You do not have permission to send a Teams test notification.` | 您没有发送 Teams 测试通知的权限。 | 403 分支 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:113` |
 | `Could not send the test notification.` | 无法发送测试通知。 | §1.4 错误句模板 | `apps/web/src/components/settings/TeamsNotificationsPanel.tsx:114` |
 
-### 3.7 agentic（309 条）
+### 3.7 agentic（412 条）
 
-本区自 B6a 起建，只覆盖 `apps/web/src/components/agentic/` 的**非测试组件**：该目录共 12 个非测试组件（另有 11 个测试文件不在任何批次范围），B6a 接线并登记其中 6 个（本节），`ContainmentPanel.tsx`、`AttackerViewPanel.tsx`、`AuthSweepPanel.tsx` 已由 B6b 覆盖（见 §3.7b），`ExposedSecretsPanel.tsx`、`ExecutiveBriefing.tsx` 已由 B6c 覆盖（见 §3.7c），`AgenticActorsView.tsx` 顺延 B6d——不在本节登记，也不计入未覆盖。
+本区自 B6a 起建，只覆盖 `apps/web/src/components/agentic/` 的**非测试组件**：该目录共 12 个非测试组件（另有 11 个测试文件不在任何批次范围），B6d 之后**已全部覆盖，无未覆盖组件**——B6a 接线并登记其中 6 个（`AgentTimeline.tsx`、`AgentVerdict.tsx`、`AgentExposurePanel.tsx`、`TrainingLab.tsx`、`ShadowApisPanel.tsx`、`ReadinessPanel.tsx`，见 §3.7a），B6b 覆盖 `ContainmentPanel.tsx`、`AttackerViewPanel.tsx`、`AuthSweepPanel.tsx`（见 §3.7b），B6c 覆盖 `ExposedSecretsPanel.tsx`、`ExecutiveBriefing.tsx`（见 §3.7c），B6d 覆盖 `AgenticActorsView.tsx`（见 §3.7d）。区头条数只计各批**新增**、复用已登记不复计：119 + 131 + 59 + 103 = 412。
 
 #### 3.7a 批次 B6a：agentic 智能体区六组件（119 条，2026-12-31）
 
@@ -3578,6 +3578,165 @@ MITRE 覆盖矩阵 `CoverageView.tsx`（30 条）、规则热力图 `MitreRuleHe
 | `Readiness {score}/100 ({stage}), over {measured} of {total} dimensions measured.` | 就绪度 {score}/100（{stage}），{total} 个维度中已测量 {measured} 个。 | 与 §3.7a `{stage}, over {measured} of {total} dimensions measured`=… {total} 个维度中已测量 {measured} 个 同句式 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:212` |
 | `Decisions` | 决策 | aria-label + h2 同句 | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:230` |
 | `None this period.` | 本周期内没有。 | 空态；period=周期（同 #30 词根） | `apps/web/src/components/agentic/ExecutiveBriefing.tsx:241` |
+
+#### 3.7d 批次 B6d：agentic 行动方视图（121 条，2027-01-01）
+
+本批整文件接线一个组件：`AgenticActorsView.tsx`（819 行），登记 **121** 条（NEW 103 + REUSE 18）；agentic 区 12 个非测试组件至此全部覆盖（见 §3.7 区头）。
+
+事实链（`b6d_scan.py` 盘点 → `b6d_verify.py` 逐 `t2` 调用点口径，落库后以 `--post-landing` 复跑；原始输出 `07_recount.txt`、`09_post_landing.txt`、`10_vitest_verbose.txt`）：实测 `t2` 调用点 **109 处**，字面量接线 **111 次**（**106 个**去重字面量键），另有 **5 处**映射解引用、**15 个**只在映射/数组声明里出现的键，合计 **121 个去重键** = 本批新增 **103** + 复用已登记 **18**。文本层朴素统计 `t2(` 子串得 **120 行**（`useT2(` 经大小写折叠一并计入；区分大小写则 **105 行**），与上述 **109 处**调用点的差额 **11 行**全部来自口径而非漏算：**15 行** `const t2 = useT2();` 声明行误匹配（+15），**4 处**一行多调用（组件 185／255／474／526 行的三元与内联双调用）在文本层只占 1 行（-4），15 - 4 = 11。`UNCOVERED = 0`、`wired literals outside the TSV = 0`、`STALE-TSV = 0`、`PLACEHOLDER-BAD = 0`。落库后 [5] 层 **121 行 0 问题**（`new 103, reuse 18`）、[6] 层 enFull／zhFull **各 0 个键登记两次**；`check_i18n_full.py` **2763/2763 exit 0**、`npx tsc --noEmit` **0 error**、`npx vitest run --reporter=verbose AgenticActorsView t2` **3 文件 52 用例全绿**，测试文件一字未改。
+
+计数算式：
+
+```
+121 = 103（新）+ 18（复用已登记）
+121 = 106（t2 字面量键）+ 15（只在映射/数组声明里出现的键）
+109 处 t2 调用点 = 104（字面量调用点）+ 5（映射解引用调用点）；字面量接线 111 次
+22 = MODE_LABEL 3 + outcome 8 + STATUS_LABEL 3 + WINDOWS 3 + 合计标签 5（映射/数组声明值总数）
+7 = 成对复数键对数；6 = 片段键组（5 组建键 + 1 组数据加标点不立键）
+落库：enFull 2660 → 2763（+103）；zhFull 2660 → 2763（+103）
+```
+
+缺陷与处置记录（本批特有，三项）：
+
+- **`Status` 键重复登记（真缺陷，也是「净增 103 而非 104」的根因）。** HEAD 在 `enFull.ts:232` 已有**裸标识符键** `Status: 'Status',`（`zhFull.ts:120` 同形，值「状态」，来源 `UsersView.tsx:444`；`:229-231` 是它的 source／also 注释），追加块又写了一份**带引号**的 `'Status': 'Status',`——同一对象字面量出现两个同名属性，运行时后者覆盖前者、值相同，渲染上看不出来，只有键数暴露：修前快照 `07a` 报 duplicate keys = `['Status']`、occurrences 2764 / unique 2763、TSV NEW 104 与增量 103 不符、`AGREE False`。早期排查之所以判成「HEAD 没有」，是用 `'Status':`（带引号）去检索裸标识符键。处置：删除追加块的 `// source:` + `'Status': ...` 两行，在该条 HEAD 既有条目的 also 链补 `//   also: .../AgenticActorsView.tsx:446`（沿用 `:230` 的 also 先例，不重写既有身份行），TSV 该行 NEW → REUSE。修后 `07b`：duplicate keys 0、occurrences = unique = 2763、三处计数皆 103、`AGREE True`。
+- **verifier 两处口径缺陷（先修脚本，再让「0 问题」有意义）。** 一是 ENTRY 正则只认带引号的键，删掉重复项后会把 `Status` 判成 `MISSING-EN`，已改为同时接受裸标识符键（与门禁 `parse_catalogue` 口径一致）；二是它把「源注释必须等于 `// source: 本组件:行号`」套用到全部 121 行，17 行 REUSE 因此全报 `SOURCE-DRIFT`，已按 state 分流——NEW 要求源注释精确指向本组件行号，REUSE 不要求指向本组件但仍断言 EN 身份行、zh 值等于 TSV、键字面量确在组件内、条目自带 `// source:` 溯源（这是收紧而非放松：修前 REUSE 行的断言被噪音盖住）。同时新增 **[6] 同一目录重复登记检测器**，专防上一条那类缺陷复发。
+- **`zhFull.ts` 区头补齐（R1b）。** 前任落库漏了中文侧批次区头，已按 B6b `:2732`／B6c `:2865` 同层级同格式补 `  // ── 批次 B6d：agentic 行动方视图（2027-01-01）`（现 `:2926`，条目自 `:2927` 起）。
+
+口径要点（与下文各行一一对应）：
+
+- **术语沿用，另有五条新词根先补 §5 再翻译。** `agent`=智能体、`attacker`=攻击者（**§5 P-26**）、`critical`=严重（**§5 P-07**）、`secret`=凭据、`severity`=高危／中危／低危、`untriaged`=未研判 均走既有定版；本批新词 `actor`=行动方、`decoy`=诱饵、`honeytoken`=蜜罐令牌、`tempo`=节奏、`story`=攻击经过 已按附录「先补表，再翻译」的规则登记进 **§5 P-27**（行内用词与表内逐条对应）。
+- **`{kind}` 类 API 原值进占位符，不另立映射。** `Block this client's {kind} at the edge` 的 `{kind}` 取 `actor.tls_kind.toUpperCase()`（`ja4`／`JA4` 因此是两条键，键面不合并），`highest {severity}` 取告警严重级别枚举，`Score {score}` 取 `toFixed(2)`，`{start} to {end}` 取 `when()` 结果——口径同 §3.7a `Edge rule {state}.` 与 §3.7b `{view}: {value}.` 的 EXEMPT 先例。
+- **错误句族的两种 `{detail}` 形态并存。** `Not added: {detail}`／`Not blocked: {detail}`／`Decoy coverage could not be loaded: {detail}`／`Framework coverage could not be loaded: {detail}`／`Sources could not be loaded: {detail}` 走「动词 + 全角冒号 + {detail}」；`Alerts could not be loaded{detail}.` 与 `Behaviours could not be loaded{detail}.` 的 `{detail}` 值自带半角冒号前缀（`error instanceof Error ? ': ' + message : ''`），模板里**不再写冒号**、且可为空串（§3.7c 口径）。
+- **`WINDOWS` 改模板键（B6c 同款）。** 原按周期各写一键，本批把 24 小时臂改为 `Last {count} hours`（count=24）并保留 `Last {days} days`（days=7／30），一个键覆盖一族；已登记 `Last 24 hours`=最近 24 小时、`Last 7 days`=最近 7 天、`Last 30 days`=最近 30 天 三条随本批转为惰性（键仍在词表，不再渲染）。
+- **映射／数组解引用 5 处，15 个键的字面量只写在声明里。** `WINDOWS`（`:40-44`）、`MODE_LABEL`（`:46-50`）、`outcome`（`:237-246`）、`STATUS_LABEL`（`:405-409`）、合计标签数组（`:767-775`）——调用点只解引用：`:60` 的 `t2(MODE_LABEL[mode])`、`:259` 的 `t2(outcome[result.state])`、`:456` 的 `t2(STATUS_LABEL[t.status])`、`:736` 的 `t2(w.label, w.values)`、`:777` 的 `t2(label)`，与 §3.7c `OUTCOME` 同类；`MODE_STYLE`（`:52-56`）是类名映射，不属文案（§6.7）。
+- **片段键 6 组，5 组建键、1 组不立键。** 占位符插不进 React 节点，句子被标签切成前后段：`:263` + `<span>{tls_fingerprint}</span>` + `:265`；`:433` + `<a>` + `:435`（链接文案）+ `:438`（`, read {retrieved}. …`）；`:526`（`Plant one from` + `<Link>Honeytokens</Link>`）+ `:527`（句点键 `.`）；`:669` + `<Link>Connectors</Link>` + `:673`（`page.`）；`:679` + `<a>` + `:686` + `:688`（句点键 `.`）。第 6 组 `{framework.name} ({framework.id})`（`:421`）与 `{d.kind.replace('_', ' ')}`（`:546`）是数据加标点，**不立键**（§6）。句点一律走既有键 `.`→`。`（air-gap 句先例，门禁 [7] 的值豁免已具）。
+- **成对复数键 7 对，中文同值属预期。** `{count} address`／`addresses behind one {kind} fingerprint`、`{count} alert`／`alerts`、`{count} story`／`stories`、`{count} rule`／`rules`、`{gap} gap`／`gaps`、`… important asset`／`assets would have none beside them.`、`… fake win`／`fake wins`——保留双臂是为了英文侧的三目选择不被破坏，中文无单复数故同译（§3.7a／§3.7b 的 `PAIRS` 口径）；其中 `{count} alert`／`alerts`、`{count} rules` 两对的臂在前序批次已登记，本批只复用。
+
+下表 121 行按落库顺序逐键生成（脚本 `b6d_gen_3_7d.py`）：依据列取 `b6d_inventory.tsv` 的「依据」列（行号按当前组件复核修正 2 处：`AI agent` 的 ModeBadge 渲染点 `:60`、`Status` 的 `enFull.ts:232`／`UsersView.tsx:444`），来源列取组件里该键字面量所在的行号（NEW 行与 `enFull.ts` 的 `// source:` 注释逐条比对相等，REUSE 行按组件现文重定位），并逐行断言「来源行含键字面量、`enFull.ts` 仍是身份行、`zhFull.ts` 值等于 TSV 值」，与 `b6d_refcheck.py` 的 [3.7d] 层同一口径。18 行 REUSE 行按 §3.7c 的复用口径登记：条目在前序批次已落库、`zhFull.ts` 同值、本批不改译文，依据列标注复用出处与复用点。
+
+| 英文原句或词 | 中文 | 依据 | 来源 |
+|---|---|---|---|
+| `Last {count} hours` | 最近 {count} 小时 | WINDOWS 选项模板（B6c `Last {days} days` 同款，本批把 24 小时臂改为模板） | `apps/web/src/components/agentic/AgenticActorsView.tsx:41` |
+| `AI agent` | AI 智能体 | MODE_LABEL.agentic（映射声明 :46，渲染在 ModeBadge :60）；agent=智能体（§2） | `apps/web/src/components/agentic/AgenticActorsView.tsx:47` |
+| `Automated` | 自动化 | MODE_LABEL.automated + 筛选选项 + 合计标签三处同键 | `apps/web/src/components/agentic/AgenticActorsView.tsx:48` |
+| `Not classified` | 未分类 | MODE_LABEL.unknown + 筛选选项；Uncategorised=未分类 既有先例 | `apps/web/src/components/agentic/AgenticActorsView.tsx:49` |
+| `{count} address behind one {kind} fingerprint` | {count} 个地址共用一个 {kind} 指纹 | who() 单数臂；{kind}=tls_kind 原值（B6b {view} 口径） | `apps/web/src/components/agentic/AgenticActorsView.tsx:67` |
+| `{count} addresses behind one {kind} fingerprint` | {count} 个地址共用一个 {kind} 指纹 | who() 复数臂（成对提交） | `apps/web/src/components/agentic/AgenticActorsView.tsx:67` |
+| `Loading alerts…` | 正在加载告警… | §1.4 加载句；alert=告警（§2） | `apps/web/src/components/agentic/AgenticActorsView.tsx:79` |
+| `Alerts could not be loaded{detail}.` | 无法加载告警{detail}。 | §1.4 错误句；{detail} 自带半角冒号前缀，模板不写冒号（B6c 口径） | `apps/web/src/components/agentic/AgenticActorsView.tsx:83` |
+| `Raised` | 上报时间 | ActorAlerts 表头 | `apps/web/src/components/agentic/AgenticActorsView.tsx:92` |
+| `Alert` | 告警 | **复用已登记**（zhFull 同值，未重译）｜ActorAlerts 表头；alert=告警（§2） | `apps/web/src/components/agentic/AgenticActorsView.tsx:93` |
+| `Severity` | 严重级别 | **复用已登记**（zhFull 同值，未重译）｜ActorAlerts 表头；与官方严重级别族同值 | `apps/web/src/components/agentic/AgenticActorsView.tsx:94` |
+| `Stage` | 阶段 | ActorAlerts 表头；no named stage=未命名阶段（§3.7a） | `apps/web/src/components/agentic/AgenticActorsView.tsx:95` |
+| `Story` | 经过 | **复用已登记**（zhFull 同值，未重译）｜ActorAlerts 表头；与 Attack story=攻击经过 同根 | `apps/web/src/components/agentic/AgenticActorsView.tsx:96` |
+| `machine speed` | 机器速度 | **复用已登记**（zhFull 同值，未重译）｜ActorAlerts 机器速度标记 | `apps/web/src/components/agentic/AgenticActorsView.tsx:118` |
+| `Already in your intelligence` | 已在您的情报库中 | h3；第二人称统一「您」（§1.1） | `apps/web/src/components/agentic/AgenticActorsView.tsx:133` |
+| `unknown source` | 来源未知 | k.source 回退词；source=来源 | `apps/web/src/components/agentic/AgenticActorsView.tsx:140` |
+| `{confidence} confidence` | 置信度 {confidence} | **复用已登记**（zhFull 同值，未重译）｜既有 B6a 键，本批复用（k.confidence 后缀） | `apps/web/src/components/agentic/AgenticActorsView.tsx:143` |
+| `Agent framework` | 智能体框架 | 已知基础设施徽标；framework=框架 | `apps/web/src/components/agentic/AgenticActorsView.tsx:147` |
+| `Adding…` | 添加中… | **复用已登记**（zhFull 同值，未重译）｜按钮进行时 | `apps/web/src/components/agentic/AgenticActorsView.tsx:185` |
+| `Add addresses to indicators` | 将地址添加到指标 | 按钮；indicator=指标 | `apps/web/src/components/agentic/AgenticActorsView.tsx:185` |
+| `{added} added, {already} already known and re-tagged, at confidence {confidence}.` | 已添加 {added} 个，{already} 个为已知并重新打标，置信度 {confidence}。 | 结果整句模板 | `apps/web/src/components/agentic/AgenticActorsView.tsx:189` |
+| `Records only the addresses this source attacked from, tagged agentic-offensive-framework, so they share over TAXII and match future traffic.` | 只记录该来源发起攻击所用的地址，打上 agentic-offensive-framework 标签，使其可经 TAXII 共享并匹配后续流量。 | 说明整句；TAXII 保留原样 | `apps/web/src/components/agentic/AgenticActorsView.tsx:197` |
+| `Not added: {detail}` | 未添加：{detail} | 错误句族「动词 + 全角冒号 + {detail}」 | `apps/web/src/components/agentic/AgenticActorsView.tsx:202` |
+| `Blocked at the edge for 24 hours.` | 已在边缘封禁 24 小时。 | OUTCOME.active；edge=边缘（§3.7a） | `apps/web/src/components/agentic/AgenticActorsView.tsx:238` |
+| `Waiting for an analyst to approve the block.` | 正在等待分析员批准该封禁。 | OUTCOME.held；analyst=分析员（§3.3） | `apps/web/src/components/agentic/AgenticActorsView.tsx:239` |
+| `Previewed only: this tenant does not let actions execute.` | 仅预览：此租户不允许执行动作。 | **复用已登记**（zhFull 同值，未重译）｜OUTCOME.previewed；与 B6c OUTCOME.dry_run 同句复用 | `apps/web/src/components/agentic/AgenticActorsView.tsx:240` |
+| `Not blocked.` | 未封禁。 | OUTCOME.failed | `apps/web/src/components/agentic/AgenticActorsView.tsx:241` |
+| `Being removed.` | 正在移除。 | OUTCOME.removing；remove=移除（§3.3） | `apps/web/src/components/agentic/AgenticActorsView.tsx:242` |
+| `Removed.` | 已移除。 | OUTCOME.removed | `apps/web/src/components/agentic/AgenticActorsView.tsx:243` |
+| `Removal waiting for an analyst.` | 移除等待分析员。 | OUTCOME.removal_held | `apps/web/src/components/agentic/AgenticActorsView.tsx:244` |
+| `Removal failed.` | 移除失败。 | OUTCOME.removal_failed | `apps/web/src/components/agentic/AgenticActorsView.tsx:245` |
+| `Blocking…` | 封禁中… | 按钮进行时；block=封禁（§3.7b 封禁动作面） | `apps/web/src/components/agentic/AgenticActorsView.tsx:255` |
+| `Block this client's {kind} at the edge` | 在边缘封禁此客户端的 {kind} | 按钮；{kind}=tls_kind.toUpperCase() 原值 | `apps/web/src/components/agentic/AgenticActorsView.tsx:255` |
+| `The agent rotates addresses and keeps its client. Blocks fingerprint` | 智能体轮换地址并保留其客户端。按指纹封禁 | 片段键（后接 <span> 指纹节点） | `apps/web/src/components/agentic/AgenticActorsView.tsx:263` |
+| `on Cloudflare for 24 hours, after approval if the contract asks for one.` | 在 Cloudflare 上封禁 24 小时；若合同要求审批，则在审批之后执行。 | 片段键（前接指纹节点） | `apps/web/src/components/agentic/AgenticActorsView.tsx:265` |
+| `Not blocked: {detail}` | 未封禁：{detail} | 错误句族 | `apps/web/src/components/agentic/AgenticActorsView.tsx:270` |
+| `Why` | 理由 | **复用已登记**（zhFull 同值，未重译）｜信号小节 h3；与 §3.7b ContainmentPanel 自由文本字段同键 | `apps/web/src/components/agentic/AgenticActorsView.tsx:282` |
+| `No signal is present in the tracker's latest state for this source.` | 跟踪器的最新状态中没有针对该来源的信号。 | 空态 | `apps/web/src/components/agentic/AgenticActorsView.tsx:293` |
+| `Score {score} against a threshold of {threshold}. Only a source that adapts (a blocked payload retried in a new form, or bursts separated by model-length pauses) is called an AI agent; speed alone makes a source automated.` | 得分 {score}，判定阈值 {threshold}。只有会自我调整的来源才称为 AI 智能体（被拦截的载荷以新形态重试，或被模型思考时长般的停顿分隔的突发请求）；仅有速度只能说明该来源是自动化的。 | 评分说明整句；{score}=toFixed(2) 原值 | `apps/web/src/components/agentic/AgenticActorsView.tsx:298` |
+| `Blocked, then retried` | 已封禁，随后重试 | 变异示例小节 h3 | `apps/web/src/components/agentic/AgenticActorsView.tsx:306` |
+| `blocked` | 封禁 | 标签片段（尾随空格留在 JSX） | `apps/web/src/components/agentic/AgenticActorsView.tsx:311` |
+| `retried` | 重试 | 标签片段（尾随空格留在 JSX） | `apps/web/src/components/agentic/AgenticActorsView.tsx:315` |
+| `weight {weight}` | 权重 {weight} | 信号行片段（· 分隔符留在 JSX） | `apps/web/src/components/agentic/AgenticActorsView.tsx:287` |
+| `Requests in window` | 窗口内请求数 | dl 标签；window=时间窗 | `apps/web/src/components/agentic/AgenticActorsView.tsx:326` |
+| `Think cycles` | 思考轮次 | dl 标签（模型思考轮次） | `apps/web/src/components/agentic/AgenticActorsView.tsx:330` |
+| `Distinct paths` | 不同路径数 | dl 标签 | `apps/web/src/components/agentic/AgenticActorsView.tsx:334` |
+| `Stories running at once` | 同时进行的攻击经过 | dl 标签；story=攻击经过 | `apps/web/src/components/agentic/AgenticActorsView.tsx:338` |
+| `Addresses:` | 地址： | 标签片段（尾随空格留在 JSX） | `apps/web/src/components/agentic/AgenticActorsView.tsx:345` |
+| `Machine speed` | 机器速度 | 行徽标（大写形态，与 machine speed 是两条键） | `apps/web/src/components/agentic/AgenticActorsView.tsx:377` |
+| `Known agent infrastructure` | 已知智能体基础设施 | 行徽标 + 合计标签（两处同键） | `apps/web/src/components/agentic/AgenticActorsView.tsx:382` |
+| `{count} alert` | {count} 条告警 | **复用已登记**（zhFull 同值，未重译）｜既有键，本批复用（行摘要单数臂） | `apps/web/src/components/agentic/AgenticActorsView.tsx:387` |
+| `{count} alerts` | {count} 条告警 | **复用已登记**（zhFull 同值，未重译）｜行摘要复数臂（成对键的复数臂已在 §3.x 登记，本批复用） | `apps/web/src/components/agentic/AgenticActorsView.tsx:387` |
+| `{count} story` | {count} 段攻击经过 | 行摘要单数臂 | `apps/web/src/components/agentic/AgenticActorsView.tsx:388` |
+| `{count} stories` | {count} 段攻击经过 | 行摘要复数臂（成对提交） | `apps/web/src/components/agentic/AgenticActorsView.tsx:388` |
+| `highest {severity}` | 最高 {severity} | 行摘要；{severity}=API 枚举原值（EXEMPT 口径同 §3.7a Edge rule {state}） | `apps/web/src/components/agentic/AgenticActorsView.tsx:389` |
+| `{start} to {end}` | {start} 至 {end} | 首末告警时间区间（{start}/{end} 为 when() 结果） | `apps/web/src/components/agentic/AgenticActorsView.tsx:393` |
+| `Covered` | 已覆盖 | **复用已登记**（zhFull 同值，未重译）｜STATUS_LABEL.covered + 技术表状态列 | `apps/web/src/components/agentic/AgenticActorsView.tsx:406` |
+| `Parent technique only` | 仅父技术 | STATUS_LABEL.indirect；parent=父技术 | `apps/web/src/components/agentic/AgenticActorsView.tsx:407` |
+| `Gap` | 缺口 | **复用已登记**（zhFull 同值，未重译）｜STATUS_LABEL.gap | `apps/web/src/components/agentic/AgenticActorsView.tsx:408` |
+| `{covered} of {total} techniques covered · {indirect} by parent only · {gap} gap` | {total} 项技术中已覆盖 {covered} 项 · {indirect} 项仅由父技术覆盖 · {gap} 个缺口 | 覆盖摘要单数臂（gap=1） | `apps/web/src/components/agentic/AgenticActorsView.tsx:426` |
+| `{covered} of {total} techniques covered · {indirect} by parent only · {gap} gaps` | {total} 项技术中已覆盖 {covered} 项 · {indirect} 项仅由父技术覆盖 · {gap} 个缺口 | 覆盖摘要复数臂（成对提交） | `apps/web/src/components/agentic/AgenticActorsView.tsx:427` |
+| `Techniques from` | 技术来自 | 片段键（后接 <a> 条目链接） | `apps/web/src/components/agentic/AgenticActorsView.tsx:433` |
+| `its ATT&CK entry` | 其 ATT&CK 条目 | 链接文案；ATT&CK 保留原样（§6.2） | `apps/web/src/components/agentic/AgenticActorsView.tsx:435` |
+| `, read {retrieved}. Covered means a loaded rule or a fusion detection names the technique; it is not a claim that every use of it is caught.` | ，读取于 {retrieved}。已覆盖表示有已加载的规则或融合检测标明了该技术；这并不表示其每次使用都能被抓到。 | 片段键（前接链接，前导逗号属原文语序） | `apps/web/src/components/agentic/AgenticActorsView.tsx:438` |
+| `Technique` | 技术 | **复用已登记**（zhFull 同值，未重译）｜技术表表头 | `apps/web/src/components/agentic/AgenticActorsView.tsx:445` |
+| `Status` | 状态 | **复用已登记**（zhFull 同值，未重译）｜既有键（UsersView 技术表头，enFull:232／UsersView.tsx:444；zhFull:120 同形）；本组件 :446 复用，已补 also 行 | `apps/web/src/components/agentic/AgenticActorsView.tsx:446` |
+| `What names it` | 标明来源 | 技术表表头；name=标明 | `apps/web/src/components/agentic/AgenticActorsView.tsx:447` |
+| `Nothing loaded names it or its parent` | 没有任何已加载规则标明它或其父技术 | 缺口单元格 | `apps/web/src/components/agentic/AgenticActorsView.tsx:459` |
+| `Rules name {related}` | 规则标明 {related} | 间接覆盖单元格；{related}=related_techniques 拼接 | `apps/web/src/components/agentic/AgenticActorsView.tsx:461` |
+| `{count} rule` | {count} 条规则 | 已加载规则计数单数臂 | `apps/web/src/components/agentic/AgenticActorsView.tsx:464` |
+| `{count} rules` | {count} 条规则 | **复用已登记**（zhFull 同值，未重译）｜已加载规则计数复数臂（复数臂已在 §3.x 登记，本批复用） | `apps/web/src/components/agentic/AgenticActorsView.tsx:464` |
+| `Show gaps only` | 仅显示缺口 | 切换按钮 | `apps/web/src/components/agentic/AgenticActorsView.tsx:474` |
+| `Show all {count} techniques` | 显示全部 {count} 项技术 | 切换按钮；technique=技术 | `apps/web/src/components/agentic/AgenticActorsView.tsx:474` |
+| `Decoys are not deployed: {note} {important} important asset would have none beside them.` | 尚未部署诱饵：{note} {important} 项重要资产旁边将没有诱饵。 | 未部署说明单数臂；decoy=诱饵 | `apps/web/src/components/agentic/AgenticActorsView.tsx:487` |
+| `Decoys are not deployed: {note} {important} important assets would have none beside them.` | 尚未部署诱饵：{note} {important} 项重要资产旁边将没有诱饵。 | 未部署说明复数臂（成对提交） | `apps/web/src/components/agentic/AgenticActorsView.tsx:488` |
+| `{covered} of {important} important assets have a decoy beside them · {touched} of {decoys} decoys touched in {days} days · {fake} fake win` | {important} 项重要资产中有 {covered} 项旁边已部署诱饵 · {decoys} 个诱饵中 {touched} 个在 {days} 天内被触碰 · {fake} 次假成功 | 诱饵摘要单数臂 | `apps/web/src/components/agentic/AgenticActorsView.tsx:500` |
+| `{covered} of {important} important assets have a decoy beside them · {touched} of {decoys} decoys touched in {days} days · {fake} fake wins` | {important} 项重要资产中有 {covered} 项旁边已部署诱饵 · {decoys} 个诱饵中 {touched} 个在 {days} 天内被触碰 · {fake} 次假成功 | 诱饵摘要复数臂（成对提交） | `apps/web/src/components/agentic/AgenticActorsView.tsx:501` |
+| `No decoy beside` | 旁边无诱饵 | 未覆盖资产小节 h3 | `apps/web/src/components/agentic/AgenticActorsView.tsx:514` |
+| `internet-facing` | 互联网暴露 | **复用已登记**（zhFull 同值，未重译）｜未覆盖资产标签（§3.7a 补登键，本批复用） | `apps/web/src/components/agentic/AgenticActorsView.tsx:520` |
+| `Plant one from` | 请从 | 片段键（后接 Honeytokens 链接） | `apps/web/src/components/agentic/AgenticActorsView.tsx:526` |
+| `Honeytokens` | 蜜罐令牌 | 链接文案（honeytoken=蜜罐令牌，与 decoy=诱饵 分层） | `apps/web/src/components/agentic/AgenticActorsView.tsx:526` |
+| `.` | 。 | **复用已登记**（zhFull 同值，未重译）｜句点键（既有键，air-gap 句先例；JSX 单字符节点）；本组件 :527、:688 处调用，来源取首处 | `apps/web/src/components/agentic/AgenticActorsView.tsx:527` |
+| `Decoy` | 诱饵 | 诱饵表表头 | `apps/web/src/components/agentic/AgenticActorsView.tsx:535` |
+| `Touches` | 触碰次数 | 诱饵表表头；touch=触碰 | `apps/web/src/components/agentic/AgenticActorsView.tsx:536` |
+| `Sources` | 来源数 | 诱饵表表头 | `apps/web/src/components/agentic/AgenticActorsView.tsx:537` |
+| `Fake wins` | 假成功 | 诱饵表表头 | `apps/web/src/components/agentic/AgenticActorsView.tsx:538` |
+| `Rotated` | 轮换时间 | 诱饵表表头；rotate=轮换 | `apps/web/src/components/agentic/AgenticActorsView.tsx:539` |
+| `(not in inventory)` | （不在资产台账中） | 诱饵不在台账标记；inventory=资产台账（§3.7a） | `apps/web/src/components/agentic/AgenticActorsView.tsx:547` |
+| `never` | 从未 | **复用已登记**（zhFull 同值，未重译）｜未轮换回退；既有键（Never\|\|usage=从未 同值，裸键本批复用） | `apps/web/src/components/agentic/AgenticActorsView.tsx:552` |
+| `No decoys yet.` | 尚无诱饵。 | 空态（§1.4 尚无 X） | `apps/web/src/components/agentic/AgenticActorsView.tsx:558` |
+| `Decoys` | 诱饵 | section aria-label + h2 同句 | `apps/web/src/components/agentic/AgenticActorsView.tsx:568` |
+| `Decoy coverage could not be loaded: {detail}` | 无法加载诱饵覆盖：{detail} | 错误句族 | `apps/web/src/components/agentic/AgenticActorsView.tsx:572` |
+| `Loading decoys…` | 正在加载诱饵… | 加载句 | `apps/web/src/components/agentic/AgenticActorsView.tsx:577` |
+| `Framework coverage could not be loaded: {detail}` | 无法加载框架覆盖：{detail} | 错误句族 | `apps/web/src/components/agentic/AgenticActorsView.tsx:589` |
+| `Framework coverage` | 框架覆盖 | section aria-label | `apps/web/src/components/agentic/AgenticActorsView.tsx:597` |
+| `Coverage of agent frameworks` | 智能体框架覆盖 | 覆盖小节 h2 | `apps/web/src/components/agentic/AgenticActorsView.tsx:598` |
+| `None in this window.` | 此窗口内没有。 | 行为卡空态 | `apps/web/src/components/agentic/AgenticActorsView.tsx:627` |
+| `Behaviours could not be loaded{detail}.` | 无法加载行为{detail}。 | §1.4 错误句；{detail} 自带冒号前缀（B6c 口径） | `apps/web/src/components/agentic/AgenticActorsView.tsx:639` |
+| `After the front door` | 越过前门之后 | section aria-label + h2 同句（front door=前门，初始入口之后的行为） | `apps/web/src/components/agentic/AgenticActorsView.tsx:645` |
+| `What agents are reported doing once they reach a host or an identity. These fill from Windows Sysmon, web proxy and DNS, and cloud and identity audit telemetry.` | 智能体到达主机或身份之后被记录的行为。这些内容由 Windows Sysmon、Web 代理与 DNS，以及云与身份审计遥测填充。 | 小节导语整句；Windows 为产品名（§6.8） | `apps/web/src/components/agentic/AgenticActorsView.tsx:648` |
+| `No source has shown an AI attack agent's tempo in this window` | 此时间窗内没有任何来源显现 AI 攻击智能体的节奏 | 未命中引导卡 h2；tempo=节奏 | `apps/web/src/components/agentic/AgenticActorsView.tsx:663` |
+| `This page watches web traffic for the loop an AI attack agent runs: bursts of requests separated by the seconds a model spends thinking, and blocked payloads that come back re-encoded moments later. It fills from WAF, CDN and web access-log telemetry.` | 本页监视 Web 流量中 AI 攻击智能体所运行的循环：突发请求之间隔着模型思考所需的秒数，被拦截的载荷片刻后以重新编码的形式返回。这些内容由 WAF、CDN 与 Web 访问日志遥测填充。 | 引导卡导语整句 | `apps/web/src/components/agentic/AgenticActorsView.tsx:665` |
+| `Connect a source of web request events, such as the Cloudflare WAF, Imperva or Zeek HTTP connectors, on the` | 接入 Web 请求事件来源（例如 Cloudflare WAF、Imperva 或 Zeek HTTP 连接器），请前往 | 片段键（后接 Connectors 链接） | `apps/web/src/components/agentic/AgenticActorsView.tsx:669` |
+| `Connectors` | 连接器 | 链接文案；connector=连接器（§2） | `apps/web/src/components/agentic/AgenticActorsView.tsx:671` |
+| `page.` | 页面。 | 片段键（前接链接，承接上一条语序） | `apps/web/src/components/agentic/AgenticActorsView.tsx:673` |
+| `Where the source can include a JA4 or JA3 TLS fingerprint, turn it on: an agent rotating proxies then stays one actor instead of many addresses.` | 若来源能够提供 JA4 或 JA3 TLS 指纹，请开启它：这样轮换代理的智能体会保持为同一个行动方，而不是许多个地址。 | 步骤整句；actor=行动方（与 agent=智能体、us=我方 分层） | `apps/web/src/components/agentic/AgenticActorsView.tsx:676` |
+| `Read how sources are classified in the` | 数据来源的分类方式，请参阅 | 片段键（后接指南链接） | `apps/web/src/components/agentic/AgenticActorsView.tsx:679` |
+| `agentic attacks guide` | 智能体攻击指南 | 链接文案（docs('detections/agentic-attacks')） | `apps/web/src/components/agentic/AgenticActorsView.tsx:686` |
+| `AI Attack Agents` | AI 攻击智能体 | 页面 h1；AI attack agents=AI 攻击智能体（§3.7c） | `apps/web/src/components/agentic/AgenticActorsView.tsx:713` |
+| `Sources whose requests show an AI attack agent's tempo, and every alert they caused.` | 请求中显现 AI 攻击智能体节奏的来源，以及它们引发的每一条告警。 | 页面导语整句 | `apps/web/src/components/agentic/AgenticActorsView.tsx:715` |
+| `Executive briefing` | 管理层简报 | 链接（/agentic/briefing）；executive briefing=管理层简报（§3.7c） | `apps/web/src/components/agentic/AgenticActorsView.tsx:717` |
+| `Training lab` | 训练实验室 | 链接（/agentic/lab）；training lab=训练实验室（§3.7a） | `apps/web/src/components/agentic/AgenticActorsView.tsx:721` |
+| `Window` | 时间窗 | sr-only + select aria-label 同句；window=时间窗 | `apps/web/src/components/agentic/AgenticActorsView.tsx:727` |
+| `Classification` | 分类 | sr-only + select aria-label 同句 | `apps/web/src/components/agentic/AgenticActorsView.tsx:742` |
+| `All sources` | 全部来源 | 筛选选项 | `apps/web/src/components/agentic/AgenticActorsView.tsx:749` |
+| `AI agents` | AI 智能体 | 筛选选项 + 合计标签（两处同键） | `apps/web/src/components/agentic/AgenticActorsView.tsx:750` |
+| `Loading sources…` | 正在加载来源… | 加载句 | `apps/web/src/components/agentic/AgenticActorsView.tsx:758` |
+| `Sources could not be loaded: {detail}` | 无法加载来源：{detail} | 错误句族 | `apps/web/src/components/agentic/AgenticActorsView.tsx:761` |
+| `Totals` | 合计 | dl aria-label | `apps/web/src/components/agentic/AgenticActorsView.tsx:766` |
+| `Machine-speed stories` | 机器速度攻击经过 | 合计标签；story=攻击经过 | `apps/web/src/components/agentic/AgenticActorsView.tsx:771` |
+| `Rotating addresses` | 轮换地址 | 合计标签 | `apps/web/src/components/agentic/AgenticActorsView.tsx:772` |
 
 ---
 
@@ -4191,6 +4350,18 @@ B6b 批次整文件接线 agentic 攻击面与 AuthSweep 三个组件（131 条�
 - **`release`=解除**（`ContainmentPanel.tsx:165` 的 `Release blocks after`=封禁解除前等待、`:177` 的 `Block release minutes for {label}`={label} 的封禁解除分钟数、`:394` 的 `Block on {target} releases {when}`={target} 的封禁将于 {when} 解除、`:399` 的 `Block on {target} released`={target} 的封禁已解除、`:401`／`:403`／`:405` 的 `Release of {target} …`）。**刻意不取「释放」**：这里解除的对象是**封禁**，取「释放」会读成释放进程、内存或人员；与 `containment`=遏制（`GL:1517`）同屏，动词面统一取「解除」。
 
 经全量扫描（`s3_p26_rootscan.py`：131 键 236 词）无其他需定版新词根；其余非定版词形为屈折形、专名与随句词，不立条目。逐词归属见 `s3_p26_attrib.py`：55 个无先例词形里，上述 8 组覆盖 15 个（`virtual`／`patches`、`attacker`／`attacker's`／`attacker's-eye`／`attacks`、`red-team`、`purple-team`、`re-read`／`re-reads`、`probed`／`probes`、`release`／`released`／`releases`），余 40 个随句落库。
+
+### P-27 agentic 行动方视图的新词根（5 条，2027-01-01）
+
+**定版（2027-01-01）：`actor`=行动方；`decoy`=诱饵；`honeytoken`=蜜罐令牌；`tempo`=节奏；`story`=攻击经过。**
+
+B6d 批次整文件接线 `AgenticActorsView.tsx`（121 条，见 §3.7d）。这 121 条里 `actor`、`decoy`、`honeytoken`、`tempo` 四个词根在 §2／§3 的既有条目中没有定版，`story` 只有侧栏按钮面（P-20）的先例、没有正文叙事面；按附录「后续批次发现表里缺的说法：先补本表，再翻译」的规则在此定版，行号是接线后的实际行号。
+
+- **`actor`=行动方**（`:676` 的 `Where the source can include a JA4 or JA3 TLS fingerprint, turn it on: an agent rotating proxies then stays one actor instead of many addresses.`=「若来源能够提供 JA4 或 JA3 TLS 指纹，请开启它：这样轮换代理的智能体会保持为同一个行动方，而不是许多个地址。」）。本页的 `actor` 指**被归并成一个身份后的对手实体**（同一指纹或地址族归并），与 `agent`=智能体 分根——智能体是**行为类型**，行动方是**归并后的身份**；与 `attacker`=攻击者（P-26）也分根，攻击者是评测语境的对手。不取「行为体」（翻译腔）、不取「参与者」（在权限语境里另有所指）。页面标题仍取「AI 攻击智能体」（`:713` 的 `AI Attack Agents`），`actor` 只出现在正文（本批未用作表头或标签）。
+- **`decoy`=诱饵**（`:514` 的 `No decoy beside`=旁边无诱饵、`:535` 的 `Decoy`=诱饵 表头、`:568`／`:569` 的 `Decoys`=诱饵 分区标签与标题、`:487` 与 `:500` 两句摘要）。词形有先例且是本批详读的对象：§3.7a 的 `Decoys are not deployed here, so decoy touches cannot be shown.`=此处未部署诱饵，因此无法显示诱饵触碰（`AgentTimeline.tsx:70`）已把 decoy 译作「诱饵」，本批沿用；之所以仍补进本表，是因为本批首次把它用作**独立词根与表头**（此前只出现在整句里）。
+- **`honeytoken`=蜜罐令牌**（`:526` 的 `{t2('Plant one from')} <Link href="/honeytokens">{t2('Honeytokens')}</Link>`，渲染成「请从蜜罐令牌部署一个。」）。蜜罐令牌是**放在蜜罐位置、一旦被触碰即可判定入侵的假凭据**，与 `decoy`=诱饵 分层：诱饵是**部署位置与对象的统称**（可以是诱饵资产、诱饵账号），蜜罐令牌特指**令牌类诱饵**。不取「蜜罐」——那会与部署位置混为一谈，且丢掉「令牌」这个对象类型；不取「蜜罐账号」（本处对象是令牌，不是账号）。
+- **`tempo`=节奏**（`:663` 的 `No source has shown an AI attack agent's tempo in this window`=此时间窗内没有任何来源显现 AI 攻击智能体的节奏，`:715` 的页面导语同词）。沿用 §3.7b `Pace not measured`=节奏未实测（`ContainmentPanel.tsx:418`）与 `zhFull.ts` 既有 `cadence`=节奏（`Fixed 1s cadence per step`=每步固定 1 秒节奏）；不取「节拍」「速率」——本处说的是**突发请求之间隔着模型思考时长的活动形态**，不是纯速率。
+- **`story`=攻击经过**（`:338` 的 `Stories running at once`=同时进行的攻击经过、`:388` 的 `{count} story`／`{count} stories`={count} 段攻击经过、`:771` 的 `Machine-speed stories`=机器速度攻击经过）。沿用 §3.4 `Attack story`=攻击经过；与 §5 P-20 的 `Story`=经过（调查侧栏切换按钮，`InvestigationRail.tsx:208`）取值不同：那是**两字按钮**（§1.2.5），本批是正文与表头，可写全四字「攻击经过」。同一英文两个中文、语义面不同，按 §4.1 各自独立，禁止互相借用。
 
 ## 6. 反例与禁区
 

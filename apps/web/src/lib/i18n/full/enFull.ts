@@ -228,6 +228,7 @@ export const enFull = {
   Email: 'Email',
   // source: apps/web/src/components/settings/UsersView.tsx:444
   //   also: apps/web/src/components/detections/RuleEditor.tsx:1010
+  //   also: apps/web/src/components/agentic/AgenticActorsView.tsx:446
   Status: 'Status',
   // source: apps/web/src/components/settings/UsersView.tsx:445
   'Role(s)': 'Role(s)',
@@ -5896,6 +5897,214 @@ export const enFull = {
   'Decisions': 'Decisions',
   // source: apps/web/src/components/agentic/ExecutiveBriefing.tsx:241
   'None this period.': 'None this period.',
+
+  // ── batch B6d: the agentic actors view (2027-01-01)
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:41
+  'Last {count} hours': 'Last {count} hours',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:47
+  'AI agent': 'AI agent',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:48
+  'Automated': 'Automated',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:49
+  'Not classified': 'Not classified',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:67
+  '{count} address behind one {kind} fingerprint': '{count} address behind one {kind} fingerprint',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:67
+  '{count} addresses behind one {kind} fingerprint': '{count} addresses behind one {kind} fingerprint',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:79
+  'Loading alerts…': 'Loading alerts…',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:83
+  'Alerts could not be loaded{detail}.': 'Alerts could not be loaded{detail}.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:92
+  'Raised': 'Raised',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:95
+  'Stage': 'Stage',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:133
+  'Already in your intelligence': 'Already in your intelligence',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:140
+  'unknown source': 'unknown source',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:147
+  'Agent framework': 'Agent framework',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:185
+  'Add addresses to indicators': 'Add addresses to indicators',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:189
+  '{added} added, {already} already known and re-tagged, at confidence {confidence}.': '{added} added, {already} already known and re-tagged, at confidence {confidence}.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:197
+  'Records only the addresses this source attacked from, tagged agentic-offensive-framework, so they share over TAXII and match future traffic.': 'Records only the addresses this source attacked from, tagged agentic-offensive-framework, so they share over TAXII and match future traffic.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:202
+  'Not added: {detail}': 'Not added: {detail}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:238
+  'Blocked at the edge for 24 hours.': 'Blocked at the edge for 24 hours.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:239
+  'Waiting for an analyst to approve the block.': 'Waiting for an analyst to approve the block.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:241
+  'Not blocked.': 'Not blocked.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:242
+  'Being removed.': 'Being removed.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:243
+  'Removed.': 'Removed.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:244
+  'Removal waiting for an analyst.': 'Removal waiting for an analyst.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:245
+  'Removal failed.': 'Removal failed.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:255
+  'Blocking…': 'Blocking…',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:255
+  "Block this client's {kind} at the edge": "Block this client's {kind} at the edge",
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:263
+  'The agent rotates addresses and keeps its client. Blocks fingerprint': 'The agent rotates addresses and keeps its client. Blocks fingerprint',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:265
+  'on Cloudflare for 24 hours, after approval if the contract asks for one.': 'on Cloudflare for 24 hours, after approval if the contract asks for one.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:270
+  'Not blocked: {detail}': 'Not blocked: {detail}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:293
+  "No signal is present in the tracker's latest state for this source.": "No signal is present in the tracker's latest state for this source.",
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:298
+  'Score {score} against a threshold of {threshold}. Only a source that adapts (a blocked payload retried in a new form, or bursts separated by model-length pauses) is called an AI agent; speed alone makes a source automated.': 'Score {score} against a threshold of {threshold}. Only a source that adapts (a blocked payload retried in a new form, or bursts separated by model-length pauses) is called an AI agent; speed alone makes a source automated.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:306
+  'Blocked, then retried': 'Blocked, then retried',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:311
+  'blocked': 'blocked',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:315
+  'retried': 'retried',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:287
+  'weight {weight}': 'weight {weight}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:326
+  'Requests in window': 'Requests in window',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:330
+  'Think cycles': 'Think cycles',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:334
+  'Distinct paths': 'Distinct paths',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:338
+  'Stories running at once': 'Stories running at once',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:345
+  'Addresses:': 'Addresses:',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:377
+  'Machine speed': 'Machine speed',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:382
+  'Known agent infrastructure': 'Known agent infrastructure',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:388
+  '{count} story': '{count} story',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:388
+  '{count} stories': '{count} stories',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:389
+  'highest {severity}': 'highest {severity}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:393
+  '{start} to {end}': '{start} to {end}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:407
+  'Parent technique only': 'Parent technique only',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:426
+  '{covered} of {total} techniques covered · {indirect} by parent only · {gap} gap': '{covered} of {total} techniques covered · {indirect} by parent only · {gap} gap',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:427
+  '{covered} of {total} techniques covered · {indirect} by parent only · {gap} gaps': '{covered} of {total} techniques covered · {indirect} by parent only · {gap} gaps',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:433
+  'Techniques from': 'Techniques from',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:435
+  'its ATT&CK entry': 'its ATT&CK entry',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:438
+  ', read {retrieved}. Covered means a loaded rule or a fusion detection names the technique; it is not a claim that every use of it is caught.': ', read {retrieved}. Covered means a loaded rule or a fusion detection names the technique; it is not a claim that every use of it is caught.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:447
+  'What names it': 'What names it',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:459
+  'Nothing loaded names it or its parent': 'Nothing loaded names it or its parent',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:461
+  'Rules name {related}': 'Rules name {related}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:464
+  '{count} rule': '{count} rule',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:474
+  'Show gaps only': 'Show gaps only',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:474
+  'Show all {count} techniques': 'Show all {count} techniques',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:487
+  'Decoys are not deployed: {note} {important} important asset would have none beside them.': 'Decoys are not deployed: {note} {important} important asset would have none beside them.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:488
+  'Decoys are not deployed: {note} {important} important assets would have none beside them.': 'Decoys are not deployed: {note} {important} important assets would have none beside them.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:500
+  '{covered} of {important} important assets have a decoy beside them · {touched} of {decoys} decoys touched in {days} days · {fake} fake win': '{covered} of {important} important assets have a decoy beside them · {touched} of {decoys} decoys touched in {days} days · {fake} fake win',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:501
+  '{covered} of {important} important assets have a decoy beside them · {touched} of {decoys} decoys touched in {days} days · {fake} fake wins': '{covered} of {important} important assets have a decoy beside them · {touched} of {decoys} decoys touched in {days} days · {fake} fake wins',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:514
+  'No decoy beside': 'No decoy beside',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:526
+  'Plant one from': 'Plant one from',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:526
+  'Honeytokens': 'Honeytokens',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:535
+  'Decoy': 'Decoy',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:536
+  'Touches': 'Touches',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:537
+  'Sources': 'Sources',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:538
+  'Fake wins': 'Fake wins',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:539
+  'Rotated': 'Rotated',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:547
+  '(not in inventory)': '(not in inventory)',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:558
+  'No decoys yet.': 'No decoys yet.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:568
+  'Decoys': 'Decoys',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:572
+  'Decoy coverage could not be loaded: {detail}': 'Decoy coverage could not be loaded: {detail}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:577
+  'Loading decoys…': 'Loading decoys…',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:589
+  'Framework coverage could not be loaded: {detail}': 'Framework coverage could not be loaded: {detail}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:597
+  'Framework coverage': 'Framework coverage',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:598
+  'Coverage of agent frameworks': 'Coverage of agent frameworks',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:627
+  'None in this window.': 'None in this window.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:639
+  'Behaviours could not be loaded{detail}.': 'Behaviours could not be loaded{detail}.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:645
+  'After the front door': 'After the front door',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:648
+  'What agents are reported doing once they reach a host or an identity. These fill from Windows Sysmon, web proxy and DNS, and cloud and identity audit telemetry.': 'What agents are reported doing once they reach a host or an identity. These fill from Windows Sysmon, web proxy and DNS, and cloud and identity audit telemetry.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:663
+  "No source has shown an AI attack agent's tempo in this window": "No source has shown an AI attack agent's tempo in this window",
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:665
+  'This page watches web traffic for the loop an AI attack agent runs: bursts of requests separated by the seconds a model spends thinking, and blocked payloads that come back re-encoded moments later. It fills from WAF, CDN and web access-log telemetry.': 'This page watches web traffic for the loop an AI attack agent runs: bursts of requests separated by the seconds a model spends thinking, and blocked payloads that come back re-encoded moments later. It fills from WAF, CDN and web access-log telemetry.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:669
+  'Connect a source of web request events, such as the Cloudflare WAF, Imperva or Zeek HTTP connectors, on the': 'Connect a source of web request events, such as the Cloudflare WAF, Imperva or Zeek HTTP connectors, on the',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:671
+  'Connectors': 'Connectors',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:673
+  'page.': 'page.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:676
+  'Where the source can include a JA4 or JA3 TLS fingerprint, turn it on: an agent rotating proxies then stays one actor instead of many addresses.': 'Where the source can include a JA4 or JA3 TLS fingerprint, turn it on: an agent rotating proxies then stays one actor instead of many addresses.',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:679
+  'Read how sources are classified in the': 'Read how sources are classified in the',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:686
+  'agentic attacks guide': 'agentic attacks guide',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:713
+  'AI Attack Agents': 'AI Attack Agents',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:715
+  "Sources whose requests show an AI attack agent's tempo, and every alert they caused.": "Sources whose requests show an AI attack agent's tempo, and every alert they caused.",
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:717
+  'Executive briefing': 'Executive briefing',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:721
+  'Training lab': 'Training lab',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:727
+  'Window': 'Window',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:742
+  'Classification': 'Classification',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:749
+  'All sources': 'All sources',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:750
+  'AI agents': 'AI agents',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:758
+  'Loading sources…': 'Loading sources…',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:761
+  'Sources could not be loaded: {detail}': 'Sources could not be loaded: {detail}',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:766
+  'Totals': 'Totals',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:771
+  'Machine-speed stories': 'Machine-speed stories',
+  // source: apps/web/src/components/agentic/AgenticActorsView.tsx:772
+  'Rotating addresses': 'Rotating addresses',
 } as const;
 
 export type EnFull = typeof enFull;
